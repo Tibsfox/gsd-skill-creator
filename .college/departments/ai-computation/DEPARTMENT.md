@@ -102,6 +102,10 @@
 - ai-computation-test-time-training — TTT-NTP: inference-time fast-weight adaptation whose write target is the next-token-prediction hidden-state projection, consistently improving long-context backbones on RULER (arXiv:2606.21803) — Representation Probing
 - ai-computation-unlearning-suppression-reversal — Machine-unlearning only suppresses expression in late decoding layers, not the early shared latent space; a single steering direction recovers 50-90% of the unlearned knowledge (arXiv:2606.03291) — Alignment & Goal Stability
 
+### July-2026 arXiv (2 concepts)
+- ai-computation-narrative-framing-priors — Story framing shifts agent actions far more than persona does, independent of decision structure; only persona wording anchored in concrete actions transfers (arXiv:2607.18566) — Alignment & Goal Stability
+- ai-computation-recall-controlled-abort-cascade — Hidden-state probes flag doomed agent episodes from the first rounds; a calibrated multi-gate cascade aborts them while certifying a chosen recall on eventual successes (arXiv:2607.06503) — Representation Probing
+
 ## Cross-References
 
 | Department | Bridge Type | Entry Point |

@@ -158,3 +158,36 @@ export { midSessionToolInjection } from './security/mid-session-tool-injection.j
 export { observabilitySafeRetention } from './agent-memory/observability-safe-retention.js';
 export { loadBearingEviction } from './agent-memory/load-bearing-eviction.js';
 export { streamingGuardrail } from './security/streaming-guardrail.js';
+
+// July-2026 arXiv (31 concepts)
+export { semanticEditOperatorAlgebra } from './agentic-code-generation/semantic-edit-operator-algebra.js';
+export { environmentIndexedConstrainedDecoding } from './agentic-code-generation/environment-indexed-constrained-decoding.js';
+export { effectTypedAgentPrograms } from './agentic-code-generation/effect-typed-agent-programs.js';
+export { guardedBehaviorCompilationDeopt } from './agentic-code-generation/guarded-behavior-compilation-deopt.js';
+export { ragMetamorphicMutationTesting } from './integration-evaluation/rag-metamorphic-mutation-testing.js';
+export { epistemicWorkingMemory } from './agent-memory/epistemic-working-memory.js';
+export { partialProgramCompilerFeedback } from './agentic-code-generation/partial-program-compiler-feedback.js';
+export { underspecificationSemanticCollapse } from './agentic-code-generation/underspecification-semantic-collapse.js';
+export { implicitSpecificationAcquisition } from './agentic-code-generation/implicit-specification-acquisition.js';
+export { generatedTestOracleIndependence } from './agentic-code-generation/generated-test-oracle-independence.js';
+export { fragmentCompletionSemantics } from './agentic-code-generation/fragment-completion-semantics.js';
+export { relayInformationBottleneck } from './multi-agent-orchestration/relay-information-bottleneck.js';
+export { roleWiseCapacityAllocation } from './multi-agent-orchestration/role-wise-capacity-allocation.js';
+export { conformalCascadeDeferral } from './multi-agent-orchestration/conformal-cascade-deferral.js';
+export { moduleRoleDrift } from './multi-agent-orchestration/module-role-drift.js';
+export { staticAgentDependencyGraph } from './security/static-agent-dependency-graph.js';
+export { hintChannelPrivilegeSeparation } from './security/hint-channel-privilege-separation.js';
+export { skillCompositionSafetyFuzzing } from './security/skill-composition-safety-fuzzing.js';
+export { salienceInductionAttack } from './security/salience-induction-attack.js';
+export { skillNameHallucinationSquatting } from './security/skill-name-hallucination-squatting.js';
+export { selfCorrectionGradingBias } from './integration-evaluation/self-correction-grading-bias.js';
+export { anchoredMetricCoEvolution } from './integration-evaluation/anchored-metric-co-evolution.js';
+export { actionGradedHarmSeverity } from './integration-evaluation/action-graded-harm-severity.js';
+export { logitExpectationVerifierScoring } from './integration-evaluation/logit-expectation-verifier-scoring.js';
+export { calibratedActionAbstention } from './integration-evaluation/calibrated-action-abstention.js';
+export { unboundedFeedbackLoops } from './multi-agent-orchestration/unbounded-feedback-loops.js';
+export { cueAnchoredMemoryDelivery } from './agent-memory/cue-anchored-memory-delivery.js';
+export { programmaticMemoryQuery } from './agent-memory/programmatic-memory-query.js';
+export { budgetConditionedConsolidation } from './agent-memory/budget-conditioned-consolidation.js';
+export { providerSideToolMemory } from './agent-memory/provider-side-tool-memory.js';
+export { partitionedMemoryOverwriteShielding } from './agent-memory/partitioned-memory-overwrite-shielding.js';

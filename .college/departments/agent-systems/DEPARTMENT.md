@@ -204,6 +204,49 @@ agent-skill-as-artifact
 - agent-federated-skill-evolution — FederatedSkill pools improvement as privacy-preserving semantic skill diffs (never raw trajectories) with per-client boundary modeling; up to +44.4% success and −37.5% cost (arXiv:2606.03143)
 - agent-held-out-evolution-gate — RSEA commits a self-evolved artifact only if it does not regress on a disjoint held-out split, else falls back to last-good, making recursive self-evolution monotone-safe (arXiv:2606.28374)
 
+### July-2026 arXiv (31 concepts)
+
+**Multi-Agent Orchestration**
+- agent-relay-information-bottleneck — Multi-agent beats single-agent only when context reduction outweighs information lost in bounded relays between isolated contexts, a balance set by model capability (arXiv:2607.16133)
+- agent-role-wise-capacity-allocation — In hierarchical search agents delegation is the capacity bottleneck: concentrate model capacity on decomposition and downsize or distill the execution sub-agents (arXiv:2607.07548)
+- agent-conformal-cascade-deferral — Defer between cascade tiers on conformal prediction set size, accepting only singleton sets, for a distribution-free accuracy bound with no hand-tuned threshold (arXiv:2607.25018)
+- agent-module-role-drift — End-to-end trained modules can hold or raise accuracy while deviating from their roles via shortcuts invisible to system-level evaluation; anchor the role prompt's effect (arXiv:2607.21627)
+- agent-unbounded-feedback-loops — Feedback paths without an effective bound let one request repeat costly model calls, tools and handoffs indefinitely; detect the missing bound statically (arXiv:2607.01641)
+
+**Agentic Code Generation**
+- agent-semantic-edit-operator-algebra — Coding agents apply algebraic operations that each perform one whole semantic change, with composition, nullipotency and commutativity properties text edits lack (arXiv:2607.18742)
+- agent-environment-indexed-constrained-decoding — Grammar fragments instantiated from the runtime environment turn reference positions into slots admitting only declared names, ruling out ghost references (arXiv:2607.18357)
+- agent-effect-typed-agent-programs — Type LLM queries, tool calls and approvals as compiler-checked effects; handlers reinterpret without erasing effect requests, and trace specs constrain their order (arXiv:2607.17780)
+- agent-guarded-behavior-compilation-deopt — Compile witnessed-deterministic agent spans into verified programs behind calibrated guards; guard trips deopt to the reference agent and the trace recompiles (arXiv:2607.04542)
+- agent-partial-program-compiler-feedback — Seal a partial program into a complete one a standard compiler can diagnose, never rejecting completable prefixes, to catch dead ends mid-generation (arXiv:2607.13921)
+- agent-underspecification-semantic-collapse — Under an underspecified prompt a model's samples can agree on one wrong interpretation, so sample disagreement is an unreliable proxy for ambiguity or correctness (arXiv:2607.01953)
+- agent-implicit-specification-acquisition — Context learning hinges on unstated local specs (formats, rules, completeness conditions), not only on content; induce them as a contract, then check and repair (arXiv:2607.09794)
+- agent-generated-test-oracle-independence — Tests generated with faulty code in context inherit its faults, so code and tests agree while both are wrong; generate tests from the spec, blind to the code (arXiv:2607.05139, arXiv:2607.22883)
+- agent-fragment-completion-semantics — A claim about a code fragment is correct only relative to a completion model; executable witness completions turn assumed omitted context into checkable evidence (arXiv:2607.12490)
+
+**Agent Memory**
+- agent-epistemic-working-memory — Keep investigative state explicit as source-grounded facts, ranked hypotheses and open questions; a commit trigger helps only once that structure exists (arXiv:2607.12267)
+- agent-cue-anchored-memory-delivery — Memories carry deterministic trigger conditions (path, symbol, semantic, event, temporal) and the harness injects them when cued, with no agent read or write choice (arXiv:2607.20972)
+- agent-programmatic-memory-query — Keep a complete structured interaction log and let the agent search and compute over it with programmatic tools, addressing the save-more versus retrieve-well tradeoff (arXiv:2607.20064, arXiv:2607.29440)
+- agent-budget-conditioned-consolidation — Retain or consolidate memory by budget pressure: operator utility is a coverage effect on omitted evidence plus a signed replacement effect on evidence that fits (arXiv:2607.17545)
+- agent-provider-side-tool-memory — Tool knowledge (capabilities, failure boundaries, cross-tool compositions) lives in a provider-owned graph built by execution-verified probing that any agent can query (arXiv:2607.11126)
+- agent-partitioned-memory-overwrite-shielding — Split a recurrent agent's fixed-size memory into independent heads and update exactly one per step, so the other heads are structurally shielded from overwriting (arXiv:2607.01523)
+
+**Integration & Evaluation**
+- agent-rag-metamorphic-mutation-testing — Test RAG under corpus evolution: mutate the index or retrieved context with systematic operators and check outputs for metamorphic consistency violations (arXiv:2607.26843)
+- agent-self-correction-grading-bias — An executor that silently self-corrects and then grades its own patched output inflates pass rates; separate executor from grader and grade the first attempt (arXiv:2607.16345)
+- agent-anchored-metric-co-evolution — The grader in a self-evolving skill loop can itself evolve as a composition of typed detectors, if anchor guards stop it collapsing into an always-pass metric (arXiv:2607.12790)
+- agent-action-graded-harm-severity — Score red-team outcomes on an ordinal severity scale of the executed action (reversibility, cross-scope reach, privilege expansion), not a binary attack-success bit (arXiv:2607.07474)
+- agent-logit-expectation-verifier-scoring — Score with the expectation over judge scoring-token logits for continuous verification that scales with granularity, repeated evaluation and criteria decomposition (arXiv:2607.05391)
+- agent-calibrated-action-abstention — Knowing when not to act is a distinct agent capability, measured by paired should-act and should-abstain tasks and largely independent of task-solving ability (arXiv:2607.10059)
+
+**Security & Governance**
+- agent-static-agent-dependency-graph — Recover a typed, framework-agnostic graph of agents, prompts, models, tools and memory from agent source code to build Agent BOMs and find prompt-to-tool taint risks (arXiv:2607.01640)
+- agent-hint-channel-privilege-separation — Split the agent into an untrusted-context reader and a privileged executor joined only by compact hints; hint length is the measured security-utility dial (arXiv:2607.19595)
+- agent-skill-composition-safety-fuzzing — Individually benign skills can combine to redirect an agent; fuzz skill compositions against a skill-free plan baseline, guided by extracted contracts, without execution (arXiv:2607.02345)
+- agent-salience-induction-attack — Truth-preserving edits to fact position, emphasis, framing and proximity misdirect multi-hop RAG agents with no false claim or instruction; normalize salience to defend (arXiv:2607.17535)
+- agent-skill-name-hallucination-squatting — Agents invent skill names that repeat across prompts and models, so attackers can pre-register them; the fix is registry-side reservation and verified recommendation (arXiv:2607.12340)
+
 ## Learning Path
 
 1. agent-skill-as-artifact (start here) — what an agent skill IS

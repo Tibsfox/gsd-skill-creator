@@ -80,3 +80,7 @@ export { testTimeTraining } from './test-time-training.js';
 export { latentReconstructionFidelity } from './latent-reconstruction-fidelity.js';
 export { persistentHomologyTopology } from './persistent-homology-topology.js';
 export { retrievalCrowdingCollapse } from './retrieval-crowding-collapse.js';
+
+// July-2026 arXiv (2 concepts)
+export { narrativeFramingPriors } from './narrative-framing-priors.js';
+export { recallControlledAbortCascade } from './recall-controlled-abort-cascade.js';
