@@ -32,6 +32,10 @@ const names = ["digitalPredistortionPaLinearization","hausAdlerNoiseMeasure","en
 const localIds = new Set([w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17].flatMap((m) => Object.values(m as Record<string, RosettaConcept>)).filter((c) => c && typeof c === 'object' && 'id' in c).map((c) => c.id));
 
 describe('electronics Department — July-2026 arXiv concepts', () => {
+  it('the cohort is exactly 5 concepts with distinct ids', () => {
+    expect(concepts).toHaveLength(5);
+    expect(new Set(concepts.map((c) => c.id)).size).toBe(5);
+  });
   it.each(concepts.map((c, i) => [names[i], c] as const))('%s valid fields', (_n, c) => {
     expect(c.id).toBeTruthy();
     expect(c.name).toBeTruthy();

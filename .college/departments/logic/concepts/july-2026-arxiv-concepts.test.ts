@@ -14,6 +14,10 @@ const names = ["localCompletenessAbstractInterpretation","justificationLogic","a
 const localIds = new Set(Object.values(barrel as Record<string, RosettaConcept>).map((c) => c.id));
 
 describe('logic Department — July-2026 arXiv concepts', () => {
+  it('the cohort is exactly 3 concepts with distinct ids', () => {
+    expect(concepts).toHaveLength(3);
+    expect(new Set(concepts.map((c) => c.id)).size).toBe(3);
+  });
   it.each(concepts.map((c, i) => [names[i], c] as const))('%s valid fields', (_n, c) => {
     expect(c.id).toBeTruthy();
     expect(c.name).toBeTruthy();
