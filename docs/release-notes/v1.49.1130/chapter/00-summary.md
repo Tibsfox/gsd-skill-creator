@@ -1,0 +1,49 @@
+# v1.49.1130 — Summary
+
+## The ship
+
+v1.49.1130 is a dev-line release that ships the **July-2026 arXiv College
+campaign**: 57 teaching concepts in seven departments, each grounded in an
+arXiv paper published in July 2026 and independently fact-checked against its
+abstract. It also adds 57 reciprocal back-links from existing concepts, fixes
+the arXiv fetcher so a scan can reach a month that has left the newest
+listings, forges 5 skills from the new concepts and refines 2 existing skills.
+9 commits from the v1.49.1129 tag before the release commits; 178 files
+changed, +6,378 / −75, 161 of them under `.college/departments/`.
+
+## What shipped
+
+- **57 College concepts:** agent-systems 31, ai-computation 2, data-science 7,
+  mathematics 7, logic 3, adaptive-systems 2, electronics 5. One T1,
+  `agent-relay-information-bottleneck`; the rest T2. The 19 concepts in the
+  panel departments carry three language panels and a try-session.
+- **Independent fact-check of all 57:** 25 clean, 32 edited, no fabricated
+  paper claim, one false textbook statement corrected. The 12 concepts admitted
+  on a second opinion were read again after the campaign with no defect found.
+- **57 reciprocal back-links** (51 cross-reference, 6 analogy) across 49
+  existing concept files, with 10 cohort-test registries extended.
+- **5 skills forged:** test-oracle-independence, relay-sufficiency-gate,
+  cue-anchored-memory, skill-name-provenance-check, skill-coload-plan-diff.
+  **2 refined:** goal-ambiguity-gate 1.1.0, execution-grounded-selection 1.0.1.
+- **scan-arxiv fetcher fix:** queries by `submittedDate` window and splits a
+  window that exceeds arXiv's 10,000-result cap.
+- **Two small fixes:** a concept file that was a syntax error, and a test that
+  failed only on Windows.
+
+## Verification
+
+- `npx tsc --noEmit` clean.
+- `npx vitest run .college`: 167 files, 3,609 passed, 5 todo.
+- Whole suite (`npx vitest run`) at `cbb5aeb7f`: 2,091 files passed, 8 skipped; 38,651 tests passed, 80 skipped, 7 todo; 0 failed.
+- Skills: frontmatter doctor, `validate` and `detect-conflicts` pass; the LLM
+  stages of `skill ship` were rate-limited and did not run.
+- Pre-tag gate: full suite, LoaderContext and ProcessContext chokepoint audits,
+  adversarial ship-review attestation.
+
+## Engine state
+
+- **NASA degree:** unchanged at 1.310 (dev-line ship; the NASA, MUS, ELC and
+  SPICE gate steps do not apply).
+- **Predecessor:** v1.49.1129 (dev-line, tag `41a2922e6`).
+- **Renumber:** the reserved NASA obs#31 moves from v1.49.1130 to
+  **v1.49.1131**.
