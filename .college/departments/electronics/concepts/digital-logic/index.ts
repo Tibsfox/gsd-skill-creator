@@ -3,3 +3,4 @@ export { discreteGermaniumRingCounterCcAndS } from './discrete-germanium-ring-co
 export { earlyIcDigitalLogicSequencer } from './early-ic-digital-logic-sequencer.js';
 export { greFrameBufferPllClockRecovery } from './gre-frame-buffer-pll-clock-recovery.js';
 export { clockGatingDynamicPower } from './clock-gating-dynamic-power.js';
+export { energyRecoveryReversibleLogic } from './energy-recovery-reversible-logic.js';

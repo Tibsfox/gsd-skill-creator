@@ -3,3 +3,4 @@ export { fairingPatternNoise } from './fairing-pattern-noise.js';
 export { rcsNoiseRadarEquation } from './rcs-noise-radar-equation.js';
 export { strainGaugeNoiseBudget } from './strain-gauge-noise-budget.js';
 export { chopperStabilizationOffsetFlickerNoise } from './chopper-stabilization-offset-flicker-noise.js';
+export { hausAdlerNoiseMeasure } from './haus-adler-noise-measure.js';

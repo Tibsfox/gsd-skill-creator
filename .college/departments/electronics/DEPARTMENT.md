@@ -56,6 +56,13 @@ elec-ohms-law-fundamentals
 - elec-pid-anti-windup -- When an actuator saturates the integrator winds up; clamping or back-calculation (tracking gain 1/Tt) keeps it consistent, preventing overshoot; hybrid scheme adds systematic Tt tuning (arXiv:2606.01959)
 - elec-wide-bandgap-power-devices -- SiC MOSFETs and GaN HEMTs have ~3x silicon's bandgap, raising E_crit ~10x so specific on-resistance falls 100-1000x (Baliga FOM) and switching runs faster (arXiv:2606.25281)
 
+### July-2026 arXiv (5 concepts)
+- elec-digital-predistortion-pa-linearization -- Linearize an efficient but nonlinear RF power amplifier by pre-distorting its digital input with an inverse model that has memory, trading accuracy against compute (arXiv:2607.15441)
+- elec-haus-adler-noise-measure -- Noise measure M = (F-1)/(1-1/G) folds available gain into noise factor so candidate stages are ranked by their effect on cascade noise; the lowest M goes first (arXiv:2608.00223)
+- elec-energy-recovery-reversible-logic -- Recover switching energy instead of dissipating it: ramp node voltages slowly from a resonant multi-phase supply so loss falls from (1/2)CV^2 toward (RC/T)CV^2 (arXiv:2607.10046)
+- elec-region-of-attraction-estimation -- The set of initial states from which a nonlinear loop converges to equilibrium; invariant Lyapunov sublevel sets give certified but conservative inner estimates of it (arXiv:2607.07231)
+- elec-breakdown-voltage-cutoff-frequency-limit -- Breakdown voltage times cutoff frequency is a geometry-free material limit, V_br*f_T = E_c*v_sat/(2*pi), so speed is bought with voltage unless the material changes (arXiv:2607.27625)
+
 ## Calibration Models
 
 - Electronics domain: circuit simulation parameters, MNA convergence tolerances, safety voltage thresholds
