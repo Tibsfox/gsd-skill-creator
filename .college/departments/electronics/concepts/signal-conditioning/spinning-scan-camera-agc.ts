@@ -39,7 +39,7 @@ export const spinningScanCameraAgc: RosettaConcept = {
     'The keystone observation is that the asymmetric peak-detector ODE (fast attack tracks ' +
     'bright illumination peaks within a single revolution; slow release preserves within-line ' +
     'contrast over the 26-second spin period) is the single equation that determines whether ' +
-    'the photograph's 60 dB optical span survives compression onto the 5 kHz subcarrier. The ' +
+    'the photograph\'s 60 dB optical span survives compression onto the 5 kHz subcarrier. The ' +
     'canonical flight exemplar is the STL Project Able spin-scan optical telescope (Davis 1960 ' +
     '*Sky & Telescope*; STL Project Able Final Report 1960) whose hand-tuned AGC loop with ' +
     'the (τ_attack, τ_release) = (1 s, 10 s) flight setting delivered the first photograph of ' +
