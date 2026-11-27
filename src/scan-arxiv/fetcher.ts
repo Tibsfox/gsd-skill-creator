@@ -22,9 +22,10 @@ export interface FetcherOptions {
   /** default 3 with exponential backoff */
   retryAttempts?: number;
   /**
-   * Polite delay before every follow-up request inside one category (later
-   * pages, split sub-windows, empty-page retries). Default 3000 — arxiv asks
-   * for ~3s between API calls. Tests pass 0.
+   * Polite delay before every network request of one fetchMonth call except
+   * the first (later pages, split sub-windows, empty-page retries, and the
+   * first page of the next category). Default 3000 — arxiv asks for ~3s
+   * between API calls. Pages served from the cache do not wait. Tests pass 0.
    */
   interPageSleepMs?: number;
   /**
@@ -55,6 +56,16 @@ const ARXIV_PAGINATION_CAP = 10_000;
 const EMPTY_PAGE_RETRIES = 2;
 /** A window narrower than this is never split further. */
 const MIN_SPLIT_WINDOW_MS = 2 * 60 * 1000;
+
+/** Entries the server sent in a page, before any are dropped as unparseable. */
+function countEntries(xml: string): number {
+  return (xml.match(/<entry[\s>]/g) ?? []).length;
+}
+
+/** Network requests made so far by one fetchMonth call, for request pacing. */
+interface Pace {
+  requests: number;
+}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -404,6 +415,7 @@ export function createFetcher(opts?: FetcherOptions): Fetcher {
     category: string,
     windowStart: Date,
     windowEnd: Date,
+    pace: Pace,
   ): Promise<ArxivPaper[]> {
     const fromStamp = arxivDateStamp(windowStart);
     const toStamp = arxivDateStamp(windowEnd);
@@ -429,7 +441,10 @@ export function createFetcher(opts?: FetcherOptions): Fetcher {
         // hiccup, not the end of the listing: ask again before believing it.
         for (let attempt = 0; attempt <= EMPTY_PAGE_RETRIES; attempt++) {
           try {
-            if (page > 0 || attempt > 0) await sleep(interPageSleepMs);
+            // Pause before every request of this run except the very first,
+            // whichever page, window or category it belongs to.
+            if (pace.requests > 0) await sleep(interPageSleepMs);
+            pace.requests++;
             const result = await fetchPage(searchQuery, page * maxResultsPerRequest);
             xml = result.xml;
             url = result.url;
@@ -452,10 +467,13 @@ export function createFetcher(opts?: FetcherOptions): Fetcher {
           if (pagePapers.length > 0 || page * maxResultsPerRequest >= expected) break;
         }
         if (softEof || xml === null) break;
-        // Never cache a page that came back empty while results were expected;
-        // a cached hiccup would hide those papers for the whole TTL.
+        // Cache only a page that is complete for its position: a full page, or
+        // one carrying everything the feed says is left. An empty or short page
+        // while results remain is an arxiv hiccup, and a cached hiccup would
+        // hide those papers for the whole TTL.
         const expected = pageTotal ?? total ?? 0;
-        if (pagePapers.length > 0 || page * maxResultsPerRequest >= expected) {
+        const remaining = expected - page * maxResultsPerRequest;
+        if (countEntries(xml) >= Math.min(maxResultsPerRequest, remaining)) {
           setCachedXml(key, xml);
         }
       }
@@ -470,10 +488,8 @@ export function createFetcher(opts?: FetcherOptions): Fetcher {
           console.log(
             `[arxiv-fetcher] category=${category} window=${windowTag} total=${total} exceeds the ${ARXIV_PAGINATION_CAP} pagination cap; splitting`,
           );
-          await sleep(interPageSleepMs);
-          const older = await fetchWindow(month, category, windowStart, mid);
-          await sleep(interPageSleepMs);
-          const newer = await fetchWindow(month, category, new Date(mid.getTime() + 60_000), windowEnd);
+          const older = await fetchWindow(month, category, windowStart, mid, pace);
+          const newer = await fetchWindow(month, category, new Date(mid.getTime() + 60_000), windowEnd, pace);
           return [...older, ...newer];
         }
       }
@@ -503,9 +519,10 @@ export function createFetcher(opts?: FetcherOptions): Fetcher {
   async function fetchOneCategory(
     month: string,
     category: string,
+    pace: Pace,
   ): Promise<ArxivPaper[]> {
     const { start: monthStart, end: monthEnd } = monthBounds(month);
-    const allPapers = await fetchWindow(month, category, monthStart, monthEnd);
+    const allPapers = await fetchWindow(month, category, monthStart, monthEnd, pace);
     return allPapers.filter((p) => {
       const pub = new Date(p.publishedAt);
       return pub >= monthStart && pub <= monthEnd;
@@ -519,8 +536,9 @@ export function createFetcher(opts?: FetcherOptions): Fetcher {
       // query and merge — each gets its own 10K budget. The cache key is
       // per-category so re-runs reuse partial results cleanly.
       const merged: ArxivPaper[] = [];
+      const pace: Pace = { requests: 0 };
       for (const cat of categories) {
-        const subset = await fetchOneCategory(month, cat);
+        const subset = await fetchOneCategory(month, cat, pace);
         merged.push(...subset);
       }
 

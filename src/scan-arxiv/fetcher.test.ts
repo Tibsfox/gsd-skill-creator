@@ -1,5 +1,5 @@
 /**
- * fetcher.test.ts — 14 unit tests, no network access.
+ * fetcher.test.ts — 17 unit tests, no network access.
  * All network calls are either avoided (cache) or intercepted via globalThis.__arxivFetchOverride.
  */
 
@@ -111,7 +111,7 @@ describe('fetcher unit tests', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (globalThis as any).__arxivFetchOverride = mockFetch;
 
-    const fetcher = createFetcher({ noCache: true, maxResultsPerRequest: 1000 });
+    const fetcher = createFetcher({ noCache: true, maxResultsPerRequest: 1000, interPageSleepMs: 0 });
     // Use month=2026-05 and request all categories from the fixture
     const papers = await fetcher.fetchMonth('2026-05', ['cs.AI', 'cs.CL', 'cs.LG', 'cs.MA']);
 
@@ -148,7 +148,7 @@ describe('fetcher unit tests', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (globalThis as any).__arxivFetchOverride = mockFetch;
 
-    const fetcher = createFetcher({ noCache: true });
+    const fetcher = createFetcher({ noCache: true, interPageSleepMs: 0 });
     const papers = await fetcher.fetchMonth('2026-05', ['cs.AI', 'cs.CL', 'cs.LG', 'cs.MA']);
 
     const aprilPaper = papers.find((p) => p.arxivId.startsWith('2604.'));
@@ -168,7 +168,7 @@ describe('fetcher unit tests', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (globalThis as any).__arxivFetchOverride = mockFetch;
 
-    const fetcher = createFetcher({ noCache: true });
+    const fetcher = createFetcher({ noCache: true, interPageSleepMs: 0 });
     const papers = await fetcher.fetchMonth('2026-05', ['cs.AI', 'cs.CL', 'cs.LG', 'cs.MA', 'cs.SE']);
 
     const boundary = papers.find((p) => p.publishedAt === '2026-05-31T23:30:00Z');
@@ -219,7 +219,7 @@ describe('fetcher unit tests', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (globalThis as any).__arxivFetchOverride = mockFetch;
 
-    const fetcher = createFetcher({ noCache: true });
+    const fetcher = createFetcher({ noCache: true, interPageSleepMs: 0 });
     const papers = await fetcher.fetchMonth('2026-05', ['cs.AI', 'cs.CL', 'cs.LG', 'cs.MA']);
 
     for (let i = 1; i < papers.length; i++) {
@@ -460,5 +460,91 @@ describe('fetcher unit tests', () => {
     const second = await fetcher.fetchMonth('2026-05', ['cs.AI']);
     expect(mockFetch).toHaveBeenCalledTimes(3);
     expect(second).toEqual(first);
+  });
+
+  it('test 15: a page that stays empty through every retry is not cached', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    let page1Asks = 0;
+    let page1Recovered = false;
+    const mockFetch = makeRoutedFetch((url) => {
+      if (url.includes('&start=0&')) return buildFeed(3, mayEntry(1, '01') + mayEntry(2, '02'));
+      if (url.includes('&start=2&')) {
+        page1Asks++;
+        return page1Recovered ? buildFeed(3, mayEntry(3, '03')) : buildFeed(3, '');
+      }
+      throw new Error(`unexpected offset in ${url}`);
+    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (globalThis as any).__arxivFetchOverride = mockFetch;
+
+    try {
+      const fetcher = createFetcher({ cacheDir: TEMP_CACHE, maxResultsPerRequest: 2, interPageSleepMs: 0 });
+      const first = await fetcher.fetchMonth('2026-05', ['cs.AI']);
+      expect(first.length).toBe(2);
+      expect(page1Asks).toBe(3); // the first ask and two retries, all empty
+
+      // arxiv recovers. Page 0 comes from the cache; page 1 is asked again,
+      // which can only happen if the empty page was never stored.
+      page1Recovered = true;
+      const second = await fetcher.fetchMonth('2026-05', ['cs.AI']);
+      expect(page1Asks).toBe(4);
+      expect(second.length).toBe(3);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('test 16: a short page while results remain is not cached', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    let page1Asks = 0;
+    let page1Recovered = false;
+    const mockFetch = makeRoutedFetch((url) => {
+      if (url.includes('&start=0&')) return buildFeed(5, mayEntry(1, '01') + mayEntry(2, '02'));
+      if (url.includes('&start=2&')) {
+        page1Asks++;
+        return page1Recovered
+          ? buildFeed(5, mayEntry(3, '03') + mayEntry(4, '04'))
+          : buildFeed(5, mayEntry(3, '03')); // short: 1 of 2, with 3 still expected
+      }
+      if (url.includes('&start=4&')) return buildFeed(5, mayEntry(5, '05'));
+      throw new Error(`unexpected offset in ${url}`);
+    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (globalThis as any).__arxivFetchOverride = mockFetch;
+
+    try {
+      const fetcher = createFetcher({ cacheDir: TEMP_CACHE, maxResultsPerRequest: 2, interPageSleepMs: 0 });
+      const first = await fetcher.fetchMonth('2026-05', ['cs.AI']);
+      expect(first.length).toBe(4); // paper 4 is missing from the short page
+      expect(mockFetch).toHaveBeenCalledTimes(3);
+
+      // arxiv recovers. The full page 0 and the complete last page (1 of 1
+      // remaining) are served from the cache; the short page is asked again.
+      page1Recovered = true;
+      const second = await fetcher.fetchMonth('2026-05', ['cs.AI']);
+      expect(page1Asks).toBe(2);
+      expect(mockFetch).toHaveBeenCalledTimes(4);
+      expect(second.length).toBe(5);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('test 17: the first request of the next category waits the inter-request delay', async () => {
+    const stamps: number[] = [];
+    const mockFetch = makeRoutedFetch((url) => {
+      stamps.push(Date.now());
+      return buildFeed(1, mayEntry(url.includes('cat:cs.AI') ? 1 : 2, '05'));
+    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (globalThis as any).__arxivFetchOverride = mockFetch;
+
+    const fetcher = createFetcher({ noCache: true, interPageSleepMs: 40 });
+    const papers = await fetcher.fetchMonth('2026-05', ['cs.AI', 'cs.CL']);
+
+    expect(papers.length).toBe(2);
+    expect(stamps.length).toBe(2);
+    // A lower bound only (timers never fire meaningfully early), so load cannot flake it.
+    expect(stamps[1] - stamps[0]).toBeGreaterThanOrEqual(35);
   });
 });
