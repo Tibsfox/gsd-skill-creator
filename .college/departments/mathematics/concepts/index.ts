@@ -47,3 +47,12 @@ export { wassersteinGradientFlowLangevin } from './wasserstein-gradient-flow-lan
 // Barrel-orphan reconciliation — cross-ref target of bregman-projection + measure-quantization
 // (id uses the `mathematics-` prefix, which this dept mixes with `math-`)
 export { cramerWoldSlicing } from './cramer-wold-slicing.js';
+
+// July-2026 arXiv (7 concepts)
+export { ultradiscretisationCellularAutomata } from './ultradiscretisation-cellular-automata.js';
+export { polynomialSpectralProjectors } from './polynomial-spectral-projectors.js';
+export { perronFrobeniusFlowSemigroup } from './perron-frobenius-flow-semigroup.js';
+export { entropicCurvatureDisplacementConvexity } from './entropic-curvature-displacement-convexity.js';
+export { combinatorialDiscrepancy } from './combinatorial-discrepancy.js';
+export { riemannianActiveSubspaces } from './riemannian-active-subspaces.js';
+export { contractingTransportMaps } from './contracting-transport-maps.js';

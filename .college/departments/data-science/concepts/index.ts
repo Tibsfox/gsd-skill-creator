@@ -25,3 +25,12 @@ export { epistemicAleatoricUncertainty } from './epistemic-aleatoric-uncertainty
 
 // Barrel-orphan reconciliation
 export { heuristicsFreeSsl } from './heuristics-free-ssl.js';
+
+// July-2026 arXiv (7 concepts)
+export { martingalePosteriorPredictiveResampling } from './martingale-posterior-predictive-resampling.js';
+export { robustBayesContaminationInference } from './robust-bayes-contamination-inference.js';
+export { causalSdeSigmaSeparation } from './causal-sde-sigma-separation.js';
+export { monteCarloTestValidity } from './monte-carlo-test-validity.js';
+export { invalidInstrumentPluralityIdentification } from './invalid-instrument-plurality-identification.js';
+export { decisionInducedUncertaintyMeasures } from './decision-induced-uncertainty-measures.js';
+export { jeffreysApproximateBayesFactor } from './jeffreys-approximate-bayes-factor.js';

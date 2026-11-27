@@ -45,6 +45,8 @@ A system passes this benchmark if: (a) it maintains an internal representation o
 | Single-λ Principle | Control-Theoretic (Panel B) | — | ai-computation-isotropic-embedding, adaptive-systems-bounded-learning |
 | Two-Gate Guardrail | Control-Theoretic (Panel B) | — | ai-computation-capability-evolution, adaptive-systems-agent-stability-index |
 | BLE-LoRa Mesh | Physical-Systems (Panel C) | TypeScript | adaptive-systems-two-gate-guardrail, adaptive-systems-agent-stability-index |
+| Stochastic Behavioral Predictive Control | Control-Theoretic (Panel B) | Python, C++, Lisp | adaptive-systems-functional-identifiability, data-science-epistemic-aleatoric-uncertainty, adaptive-systems-lorenz-predictability-limit · July-2026 arXiv 2607.15949 |
+| Tool Reliance Bistability | Control-Theoretic (Panel B) | Python, C++, Lisp | adaptive-systems-context-equilibrium, elec-region-of-attraction-estimation, adaptive-systems-lorenz-predictability-limit · July-2026 arXiv 2607.18460 |
 
 ## Cross-References
 

@@ -74,6 +74,15 @@ data-data-sources
 - data-science-compression-spectrum -- Unifies episodic memory, procedural skills, and declarative rules as points on one compression axis (5-20x / 50-500x / 1000x+); cross-community citation below 1%, exposing the missing adaptive cross-level compression diagonal (arXiv:2604.15877)
 - data-science-heuristics-free-ssl -- LeJEPA replaces a decade of anti-collapse SSL tricks with one provable objective (SIGReg) targeting the isotropic Gaussian; stable 1.8B ViT-g training, 79% ImageNet-1K probe, Spearman ~0.99 loss-to-accuracy (arXiv:2511.08544)
 
+### July-2026 arXiv (7 concepts)
+- data-science-martingale-posterior-predictive-resampling -- Bayesian-style uncertainty without a prior: forward-simulate future data from a one-step-ahead predictive and read the posterior of any functional off the limit (arXiv:2607.24143, arXiv:2607.03927)
+- data-science-robust-bayes-contamination-inference -- Swap the likelihood for a divergence-based loss so outliers have bounded influence, and infer the contamination proportion jointly to score each observation (arXiv:2607.25665)
+- data-science-causal-sde-sigma-separation -- Sigma-separation reads sample-path conditional independences off the possibly cyclic causal graph of an SDE system, with a do-calculus for interventions on paths (arXiv:2607.12140)
+- data-science-monte-carlo-test-validity -- Monte Carlo p-values keep type-I error at most twice alpha when each copy is only conditionally i.i.d. with the data given a latent variable, not jointly exchangeable (arXiv:2607.23010)
+- data-science-invalid-instrument-plurality-identification -- Some instruments may be invalid, yet causal effects are identified when enough valid ones agree; with several treatments each defines a hyperplane in effect space (arXiv:2607.21481)
+- data-science-decision-induced-uncertainty-measures -- A decision problem induces matched measures of uncertainty, discrepancy and dependence, each essentially determining the others, so its design criteria agree (arXiv:2607.26077, arXiv:2607.15196)
+- data-science-jeffreys-approximate-bayes-factor -- A p-value plus the effective sample size gives an approximate Bayes factor under a unit-information prior, so the same p-value is weaker evidence in larger samples (arXiv:2607.12132)
+
 ## Calibration Models
 
 - Statistical models -- quantitative domains require precision calibration

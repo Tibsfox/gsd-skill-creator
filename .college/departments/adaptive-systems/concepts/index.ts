@@ -19,3 +19,7 @@ export { functionalIdentifiability } from './functional-identifiability.js';
 
 // Barrel-orphan reconciliation
 export { singleLambdaPrinciple } from './single-lambda-principle.js';
+
+// July-2026 arXiv (2 concepts)
+export { stochasticBehavioralPredictiveControl } from './stochastic-behavioral-predictive-control.js';
+export { toolRelianceBistability } from './tool-reliance-bistability.js';

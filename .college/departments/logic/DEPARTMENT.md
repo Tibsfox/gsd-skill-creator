@@ -68,6 +68,11 @@ log-classification-principles
 ### June-2026 arXiv scan backfill (1 concepts)
 - logic-defeasible-deontic-compilation -- Span-Grounded Deontic Tree (SG-DT) compiles statutes into span-anchored, exclusion-guarded control flow so nested exceptions cannot be silently dropped, targeting Silent Scope Omission (arXiv:2606.08932)
 
+### July-2026 arXiv (3 concepts)
+- logic-local-completeness-abstract-interpretation -- An analysis is locally complete when, for one given precondition, its abstract result equals the abstraction of the concrete result, so it raises no false alarm (arXiv:2607.09128)
+- logic-justification-logic -- Justification logic replaces the modal box with explicit proof terms t:A, so a logic reasons about its own proofs; via Curry-Howard terms can be lambda-terms (arXiv:2607.24433)
+- logic-algorithmic-information-conservation -- Algorithmic information is the shortest-description length of an individual object; conservation inequalities say computable processing cannot create it (arXiv:2607.23830)
+
 ## Calibration Models
 
 None currently -- future phases will add argument quality assessment models.

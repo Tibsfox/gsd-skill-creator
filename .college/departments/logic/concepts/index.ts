@@ -20,3 +20,8 @@ export { instructionAutoformalization } from './instruction-autoformalization.js
 export { intervalAlgebraTemporalRetrieval } from './interval-algebra-temporal-retrieval.js';
 // June-2026 additional-scan batch B
 export { defeasibleDeonticCompilation } from './defeasible-deontic-compilation.js';
+
+// July-2026 arXiv (3 concepts)
+export { localCompletenessAbstractInterpretation } from './local-completeness-abstract-interpretation.js';
+export { justificationLogic } from './justification-logic.js';
+export { algorithmicInformationConservation } from './algorithmic-information-conservation.js';

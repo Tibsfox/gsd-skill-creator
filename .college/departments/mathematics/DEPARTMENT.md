@@ -2,7 +2,7 @@
 
 **Domain:** mathematics
 **Source:** "The Space Between" mathematical foundations
-**Status:** Active -- 34 concepts across 4 wings
+**Status:** Active -- 41 concepts across 4 wings
 
 ## Wings
 
@@ -49,6 +49,13 @@
 | Tail Integral Moment Representation | Calculus | Python, C++, Lisp | math-exponential-decay, math-logarithmic-scales |
 | Wasserstein Gradient Flow Langevin | Calculus | Python, C++, Lisp | math-blow-up-dynamics, math-optimal-transport |
 | Cramér-Wold Slicing | Complex Analysis | — (bridge) | ai-computation-isotropic-embedding, ai-computation-characteristic-function-test, data-science-heuristics-free-ssl |
+| Ultradiscretisation Cellular Automata | Calculus | Python, C++, Lisp | math-solitons, math-logarithmic-scales, math-exponential-decay · July-2026 arXiv 2607.15627 |
+| Polynomial Spectral Projectors | Algebra | Python, C++, Lisp | math-dual-space-interpolation, math-complex-numbers, math-perron-frobenius-centrality · July-2026 arXiv 2607.20218 |
+| Perron-Frobenius Flow Semigroup | Calculus | Python, C++, Lisp | math-perron-frobenius-centrality, math-exponential-decay, math-optimal-transport · July-2026 arXiv 2607.07331 |
+| Entropic Curvature Displacement Convexity | Geometry | Python, C++, Lisp | mathematics-ollivier-ricci-curvature, math-bakry-emery-curvature-dimension, math-optimal-transport · July-2026 arXiv 2607.22381 |
+| Combinatorial Discrepancy | Geometry | Python, C++, Lisp | math-measure-quantization, math-equilateral-dimension, stat-multiple-testing · July-2026 arXiv 2608.00140 |
+| Riemannian Active Subspaces | Geometry | Python, C++, Lisp | math-information-geometry, math-polynomial-spectral-projectors, math-geometric-graph-manifold-recovery · July-2026 arXiv 2607.25163 |
+| Contracting Transport Maps | Geometry | Python, C++, Lisp | math-optimal-transport, math-bakry-emery-curvature-dimension, mathematics-ollivier-ricci-curvature · July-2026 arXiv 2607.27711 |
 
 > **ID-prefix note (intentional):** most concept IDs use the `math-` prefix, but the Phase-744 additions (Coherent Functor, Ollivier-Ricci Curvature, Hourglass Persistence, Tonnetz Lattice) and Cramér-Wold Slicing carry `mathematics-` IDs. Cross-reference resolution treats both prefixes as dept-local — the split is expected, not a defect.
 
