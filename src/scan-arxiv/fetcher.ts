@@ -22,6 +22,12 @@ export interface FetcherOptions {
   /** default 3 with exponential backoff */
   retryAttempts?: number;
   /**
+   * Polite delay before every follow-up request inside one category (later
+   * pages, split sub-windows, empty-page retries). Default 3000 — arxiv asks
+   * for ~3s between API calls. Tests pass 0.
+   */
+  interPageSleepMs?: number;
+  /**
    * Tier-E egress chokepoint. When provided, every outbound arxiv API request
    * is gated through `ensureEgressAllowed` before the fetch happens (the live
    * fetch goes through an indirected `fetchFn`/`getFetch()` seam that the
@@ -43,6 +49,12 @@ const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_RETRY_ATTEMPTS = 3;
 const INTER_PAGE_SLEEP_MS = 3_000;
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+/** arxiv refuses `start` offsets at or beyond this (HTTP 500), per query. */
+const ARXIV_PAGINATION_CAP = 10_000;
+/** arxiv intermittently serves an empty page mid-listing; re-ask this many times. */
+const EMPTY_PAGE_RETRIES = 2;
+/** A window narrower than this is never split further. */
+const MIN_SPLIT_WINDOW_MS = 2 * 60 * 1000;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -51,9 +63,33 @@ function sleep(ms: number): Promise<void> {
 /**
  * Build a cache key hash from (month, categories, page).
  */
-function cacheKey(month: string, categories: string[], page: number): string {
-  const raw = `${month}|${[...categories].sort().join(',')}|${page}`;
+function cacheKey(month: string, categories: string[], page: number, window = ''): string {
+  const base = `${month}|${[...categories].sort().join(',')}|${page}`;
+  const raw = window ? `${base}|${window}` : base;
   return createHash('sha256').update(raw).digest('hex');
+}
+
+/**
+ * Format a UTC instant as an arxiv `submittedDate` bound (YYYYMMDDHHMM, GMT).
+ */
+function arxivDateStamp(d: Date): string {
+  const p = (n: number, width = 2): string => String(n).padStart(width, '0');
+  return (
+    p(d.getUTCFullYear(), 4) +
+    p(d.getUTCMonth() + 1) +
+    p(d.getUTCDate()) +
+    p(d.getUTCHours()) +
+    p(d.getUTCMinutes())
+  );
+}
+
+/**
+ * Read `<opensearch:totalResults>` from a feed. Returns null when the element
+ * is absent or unparseable, so callers fall back to page-length heuristics.
+ */
+function parseTotalResults(xml: string): number | null {
+  const m = xml.match(/<opensearch:totalResults[^>]*>\s*(\d+)\s*</);
+  return m ? parseInt(m[1], 10) : null;
 }
 
 /**
@@ -300,6 +336,7 @@ export function createFetcher(opts?: FetcherOptions): Fetcher {
   const noCache = opts?.noCache ?? false;
   const timeoutMs = opts?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const retryAttempts = opts?.retryAttempts ?? DEFAULT_RETRY_ATTEMPTS;
+  const interPageSleepMs = opts?.interPageSleepMs ?? INTER_PAGE_SLEEP_MS;
   const egressCtx = opts?.ctx;
 
   // Allow tests to inject a custom fetch function via a symbol on globalThis
@@ -354,82 +391,125 @@ export function createFetcher(opts?: FetcherOptions): Fetcher {
     }
   }
 
+  // Pull every paper one category has inside [windowStart, windowEnd].
+  //
+  // The query carries a `submittedDate` range, so the listing starts AT the
+  // window instead of at "today". Without it a scan of any month older than
+  // the newest ~10K papers of a category pages through later months, hits
+  // arxiv's start=10000 cap, and returns nothing for the month it was asked
+  // for. A window that itself holds more than the cap is split in half and
+  // each half fetched on its own budget.
+  async function fetchWindow(
+    month: string,
+    category: string,
+    windowStart: Date,
+    windowEnd: Date,
+  ): Promise<ArxivPaper[]> {
+    const fromStamp = arxivDateStamp(windowStart);
+    const toStamp = arxivDateStamp(windowEnd);
+    const windowTag = `${fromStamp}-${toStamp}`;
+    const searchQuery = `cat:${category}+AND+submittedDate:[${fromStamp}+TO+${toStamp}]`;
+    const collected: ArxivPaper[] = [];
+    let total: number | null = null;
+    let page = 0;
+
+    for (;;) {
+      const key = cacheKey(month, [category], page, windowTag);
+      let xml = getCachedXml(key);
+      let url = `${baseUrl} (cached page ${page})`;
+      let pagePapers: ArxivPaper[] = [];
+      let pageTotal: number | null = null;
+
+      if (xml !== null) {
+        pagePapers = parseAtomXml(xml, url);
+        pageTotal = parseTotalResults(xml);
+      } else {
+        let softEof = false;
+        // An empty page while the feed says more results exist is an arxiv
+        // hiccup, not the end of the listing: ask again before believing it.
+        for (let attempt = 0; attempt <= EMPTY_PAGE_RETRIES; attempt++) {
+          try {
+            if (page > 0 || attempt > 0) await sleep(interPageSleepMs);
+            const result = await fetchPage(searchQuery, page * maxResultsPerRequest);
+            xml = result.xml;
+            url = result.url;
+          } catch (err) {
+            // Past page 0 an HTTP failure ends this window with what we have
+            // (reported below as INCOMPLETE) rather than killing the run.
+            if (page > 0) {
+              const msg = err instanceof Error ? err.message : String(err);
+              console.warn(
+                `[arxiv-fetcher] category=${category} window=${windowTag} page=${page} aborting pagination: ${msg.slice(0, 200)}`,
+              );
+              softEof = true;
+              break;
+            }
+            throw err;
+          }
+          pagePapers = parseAtomXml(xml, url);
+          pageTotal = parseTotalResults(xml);
+          const expected = pageTotal ?? total ?? 0;
+          if (pagePapers.length > 0 || page * maxResultsPerRequest >= expected) break;
+        }
+        if (softEof || xml === null) break;
+        // Never cache a page that came back empty while results were expected;
+        // a cached hiccup would hide those papers for the whole TTL.
+        const expected = pageTotal ?? total ?? 0;
+        if (pagePapers.length > 0 || page * maxResultsPerRequest >= expected) {
+          setCachedXml(key, xml);
+        }
+      }
+
+      if (page === 0) {
+        total = pageTotal;
+        const span = windowEnd.getTime() - windowStart.getTime();
+        if (total !== null && total > ARXIV_PAGINATION_CAP && span >= MIN_SPLIT_WINDOW_MS) {
+          const mid = new Date(
+            Math.floor((windowStart.getTime() + windowEnd.getTime()) / 2 / 60_000) * 60_000,
+          );
+          console.log(
+            `[arxiv-fetcher] category=${category} window=${windowTag} total=${total} exceeds the ${ARXIV_PAGINATION_CAP} pagination cap; splitting`,
+          );
+          await sleep(interPageSleepMs);
+          const older = await fetchWindow(month, category, windowStart, mid);
+          await sleep(interPageSleepMs);
+          const newer = await fetchWindow(month, category, new Date(mid.getTime() + 60_000), windowEnd);
+          return [...older, ...newer];
+        }
+      }
+
+      console.log(
+        `[arxiv-fetcher] category=${category} window=${windowTag} page=${page} results=${pagePapers.length}`,
+      );
+      collected.push(...pagePapers);
+
+      const fullPage = pagePapers.length >= maxResultsPerRequest;
+      const moreByTotal = total !== null && (page + 1) * maxResultsPerRequest < total;
+      if (pagePapers.length === 0 || !(fullPage || moreByTotal)) break;
+      page++;
+    }
+
+    if (total !== null && collected.length < total) {
+      console.warn(
+        `[arxiv-fetcher] INCOMPLETE category=${category} window=${windowTag} fetched=${collected.length} totalResults=${total}`,
+      );
+    }
+    return collected;
+  }
+
   // Pull all papers for ONE category (which may itself be a wildcard like
-  // "cs.*"). The arxiv API caps results at start=10000 across the whole
-  // query; an HTTP 4xx/5xx beyond start=0 is treated as soft EOF so we keep
-  // whatever we got rather than crashing the run.
+  // "cs.*") for the month. The date filter below is a second line of defence
+  // behind the query's submittedDate range.
   async function fetchOneCategory(
     month: string,
     category: string,
   ): Promise<ArxivPaper[]> {
     const { start: monthStart, end: monthEnd } = monthBounds(month);
-    const searchQuery = `cat:${category}`;
-    const allPapers: ArxivPaper[] = [];
-    let page = 0;
-    let done = false;
-
-    while (!done) {
-      const key = cacheKey(month, [category], page);
-      let xml: string;
-      let url: string;
-
-      const cached = getCachedXml(key);
-      if (cached !== null) {
-        xml = cached;
-        url = `${baseUrl} (cached page ${page})`;
-      } else {
-        try {
-          const result = await fetchPage(searchQuery, page * maxResultsPerRequest);
-          xml = result.xml;
-          url = result.url;
-          setCachedXml(key, xml);
-          if (page > 0) {
-            await sleep(INTER_PAGE_SLEEP_MS);
-          }
-        } catch (err) {
-          // Soft-EOF on transient HTTP errors past page 0 — arxiv enforces a
-          // hard 10K-result pagination cap and returns 5xx beyond it. Keep
-          // whatever we have so far rather than aborting the whole run.
-          if (page > 0) {
-            const msg = err instanceof Error ? err.message : String(err);
-            console.warn(
-              `[arxiv-fetcher] category=${category} page=${page} aborting pagination: ${msg.slice(0, 200)}`,
-            );
-            done = true;
-            break;
-          }
-          throw err;
-        }
-      }
-
-      const pagePapers = parseAtomXml(xml, url);
-      console.log(`[arxiv-fetcher] category=${category} page=${page} results=${pagePapers.length}`);
-
-      if (pagePapers.length === 0) {
-        done = true;
-      } else {
-        let foundOlderThanStart = false;
-        for (const paper of pagePapers) {
-          const pub = new Date(paper.publishedAt);
-          if (pub < monthStart) {
-            foundOlderThanStart = true;
-          } else {
-            allPapers.push(paper);
-          }
-        }
-        if (foundOlderThanStart || pagePapers.length < maxResultsPerRequest) {
-          done = true;
-        } else {
-          page++;
-        }
-      }
-    }
-
-    const filtered = allPapers.filter((p) => {
+    const allPapers = await fetchWindow(month, category, monthStart, monthEnd);
+    return allPapers.filter((p) => {
       const pub = new Date(p.publishedAt);
       return pub >= monthStart && pub <= monthEnd;
     });
-    return filtered;
   }
 
   return {

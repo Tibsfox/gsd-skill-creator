@@ -1,5 +1,5 @@
 /**
- * fetcher.test.ts — 10 unit tests, no network access.
+ * fetcher.test.ts — 14 unit tests, no network access.
  * All network calls are either avoided (cache) or intercepted via globalThis.__arxivFetchOverride.
  */
 
@@ -343,5 +343,122 @@ describe('fetcher unit tests', () => {
     expect(mockFetch).toHaveBeenCalledTimes(1);
     const calledUrl = String((mockFetch as ReturnType<typeof vi.fn>).mock.calls[0][0]);
     expect(calledUrl.startsWith(customBase)).toBe(true);
+  });
+
+  // ---------------------------------------------------------------------------
+  // Back-month reach: the query must start AT the requested month.
+  // Regression: a scan of a month older than a category's newest ~10K papers
+  // paged from "today", hit arxiv's start=10000 cap, and returned nothing.
+  // ---------------------------------------------------------------------------
+
+  /** A feed that reports `total` results and carries the given entries. */
+  function buildFeed(total: number, entries: string): string {
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">
+  <opensearch:totalResults>${total}</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <opensearch:itemsPerPage>1000</opensearch:itemsPerPage>
+  ${entries}
+</feed>`;
+  }
+
+  /** Mock fetch whose response body is chosen from the (decoded) request URL. */
+  function makeRoutedFetch(route: (url: string) => string) {
+    return vi.fn(async (url: string | Request | URL) => ({
+      ok: true,
+      status: 200,
+      text: async () => route(decodeURIComponent(String(url))),
+      headers: new Headers(),
+    }));
+  }
+
+  function mayEntry(n: number, day: string): string {
+    return buildEntry(
+      `2605.${String(n).padStart(5, '0')}v1`,
+      `Paper ${n}`,
+      'Abstract.',
+      `2026-05-${day}T10:00:00Z`,
+      `2026-05-${day}T10:00:00Z`,
+    );
+  }
+
+  it('test 11: the request carries a submittedDate window for the month', async () => {
+    const mockFetch = makeRoutedFetch(() => buildFeed(1, mayEntry(1, '05')));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (globalThis as any).__arxivFetchOverride = mockFetch;
+
+    const fetcher = createFetcher({ noCache: true });
+    await fetcher.fetchMonth('2026-05', ['cs.AI']);
+
+    const calledUrl = decodeURIComponent(String(mockFetch.mock.calls[0][0]));
+    expect(calledUrl).toContain('cat:cs.AI+AND+submittedDate:[202605010000+TO+202605312359]');
+    // The operators must reach arxiv as literal '+', never as an encoded plus.
+    expect(String(mockFetch.mock.calls[0][0])).not.toContain('%2B');
+  });
+
+  it('test 12: a window above the 10K pagination cap is split in half', async () => {
+    const mockFetch = makeRoutedFetch((url) => {
+      if (url.includes('[202605010000+TO+202605312359]')) return buildFeed(15000, mayEntry(999, '10'));
+      if (url.includes('[202605010000+TO+202605161159]')) return buildFeed(1, mayEntry(1, '03'));
+      if (url.includes('[202605161200+TO+202605312359]')) return buildFeed(1, mayEntry(2, '20'));
+      throw new Error(`unexpected window in ${url}`);
+    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (globalThis as any).__arxivFetchOverride = mockFetch;
+
+    const fetcher = createFetcher({ noCache: true, interPageSleepMs: 0 });
+    const papers = await fetcher.fetchMonth('2026-05', ['cs.AI']);
+
+    expect(mockFetch).toHaveBeenCalledTimes(3);
+    // Only the halves contribute; the over-cap listing itself is discarded.
+    expect(papers.map((p) => p.arxivId)).toEqual(['2605.00001v1', '2605.00002v1']);
+  });
+
+  it('test 13: a short page mid-listing does not end pagination; the gap is reported', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const mockFetch = makeRoutedFetch((url) => {
+      if (url.includes('&start=0&')) return buildFeed(5, mayEntry(1, '01') + mayEntry(2, '02'));
+      if (url.includes('&start=2&')) return buildFeed(5, mayEntry(3, '03')); // short: 1 of 2
+      if (url.includes('&start=4&')) return buildFeed(5, mayEntry(5, '05'));
+      throw new Error(`unexpected offset in ${url}`);
+    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (globalThis as any).__arxivFetchOverride = mockFetch;
+
+    try {
+      const fetcher = createFetcher({ noCache: true, maxResultsPerRequest: 2, interPageSleepMs: 0 });
+      const papers = await fetcher.fetchMonth('2026-05', ['cs.AI']);
+
+      expect(mockFetch).toHaveBeenCalledTimes(3);
+      expect(papers.length).toBe(4);
+      const messages = warn.mock.calls.map((c) => String(c[0]));
+      expect(messages.some((m) => /INCOMPLETE.*fetched=4 totalResults=5/.test(m))).toBe(true);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('test 14: an empty page while results remain is retried and never cached', async () => {
+    let page1Asks = 0;
+    const mockFetch = makeRoutedFetch((url) => {
+      if (url.includes('&start=0&')) return buildFeed(3, mayEntry(1, '01') + mayEntry(2, '02'));
+      if (url.includes('&start=2&')) {
+        page1Asks++;
+        return page1Asks === 1 ? buildFeed(3, '') : buildFeed(3, mayEntry(3, '03'));
+      }
+      throw new Error(`unexpected offset in ${url}`);
+    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (globalThis as any).__arxivFetchOverride = mockFetch;
+
+    const fetcher = createFetcher({ cacheDir: TEMP_CACHE, maxResultsPerRequest: 2, interPageSleepMs: 0 });
+    const first = await fetcher.fetchMonth('2026-05', ['cs.AI']);
+    expect(first.length).toBe(3);
+    expect(mockFetch).toHaveBeenCalledTimes(3); // page 0, empty page 1, page 1 again
+
+    // Served entirely from cache: the good page 1 was stored, the empty one was not.
+    const second = await fetcher.fetchMonth('2026-05', ['cs.AI']);
+    expect(mockFetch).toHaveBeenCalledTimes(3);
+    expect(second).toEqual(first);
   });
 });
