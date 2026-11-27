@@ -79,6 +79,11 @@ export const dSeparation: RosettaConcept = {
       targetId: "data-science-causal-density-ratio",
       description: "Causal density ratio invokes d-separation to decide which conditioning sets license the q(x)/p(x) reweighting; adding the back-link closes the causal-cluster edge so a learner on d-separation can follow forward into how blocked/unblocked paths govern change-of-measure validity.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-causal-sde-sigma-separation",
+      description: "Sigma-separation keeps d-separation's collider rule but weakens the non-collider rule inside feedback loops; on an acyclic graph every strongly connected component is one node and the two criteria coincide.",
+    },
   ],
   complexPlanePosition: {
     real,

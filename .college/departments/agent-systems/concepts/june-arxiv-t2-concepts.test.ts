@@ -105,6 +105,11 @@ import { heldOutEvolutionGate } from './skill-design/held-out-evolution-gate.js'
 import { multimodalSkillDistillation } from './skill-design/multimodal-skill-distillation.js';
 import { selfMutatingPoisoning } from './skill-design/self-mutating-poisoning.js';
 import { federatedSkillEvolution } from './skill-design/federated-skill-evolution.js';
+import { effectTypedAgentPrograms } from './agentic-code-generation/effect-typed-agent-programs.js';
+import { environmentIndexedConstrainedDecoding } from './agentic-code-generation/environment-indexed-constrained-decoding.js';
+import { logitExpectationVerifierScoring } from './integration-evaluation/logit-expectation-verifier-scoring.js';
+import { partialProgramCompilerFeedback } from './agentic-code-generation/partial-program-compiler-feedback.js';
+import { semanticEditOperatorAlgebra } from './agentic-code-generation/semantic-edit-operator-algebra.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -249,6 +254,11 @@ const allDeptConcepts: RosettaConcept[] = [
   skillInternalization,
   compositionalKvCache,
   federatedSkillEvolution,
+  effectTypedAgentPrograms,
+  environmentIndexedConstrainedDecoding,
+  logitExpectationVerifierScoring,
+  partialProgramCompilerFeedback,
+  semanticEditOperatorAlgebra,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv T2 concepts', () => {

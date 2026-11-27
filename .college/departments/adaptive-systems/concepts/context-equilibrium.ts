@@ -46,6 +46,11 @@ export const contextEquilibrium: RosettaConcept = {
       targetId: 'ai-computation-grounding-faithfulness',
       description: 'At equilibrium, grounding faithfulness stabilizes; monitoring SGI scores reveals whether the system has reached a good vs. bad equilibrium',
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-tool-reliance-bistability",
+      description: "Both describe long-run behavior as attractor states of a feedback system; context equilibrium concerns where multi-turn LLM conversations settle, while tool reliance bistability has two coexisting attractors and a history-dependent switch between them.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -65,6 +65,12 @@ import { heldOutEvolutionGate } from './skill-design/held-out-evolution-gate.js'
 import { multimodalSkillDistillation } from './skill-design/multimodal-skill-distillation.js';
 import { planTensorRank } from './multi-agent-orchestration/plan-tensor-rank.js';
 import { memoryValidityGate } from './agent-memory/memory-validity-gate.js';
+import { calibratedActionAbstention } from './integration-evaluation/calibrated-action-abstention.js';
+import { guardedBehaviorCompilationDeopt } from './agentic-code-generation/guarded-behavior-compilation-deopt.js';
+import { providerSideToolMemory } from './agent-memory/provider-side-tool-memory.js';
+import { ragMetamorphicMutationTesting } from './integration-evaluation/rag-metamorphic-mutation-testing.js';
+import { skillCompositionSafetyFuzzing } from './security/skill-composition-safety-fuzzing.js';
+import { underspecificationSemanticCollapse } from './agentic-code-generation/underspecification-semantic-collapse.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -157,6 +163,12 @@ const allDeptConcepts: RosettaConcept[] = [
   selectorPriorityArbitration,
   planTensorRank,
   memoryValidityGate,
+  calibratedActionAbstention,
+  guardedBehaviorCompilationDeopt,
+  providerSideToolMemory,
+  ragMetamorphicMutationTesting,
+  skillCompositionSafetyFuzzing,
+  underspecificationSemanticCollapse,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv concepts', () => {

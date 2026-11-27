@@ -71,6 +71,11 @@ export const ollivierRicciCurvature: RosettaConcept = {
       targetId: 'mathematics-exponential-decay',
       description: 'Heat-kernel smoothing for Ricci-curvature flows depends on exponential decay of the random-walk transition probabilities',
     },
+    {
+      type: "cross-reference",
+      targetId: "math-entropic-curvature-displacement-convexity",
+      description: "Ollivier-Ricci curvature scores one edge by a Wasserstein-1 comparison of one-step random-walk measures; entropic curvature instead tests convexity of entropy along transport between arbitrary measures, so it can speak about long-distance propagation.",
+    },
   ],
   complexPlanePosition: {
     real,

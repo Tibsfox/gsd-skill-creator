@@ -32,6 +32,11 @@ export const critiqueAndRoute: RosettaConcept = {
       targetId: 'agent-coordination-surface',
       description: 'The controller is the executive layer of the coordination surface',
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-role-wise-capacity-allocation",
+      description: "Critique-and-route is a per-step controller that rations a stronger model dynamically during a run; role-wise capacity allocation fixes model size per role in advance, from sweeps showing delegation is the capacity-sensitive role.",
+    },
   ],
   complexPlanePosition: {
     real: -0.5,

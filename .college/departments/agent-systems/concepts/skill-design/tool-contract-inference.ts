@@ -38,6 +38,11 @@ export const toolContractInference: RosettaConcept = {
       targetId: "agent-knowing-doing-gap",
       description: "Directly attacks the knowing-doing gap by separating knowing HOW to call a tool (schema fluency) from knowing WHEN a call is causally warranted (the inferred contract).",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-provider-side-tool-memory",
+      description: "Contract inference recovers per-tool contracts (preconditions, effects, risk, cost) from documentation and observed execution traces; provider-side tool memory instead has the tool provider acquire capabilities, failure boundaries and cross-tool compositions by execution-verified probing.",
+    },
   ],
   complexPlanePosition: {
     real,

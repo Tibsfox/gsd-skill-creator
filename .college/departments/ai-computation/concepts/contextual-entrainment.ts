@@ -33,6 +33,11 @@ export const contextualEntrainment: RosettaConcept = {
       targetId: "ai-computation-knowledge-conflict-steering",
       description: "Ablating the identified entrainment heads is a concrete steering intervention, giving knowledge-conflict steering a precise circuit to disable when in-context claims should not override stored knowledge.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-salience-induction-attack",
+      description: "Contextual entrainment is a model's tendency to assign elevated probability to tokens simply because they appear in its context; salience induction is a deliberate attack that arranges true facts so position, emphasis and framing misbind multi-hop attributes.",
+    },
   ],
   complexPlanePosition: {
     real,

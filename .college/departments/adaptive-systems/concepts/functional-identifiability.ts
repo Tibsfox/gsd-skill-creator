@@ -41,6 +41,11 @@ export const functionalIdentifiability: RosettaConcept = {
       targetId: "math-systems-polynomials",
       description: "Differential elimination reduces the identifiability test to a system of polynomial (differential-algebraic) equations in the unknown functionals; checking whether that system pins the unknowns to a unique solution is the same algebraic reasoning used for systems of polynomials, applied here to differential indeterminates.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-stochastic-behavioral-predictive-control",
+      description: "Both ask what input-output records alone determine about a dynamical system: identifiability asks whether the dynamics can be uniquely recovered, while stochastic behavioral predictive control skips that recovery and conditions its predictions directly on trajectory statistics.",
+    },
   ],
   complexPlanePosition: {
     real,

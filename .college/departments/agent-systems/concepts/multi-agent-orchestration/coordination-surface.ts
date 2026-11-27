@@ -34,6 +34,11 @@ export const coordinationSurface: RosettaConcept = {
       targetId: 'code-system-architecture',
       description: 'Coordination surface is the agent-systems analogue of software architecture — the configurable structure that hosts behaviour',
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-relay-information-bottleneck",
+      description: "The coordination surface names the layer through which agents reach information; the relay information bottleneck supplies the criterion for when bounded exchange across that layer beats keeping everything in one shared context.",
+    },
   ],
   complexPlanePosition: {
     real: -0.4,

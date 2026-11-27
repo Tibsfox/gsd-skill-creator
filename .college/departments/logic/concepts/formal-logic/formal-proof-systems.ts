@@ -25,6 +25,16 @@ export const formalProofSystems: RosettaConcept = {
       targetId: 'code-debugging-strategies',
       description: 'Type systems in programming languages are formal proof systems -- the type checker verifies that programs are "proofs" of type correctness',
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-justification-logic",
+      description: "Formal proof systems supply the derivations that justification logic turns into objects: a derivation of A built from explicit inference rules becomes a term t, and the formula t:A speaks about it inside the language.",
+    },
+    {
+      type: "analogy",
+      targetId: "logic-local-completeness-abstract-interpretation",
+      description: "Formal proof systems define soundness and completeness of a deduction calculus against its semantics; abstract interpretation applies the same pair to a program analysis measured against concrete execution, and local completeness asks for the completeness half at only one precondition at a time.",
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

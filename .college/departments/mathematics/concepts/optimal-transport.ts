@@ -72,6 +72,11 @@ export const optimalTransport: RosettaConcept = {
       targetId: 'math-exponential-decay',
       description: 'The heat equation is the Wasserstein gradient flow of entropy, so optimal-transport geometry governs exponential relaxation to equilibrium',
     },
+    {
+      type: "cross-reference",
+      targetId: "math-contracting-transport-maps",
+      description: "Optimal transport picks the cost-minimising map, whereas a contracting transport map is constrained to be 1-Lipschitz; Caffarelli's theorem links them, since the Brenier map from a Gaussian onto a more log-concave measure is contracting.",
+    },
   ],
   complexPlanePosition: {
     real,

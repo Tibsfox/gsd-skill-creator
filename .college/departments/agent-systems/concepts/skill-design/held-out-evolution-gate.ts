@@ -40,6 +40,11 @@ export const heldOutEvolutionGate: RosettaConcept = {
       targetId: 'agent-counterfactual-audit',
       description: 'Both isolate a change\'s causal effect before trusting it; counterfactual audit measures a component\'s contribution post hoc, whereas the held-out gate runs the with/without comparison at commit time as an admission condition.',
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-anchored-metric-co-evolution",
+      description: "Anchored metric co-evolution applies the held-out admission principle to the metric itself: an evolved grader is checked against hidden ground truth on a locked set that metric selection never reads, instead of being assumed trustworthy.",
+    },
   ],
   complexPlanePosition: {
     real,

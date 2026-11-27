@@ -43,6 +43,11 @@ export const nuggetGroundedJudging: RosettaConcept = {
       targetId: "agent-safety-rule-evolution",
       description: "Both compile human judgment into a reusable evaluation substrate: nugget-grounded-judging scores answers against human-authored information nuggets, while safety-rule-evolution compiles human safe/unsafe annotations into enforceable rules. Each is a human-in-the-loop specification pipeline.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-logit-expectation-verifier-scoring",
+      description: "Nugget-grounded judging decomposes a judgment into human-authored nuggets and returns per-nugget verdicts; logit-expectation verifier scoring uses criteria decomposition as one of its three scaling dimensions, but each judgment yields a continuous expected score over score-token logits instead of a discrete verdict.",
+    },
   ],
   complexPlanePosition: {
     real,

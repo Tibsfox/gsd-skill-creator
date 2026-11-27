@@ -33,6 +33,11 @@ export const structuredSpecGate: RosettaConcept = {
       targetId: 'agent-harness-as-substrate',
       description: 'The gate is implemented at the harness layer, not in the model',
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-implicit-specification-acquisition",
+      description: "The spec gate refuses dispatch when a typed schema or API contract is absent; implicit specification acquisition instead recovers the unstated local specification from the context and enforces it by adversarial check and repair.",
+    },
   ],
   complexPlanePosition: {
     real: 0.3,

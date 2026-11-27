@@ -25,6 +25,11 @@ export const probabilityBasics: RosettaConcept = {
       targetId: 'data-hypothesis-testing',
       description: 'Hypothesis testing is built on probability -- the p-value is a conditional probability',
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-robust-bayes-contamination-inference",
+      description: "The Bayes-theorem update here multiplies a prior by a likelihood; the generalised posterior of robust Bayes contamination inference keeps the prior and the multiplication but swaps the log-likelihood for a divergence-based loss, making this update the base case.",
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

@@ -40,6 +40,11 @@ export const eventSourcedMemory: RosettaConcept = {
       targetId: 'agent-persistent-decision-history',
       description: 'The decisions.md read model is a concrete instance of persistent decision history, but here it is a deterministic projection over the event log rather than a separately curated record, so it cannot drift from the underlying turns.',
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-programmatic-memory-query",
+      description: "Event-sourced memory treats the conversation as an append-only event store read through fixed deterministic projections; programmatic memory query instead keeps a complete, structured interaction log and makes programmatic search over it the way the agent reads its history.",
+    },
   ],
   complexPlanePosition: {
     real,

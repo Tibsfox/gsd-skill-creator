@@ -38,6 +38,11 @@ export const traceToSkillInduction: RosettaConcept = {
       targetId: "agent-skill-privilege-boundary",
       description: "The safety runtime attachment of an induced skill is where its privilege boundary is captured, so induction must emit that boundary rather than leave it undeclared.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-guarded-behavior-compilation-deopt",
+      description: "Both turn recorded agent traces into reusable artifacts; induction yields skills layered as workflow structure, execution semantics and runtime attachments, while guarded behavior compilation compiles deterministic spans into verified programs run behind guards.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -47,6 +47,7 @@ import {
 import { geometricGraphManifoldRecovery } from './geometric-graph-manifold-recovery.js';
 import { bregmanProjection } from './bregman-projection.js';
 import { cayleyGraphFourierEmbedding } from './cayley-graph-fourier-embedding.js';
+import { combinatorialDiscrepancy } from './combinatorial-discrepancy.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -101,6 +102,7 @@ const allDeptConcepts: RosettaConcept[] = [
   geometricGraphManifoldRecovery,
   bregmanProjection,
   cayleyGraphFourierEmbedding,
+  combinatorialDiscrepancy,
 ];
 
 describe('mathematics Department -- June-2026 arXiv T2 concepts', () => {

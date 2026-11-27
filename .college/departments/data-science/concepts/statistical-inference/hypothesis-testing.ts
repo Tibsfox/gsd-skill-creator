@@ -26,6 +26,11 @@ export const hypothesisTesting: RosettaConcept = {
       targetId: 'log-deductive-reasoning',
       description: 'Hypothesis testing applies the same deductive structure: if H₀ then X; we observe not-X; therefore reject H₀',
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-jeffreys-approximate-bayes-factor",
+      description: "The p-value produced by a hypothesis test is the input to the Jeffreys approximate Bayes factor, which re-expresses it, together with the effective sample size, as relative evidence for the null versus the alternative.",
+    },
   ],
   complexPlanePosition: {
     real: 0.35,

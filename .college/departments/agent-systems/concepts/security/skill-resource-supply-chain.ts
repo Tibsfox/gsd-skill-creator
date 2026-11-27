@@ -38,6 +38,11 @@ export const skillResourceSupplyChain: RosettaConcept = {
       targetId: "agent-skill-scanner-evasion",
       description: "Both are skill supply-chain attack classes that report catastrophic static-scanner miss rates (2-8% here; scanner-evasion hiding inside the scanner's own 74.6% false-alarm noise) and both conclude that vetting must become execution-grounded and multimodal. Supply-chain hides in scripts and resources; scanner-evasion hides in false-alarm noise and bundled images.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-skill-name-hallucination-squatting",
+      description: "Resource supply-chain attacks hide malice in the scripts and data bundled with a real skill; skill name hallucination squatting needs no existing skill, only a hallucinated name the attacker registers first.",
+    },
   ],
   complexPlanePosition: {
     real,

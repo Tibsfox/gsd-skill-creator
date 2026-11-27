@@ -62,6 +62,11 @@ export const solitons: RosettaConcept = {
       targetId: 'math-exponential-decay',
       description: 'Soliton tails decay exponentially away from the core, a canonical exponential-decay envelope',
     },
+    {
+      type: "cross-reference",
+      targetId: "math-ultradiscretisation-cellular-automata",
+      description: "The box-ball automaton obtained by ultradiscretising a discrete Korteweg-de Vries equation carries blocks of balls that keep their sizes through collisions and exchange only a phase shift, the cellular-automaton counterpart of soliton scattering.",
+    },
   ],
   complexPlanePosition: {
     real,

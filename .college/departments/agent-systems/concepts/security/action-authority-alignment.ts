@@ -50,6 +50,11 @@ export const actionAuthorityAlignment: RosettaConcept = {
       targetId: "agent-governance-decay-compaction",
       description: "Both make the same structural argument that safety cannot be baked into the model itself: here the danger is authority latent in model weights, there it is governance eroding as context is compacted. In both cases the constraint must be externally pinned and enforced at runtime rather than trusted to persist inside the model.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-action-graded-harm-severity",
+      description: "Action-authority alignment asks the relational yes-or-no question of whether an executed action exceeded granted authority; action-graded harm severity keeps the same action-level view and adds an ordinal grade of how harmful that action was.",
+    },
   ],
   complexPlanePosition: {
     real,

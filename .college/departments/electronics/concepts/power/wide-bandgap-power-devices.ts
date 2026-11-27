@@ -50,6 +50,11 @@ export const wideBandgapPowerDevices: RosettaConcept = {
       targetId: "elec-low-power-bus-encoding",
       description: "WBG switching loss (C_oss*V^2*f_sw) and low-power bus encoding (alpha*C*V^2*f on interconnect) are two faces of the same CV^2f dynamic-energy law across power and digital domains. This edge closes the third leg of the CV^2f cluster so all three members interlink.",
     },
+    {
+      type: "analogy",
+      targetId: "elec-breakdown-voltage-cutoff-frequency-limit",
+      description: "The Baliga figure of merit here is the power-switch sibling of the breakdown-voltage cutoff-frequency limit: both are geometry-free consequences of the critical field, one trading on-resistance against blocking voltage, the other speed against voltage.",
+    },
   ],
   complexPlanePosition: {
     real,

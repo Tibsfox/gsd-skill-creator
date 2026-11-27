@@ -46,6 +46,11 @@ export const causalDensityRatio: RosettaConcept = {
       targetId: "data-science-drift-detection",
       description: "Drift detection flags when a live distribution diverges from a reference by monitoring their density ratio; the causal density ratio runs the same two-law comparison, but the reference is the observational law and the live law is the interventional one, so a departure of the ratio from 1 signals causal influence rather than covariate shift.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-invalid-instrument-plurality-identification",
+      description: "Density-ratio reweighting reproduces interventional expectations from observational samples under positivity, with the ratio collapsing to q(x)/p(x) in a Markovian model; invalid instrument plurality identification instead identifies effects when treatment and outcome share unmeasured causes, through possibly invalid instruments, and both rest on explicit identification assumptions.",
+    },
   ],
   complexPlanePosition: {
     real,

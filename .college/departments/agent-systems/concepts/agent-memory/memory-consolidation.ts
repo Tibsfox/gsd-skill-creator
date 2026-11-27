@@ -44,6 +44,11 @@ export const memoryConsolidation: RosettaConcept = {
       targetId: "agent-hybrid-retrieval",
       description: "Consolidation and hybrid retrieval share the multi-cue mechanism: consolidation writes traces addressable by several cues, and hybrid retrieval is what later exploits those cues by fusing lexical and dense matches. The write-side and read-side of the same multi-cue memory contract.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-budget-conditioned-consolidation",
+      description: "Budget-conditioned consolidation takes the offline merge, decay and re-index phase as given and adds the decision of when a consolidation operator (Merge, Abstract or Rewrite) should replace raw retention, a preference that flips with budget pressure.",
+    },
   ],
   complexPlanePosition: {
     real: -0.3,

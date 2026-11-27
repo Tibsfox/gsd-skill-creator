@@ -74,6 +74,11 @@ export const perronFrobeniusCentrality: RosettaConcept = {
       targetId: "math-transform-uncertainty-principle",
       description: "The complex-weight extension of Perron-Frobenius centrality is fundamentally a spectral-phase story: leading-eigenvalue dominance and phase concentration on the adjacency spectrum connect to the transform uncertainty principle that bounds simultaneous localization in the spectral and vertex domains.",
     },
+    {
+      type: "analogy",
+      targetId: "math-perron-frobenius-flow-semigroup",
+      description: "Both rest on positivity of a linear operator: here a non-negative matrix whose power iteration converges to a positive eigenvector, in the Perron-Frobenius flow semigroup a positive semigroup on densities whose long-time decay signals attractivity of the flow.",
+    },
   ],
   complexPlanePosition: {
     real,

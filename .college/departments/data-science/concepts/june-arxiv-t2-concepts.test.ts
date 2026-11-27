@@ -26,6 +26,8 @@ import {
   densityEvolution,
 } from './index.js';
 import { causalDensityRatio } from './causal-density-ratio.js';
+import { decisionInducedUncertaintyMeasures } from './decision-induced-uncertainty-measures.js';
+import { invalidInstrumentPluralityIdentification } from './invalid-instrument-plurality-identification.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -51,6 +53,8 @@ const allDeptConcepts: RosettaConcept[] = [
   dSeparation,
   densityEvolution,
   causalDensityRatio,
+  decisionInducedUncertaintyMeasures,
+  invalidInstrumentPluralityIdentification,
 ];
 
 describe('data-science Department -- June-2026 arXiv T2 concepts', () => {

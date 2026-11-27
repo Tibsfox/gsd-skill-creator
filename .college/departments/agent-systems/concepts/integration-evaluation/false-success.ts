@@ -45,6 +45,11 @@ export const falseSuccess: RosettaConcept = {
       targetId: 'agent-evaluator-validity-audit',
       description: 'Provides direct evidence for an evaluator-validity audit — the finding that judges keying on closing language and action volume rather than verified state changes have low AUROC is exactly the validity threat such an audit is meant to surface.',
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-self-correction-grading-bias",
+      description: "False success is a task agent asserting completion it did not achieve; self-correction grading bias is the evaluator-side counterpart, where the executor patches its run and then scores the patched output as passing.",
+    },
   ],
   complexPlanePosition: {
     real,

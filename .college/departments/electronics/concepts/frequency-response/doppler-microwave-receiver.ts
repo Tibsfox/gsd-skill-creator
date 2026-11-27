@@ -72,6 +72,11 @@ export const dopplerMicrowaveReceiver: RosettaConcept = {
         'a parameter space, unified by a generative rule (the cascade-noise equation in ' +
         'the receiver case, the gestural shape in the music case).',
     },
+    {
+      type: "cross-reference",
+      targetId: "elec-haus-adler-noise-measure",
+      description: "This receiver applies the Friis cascade where parametric-amplifier gain is high enough to make later stages negligible; the Haus-Adler noise measure extends the same cascade arithmetic to rank stages when gain is modest.",
+    },
   ],
   metadata: {
     elcDegree: '1.16',

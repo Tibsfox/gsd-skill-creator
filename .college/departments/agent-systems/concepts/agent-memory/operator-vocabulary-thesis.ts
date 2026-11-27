@@ -38,6 +38,11 @@ export const operatorVocabularyThesis: RosettaConcept = {
       targetId: "agent-intention-graph-tool-discovery",
       description: "Shares the premise that an agent's reach is set by the tool and operator set available to it; enlarging the exposed operator vocabulary directly enlarges the space of queries the agent can answer.",
     },
+    {
+      type: "analogy",
+      targetId: "agent-semantic-edit-operator-algebra",
+      description: "Both hold that what an agent can do turns on the operators it is given; the thesis argues this for knowledge-graph reasoning, and the semantic edit operator algebra carries it to the code-editing action space.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -78,6 +78,16 @@ export const informationGeometry: RosettaConcept = {
       targetId: "math-bregman-projection",
       description: "Bregman projection is the concrete divergence face of information geometry's dually-flat structure: the Bregman divergence IS the canonical divergence of a dually-flat manifold, and the generalized-Pythagorean projection is the operational content of the dual-flatness this concept describes, so the near-duplicate pair should be mutually linked.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-algorithmic-information-conservation",
+      description: "Information geometry measures information statistically across a family of probability distributions; algorithmic information measures it inside one individual string by shortest description length, with no distribution assumed at all.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "math-riemannian-active-subspaces",
+      description: "Information geometry puts the Fisher metric on a family of probability distributions; Riemannian active subspaces instead reduce the input domain of a scalar function and use a Riemannian metric only to transport gradients between tangent spaces.",
+    },
   ],
   complexPlanePosition: {
     real,

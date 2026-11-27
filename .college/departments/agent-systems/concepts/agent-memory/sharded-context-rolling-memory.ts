@@ -33,6 +33,11 @@ export const shardedContextRollingMemory: RosettaConcept = {
       targetId: "agent-submodular-context-selection",
       description: "Like submodular context selection, it forgoes the full growing history for a bounded, high-value working set, but achieves the compaction through learned incremental updates rather than an explicit selection objective.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-partitioned-memory-overwrite-shielding",
+      description: "Sharded-context rolling memory trains a model to maintain one compact rolling memory against the Lost in Conversation failure; partitioned memory overwrite shielding splits a recurrent memory into heads so each update can overwrite only one.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -35,6 +35,11 @@ export const contextResidentState: RosettaConcept = {
       targetId: 'agent-context-proprioception',
       description: 'Context proprioception is an agent sensing its own context state; this concept motivates why that sensing is load-bearing, since agent-critical plan information lives only in context and vanishes when compacted.',
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-epistemic-working-memory",
+      description: "Epistemic working memory builds on the finding that an agent's plan persists only while its tokens remain in the context window, replacing that implicit state with a maintained structure of source-grounded facts, ranked hypotheses and open questions.",
+    },
   ],
   complexPlanePosition: {
     real,

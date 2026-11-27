@@ -18,6 +18,7 @@ import {
   twoGateGuardrail,
   bleloraMesh,
 } from './index.js';
+import { stochasticBehavioralPredictiveControl } from './stochastic-behavioral-predictive-control.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -34,6 +35,7 @@ const allDeptConcepts: RosettaConcept[] = [
   agentStabilityIndex,
   twoGateGuardrail,
   bleloraMesh,
+  stochasticBehavioralPredictiveControl,
 ];
 
 describe('adaptive-systems Department -- June-2026 arXiv T2 concepts', () => {

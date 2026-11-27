@@ -25,6 +25,9 @@ import {
   compressionSpectrum,
 } from './index.js';
 import { causalDensityRatio } from './causal-density-ratio.js';
+import { causalSdeSigmaSeparation } from './causal-sde-sigma-separation.js';
+import { martingalePosteriorPredictiveResampling } from './martingale-posterior-predictive-resampling.js';
+import { monteCarloTestValidity } from './monte-carlo-test-validity.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -56,6 +59,9 @@ const allDeptConcepts: RosettaConcept[] = [
   compressionSpectrum,
   causalDensityRatio,
   conformalPrediction,
+  causalSdeSigmaSeparation,
+  martingalePosteriorPredictiveResampling,
+  monteCarloTestValidity,
 ];
 
 describe('Data-Science Department -- June-2026 arXiv concepts', () => {

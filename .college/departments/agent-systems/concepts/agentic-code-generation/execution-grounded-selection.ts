@@ -34,6 +34,11 @@ export const executionGroundedSelection: RosettaConcept = {
       targetId: 'agent-harness-as-substrate',
       description: 'The execution substrate that makes this possible is the harness itself',
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-fragment-completion-semantics",
+      description: "Execution-grounded selection runs complete candidates to choose among them; fragment completion semantics extends execution-as-evidence to incomplete code by first constructing the executable completion that a claim silently assumes.",
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

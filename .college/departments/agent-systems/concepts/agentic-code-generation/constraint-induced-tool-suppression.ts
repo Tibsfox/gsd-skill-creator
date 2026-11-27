@@ -38,6 +38,16 @@ export const constraintInducedToolSuppression: RosettaConcept = {
       targetId: "agent-constraint-drift",
       description: "Sibling constraint-induced tool degradation — drift erodes correct tool use gradually across turns, whereas suppression eliminates it immediately at decode time via the schema grammar mask; both couple constraints to loss of tool behavior.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-environment-indexed-constrained-decoding",
+      description: "Both concern grammar-mask constrained decoding; this concept records a side effect of masks compiled from a fixed JSON schema, while environment-indexed constrained decoding derives the mask from the live environment as generation proceeds.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "agent-partial-program-compiler-feedback",
+      description: "Constraint-induced tool suppression is a side effect of constrained decoding, which masks tokens against a grammar and needs white-box model access; partial-program compiler feedback instead obtains diagnostics from an unmodified compiler on partial programs, so it also serves frontier black-box models.",
+    },
   ],
   complexPlanePosition: {
     real,

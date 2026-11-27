@@ -51,6 +51,11 @@ export const epistemicAleatoricUncertainty: RosettaConcept = {
       targetId: "data-science-drift-detection",
       description: "Distribution drift is a change in the data-generating mechanism over time; analogously the mechanism-reducible term is the uncertainty an unchanged in-distribution sampling regime cannot erase — both point outside the current mechanism as the only lever.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-decision-induced-uncertainty-measures",
+      description: "The law-of-total-variance split is the squared-error instance of the general pattern in decision-induced uncertainty measures: uncertainty of the averaged prediction equals average member uncertainty plus a dependence term, whatever loss defines uncertainty.",
+    },
   ],
   complexPlanePosition: {
     real,

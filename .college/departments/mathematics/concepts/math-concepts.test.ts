@@ -39,6 +39,11 @@ import {
 import { geometricGraphManifoldRecovery } from './geometric-graph-manifold-recovery.js';
 import { cayleyGraphFourierEmbedding } from './cayley-graph-fourier-embedding.js';
 import { bregmanProjection } from './bregman-projection.js';
+import { contractingTransportMaps } from './contracting-transport-maps.js';
+import { perronFrobeniusFlowSemigroup } from './perron-frobenius-flow-semigroup.js';
+import { polynomialSpectralProjectors } from './polynomial-spectral-projectors.js';
+import { riemannianActiveSubspaces } from './riemannian-active-subspaces.js';
+import { ultradiscretisationCellularAutomata } from './ultradiscretisation-cellular-automata.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 // ─── All 12 Concepts ───────────────────────────────────────────────────────
@@ -225,7 +230,8 @@ describe('Phase 679 — new concept assertions', () => {
 
   describe('D-09: Dept-local targetId resolution', () => {
     const deptPrefix = 'math-';
-    const localIds = new Set(allConcepts.map((c) => c.id));
+    // July-2026 back-link target outside the original 12 (resolution only).
+    const localIds = new Set([...allConcepts, ultradiscretisationCellularAutomata].map((c) => c.id));
 
     it.each(newConcepts.map((c, i) => [newConceptNames[i], c] as const))(
       '%s dept-local targetIds resolve within the dept',
@@ -284,6 +290,10 @@ const allDeptConcepts: RosettaConcept[] = [
   transformUncertaintyPrinciple,
   cayleyGraphFourierEmbedding,
   bregmanProjection,
+  contractingTransportMaps,
+  perronFrobeniusFlowSemigroup,
+  polynomialSpectralProjectors,
+  riemannianActiveSubspaces,
 ];
 
 describe('June-2026 arXiv pass — new concept assertions', () => {

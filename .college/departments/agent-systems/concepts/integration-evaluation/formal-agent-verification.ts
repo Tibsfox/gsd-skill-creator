@@ -38,6 +38,11 @@ export const formalAgentVerification: RosettaConcept = {
       targetId: "agent-paired-trace-audit",
       description: "Both interrogate execution trajectories for correctness, but the paired audit compares sampled runs empirically whereas formal verification proves semantic consistency by type-checking, so it needs no counterfactual run to expose a defect — a counterexample falls out of the failed proof.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-effect-typed-agent-programs",
+      description: "Both give static assurance about agent behavior; formal verification machine-checks a workflow and its trajectory, while effect-typed agent programs build the permitted-effect guarantees into the language the agent is written in.",
+    },
   ],
   complexPlanePosition: {
     real,

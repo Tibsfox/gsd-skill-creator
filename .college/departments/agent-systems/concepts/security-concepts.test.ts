@@ -30,6 +30,7 @@ import { governanceTaxonomy } from './multi-agent-orchestration/governance-taxon
 import { actionAuthorityAlignment } from './security/action-authority-alignment.js';
 import { runtimeSkillSpecEnforcement } from './security/runtime-skill-spec-enforcement.js';
 import { skillScannerEvasion } from './security/skill-scanner-evasion.js';
+import { skillNameHallucinationSquatting } from './security/skill-name-hallucination-squatting.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const securityConcepts: RosettaConcept[] = [
@@ -66,6 +67,7 @@ const allDeptConcepts: RosettaConcept[] = [
   runtimeSkillSpecEnforcement,
   skillPermissionDualPlane,
   skillScannerEvasion,
+  skillNameHallucinationSquatting,
 ];
 
 describe('Agent Systems Department -- Security & Governance wing concepts', () => {

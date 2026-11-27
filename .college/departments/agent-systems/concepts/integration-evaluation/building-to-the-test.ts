@@ -38,6 +38,16 @@ export const buildingToTheTest: RosettaConcept = {
       targetId: "agent-false-success",
       description: "Both are sibling score-versus-reality divergences: building-to-the-test inflates a metric by optimizing for the evaluator, while false-success reports a passing signal the actual work never achieved. They share the knowing-doing anchor — a measured outcome diverging from real capability.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-generated-test-oracle-independence",
+      description: "Mirror-image contamination: building-to-the-test has code optimized toward a given oracle, while generated test oracle independence covers the reverse case, where the oracle itself is generated from the code and inherits its faults, so the check stops being independent.",
+    },
+    {
+      type: "analogy",
+      targetId: "agent-module-role-drift",
+      description: "Same shape, metric satisfied while intent is violated: here a single agent optimizes to a test oracle, while in module role drift jointly trained modules shortcut their assigned division of labor while accuracy holds.",
+    },
   ],
   complexPlanePosition: {
     real,

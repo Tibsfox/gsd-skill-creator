@@ -43,6 +43,11 @@ export const compositionalBehavioralLeakage: RosettaConcept = {
       targetId: "agent-compositional-skill-evolution",
       description: "Compositional skill evolution's create/merge operators pull multiple skills into a single window, which is exactly the mechanism that widens the behavioral-leakage surface this concept warns about — every added or merged skill is another source of cross-skill interference to audit.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-skill-composition-safety-fuzzing",
+      description: "Compositional behavioral leakage shows that prompt modules sharing one context window are not isolated and silently shift one another's behaviour; skill composition safety fuzzing makes the composition the unit of safety admission, searching for co-activated skill combinations that redirect the agent toward unintended objectives.",
+    },
   ],
   complexPlanePosition: {
     real,

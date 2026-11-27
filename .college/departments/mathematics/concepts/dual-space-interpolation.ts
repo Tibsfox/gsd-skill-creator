@@ -74,6 +74,11 @@ export const dualSpaceInterpolation: RosettaConcept = {
       targetId: "math-cayley-graph-fourier-embedding",
       description: "cayley-graph-fourier-embedding already cites this concept as the Pontryagin-dual/vertex-dual perspective on its group Fourier transform; adding the return link completes the Algebra-wing duality pair, tying continuous dual-space interpolation to its discrete Cayley-graph realization.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-polynomial-spectral-projectors",
+      description: "The polynomials p_i of polynomial spectral projectors are Lagrange cardinal functions or, for repeated roots, Hermite blending functions: the members paired with point evaluation in the basis dual to the evaluation and derivative functionals at the eigenvalues; substituting the matrix for the variable turns them into the spectral projectors.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -40,6 +40,11 @@ export const absoluteStabilityCircleCriterion: RosettaConcept = {
       targetId: 'elec-feedback-linearization',
       description: 'Feedback linearization cancels a nonlinearity to recover linear design, whereas absolute stability tolerates any nonlinearity within a known sector; contrasting the two teaches when exact cancellation versus robust sector bounds is the right strategy.',
     },
+    {
+      type: "cross-reference",
+      targetId: "elec-region-of-attraction-estimation",
+      description: "The circle criterion certifies global stability for every nonlinearity in a sector using a quadratic Lyapunov function; when only local stability holds, region of attraction estimation uses sublevel sets of such a function to bound the region of attraction instead.",
+    },
   ],
   complexPlanePosition: {
     real,

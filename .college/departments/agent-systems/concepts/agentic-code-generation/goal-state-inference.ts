@@ -33,6 +33,16 @@ export const goalStateInference: RosettaConcept = {
       targetId: "agent-answer-conditioned-information-gain",
       description: "Exposing clarification as a causal action that yields missing goal evidence is answer-conditioned information gain applied to goal ambiguity: ask when a reply most collapses the candidate-goal set.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-calibrated-action-abstention",
+      description: "Goal-state inference handles one abstention trigger, divergent candidate goals before execution; calibrated action abstention widens the construct to conflicting constraints, tool failures and triggers discovered at runtime, and measures it with paired tasks.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "agent-underspecification-semantic-collapse",
+      description: "Goal-state inference enumerates the candidate goals an underspecified request could mean; underspecification semantic collapse shows why that enumeration must be explicit, since repeated sampling tends to return one wrong reading instead of the alternatives.",
+    },
   ],
   complexPlanePosition: {
     real,

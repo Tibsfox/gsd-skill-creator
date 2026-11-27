@@ -40,6 +40,11 @@ export const semanticEarlyStopping: RosettaConcept = {
       targetId: 'agent-loop-specification',
       description: 'Semantic early-stopping is a termination policy that presupposes a specified iterative loop; it plugs into that loop\'s stop condition rather than defining the loop itself.',
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-recall-controlled-abort-cascade",
+      description: "Semantic early-stopping ends a Writer/Critic loop once drafts converge; the recall-controlled abort cascade instead stops whole episodes predicted to fail, and attaches a certified recall guarantee to the stopping rule.",
+    },
   ],
   complexPlanePosition: {
     real,

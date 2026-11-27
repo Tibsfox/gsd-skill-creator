@@ -38,6 +38,11 @@ export const lexicalAnchorProbe: RosettaConcept = {
       targetId: "ai-computation-entity-rebinding-circuit",
       description: "Anonymizing variable names forces the model to rebind fresh symbols to their roles in the causal graph, and sensitivity to that rebinding is exactly what the drop measures, linking the probe's stimulus to the entity-binding machinery this circuit describes.",
     },
+    {
+      type: "analogy",
+      targetId: "ai-computation-narrative-framing-priors",
+      description: "Same design of holding structure fixed while varying surface semantics: the lexical probe anonymises causal variable names to expose an accuracy gap, while the narrative-framing study swaps the story to expose the action-policy shift that narrative framing priors produce.",
+    },
   ],
   complexPlanePosition: {
     real,

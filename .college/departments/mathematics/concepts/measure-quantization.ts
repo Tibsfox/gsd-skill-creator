@@ -51,6 +51,11 @@ export const measureQuantization: RosettaConcept = {
       targetId: "math-wasserstein-gradient-flow-langevin",
       description: "Both are Wasserstein/OT-cluster concepts: optimal quantization of a measure is a semi-discrete transport problem whose optimal point masses can be found by a Wasserstein gradient flow, so the quantization energy and the Langevin/JKO flow that minimizes it belong linked.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-combinatorial-discrepancy",
+      description: "Quantization summarises one probability measure by n points with small average distortion, while combinatorial discrepancy splits a universe so that every set in a family is balanced at once, a worst-case rather than average criterion.",
+    },
   ],
   complexPlanePosition: {
     real,

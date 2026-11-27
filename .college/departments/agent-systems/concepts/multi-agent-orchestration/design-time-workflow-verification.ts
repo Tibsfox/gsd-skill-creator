@@ -45,6 +45,16 @@ export const designTimeWorkflowVerification: RosettaConcept = {
       targetId: 'agent-coordination-surface',
       description: 'Design-time verification inspects the same structural wiring that the coordination surface exposes, but treats mismatched interfaces between blocks as compile-time errors rather than as an emergent runtime coordination property.',
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-static-agent-dependency-graph",
+      description: "Both are static, pre-deployment checks on agent systems; workflow verification assumes an already-modelled workflow graph, while the static agent dependency graph is recovered from framework source code and supports data-flow taint analysis.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "agent-unbounded-feedback-loops",
+      description: "Design-time workflow verification statically checks that workflow building blocks compose legally; the unbounded feedback loops concept statically checks a different property, that every feedback path able to repeatedly reach costly or state-growing operations carries an effective bound.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -33,6 +33,11 @@ export const evaluatorValidityAudit: RosettaConcept = {
       targetId: "agent-counterfactual-utility",
       description: "Counterfactual-utility ship/retire decisions consume evaluator scores as if they were ground truth, so a validity audit certifies the measurement those lifecycle decisions depend on.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-rag-metamorphic-mutation-testing",
+      description: "Both check an evaluation method itself against an independent reference; the audit examines a tool-calling benchmark's scoring harness against expert review, while RAG metamorphic mutation testing meta-evaluates its metamorphic oracle against ground truth beside RAGAS metrics.",
+    },
   ],
   complexPlanePosition: {
     real,

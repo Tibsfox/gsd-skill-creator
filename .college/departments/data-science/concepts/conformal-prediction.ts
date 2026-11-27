@@ -69,6 +69,21 @@ export const conformalPrediction: RosettaConcept = {
       targetId: 'data-science-drift-detection',
       description: 'Conformal coverage holds only under exchangeability; drift detection flags when that assumption breaks and the coverage guarantee silently degrades',
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-conformal-cascade-deferral",
+      description: "Conformal cascade deferral builds directly on calibrated conformal prediction sets, reusing their distribution-free coverage and adding the singleton-or-not set size as the accept-or-defer signal between tiers of a model cascade.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "data-science-martingale-posterior-predictive-resampling",
+      description: "Conformal prediction turns a predictor into frequentist coverage for the next observation under exchangeability; martingale posterior predictive resampling turns a predictive rule into a posterior for any functional of the whole unseen population.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "data-science-monte-carlo-test-validity",
+      description: "Both rest on the rank of one score among exchangeable scores being uniform; conformal prediction turns that into coverage, and Monte Carlo test validity asks what survives of the p-value guarantee when joint exchangeability fails.",
+    },
   ],
   complexPlanePosition: {
     real,

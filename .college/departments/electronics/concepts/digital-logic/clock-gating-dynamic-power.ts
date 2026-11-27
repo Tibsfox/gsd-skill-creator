@@ -40,6 +40,11 @@ export const clockGatingDynamicPower: RosettaConcept = {
       targetId: "elec-wide-bandgap-power-devices",
       description: "Both concepts exploit the same P = alpha*C*V^2*f dynamic-power law: clock gating drops the activity factor alpha to zero on idle CMOS logic, while wide-bandgap devices attack the same energy term via C_oss*V^2*f_sw switching loss. Reciprocates the existing WBG->clock-gating analogy so the CV^2f cluster is bidirectional.",
     },
+    {
+      type: "cross-reference",
+      targetId: "elec-energy-recovery-reversible-logic",
+      description: "Clock gating lowers the activity factor in P = alpha*C*V^2*f but leaves each remaining transition fully dissipative; energy-recovery logic instead shrinks the energy lost per transition, so the two savings multiply.",
+    },
   ],
   complexPlanePosition: {
     real,

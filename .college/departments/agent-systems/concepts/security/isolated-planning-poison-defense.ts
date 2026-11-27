@@ -38,6 +38,11 @@ export const isolatedPlanningPoisonDefense: RosettaConcept = {
       targetId: "agent-mid-session-tool-injection",
       description: "This is the defense half of an attack/defense pair on the tool-metadata channel: mid-session tool injection's Tool Framing (poisoning a tool's name, description, readOnlyHint, and inputSchema) is the concrete runtime instance of the cross-tool description poisoning that isolated planning is designed to neutralize.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-hint-channel-privilege-separation",
+      description: "Isolated planning quarantines the influence of a flagged tool description inside one planner; hint-channel privilege separation isolates at the level of the whole agent, separating the reader of untrusted context from the privileged executor.",
+    },
   ],
   complexPlanePosition: {
     real,

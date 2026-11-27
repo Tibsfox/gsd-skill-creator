@@ -33,6 +33,11 @@ export const prospectiveMemory: RosettaConcept = {
       targetId: "agent-long-range-dependency",
       description: "Like long-range dependency's difficulty resolving references separated by many tokens, prospective memory degrades as the gap between constraint-setting and its firing trigger widens with context length.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-cue-anchored-memory-delivery",
+      description: "Prospective memory is an agent's capacity to spontaneously recall and act on a latent constraint, and its TriggerBench findings imply that explicit trigger monitoring is needed; cue-anchored memory delivery supplies that monitoring as deterministic, harness-evaluated trigger conditions.",
+    },
   ],
   complexPlanePosition: {
     real,
