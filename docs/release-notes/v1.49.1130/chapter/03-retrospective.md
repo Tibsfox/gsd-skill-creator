@@ -22,6 +22,10 @@
 - **The rescue was challenged twice.** The 12 concepts admitted on a second
   opinion were challenged for admission during the fact-check and read again in
   full after the campaign; no defect was found.
+- **The ship review earned its place.** Five read-only reviewers, one lens
+  each, found no blocker or major defect and six minor ones, among them two
+  fetcher behaviours and a test that did not pin the rule it was named for.
+  All six were fixed before the push.
 - **Every commit was gated.** Each College commit passed `tsc` and
   `vitest .college`, with no planning files staged and no co-author trailers.
 

@@ -8,8 +8,9 @@ arXiv paper published in July 2026 and independently fact-checked against its
 abstract. It also adds 57 reciprocal back-links from existing concepts, fixes
 the arXiv fetcher so a scan can reach a month that has left the newest
 listings, forges 5 skills from the new concepts and refines 2 existing skills.
-9 commits from the v1.49.1129 tag before the release commits; 178 files
-changed, +6,378 / −75, 161 of them under `.college/departments/`.
+11 commits from the v1.49.1129 tag, not counting the release-notes and release
+commits; 178 files changed, +6,515 / −80 outside the release notes, 161 of them
+under `.college/departments/`.
 
 ## What shipped
 
@@ -25,16 +26,20 @@ changed, +6,378 / −75, 161 of them under `.college/departments/`.
 - **5 skills forged:** test-oracle-independence, relay-sufficiency-gate,
   cue-anchored-memory, skill-name-provenance-check, skill-coload-plan-diff.
   **2 refined:** goal-ambiguity-gate 1.1.0, execution-grounded-selection 1.0.1.
-- **scan-arxiv fetcher fix:** queries by `submittedDate` window and splits a
-  window that exceeds arXiv's 10,000-result cap.
+- **scan-arxiv fetcher fix:** queries by `submittedDate` window, splits a
+  window that exceeds arXiv's 10,000-result cap, paces every request and caches
+  only complete pages.
 - **Two small fixes:** a concept file that was a syntax error, and a test that
   failed only on Windows.
 
 ## Verification
 
 - `npx tsc --noEmit` clean.
-- `npx vitest run .college`: 167 files, 3,609 passed, 5 todo.
-- Whole suite (`npx vitest run`) at `cbb5aeb7f`: 2,091 files passed, 8 skipped; 38,651 tests passed, 80 skipped, 7 todo; 0 failed.
+- `npx vitest run .college`: 167 files, 3,616 passed, 5 todo.
+- Whole suite (`npx vitest run`) at `7baf78449`: 2,091 files passed, 8 skipped;
+  38,661 tests passed, 80 skipped, 7 todo; 0 failed.
+- Pre-push ship review by five independent read-only reviewers: no blocker or
+  major finding; six minor findings fixed before the push.
 - Skills: frontmatter doctor, `validate` and `detect-conflicts` pass; the LLM
   stages of `skill ship` were rate-limited and did not run.
 - Pre-tag gate: full suite, LoaderContext and ProcessContext chokepoint audits,

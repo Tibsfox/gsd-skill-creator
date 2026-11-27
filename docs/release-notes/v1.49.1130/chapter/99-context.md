@@ -32,7 +32,7 @@ and v1.49.1129 renumbered the slot before it.
 
 ## Files changed
 
-- **178 files, +6,378 / −75.**
+- **178 files, +6,515 / −80**, outside the release notes.
 - **161** under `.college/departments/`: 57 concepts, 19 try-sessions, 7 cohort
   tests, barrels and `DEPARTMENT.md` rows, and the 49 existing concept files
   and 10 test registries touched by the back-links.
@@ -51,6 +51,9 @@ Per Lesson #10191 (atomic directive state) + Lesson #10184 (single-step main FF)
 Milestone-specific notes:
 - Dev-line ship: the NASA, MUS, ELC and SPICE gate steps and the trip-vocab
   step do not apply (no NASA page touched).
+- Adversarial ship review (step P) ran on the `e179dfe91..HEAD` diff as five
+  individual read-only lens reviewers, with each finding checked by the
+  orchestrating session. The workflow script was not used.
 
 ## Engine state at close
 

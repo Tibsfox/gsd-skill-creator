@@ -33,3 +33,6 @@ process observations from the campaign.
   followed by a space passed the frontmatter doctor and failed `validate`.
 - **Never reverse a dependency edge** when adding reciprocal links; use a
   cross-reference.
+- **A test must fail when its rule is removed.** The fetcher test named for
+  the never-cache rule stayed green with the rule deleted; its replacement was
+  checked by removing the guard.

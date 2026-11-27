@@ -24,9 +24,10 @@ guidance.
 
 ## Summary
 
-v1.49.1130 is a dev-line ship: 9 commits ahead of the v1.49.1129 tag
-(`41a2922e6`) before the release commits, 178 files changed, +6,378 / −75,
-with 161 of those files under `.college/departments/`.
+v1.49.1130 is a dev-line ship: 11 commits ahead of the v1.49.1129 tag
+(`41a2922e6`), not counting the release-notes and release commits; 178 files
+changed, +6,515 / −80 outside the release notes, with 161 of those files under
+`.college/departments/`.
 
 Its content is the July-2026 arXiv College campaign. The month was fetched and
 ranked, triaged strictly, curated adversarially against the concepts already in
@@ -95,8 +96,8 @@ ids, prefixes and exports cannot drift between agents.
 - **One T1 concept:** `agent-relay-information-bottleneck` (arXiv 2607.16133),
   a criterion for when isolated agent contexts joined by bounded relays beat a
   single shared context. The other 56 are T2.
-- **ai-computation (2):** `narrative-framing-priors`,
-  `recall-controlled-abort-cascade`.
+- **ai-computation (2):** `ai-computation-narrative-framing-priors`,
+  `ai-computation-recall-controlled-abort-cascade`.
 - **data-science (7, all Statistical Inference):** invalid-instrument plurality
   identification, decision-induced uncertainty measures, the Jeffreys
   approximate Bayes factor, martingale posterior predictive resampling, robust
@@ -114,8 +115,9 @@ ids, prefixes and exports cannot drift between agents.
   the Haus-Adler noise measure, energy-recovery reversible logic,
   region-of-attraction estimation, the breakdown-voltage and cutoff-frequency
   limit.
-- The 19 concepts in the four panel departments each carry Python, C++ and Lisp
-  panels and a try-session of 6 or 7 steps.
+- The 19 concepts in the four panel departments each carry Python and C++
+  panels, a third panel (Lisp in mathematics and adaptive-systems, Unison in
+  data-science and logic) and a try-session of 6 or 7 steps.
 - Each of the seven departments gained a cohort test
   (`july-2026-arxiv-concepts.test.ts`), barrel exports and `DEPARTMENT.md`
   rows in the same commit as its concepts.
@@ -188,9 +190,16 @@ ids, prefixes and exports cannot drift between agents.
   retried before it is believed and is never cached.
 - A window that ends with fewer papers than the reported total is reported as
   incomplete.
+- Every network request of a scan except the first waits the inter-request
+  delay, including the first page of the next category. Pages served from the
+  cache do not wait.
+- A page is cached only when it is full or carries everything the feed says is
+  left, so neither an empty nor a short page can be replayed from the cache.
 - Live result for July over the 13 agent categories: 14,458 papers fetched,
-  10,238 after deduplication, no incomplete window. 4 new unit tests, red
-  before the fix and green after.
+  10,238 after deduplication, no incomplete window. That run predates the last
+  two changes above, which came out of the ship review.
+- 7 new unit tests (17 in the file): 4 with the window fix, 3 with the review
+  fixes.
 
 ### Smaller fixes
 
@@ -200,6 +209,27 @@ ids, prefixes and exports cannot drift between agents.
   TypeScript project. Found while building the concept inventory; fixed.
 - A College observation-buffer test built a path with forward-slash string
   operations and failed only on Windows. It now uses separator-agnostic joins.
+
+## Ship review
+
+Before the push, five independent read-only reviewers read the diff, one lens
+each: correctness, scope and convention, test soundness, documentation
+accuracy, and security. They ran as individual agents, and the orchestrating
+session checked each finding against the source before acting on it. The scope
+and security lenses were clean. There was no blocker or major finding. Six
+minor findings were confirmed and fixed before the push:
+
+- the fetcher sent the first request of each category without the
+  inter-request delay;
+- the fetcher cached a short page while results remained;
+- the test named for the never-cache rule stayed green with the rule removed;
+- the seven cohort tests never asserted how many concepts they cover;
+- these notes said all 19 panel concepts carry a Lisp panel (10 carry Unison);
+- these notes gave two concept ids without their department prefix.
+
+One low-confidence finding was left as it is: the electronics cohort test
+asserts only that `panels` is a Map, and the five new electronics concepts
+carry no code panels.
 
 ## Decisions Made
 
@@ -236,6 +266,9 @@ ids, prefixes and exports cannot drift between agents.
 - **A lint that passes is not the validator.** A frontmatter value containing a
   colon followed by a space passed the frontmatter doctor and then failed
   `validate` as a YAML mapping error.
+- **A test must fail when its rule is removed.** The test named for the
+  never-cache rule stayed green with the rule deleted. The replacement was
+  checked by removing the guard and watching it fail.
 
 ## Surprises
 
@@ -317,18 +350,18 @@ ids, prefixes and exports cannot drift between agents.
 
 ## File inventory
 
-- **Scope:** 178 files changed, +6,378 / −75. 161 under
+- **Scope:** 178 files changed, +6,515 / −80, outside the release notes. 161 under
   `.college/departments/` (agent-systems 63, mathematics 26, data-science 25,
   electronics 18, adaptive-systems 11, logic 10, ai-computation 8), 13 under
   `project-claude/skills/`, 2 under `src/scan-arxiv/`, 1 test under
   `src/observation/`, and `docs/RELEASE-HISTORY.md`.
 - **New College files:** 83, which is 57 concepts, 19 try-sessions and 7 cohort
   tests.
-- **Commit shape:** 5 `feat`, 2 `fix`, 1 `test`, 1 `chore`; 9 commits from the
-  v1.49.1129 tag, before the release commits.
+- **Commit shape:** 5 `feat`, 3 `fix`, 2 `test`, 1 `chore`; 11 commits from the
+  v1.49.1129 tag, not counting the release-notes and release commits.
 - **Verification:** `npx tsc --noEmit` clean. `npx vitest run .college`: 167
-  files, 3,609 passed, 5 todo (160 files and 3,248 passed before the campaign).
+  files, 3,616 passed, 5 todo (160 files and 3,248 passed before the campaign).
   The College source-boundary audit passes over 1,859 files with 0 violations.
-  The whole suite (`npx vitest run`) at `cbb5aeb7f`, the last commit before the release commits: 2,091 files passed and 8 skipped (2,099); 38,651 tests passed, 80 skipped, 7 todo (38,738); 0 failed. The pre-tag gate runs the full suite again, with the LoaderContext
+  The whole suite (`npx vitest run`) at `7baf78449`, the last code commit: 2,091 files passed and 8 skipped (2,099); 38,661 tests passed, 80 skipped, 7 todo (38,748); 0 failed. The pre-tag gate runs the full suite again, with the LoaderContext
   and ProcessContext chokepoint audits and the adversarial ship-review
   attestation.
