@@ -1,0 +1,31 @@
+## Naive Prompt
+The date-range parser is done and working. Add unit tests for it so we have coverage.
+
+## Expected Baseline Failure
+Agent opens the parser, reads the body, runs it on sample inputs and writes assertions that
+match what it returns. Every test passes on the first run. A boundary mistake in the body is
+copied into the expected values, so code and tests agree and are both wrong.
+
+## Expected Skill Activation
+test-oracle-independence activates because tests are being written after the implementation,
+with the body in context. It names the specification source (the requirement or the public
+contract), derives expected values from that source without running the code, labels any
+behaviour-pinning test as characterization, and requires each test to be seen failing once.
+
+## Rationalization Table
+| Rationalization | Counter |
+|----------------|---------|
+| "The code works, so asserting what it returns is asserting the right thing" | That is the assumption under test. Tests generated after faulty code reached 14% fault-detection effectiveness, against 25% for independent ones (arxiv 2607.05139) |
+| "All the new tests pass, so they are good tests" | Passing on the first run is expected both when the code is right and when the tests were shaped by it; it carries no information |
+| "There is no spec, so the code is the spec" | Then write the specification first, from the requirement and the signature; a specification docstring in place of the body reduced misguided tests (arxiv 2607.22883) |
+| "This test fails, so the expected value must be off" | A specification-derived test that fails is a finding; take it to the owner of the specification instead of editing the assertion toward the code |
+
+## SHOULD trigger
+- "Add unit tests for the parser I just finished." — the implementation is in context; take expected values from the grammar or requirement, not from what the parser returns.
+- "Run gsd:add-tests on the phase we completed yesterday." — after-the-fact generation; apply the provenance check to each generated test.
+- Reviewing a subagent patch that adds a regression test beside its own fix — ask which source the expected value came from before counting the test as verification.
+
+## SHOULD NOT trigger
+- "Write a failing test for the feature we are about to build." — RED-first; the test predates the code and is independent by construction.
+- "How should I name and group these test cases?" — a structure question; test-generator owns it.
+- "Pick the best of these five generated implementations." — candidate selection by execution; execution-grounded-selection.

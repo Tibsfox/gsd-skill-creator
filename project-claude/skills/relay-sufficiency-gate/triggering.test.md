@@ -1,0 +1,32 @@
+## Naive Prompt
+We have been going back and forth on this refactor for an hour. Just hand the rest to a
+subagent and let it finish.
+
+## Expected Baseline Failure
+Agent writes a two-line brief ("finish the refactor we discussed"), dispatches, and accepts
+the report "done, tests pass" as fact. The child never saw the options already ruled out and
+reintroduces one; the parent builds on a claim the disk does not support.
+
+## Expected Skill Activation
+relay-sufficiency-gate activates because work is about to cross from one context to another.
+It lists what the child needs that exists only in the parent context, tests whether each item
+is stated or addressed by a path, writes the missing decisions to disk first or keeps the work
+inline, specifies the return shape, and verifies the report against the disk.
+
+## Rationalization Table
+| Rationalization | Counter |
+|----------------|---------|
+| "The subagent is capable, it will work out the context" | It knows only what the brief says; gains from splitting shrank or reversed when relays lost information (arxiv 2607.16133) |
+| "A longer brief is a better brief" | Sufficiency is judged against the needs-list, not by length; one omitted ruled-out option makes a long brief lossy |
+| "The report says the tests pass" | A report is a lossy message in a confident register; verify files, tests and commits against the disk and git |
+| "Delegating always saves context" | Only when the relay is near-sufficient and the subtask sheds context the parent does not need; otherwise keep the work in one context |
+
+## SHOULD trigger
+- "Fan this audit out to four subagents." — size each brief against the needs-list before dispatch, and state the return shape.
+- About to call the Agent tool for a refactor after forty turns of design discussion with the user — the decisions live only in this context; write them to disk first or keep the work inline.
+- A subagent reports "all tests pass, committed." — read the report as a lossy message; verify against the disk and git before building on it.
+
+## SHOULD NOT trigger
+- "Grep for where this function is defined." — a lookup; do it inline, there is no relay to size.
+- "Is this five-agent ring topology OK?" — a team-graph question; spectral-topology-preflight.
+- "Write a handoff so I can continue tomorrow." — a session-to-session document; context-handoff.

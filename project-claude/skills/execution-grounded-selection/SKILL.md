@@ -13,7 +13,7 @@ description: >
   "majority vote on code", "select from N samples", "validate the
   generated output", "behavioural verification".
 user-invocable: true
-version: 1.0.0
+version: 1.0.1
 format: 2025-10-02
 triggers:
   - "pick the best candidate"
@@ -21,9 +21,9 @@ triggers:
   - "select from N samples"
   - "validate the generated output"
   - "behavioural verification of code"
-updated: 2026-05-16
+updated: 2026-11-27
 status: ACTIVE
-source: arxiv 2605.08680v1 (Semantic Voting), 2605.07248v1 (Plan-on-Trigger)
+source: arxiv 2605.08680v1 (Semantic Voting), 2605.07248v1 (Plan-on-Trigger), 2607.01953 (underspecification semantic collapse)
 ---
 
 # Execution-Grounded Selection
@@ -49,6 +49,10 @@ The Semantic Voting pipeline:
 - Generation is deterministic (temperature = 0) — there's nothing to select among.
 - Execution is expensive or has side effects (touches the network, modifies state) — fall back to dry-run / static analysis.
 - The output isn't executable (e.g., natural-language summary) — use paired-trace audit instead.
+
+## Limit: one cluster is not correctness
+
+Clustering picks the behaviour most candidates share. When the prompt is underspecified, candidates can collapse onto one coherent but wrong interpretation (arxiv 2607.01953: over 10% of MBPP tasks, 3% of HumanEval, 32% of LiveCodeBench), so a single dominant cluster shows that the candidates agree with each other, not that they match the user's intent. Before treating the largest cluster as the answer, check the request for open readings with `goal-ambiguity-gate`, and if you add an oracle to check the winning cluster, take its expected outputs from the specification, not from the candidates (`test-oracle-independence`).
 
 ## Integration
 

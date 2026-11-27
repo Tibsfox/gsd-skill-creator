@@ -1,0 +1,142 @@
+---
+name: relay-sufficiency-gate
+description: >
+  Use before you hand work to a subagent or split a task across agents (Agent
+  or Task tool, a Workflow, a convoy, a GSD wave), and again when you read the
+  report back. Treat the brief and the report as bounded, lossy relay
+  messages: list what the receiver needs that exists only in the sender's
+  context, check that each item is either stated in the message or addressed
+  by a path, and delegate only when both relays are near-sufficient and the
+  subtask sheds context the parent does not need. Otherwise keep the work in
+  one context, or write the missing context to disk first. Distinct from
+  spectral-topology-preflight (who talks to whom) and context-handoff
+  (session-to-session documents). Backed by the relay information bottleneck
+  analysis (arxiv 2607.16133). Triggers on deciding whether to delegate and on
+  writing or reading a subagent handoff.
+description-frequency: on-demand
+user-invocable: true
+version: 1.0.0
+format: 2025-10-02
+triggers:
+  - "should I delegate this to a subagent or do it myself"
+  - "write the brief for a subagent"
+  - "can I build on this subagent report"
+updated: 2026-11-27
+status: ACTIVE
+source: arxiv 2607.16133 (relay information bottleneck in multi-agent systems)
+---
+
+# Relay Sufficiency Gate
+
+A two-question gate at the edge between agents. Before you delegate: can the
+brief carry what the child needs? Before you continue from a report: does it
+carry what you need? Both messages are bounded relays, and a bounded relay
+loses information.
+
+## Why
+
+A single agent keeps its whole reasoning trace in one shared context. A
+multi-agent system runs isolated contexts joined by relay messages. The
+information-bottleneck analysis in arxiv 2607.16133 shows that with unbounded
+relays a multi-agent system can simulate a single agent by transmitting the
+full upstream context, so any real advantage arises only under *bounded*
+relays, where compression trades less redundant context against lost
+task-relevant information. In 18 controlled experiments across five benchmarks
+and three model scales, multi-agent designs helped when relays were
+near-sufficient, especially for weaker models; gains shrank or reversed when
+relays lost information, especially for stronger models that already extract
+what they need from redundant context.
+
+On this system the relays are concrete: the prompt given to an `Agent` call, a
+sling-dispatch work item, a GSD wave plan handed to `gsd-executor`, and the
+summary each of those sends back. A sub-agent knows only what its brief says,
+and the parent sees only the report. Mistakes in a report arrive in the same
+confident register as findings.
+
+## Data classes touched
+
+The gate reads nothing itself; it governs what crosses a relay. Two boundary
+rules: (1) a brief never carries `never-surface` memory (private origins, Fox
+Companies IP, credentials, Center Camp trust rules) to a child that does not
+need it — sufficiency is about task-relevant content, not about sending
+everything; (2) when the child will write to shared state (git, `.planning/`,
+memory, `.claude/`), an insufficient relay resolves to "do not delegate the
+write".
+
+## How
+
+1. **Name the two relays.** Down: the brief. Up: the report. Size both before
+   dispatch.
+2. **List the needs (down).** Write the facts the child needs that exist only
+   in your context: the goal and its definition of done; decisions already made
+   and options already ruled out; constraints and standing rules (commit
+   convention, paths never to stage, no `observe.mjs` in sub-agents); exact
+   file paths, commands and identifiers; what to return.
+3. **Test the brief.** It is *near-sufficient* when every item on the
+   needs-list is either stated in the brief or addressed by an absolute path
+   the child can read. One or more items that can be neither stated nor pointed
+   to — tacit judgment built over many turns, a requirement still moving, a
+   decision coupled to work you are doing in parallel — makes the relay
+   *lossy*.
+4. **Specify the report (up).** State the return shape in the brief: a verdict,
+   the evidence as paths or command output, what was not checked, and anything
+   the child changed. A report is near-sufficient when you can take your next
+   decision from it plus the disk, without redoing the child's work.
+5. **Decide.**
+   - Both relays near-sufficient, and the subtask involves context you do not
+     need afterwards (wide file reads, log trawls, search fan-out):
+     **delegate**.
+   - Relay lossy, but the missing context can be written down: **write it to
+     disk first** (a spec, a handoff file, a decisions list), point the brief
+     at it, then delegate.
+   - Relay lossy and the context cannot be written down: **keep the work in
+     one context**.
+6. **Weigh model strength.** Decomposition buys the most when the worker is a
+   cheaper tier and the relay is near-sufficient: spend the effort on the
+   brief. When the alternative is a top-tier model holding the full context, a
+   lossy relay is more likely to cost than to help: require a clearly
+   near-sufficient relay or do not split.
+7. **Read the report as a lossy message.** Verify claims of written files,
+   passing tests and commits against the disk and `git`, not against the
+   report. List what the report does not tell you before you build on it.
+
+### Robustness rule
+
+Judge a relay by the needs-list, not by the length or polish of the message. A
+long brief that omits the one option already ruled out is lossy; a five-line
+brief whose every need is a path is near-sufficient.
+
+## Confidence / failure model
+
+Whether a brief is near-sufficient is an **LLM judgment** about what the child
+will need; it is not decidable in advance, and the needs-list can be
+incomplete. The paper's results come from controlled benchmarks and are not
+thresholds for this system, so the gate uses the structural test in step 3
+instead of a numeric cut-off. Fail-closed defaults: (a) if you cannot say
+whether an item is task-relevant, state it or point to it; (b) for a child that
+writes shared state, an unresolved gap means the write stays with the parent;
+(c) a report that omits "what was not checked" is treated as having checked
+nothing beyond what the disk confirms.
+
+## When to skip
+
+- The task is a handful of tool calls or a lookup whose target you already
+  know: do it inline; there is no relay to size.
+- A read-only search whose whole value is the conclusion and whose brief is one
+  sentence plus paths.
+- A follow-up message to a child that already holds the context.
+
+## Integration
+
+- **spectral-topology-preflight** — checks the team graph: who talks to whom.
+  Run it first for a team; run this gate on each edge it leaves, because a good
+  topology with lossy edges still loses the task.
+- **context-handoff** — the same relay across sessions instead of across
+  agents. It writes the document; the needs-list in step 2 is what the document
+  must cover.
+- **sling-dispatch / team-control / the `gsd:execute-phase` command** — the
+  dispatch points where the brief is written.
+- **trajectory-escalation-router** — chooses the model tier; step 6 says how
+  the tier changes the value of splitting.
+- **token-budget** — convoy and agent token limits. A delegation justified by
+  budget holds only when the first condition of step 5 does.

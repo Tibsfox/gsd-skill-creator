@@ -8,22 +8,24 @@ description: >
   ask exactly ONE targeted clarifying question; otherwise proceed on the
   most-likely goal and state the assumption in one line. Clarification is an
   evidence-producing action, not a delay — but one question, never an
-  interrogation. Distinct from gsd-spec-phase (GSD-phase-bound, emits a heavy
+  interrogation. Agreement among samples or subagents is not evidence that the
+  request was specified. Distinct from gsd-spec-phase (GSD-phase-bound, emits a heavy
   SPEC.md) and intent-router (fetch strategy, not goal disambiguation). Backed
   by agent goal-state inference (arxiv 2606.16813v1). Triggers on acting under
   an assumed goal when the request admits more than one materially different
   reading.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.1.0
 format: 2025-10-02
 triggers:
   - "request is underspecified and I am about to act on an assumed goal"
   - "two plausible goals imply different actions or artifacts"
   - "should I ask a clarifying question before acting"
-updated: 2026-07-18
+  - "several samples or subagents agree on one reading of a vague request"
+updated: 2026-11-27
 status: ACTIVE
-source: arxiv 2606.16813v1 (Agent Goal-State Inference)
+source: arxiv 2606.16813v1 (Agent Goal-State Inference); arxiv 2607.01953 (underspecification semantic collapse)
 ---
 
 # Goal Ambiguity Gate
@@ -87,6 +89,22 @@ was phrased. "Clean up the skills" is confident but ambiguous (retire vs
 reformat vs dedupe → three different artifacts) — gate it. "maybe just fix the
 typo?" is hedged but unambiguous (one edit, reversible) — proceed. Confidence in
 the phrasing is not confidence in the goal.
+
+### Agreement is not adequacy
+
+Step 1's shortcut ("if you can name only one, skip to step 5") applies only
+after you have probed each open slot for another competent reading. Agreement
+among your first readings, or among several samples, drafts or subagents, does
+not count as having probed. Under an
+underspecified request, repeated sampling can collapse onto a single wrong
+reading instead of spreading across the alternatives: arxiv 2607.01953 found
+this in over 10% of MBPP tasks, 3% of HumanEval and 32% of LiveCodeBench,
+benchmarks assumed to be well specified. Agreement measures how the model reads
+the request, not whether the request was specified. So enumerate by probing
+each open slot (scope, target, format, destructive or not) for what else a
+competent teammate could mean, and write the alternative down even when no
+sample produced it. Never use disagreement among samples as the only trigger
+for a question, and never read their agreement as a correctness estimate.
 
 ## Confidence / failure model
 
