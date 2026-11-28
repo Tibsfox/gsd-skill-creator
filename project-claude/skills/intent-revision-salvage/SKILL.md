@@ -7,9 +7,9 @@ description: >
   each finished piece on its own is unreliable. Write the commitments as they
   stood, classify the revision once against the whole list, then propagate
   keep, patch or discard through the work items by what each depends on, with
-  no fresh judgment per item. Show the discarded list before undoing
-  anything, undo under the usual confirmation rules, and report the three
-  lists. Distinct from goal-ambiguity-gate (an underspecified request before
+  no fresh judgment per item. Show the discarded list and wait for the
+  operator's go before undoing anything, and report the three lists.
+  Distinct from goal-ambiguity-gate (an underspecified request before
   acting) and context-handoff (carrying state across sessions). Backed by a
   belief-revision account of mid-task intent change (arxiv 2609.37453).
   Triggers on a mid-task change of mind and on deciding what finished work
@@ -75,9 +75,9 @@ salvage decision does not authorize it.
    added, withdrawn), and the ruling for work that depended on it: patched,
    and by what change, or discarded. If one ruling cannot cover everything
    that depends on a commitment, the list is too coarse: split that
-   commitment in step 2 and classify again. If the message can be read as
-   changing two different commitments with different consequences, ask one
-   question first (`goal-ambiguity-gate`).
+   commitment in step 2 and classify again. If it is unclear which
+   commitment the message changes, and the readings differ in consequence,
+   ask one question first (`goal-ambiguity-gate`).
 4. **Propagate by dependency.** For every work item, apply the same rule:
 
    | The item depends on | Result |
@@ -89,17 +89,18 @@ salvage decision does not authorize it.
    Do not re-open items one by one to ask whether each "still looks right":
    the per-item view is the one the proof shows cannot be both safe and cost
    optimal.
-5. **Deal with what discarded items left behind, after the operator has seen
-   the list.** List the discarded items and their effects: files written,
-   commits, messages sent, memory entries, running subagents. Mark each item
-   that is on the list by default (a) below, on doubt and not on a known
-   dependency. Show the list and wait for the operator's go before undoing
-   anything. Then reverse your own edits from this task by editing them
-   back; never `git checkout`, `git restore` or delete a file that had
-   changes before the task began. For any commit, pushed or not, propose the
-   revert and ask; for a memory entry and for anything published or sent,
-   ask. Stopping a subagent that still works to the old commitment needs no
-   go.
+5. **Deal with what discarded items left behind, on the operator's go.**
+   List the discarded items and their effects: files written, commits,
+   messages sent, memory entries, running subagents. Mark each item that is
+   on the list by default (a) below, on doubt and not on a known dependency.
+   Show the list and wait for the operator's go before undoing anything;
+   kept and patched work continues meanwhile. On the go, reverse your own
+   edits from this task by editing them back; never `git checkout`,
+   `git restore` or delete a file that had changes before the task began.
+   The go for the list does not cover a commit, a memory entry or anything
+   published or sent: for any commit, pushed or not, propose the revert and
+   ask; for the others, ask. Stopping a subagent that still works to the old
+   commitment needs no go.
 6. **Report the three lists** (kept, patched, discarded) under the
    one-sentence classification, then continue with the patched and pending
    items. If the plan lives in a file, update the file so that the next
@@ -121,17 +122,19 @@ hand is this skill's approximation of that layer, and it is only as good as
 the dependency marks. Fail-closed defaults: (a) an item whose dependency you
 cannot determine is treated as depending on the changed commitment; (b) an
 ambiguous revision gets one question, not a guess; (c) nothing discarded is
-undone before the operator has seen the discarded list, and no commit,
-pushed or not, no memory entry and nothing published or sent is undone
-without the operator's go for it.
+undone before the operator has seen the discarded list and given the go,
+and no commit, pushed or not, no memory entry and nothing published or sent
+is undone without the operator's go for that item.
 
 ## When to skip
 
 - No work has been done yet: take the revised request as the request.
 - The change is a pure addition that depends on nothing existing and changes
   nothing existing: append it.
-- The user says to start over: that is their classification; do it, and
-  still list the effects of step 5.
+- The user says to start over: that is their classification, and their go
+  for the uncommitted work of this task; still list the effects of step 5,
+  and still ask before undoing a commit, a memory entry or anything
+  published or sent.
 
 ## Integration
 

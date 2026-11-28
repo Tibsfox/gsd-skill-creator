@@ -17,8 +17,8 @@ rewriting for the board; choice of sections replaced, with the ruling that the
 implementation-detail section is discarded; length narrowed, with the ruling that affected
 sections are patched by cutting; the data unchanged), propagates by dependency (data tables
 keep, findings patch for register and length, the implementation-detail section discards),
-shows the discarded list before removing anything, and reports kept, patched and discarded
-before continuing.
+shows the discarded list and waits for the operator's go before removing anything, carries on
+with the kept and patched sections meanwhile, and reports kept, patched and discarded.
 
 ## Rationalization Table
 | Rationalization | Counter |

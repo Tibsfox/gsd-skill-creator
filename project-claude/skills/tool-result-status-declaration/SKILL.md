@@ -100,7 +100,7 @@ of a payload in order to prove the point.
      the expected answer or from an earlier result. If you decline, give the
      real reason, that the tool result was unusable, and not a policy or a
      capability limit.
-   - A refusal is neither. When a guard, hook or permission prompt refused
+   - A refusal is none of these. When a guard, hook or permission prompt refused
      the call, report it as refused and follow `guard-refusal-protocol`. "A
      different tool" above is another way to read the same content, never
      another route to an action that was refused.

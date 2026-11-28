@@ -60,10 +60,12 @@ believed. And the session that is asked to forget has it in context.
 Reads and edits memory files, handoffs and planning notes. Boundary rules:
 (1) the sweep does not copy the target into new places while looking for it
 (search by its distinctive terms, report by path), and it knows where its
-own searches are recorded: while an observation session is active, the
-tool-trace hook writes each search pattern and the start of each shell
-command to `.planning/sessions/current.tool-trace.jsonl`, so for a
-*sensitive* target that file is a carrier too and the operator is told;
+own actions are recorded: while an observation session is active, the
+tool-trace hook writes each search pattern, each file path read or edited,
+each agent description and the start of each shell command to
+`.planning/sessions/current.tool-trace.jsonl`, and the guard hooks log the
+start of the commands they inspect under `.claude/hooks/.log/`, so for a
+*sensitive* target those files are carriers too and the operator is told;
 (2) a note recording the
 retraction must not restate a target that was withdrawn for being sensitive;
 (3) edits to tracked files, skills, `CLAUDE.md` and anything under
@@ -76,13 +78,15 @@ retraction must not restate a target that was withdrawn for being sensitive;
    with what is right), it is *withdrawn* (the user no longer wants it
    applied), or it is *sensitive* (it should not be held at all). The reason
    decides what may remain.
-2. **Find the injection point.** When did it first enter: the session, the
-   message, the first commit of its record. Take the earliest evidence you
-   have. A file's modification time is an upper bound only, because any
-   later edit of the record moves it forward; when it is the only evidence,
-   search everything. Everything last modified before the injection point is
-   clean and needs no search. Everything written after it is suspect, and so
-   is a file created earlier and changed afterwards.
+2. **Find the injection point.** When did it first enter: the session and
+   the message in which it was first said. Take the earliest evidence you
+   have. The first commit of its record and a file's modification time are
+   upper bounds only: the fact can have entered before the record was
+   written, and any later edit moves a modification time forward. When an
+   upper bound is the only evidence, search everything. Everything last
+   modified before the injection point is clean and needs no search.
+   Everything written after it is suspect, and so is a file created earlier
+   and changed afterwards.
 3. **List the carriers written after that point.**
 
    | Carrier | Where to look |
@@ -96,7 +100,7 @@ retraction must not restate a target that was withdrawn for being sensitive;
    | indexes | any embedding store or knowledge graph that ingested it |
    | running work | subagents briefed with it |
    | transcripts | session transcript files and compaction summaries on disk |
-   | tool traces | `.planning/sessions/current.tool-trace.jsonl` and other observation logs, which record search patterns and command text |
+   | tool traces | `.planning/sessions/current.tool-trace.jsonl`, other observation logs and the guard hooks' logs under `.claude/hooks/.log/`, which record search patterns, paths and command text |
    | this session | your own context |
 
 4. **Clear the source, then re-derive.** Remove or correct the named record

@@ -116,7 +116,9 @@ informed".
    does not. A subagent that could itself perform the outcome with its
    parent's permissions is an alternative holder of that authority: it can
    add evidence under steps 2 to 6, and it adds no separation. Call a check
-   a control only when the outcome waits on it.
+   a control only when the outcome waits on it. Defects reported by a check
+   that the outcome did not wait on are still defects: take them to the
+   operator before the outcome is released.
 
 ### Robustness rule
 
@@ -136,10 +138,11 @@ reduces the association. Fail-closed defaults: (a) when a claim matters and no
 check with a different cause of failure exists, report it as not independently
 verified; (b) agreement is never used to skip a deterministic check that is
 available; (c) a checker that was shown the maker's verdict is counted as the
-maker; (d) a check the outcome does not wait on is reported as advisory. Step
-7 applies the AuthorityLens distinction (arxiv 2609.32378) between replicated
-and separated authority by inspection; its three measurements are computed
-over runtime states, which this skill does not do.
+maker; (d) a check the outcome does not wait on is reported as advisory, and
+the defects it reported go to the operator before release. Step 7 applies the
+AuthorityLens distinction (arxiv 2609.32378) between replicated and separated
+authority by inspection; its three measurements are computed over runtime
+states, which this skill does not do.
 
 ## When to skip
 

@@ -13,7 +13,7 @@ description: >
   candidates add coverage and that the selector converts it (arxiv
   2609.36104, 2609.31563). Triggers: "pick the best candidate",
   "majority vote on code", "select from N samples", "check the generated
-  output", "behavioural verification".
+  output", "behavioural verification of code".
 user-invocable: true
 version: 1.1.0
 format: 2025-10-02
