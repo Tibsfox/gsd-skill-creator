@@ -34,7 +34,7 @@ export const riskSensitiveControlRenyiDivergenceSession: TrySessionDefinition = 
       instruction:
         "Now the inference view of the risk-neutral case. Two trajectories have probability 1/2 each under the uncontrolled noise P, with costs 0 and 2. A controller chooses a new distribution Q and pays E_Q[C] + KL(Q || P). Evaluate this objective for Q = P, for Q = (1, 0), and for the tilted distribution Q* with Q*(i) proportional to P(i) exp(-C(i)).",
       expectedOutcome:
-        "Q = P costs 1 + 0 = 1; Q = (1, 0) costs 0 + ln 2 = 0.6931; Q* = (0.8808, 0.1192) costs 0.2384 + 0.3278 = 0.5662, the smallest of the three and equal to -ln E_P[exp(-C)]. Control has become a search for the trajectory distribution nearest to a cost-tilted target. The objective is an expectation under Q plus a divergence, so this Kullback-Leibler form is risk-neutral in the cost.",
+        "Q = P costs 1 + 0 = 1; Q = (1, 0) costs 0 + ln 2 = 0.6931; Q* = (0.8808, 0.1192) costs 0.2384 + 0.3278 = 0.5662, the smallest of the three and equal to -ln E_P[exp(-C)]. Control has become a search for the trajectory distribution nearest to a cost-tilted target. The objective is an expectation under Q plus a divergence, so this Kullback-Leibler form is risk-neutral in the cost under the controller's own distribution Q. Its optimal value 0.5662 is J(-1) from step 1: by the Gibbs variational identity the minimum equals the risk-seeking exponential criterion of the same gamble under the uncontrolled P.",
       hint: "KL(Q || P) is the sum of q_i ln(q_i / p_i). The normalizer of the tilted distribution is (1 + exp(-2))/2.",
       conceptsExplored: ["adaptive-systems-risk-sensitive-control-renyi-divergence","math-information-geometry"],
     },

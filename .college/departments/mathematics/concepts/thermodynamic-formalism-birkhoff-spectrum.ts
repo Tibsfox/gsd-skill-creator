@@ -18,7 +18,7 @@ export const thermodynamicFormalismBirkhoffSpectrum: RosettaConcept = {
   name: "Thermodynamic Formalism Birkhoff Spectrum",
   domain: 'mathematics',
   description:
-    "The Birkhoff average of an observable phi along the orbit of a point x under a map T is the limit of (phi(x) + phi(Tx) + ... + phi(T^(n-1)x))/n. For an ergodic measure almost every point gives the same value, yet other values occur on null level sets that can have positive Hausdorff dimension; the Birkhoff spectrum sends each value alpha to the dimension of its level set. Thermodynamic formalism computes it: pressure is the supremum over invariant measures of entropy plus the integral of a potential, its maximisers are equilibrium measures, and a conditional variational principle writes the spectrum as a supremum over invariant measures on which phi integrates to alpha. Parabolic maps have indifferent periodic points, where the uniform expansion behind the classical theory fails. For parabolic rational maps the paper (arXiv 2609.20036, 2026) establishes a conditional variational principle and proves real analyticity and strict monotonicity of the Birkhoff spectrum, with a unique measure attaining the supremum, on a certain region. Distinct from the Perron-Frobenius flow semigroup, which transports densities to decide almost global attractivity, this concept adds pressure, equilibrium measures and a dimension spectrum of level sets.",
+    "The Birkhoff average of an observable phi along the orbit of a point x under a map T is the limit of (phi(x) + phi(Tx) + ... + phi(T^(n-1)x))/n. For an ergodic measure almost every point gives the same value, yet other values occur on null level sets that can have positive Hausdorff dimension; the Birkhoff spectrum sends each value alpha to the dimension of its level set. Thermodynamic formalism computes it: pressure is the supremum over invariant measures of entropy plus the integral of a potential, its maximisers are equilibrium measures, and a conditional variational principle writes the spectrum as the supremum of entropy divided by Lyapunov exponent over invariant measures on which phi integrates to alpha. Parabolic maps have indifferent periodic points, where the uniform expansion behind the classical theory fails. For parabolic rational maps the paper (arXiv 2609.20036, 2026) establishes a conditional variational principle and proves real analyticity and strict monotonicity of the Birkhoff spectrum, with a unique measure attaining the supremum, on a certain region. Distinct from the Perron-Frobenius flow semigroup, which transports densities to decide almost global attractivity, this concept adds pressure, equilibrium measures and a dimension spectrum of level sets.",
   panels: new Map([
     ["python", {
       panelId: "python",
@@ -52,7 +52,7 @@ export const thermodynamicFormalismBirkhoffSpectrum: RosettaConcept = {
     {
       type: "analogy",
       targetId: "math-information-geometry",
-      description: "The equilibrium measures of the potentials q*phi behave like an exponential family with pressure as log-partition function: its derivative in q is the mean of phi and its Legendre transform is the entropy.",
+      description: "The equilibrium measures of the potentials q*phi behave like an exponential family with pressure as log-partition function: its derivative in q is the mean of phi, and P(q) - q*P'(q) is the entropy of the equilibrium measure.",
     },
   ],
   complexPlanePosition: {

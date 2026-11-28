@@ -58,7 +58,7 @@ export const effectiveResistanceLaplacianSession: TrySessionDefinition = {
       instruction:
         "Recall Fiedler's theorem for the ordinary Laplacian on the path 1-2-3-4. Its eigenvalues are 2 - 2cos(k*pi/4) for k = 0, 1, 2, 3, and the eigenvector for k = 1 has entries cos((j - 1/2)*pi/4) for j = 1..4. Compute them and split the vertices by sign.",
       expectedOutcome:
-        "Eigenvalues 0, 0.586, 2, 3.414. The Fiedler vector is (0.924, 0.383, -0.383, -0.924), so the sign split is {1,2} | {3,4}. Both sides induce connected subgraphs, as Fiedler's theorem guarantees for a connected graph.",
+        "Eigenvalues 0, 0.586, 2, 3.414. The Fiedler vector is (0.924, 0.383, -0.383, -0.924), so the sign split is {1,2} | {3,4}. Both sides induce connected subgraphs, as Fiedler's theorem guarantees for the classes {y >= 0} and {y <= 0} of a connected graph; no entry is zero here, so those are the two sign classes.",
       hint: "The Fiedler vector is the eigenvector of the second-smallest Laplacian eigenvalue.",
       conceptsExplored: ["math-effective-resistance-laplacian","math-discrete-nodal-domains"],
     },

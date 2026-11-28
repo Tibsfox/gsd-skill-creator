@@ -37,7 +37,7 @@ export const effectiveResistanceLaplacian: RosettaConcept = {
     {
       type: "cross-reference",
       targetId: "math-discrete-nodal-domains",
-      description: "Discrete nodal domains bounds the connected sign regions of a graph eigenvector, working from the adjacency eigen-equation; Fiedler's partition theorem is the same kind of statement for the second eigenvector of the ordinary Laplacian, whose two sign classes induce connected subgraphs, and the resistance Laplacian keeps an analogous connected partition theorem for a matrix associated with a global metric.",
+      description: "Discrete nodal domains bounds the connected sign regions of a graph eigenvector, working from the adjacency eigen-equation; Fiedler's partition theorem is the same kind of statement for a second eigenvector y of the ordinary Laplacian of a connected graph, whose classes {y >= 0} and {y <= 0} each induce a connected subgraph, and the resistance Laplacian keeps an analogous connected partition theorem for a matrix associated with a global metric.",
     },
     {
       type: "cross-reference",
