@@ -5,3 +5,4 @@ export { sarAdcMultiOrbitCalibrationDrift } from './sar-adc-multi-orbit-calibrat
 export { tapeStorageTelemetry } from './tape-storage-telemetry.js';
 export { predictiveQuantizationResidualSaturation } from './predictive-quantization-residual-saturation.js';
 export { ringDownLogarithmicAdc } from './ring-down-logarithmic-adc.js';
+export { vernierTimeToDigitalConverter } from './vernier-time-to-digital-converter.js';

@@ -72,6 +72,14 @@ elec-ohms-law-fundamentals
 - elec-crowbar-latchup-protection -- A crowbar watches a supply for a fault threshold and removes power fast and latched, before a latched-up parasitic pnpn path can overheat the part (arXiv:2608.27772)
 - elec-triple-modular-redundancy-granularity -- TMR masks a single fault only inside the voted boundary: triplicating just state or whole blocks leaves fault paths open, full triplication closes them at area cost (arXiv:2608.21288)
 
+### September-2026 arXiv (6 concepts)
+- elec-averaging-optimal-repetition-count -- Averaging N repeats gains sqrt(N) only if signal amplitude ignores repeat length; for a slow sensor in a fixed total time the gain peaks at an optimal repetition count (arXiv:2609.09744)
+- elec-nonsinusoidal-reactive-power-readouts -- With distorted waveforms reactive power is not unique: scalar readouts weight the harmonics differently, and any single number discards information about the current (arXiv:2609.25329)
+- elec-control-barrier-function-safety-filter -- A safety filter overrides the nominal input to keep the state in a safe set; the mode switching it creates can destabilise the loop, so design safety with stability (arXiv:2609.12990)
+- elec-vernier-time-to-digital-converter -- Two delay lines with slightly different unit delays digitize a time interval with resolution equal to the delay difference, kept linear by a calibration loop (arXiv:2609.36083)
+- elec-desaturation-short-circuit-protection -- A gate driver detects a short circuit from the switch's own on-state voltage; detection must beat the withstand time yet ignore dv/dt switching noise (arXiv:2609.23000)
+- elec-displacement-damage-niel -- Non-ionizing energy loss displaces lattice atoms and raises dark current; it is budgeted in particle fluence and tested with a beam, separately from ionizing dose (arXiv:2609.25093)
+
 ## Calibration Models
 
 - Electronics domain: circuit simulation parameters, MNA convergence tolerances, safety voltage thresholds

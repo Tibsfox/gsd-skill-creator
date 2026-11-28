@@ -8,3 +8,4 @@ export { pidAntiWindup } from './pid-anti-windup.js';
 export { feedbackLinearization } from './feedback-linearization.js';
 export { absoluteStabilityCircleCriterion } from './absolute-stability-circle-criterion.js';
 export { regionOfAttractionEstimation } from './region-of-attraction-estimation.js';
+export { controlBarrierFunctionSafetyFilter } from './control-barrier-function-safety-filter.js';

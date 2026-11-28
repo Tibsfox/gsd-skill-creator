@@ -6,3 +6,5 @@ export { squarewaveInverterVacuumTube } from './squarewave-inverter-vacuum-tube.
 export { squibCduVernierGmkPowerChain } from './squib-cdu-vernier-gmk-power-chain.js';
 export { wideBandgapPowerDevices } from './wide-bandgap-power-devices.js';
 export { crowbarLatchupProtection } from './crowbar-latchup-protection.js';
+export { nonsinusoidalReactivePowerReadouts } from './nonsinusoidal-reactive-power-readouts.js';
+export { desaturationShortCircuitProtection } from './desaturation-short-circuit-protection.js';
