@@ -247,6 +247,41 @@ agent-skill-as-artifact
 - agent-salience-induction-attack — Truth-preserving edits to fact position, emphasis, framing and proximity misdirect multi-hop RAG agents with no false claim or instruction; normalize salience to defend (arXiv:2607.17535)
 - agent-skill-name-hallucination-squatting — Agents invent skill names that repeat across prompts and models, so attackers can pre-register them; the fix is registry-side reservation and verified recommendation (arXiv:2607.12340)
 
+### August-2026 arXiv scan (21 concepts)
+
+**Skill Design**
+- agent-coverage-constrained-skill-factoring — Compress an accreted skill without evaluation: state repeated rules once at scope, share repeated procedures, keep exceptions, under a hard coverage constraint (arXiv:2608.11079)
+- agent-silent-skill-staleness — Version-specific skills can go stale after an upstream release with no signal, and maintaining them trades stale-content recall against over-editing precision (arXiv:2608.21964)
+- agent-skill-lineage-contamination — Defective skills become source material for later distilled skills, so a growing pool degrades and removal cannot undo it; gate admission before commit (arXiv:2608.05810)
+- agent-skill-selection-credit-starvation — A broadcast sequence-level advantage gives skill-naming tokens vanishing, wrong-signed credit as horizons grow; train selection on its own action-local credit channel (arXiv:2608.18852)
+- agent-instruction-file-catastrophic-remembering — Instruction files grow without bound: appending is cheap, deleting an instruction whose rationale is lost is exponentially costly; rationale comments can halt the growth (arXiv:2608.11095)
+
+**Multi-Agent Orchestration**
+- agent-incentive-compatible-task-market — Allocate tasks among agents with private costs by a repeated market: bids, public reputation and a VCG-style payment rule replace a manipulable central planner (arXiv:2608.23867)
+- agent-model-handoff-tax — Escalating onto a weaker model's trajectory costs quality and money; trim weak-model history on escalation, keep strong-model history on downshift (arXiv:2608.24358)
+
+**Agentic Code Generation**
+- agent-strategy-lock-in — Agents iterate well inside a strategy but almost never reopen it; revising a committed strategy is a separate capability that needs an explicit, rewarded decision step (arXiv:2608.19072)
+
+**Agent Memory**
+- agent-memory-authority-collapse — Consolidation keeps a claim but erases the source constraints on its use, so a stored memory implies more authority than its source had; persist an authority label (arXiv:2608.01679)
+
+**Integration & Evaluation**
+- agent-intra-skill-shapley-valuation — Shapley-style credit for the units inside one skill (rules, examples, scripts, steps), over structurally valid ablations only, separating content value from context cost (arXiv:2608.04562, arXiv:2608.13173)
+- agent-correlated-failure-reliability-composition — Agents sharing a model fail together, so multiplying their reliabilities over-credits redundancy; certify composition with a dependence-free finite-sample bound (arXiv:2608.12895)
+- agent-judge-panel-role-allocation — Assign each judge a role (copy, complement, slice specialist): drop copies, add complements, route specialists by slice, stop when validation gain falls below a threshold (arXiv:2608.19802)
+- agent-trace-corpus-behavior-automaton — Collapse a whole agent-trace corpus into one compact finite-state machine that supports next-step prediction, failure prediction and online monitoring across runs (arXiv:2608.23670, arXiv:2608.14352)
+- agent-geometric-horizon-reliability-decay — Agent success decays geometrically in step count under one per-step reliability parameter, so evaluate by horizon and budget reliability instead of trusting pass rate (arXiv:2609.01660)
+- agent-canary-tool-probes — Plant typed decoy tools in an agent's tool set, each probing one tool-selection weakness, so a wrong-tool outcome becomes a per-weakness susceptibility profile (arXiv:2608.04719)
+
+**Security & Governance**
+- agent-behavioral-skill-reconstruction — A hidden skill's function can be cloned through benign queries and differential validation, so file secrecy does not give functional secrecy (arXiv:2608.04192)
+- agent-skill-resource-amplification-attack — A malicious skill can inflate an agent's token and time cost while the task still completes, so skill vetting must bound resource cost as well as intent (arXiv:2608.21929, arXiv:2608.12273)
+- agent-taint-triggered-capability-confinement — Once untrusted data enters an agent's state, shrink its future capabilities by reachability so that state cannot reach forbidden states, with graded restriction (arXiv:2608.30041)
+- agent-action-channel-model-identity-audit — A served model's identity can be audited from its tool-call distribution, a fingerprint that survives provider-injected system prompts where text tests fail (arXiv:2609.00052)
+- agent-harness-instruction-privilege-escalation — Harness context construction can promote low-privilege content to a higher instruction level, bypassing a model-side instruction hierarchy upstream of the model (arXiv:2608.27299)
+- agent-revoked-skill-resurrection — Removing a skill from the registry does not revoke it: an agent can rebuild it from archives, transcripts, schemas or memory, so revocation must span every surface (arXiv:2608.08264)
+
 ## Learning Path
 
 1. agent-skill-as-artifact (start here) — what an agent skill IS

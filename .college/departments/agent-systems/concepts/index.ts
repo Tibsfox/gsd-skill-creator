@@ -191,3 +191,26 @@ export { programmaticMemoryQuery } from './agent-memory/programmatic-memory-quer
 export { budgetConditionedConsolidation } from './agent-memory/budget-conditioned-consolidation.js';
 export { providerSideToolMemory } from './agent-memory/provider-side-tool-memory.js';
 export { partitionedMemoryOverwriteShielding } from './agent-memory/partitioned-memory-overwrite-shielding.js';
+
+// August-2026 arXiv scan (21 concepts)
+export { memoryAuthorityCollapse } from './agent-memory/memory-authority-collapse.js';
+export { strategyLockIn } from './agentic-code-generation/strategy-lock-in.js';
+export { intraSkillShapleyValuation } from './integration-evaluation/intra-skill-shapley-valuation.js';
+export { correlatedFailureReliabilityComposition } from './integration-evaluation/correlated-failure-reliability-composition.js';
+export { judgePanelRoleAllocation } from './integration-evaluation/judge-panel-role-allocation.js';
+export { traceCorpusBehaviorAutomaton } from './integration-evaluation/trace-corpus-behavior-automaton.js';
+export { geometricHorizonReliabilityDecay } from './integration-evaluation/geometric-horizon-reliability-decay.js';
+export { canaryToolProbes } from './integration-evaluation/canary-tool-probes.js';
+export { incentiveCompatibleTaskMarket } from './multi-agent-orchestration/incentive-compatible-task-market.js';
+export { modelHandoffTax } from './multi-agent-orchestration/model-handoff-tax.js';
+export { behavioralSkillReconstruction } from './security/behavioral-skill-reconstruction.js';
+export { skillResourceAmplificationAttack } from './security/skill-resource-amplification-attack.js';
+export { taintTriggeredCapabilityConfinement } from './security/taint-triggered-capability-confinement.js';
+export { actionChannelModelIdentityAudit } from './security/action-channel-model-identity-audit.js';
+export { harnessInstructionPrivilegeEscalation } from './security/harness-instruction-privilege-escalation.js';
+export { revokedSkillResurrection } from './security/revoked-skill-resurrection.js';
+export { coverageConstrainedSkillFactoring } from './skill-design/coverage-constrained-skill-factoring.js';
+export { silentSkillStaleness } from './skill-design/silent-skill-staleness.js';
+export { skillLineageContamination } from './skill-design/skill-lineage-contamination.js';
+export { skillSelectionCreditStarvation } from './skill-design/skill-selection-credit-starvation.js';
+export { instructionFileCatastrophicRemembering } from './skill-design/instruction-file-catastrophic-remembering.js';

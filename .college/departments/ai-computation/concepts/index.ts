@@ -84,3 +84,6 @@ export { retrievalCrowdingCollapse } from './retrieval-crowding-collapse.js';
 // July-2026 arXiv (2 concepts)
 export { narrativeFramingPriors } from './narrative-framing-priors.js';
 export { recallControlledAbortCascade } from './recall-controlled-abort-cascade.js';
+
+// August-2026 arXiv scan (1 concepts)
+export { selfAuthoredRetrievalCollapse } from './self-authored-retrieval-collapse.js';

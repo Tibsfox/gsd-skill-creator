@@ -106,6 +106,9 @@
 - ai-computation-narrative-framing-priors — Story framing shifts agent actions far more than persona does, independent of decision structure; only persona wording anchored in concrete actions transfers (arXiv:2607.18566) — Alignment & Goal Stability
 - ai-computation-recall-controlled-abort-cascade — Hidden-state probes flag doomed agent episodes from the first rounds; a calibrated multi-gate cascade aborts them while certifying a chosen recall on eventual successes (arXiv:2607.06503) — Representation Probing
 
+### August-2026 arXiv scan (1 concept)
+- ai-computation-self-authored-retrieval-collapse — A system that retrieves references it authored cites them disproportionately and its responses collapse; a single self-authored reference can trigger it (arXiv:2608.22118) — Retrieval-Augmented Generation
+
 ## Cross-References
 
 | Department | Bridge Type | Entry Point |
