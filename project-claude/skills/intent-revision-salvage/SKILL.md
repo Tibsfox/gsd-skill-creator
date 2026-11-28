@@ -116,8 +116,8 @@ decision, in three environments and on three models; a table followed by
 hand is this skill's approximation of that layer, and it is only as good as
 the dependency marks. Fail-closed defaults: (a) an item whose dependency you
 cannot determine is treated as depending on the changed commitment; (b) an
-ambiguous revision gets one question, not a guess; (c) nothing already
-pushed, published or sent is undone without the operator.
+ambiguous revision gets one question, not a guess; (c) no commit, pushed or
+not, and nothing published or sent, is undone without the operator.
 
 ## When to skip
 
