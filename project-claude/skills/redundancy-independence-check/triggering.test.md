@@ -25,6 +25,7 @@ summary, running instead of reading, a different model), and reports what was sh
 - "Add a verifier agent after the executor." — list what the two share and change at least one factor that matters for the failure being checked.
 - A workflow counts two of three refuter votes as confirmation — same model, same brief: one vote; add a deterministic check or a different evidence path.
 - About to write "independently verified" in a report — say what the check shared with the work.
+- A review subagent reports three defects and the parent ships anyway — the outcome did not wait on the review; report it as advisory, not as a control.
 
 ## SHOULD NOT trigger
 - "Write tests for this function I just implemented." — oracle independence for tests; test-oracle-independence.

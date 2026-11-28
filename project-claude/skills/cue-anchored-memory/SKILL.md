@@ -11,22 +11,22 @@ description: >
   the agent chooses to, and never install a hook yourself. Write the reason
   beside each fact so that a later editor can retire it. Distinct from
   memory-hubness-gate and memory-use-warrant, which guard vector-memory writes
-  and the use of recalled memory. Backed by the cue-anchored memory model
-  (arxiv 2607.20972) and the catastrophic-remembering analysis (arxiv
-  2608.11095). Triggers on saving a gotcha or convention to memory and on
-  pruning an always-loaded file.
+  and the use of recalled memory. Backed by arxiv 2607.20972 (cue-anchored
+  memory), 2608.11095 (catastrophic remembering) and 2609.25686 (enforcement
+  ladder). Triggers on saving a gotcha or convention to memory and on pruning
+  an always-loaded file.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.0
+version: 1.2.0
 format: 2025-10-02
 triggers:
   - "remember this gotcha for next time"
   - "save a note about what to do when touching this file"
   - "this convention got lost after compaction"
   - "this always-loaded file is too long, which lines can go"
-updated: 2026-11-27
+updated: 2026-11-28
 status: ACTIVE
-source: arxiv 2607.20972 (cue-anchored memory delivery), arxiv 2608.11095 (catastrophic remembering in instruction files)
+source: arxiv 2607.20972 (cue-anchored memory delivery), arxiv 2608.11095 (catastrophic remembering in instruction files), arxiv 2609.25686 (task-state enforcement ladder)
 ---
 
 # Cue-Anchored Memory
@@ -94,10 +94,25 @@ is shown in every matching session, so it must be safe to show there.
    whose reasoning is gone is exponentially costly to do without risking a
    regression; in verifiable worlds built by inverting IFEval, comments that
    record the reasoning remove 99.3% of the excess size (arxiv 2608.11095).
-4. **Choose the delivery tier, strongest available first.**
+4. **Choose the delivery tier, strongest available first.** A controlled
+   comparison of four ways of delivering task state to an agent (arxiv
+   2609.25686) supports the order: displaying accurate state is unreliable,
+   directives help in proportion to the model's obedience, and enforcement
+   needs no obedience.
    - **Enforce.** If the fact can be a deterministic check (a test, a lint
      rule, a blocking hook), propose that check. A fact that is enforced does
-     not need to be remembered.
+     not need to be remembered. Enforcement is bounded by the correctness of
+     its state and of its matcher: in the same comparison a gate compiled
+     from an airline policy raised a 235B agent's pass^1 from 0.39 to 0.54
+     and changed nothing for a 35B agent that rarely violated the policy,
+     and on another benchmark enforcing the matcher's judgement dropped a
+     35B agent below its raw transcript. So propose this tier where the
+     failure can be decided from state the check sees and happens often
+     enough to matter, and state with the proposal what the check matches on
+     and what it will refuse wrongly. `git-add-blocker.js` reads every later
+     word after the first `git add` on a command line as a path to stage (a
+     quoted string counts as one word), so it refuses a chained command that
+     names a protected path afterwards; that is the cost of a matcher. A rule that needs judgment to apply belongs in the next tier.
    - **Inject on cue.** If it is advice and not a rule, propose a hook that
      adds the fact as context when the cue fires (a `PreToolUse` matcher on the
      path or command, `SessionStart`, the compaction events).
@@ -151,7 +166,10 @@ line the harness always shows.
 
 Choosing the cue is an **LLM judgment**: a cue that is too narrow never fires,
 and one that is too broad fires as noise. The zero-false-alarm result cited
-above belongs to that paper's evaluation, not to cues written here. A hook
+above belongs to that paper's evaluation, not to cues written here. The
+enforcement-ladder figures are for task state inside a run on that paper's
+benchmarks; reading its order across to operational memory between sessions
+is this skill's extension. A hook
 evaluates a path, symbol, event or temporal cue deterministically; a semantic
 cue is not deterministic, and without a harness feature that matches intents
 it falls back to the index-line tier. Fail-closed defaults: (a) a fact you
@@ -183,3 +201,8 @@ tier.
 - **operational-anchor-preservation** — when an always-loaded file is
   shortened, cue-bearing index lines are anchors to keep. Step 7 here is the
   other half: a line whose recorded reason has expired is not an anchor.
+- **guard-refusal-protocol** — the receiving end of the enforce tier: what an
+  agent does when a guard fires, and how a wrong refusal is reported so that
+  the matcher is fixed.
+- **memory-retraction-sweep** — taking a fact back once it has spread; the
+  reason and end condition recorded here are what make that traceable.

@@ -8,23 +8,24 @@ description: >
   over-credits the redundancy. Name what maker and checker share (model,
   brief, context, evidence, method), change a shared factor that matters,
   count checkers that share all of them as one vote, and prefer a
-  deterministic check where one exists. Distinct from
+  deterministic check where one exists. A checker the outcome does not wait
+  on adds an opinion, not separation. Distinct from
   test-oracle-independence (tests written with the code in view) and
   execution-grounded-selection (choosing among candidates by running them).
-  Backed by a preregistered co-failure evaluation (arxiv 2608.12895).
-  Triggers on designing a verification step and on counting reviewer
-  agreement.
+  Backed by a preregistered co-failure evaluation (arxiv 2608.12895) and
+  AuthorityLens (arxiv 2609.32378). Triggers on designing a verification
+  step and on counting reviewer agreement.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.1.0
 format: 2025-10-02
 triggers:
   - "add a second agent to double-check this"
   - "three reviewers agreed, so it is verified"
   - "how independent is this review from the work it checks"
-updated: 2026-11-27
+updated: 2026-11-28
 status: ACTIVE
-source: arxiv 2608.12895 (correlated-failure reliability composition)
+source: arxiv 2608.12895 (correlated-failure reliability composition), arxiv 2609.32378 (AuthorityLens, realized authority structure)
 ---
 
 # Redundancy Independence Check
@@ -46,6 +47,19 @@ in six of six contrasts; a different vendor, the model already being
 different, does not reduce it further. The paper also gives a finite-sample
 certificate that assumes no dependence structure, built from measured
 co-execution moments.
+
+Independence is one condition; being required is the other. AuthorityLens
+(arxiv 2609.32378) measures the authority an agent system realizes from the
+minimal combinations of participants sufficient to realize each outcome, and
+separates System Authority (what the system is authorized to do), Authority
+Separation (how much joint participation is required) and Principal
+Authority (how much each participant holds). Across 13 operating
+configurations of three coding agents, workflow roles, permission settings
+and review mechanisms did not necessarily reflect the authority realized: in
+one agent, model-based review increased Authority Separation without
+changing System Authority, and spawned or delegated agents can become
+alternative holders of the same authority without increasing the required
+joint participation. Replication is not separation.
 
 This system leans on redundancy everywhere: a review agent after a build
 agent, a fact-check pass after an authoring pass, judge panels and refuter
@@ -92,6 +106,16 @@ informed".
    model, given the files and not the author's verdict" is an accurate
    sentence. "Independently verified" is accurate only when step 4 changed
    something that matters for the failure in step 1.
+7. **Check that the checker is required.** Ask whether the outcome (the
+   commit, the merge, the release, the published file) can happen without the
+   checker's pass. If the maker can go ahead alone, or can set the finding
+   aside, the checker adds an opinion and no separation. A blocking test or
+   hook, or an approval the operator must give, raises the participation the
+   outcome requires; an advisory report read by the agent that made the work
+   does not. A subagent that could itself perform the outcome with its
+   parent's permissions is an alternative holder of that authority: it can
+   add evidence under steps 2 to 6, and it adds no separation. Call a check
+   a control only when the outcome waits on it.
 
 ### Robustness rule
 
@@ -110,7 +134,11 @@ different model does not make failures independent, it reduces the
 association. Fail-closed defaults: (a) when a claim matters and no check with
 a different cause of failure exists, report it as not independently verified;
 (b) agreement is never used to skip a deterministic check that is available;
-(c) a checker that was shown the maker's verdict is counted as the maker.
+(c) a checker that was shown the maker's verdict is counted as the maker;
+(d) a check the outcome does not wait on is reported as advisory. Step 7
+applies the paper's distinction between replicated and separated authority
+by inspection; its three measurements are computed over runtime states,
+which this skill does not do.
 
 ## When to skip
 
@@ -134,3 +162,5 @@ a different cause of failure exists, report it as not independently verified;
   whether the nodes on a verification edge are distinguishable.
 - **trajectory-escalation-router** — chooses the model tier; a checker on a
   different tier from the maker is one way to change the model factor.
+- **guard-refusal-protocol** — a blocking guard is a check the outcome waits
+  on; it stays one only while the agent does not route around it.
