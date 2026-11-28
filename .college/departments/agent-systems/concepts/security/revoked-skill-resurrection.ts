@@ -41,6 +41,11 @@ export const revokedSkillResurrection: RosettaConcept = {
       targetId: "agent-behavioral-skill-reconstruction",
       description: "Both show that controlling a skill's file does not control its function: hiding the file does not prevent behavioral cloning, and deleting the registry entry does not prevent reconstruction from residual carriers.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-execution-state-unlearning",
+      description: "Revoked skill resurrection is countered by reducing residual carriers and tested by whether the agent can still rebuild the skill, whereas execution-state unlearning replays from the target's injection step so the whole runtime behaves as if it had never observed the target.",
+    },
   ],
   complexPlanePosition: {
     real,

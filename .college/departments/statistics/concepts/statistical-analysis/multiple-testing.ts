@@ -27,6 +27,11 @@ export const multipleTesting: RosettaConcept = {
       targetId: "stat-basic-probability",
       description: "The family-wise error rate 1 − (1 − α)^m is derived directly from two basic-probability rules: the multiplication rule for independent events gives (1 − α)^m as the chance that all m tests correctly avoid a false positive, and the complement rule 1 − P(not A) turns that into the probability of at least one false positive. The whole motivation for correction rests on this elementary probability derivation.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-local-false-discovery-rate',
+      description: 'Multiple testing bounds the expected proportion of false positives among rejections by ranking p-values, whereas the local false discovery rate gives each test a posterior null probability whose average over the rejected set, kept at most alpha, controls the Bayesian FDR.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

@@ -38,6 +38,11 @@ export const evaluatorValidityAudit: RosettaConcept = {
       targetId: "agent-rag-metamorphic-mutation-testing",
       description: "Both check an evaluation method itself against an independent reference; the audit examines a tool-calling benchmark's scoring harness against expert review, while RAG metamorphic mutation testing meta-evaluates its metamorphic oracle against ground truth beside RAGAS metrics.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-version-dependent-judge-error",
+      description: "The evaluator validity audit lists LLM-judge rubric drift among a scorer's recurring failures and says to certify the scorer before acting on its scores; version-dependent judge error warns that calibration transported from an old agent version raises comparison error.",
+    },
   ],
   complexPlanePosition: {
     real,

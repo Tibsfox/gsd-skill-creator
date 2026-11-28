@@ -36,6 +36,11 @@ export const conformalCascadeDeferral: RosettaConcept = {
       targetId: "ai-computation-recall-controlled-abort-cascade",
       description: "Both are calibrated cascades run against an explicit error budget: there per-round failure detectors abort episodes under recall budgets, here set size defers queries to a larger model under a user-specified error level α.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-checkability-gated-local-inference",
+      description: "Conformal cascade deferral attaches a distribution-free, finite-sample guarantee to its set-size rule on multiple-choice decisions, whereas checkability-gated local inference supplies a task-level criterion for whether cheap-first is viable at all, escalating inputs its intrinsic checks leave unresolved.",
+    },
   ],
   complexPlanePosition: {
     real,

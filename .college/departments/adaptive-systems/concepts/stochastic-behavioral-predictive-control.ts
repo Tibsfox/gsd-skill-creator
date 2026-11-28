@@ -64,6 +64,11 @@ export const stochasticBehavioralPredictiveControl: RosettaConcept = {
       targetId: "adaptive-systems-extremum-seeking-control",
       description: "Behavioral predictive control re-optimizes inputs each step through a convex problem over feedforward or disturbance affine feedback policies, whereas extremum seeking control behaves on average like gradient descent, settling near a merely local extremum with a residual oscillation from its dither.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-risk-sensitive-control-renyi-divergence",
+      description: "Stochastic behavioral predictive control predicts by conditioning on trajectory data and derives a finite-sample confidence bound covering aleatoric and epistemic uncertainty, whereas risk-sensitive control as Rényi divergence minimization lets a single parameter set the controller's attitude to rare outcomes.",
+    },
   ],
   complexPlanePosition: {
     real,

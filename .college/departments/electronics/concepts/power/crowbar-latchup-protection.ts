@@ -41,6 +41,11 @@ export const crowbarLatchupProtection: RosettaConcept = {
       targetId: "elec-triple-modular-redundancy-granularity",
       description: "Voting masks upsets and transients that corrupt logic values but cannot mask a latchup that loads the supply, so radiation-tolerant systems pair redundancy with supply-level protection.",
     },
+    {
+      type: "analogy",
+      targetId: "elec-desaturation-short-circuit-protection",
+      description: "A crowbar answering latchup is judged by the energy delivered over its response time before power is removed, much as desaturation short-circuit protection must end its detection within the switch's short-circuit withstand time without tripping on coupled noise.",
+    },
   ],
   complexPlanePosition: {
     real,

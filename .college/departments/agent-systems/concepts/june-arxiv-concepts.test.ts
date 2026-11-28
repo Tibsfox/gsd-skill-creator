@@ -77,6 +77,12 @@ import { intraSkillShapleyValuation } from './integration-evaluation/intra-skill
 import { skillLineageContamination } from './skill-design/skill-lineage-contamination.js';
 import { skillSelectionCreditStarvation } from './skill-design/skill-selection-credit-starvation.js';
 import { traceCorpusBehaviorAutomaton } from './integration-evaluation/trace-corpus-behavior-automaton.js';
+import { intentRevisionSalvage } from './agentic-code-generation/intent-revision-salvage.js';
+import { skillStateMachineCompilation } from './skill-design/skill-state-machine-compilation.js';
+import { teamScalingCoverageConversion } from './multi-agent-orchestration/team-scaling-coverage-conversion.js';
+import { testTimeScalingInflectionPoint } from './integration-evaluation/test-time-scaling-inflection-point.js';
+import { unsignalledToolFailureFabrication } from './integration-evaluation/unsignalled-tool-failure-fabrication.js';
+import { versionDependentJudgeError } from './integration-evaluation/version-dependent-judge-error.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -181,6 +187,12 @@ const allDeptConcepts: RosettaConcept[] = [
   skillLineageContamination,
   skillSelectionCreditStarvation,
   traceCorpusBehaviorAutomaton,
+  intentRevisionSalvage,
+  skillStateMachineCompilation,
+  teamScalingCoverageConversion,
+  testTimeScalingInflectionPoint,
+  unsignalledToolFailureFabrication,
+  versionDependentJudgeError,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv concepts', () => {

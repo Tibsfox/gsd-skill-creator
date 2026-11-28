@@ -49,6 +49,16 @@ export const combinatorialDiscrepancy: RosettaConcept = {
       targetId: "stat-multiple-testing",
       description: "The random-colouring bound comes from a union bound over all the sets, the same accounting that makes error rates compound across many simultaneous hypothesis tests and motivates Bonferroni-style corrections.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-frieze-kannan-spectral-regularity",
+      description: "Combinatorial discrepancy minimises over two-colourings the largest absolute signed sum across a family of sets, while Frieze-Kannan spectral regularity treats low discrepancy as a quasi-randomness property of a hypergraph, equivalent to a spectral gap for directed k-uniform hypergraphs.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "math-generic-chaining-majorizing-measures",
+      description: "Combinatorial discrepancy bounds the worst-case imbalance of a signing across a set system, with careful colourings beating random ones; generic chaining with majorizing measures bounds a random process's expected supremum through its index set's geometry, not its cardinality.",
+    },
   ],
   complexPlanePosition: {
     real,

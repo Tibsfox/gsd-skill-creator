@@ -54,6 +54,11 @@ export const complexStepHarmonicReconstruction: RosettaConcept = {
       targetId: "math-bernstein-functions-hausdorff-sequences",
       description: "Both recover a positive measure from a transform: Bernstein's theorem from a Laplace transform whose derivatives alternate in sign, Stieltjes inversion from boundary values of a transform analytic in the upper half-plane.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-marchenko-pastur-law",
+      description: "Complex-step harmonic reconstruction reaches the Stieltjes transform and its inversion formula by extending its reconstruction to finite measures; for the Marchenko-Pastur law the Stieltjes transform method proves optimal convergence of a sample covariance matrix's eigenvalue histogram to a deterministic density.",
+    },
   ],
   complexPlanePosition: {
     real,

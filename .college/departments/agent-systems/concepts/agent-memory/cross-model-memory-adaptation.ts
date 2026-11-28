@@ -40,6 +40,16 @@ export const crossModelMemoryAdaptation: RosettaConcept = {
       targetId: 'agent-model-handoff-tax',
       description: 'Cross-model memory adaptation shapes how an experience is stored and presented so memory written by one model drives another, just as the model handoff tax shows the trajectory a receiving model inherits should vary with handoff direction.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-model-upgrade-memory-migration',
+      description: 'Cross-model memory adaptation jointly trains two operators so that memory written by one model reliably drives a different downstream model, whereas model upgrade memory migration recommends keeping embedding spaces strictly isolated, testing each migration direction and retaining raw histories for repair.',
+    },
+    {
+      type: 'analogy',
+      targetId: 'agent-strong-to-weak-skill-transfer',
+      description: 'Cross-model memory adaptation trains storage and presentation operators so memory written by one model drives a different one, much as strong-to-weak skill transfer adapts a skill validated on a frontier model to a specific weak agent in a diagnoser-patcher loop.',
+    },
   ],
   complexPlanePosition: {
     real,

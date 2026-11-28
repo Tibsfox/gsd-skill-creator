@@ -54,6 +54,16 @@ export const decidableFirstOrderFragments: RosettaConcept = {
       targetId: "log-propositional-logic",
       description: "Propositional satisfiability is decided by checking finitely many truth assignments; a fragment whose satisfiable sentences always have models below a computable size bound recovers that kind of finite search inside first-order logic, at far higher cost.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-descriptive-complexity",
+      description: "Decidable first-order fragments map where satisfiability stops being decidable inside first-order syntax, while descriptive complexity makes logic the measure, capturing a complexity class such as NP by the logic whose definable properties are exactly its problems.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "logic-gaifman-locality-normal-form",
+      description: "Decidable first-order fragments ask whether some structure makes a sentence true, which is undecidable for full first-order logic, while the Gaifman locality normal form works on a structure already given, reducing evaluation of a sentence to inspecting bounded-radius neighbourhoods.",
+    },
   ],
   complexPlanePosition: {
     real,

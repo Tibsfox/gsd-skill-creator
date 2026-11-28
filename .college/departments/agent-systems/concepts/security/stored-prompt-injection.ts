@@ -40,6 +40,11 @@ export const storedPromptInjection: RosettaConcept = {
       targetId: 'agent-self-mutating-poisoning',
       description: 'Self-mutating poisoning and stored prompt injection both exploit durable agent state to outlive the attacker interaction; stored injection frames this via the stored-XSS taxonomy of persistence channels.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-trigger-conditioned-dormant-injection',
+      description: 'Stored prompt injection persists as plaintext adversarial content in durable memory, files or tool state that later sessions re-read, whereas trigger-conditioned dormant injection keeps an instruction inert within a single piece of retrieved content until an attacker-chosen trigger is met.',
+    },
   ],
   complexPlanePosition: {
     real,

@@ -41,6 +41,11 @@ export const relayInformationBottleneck: RosettaConcept = {
       targetId: "agent-role-wise-capacity-allocation",
       description: "The bottleneck analysis says when isolated sub-agents joined by relays help and how that depends on model strength; role-wise allocation says how to size the models on each side of the relay.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-receiver-relative-message-utility",
+      description: "The relay information bottleneck weighs reduced redundant context against lost task-relevant information across isolated contexts connected by bounded relay messages, whereas receiver-relative message utility scores a message as receiver gain minus protocol tax and separates externalization, absorption and action closure.",
+    },
   ],
   complexPlanePosition: {
     real,

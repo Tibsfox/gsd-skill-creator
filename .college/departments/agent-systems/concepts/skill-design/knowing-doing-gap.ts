@@ -34,6 +34,11 @@ export const knowingDoingGap: RosettaConcept = {
       targetId: 'agent-counterfactual-audit',
       description: 'Closing the gap requires a paired-trace audit; pass-rate alone misses the behaviour shift',
     },
+    {
+      type: 'analogy',
+      targetId: 'ai-computation-tool-mediated-harm-decision-gap',
+      description: 'The knowing-doing gap places most of its mismatch in the cognition-to-action transition, not in cognition itself; the tool-mediated harm decision gap similarly finds harmfulness strongly encoded while its conversion into refusal shifts, and recommends reading trajectory safety from internal states.',
+    },
   ],
   complexPlanePosition: {
     real: -0.4,

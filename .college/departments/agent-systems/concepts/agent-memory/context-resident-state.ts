@@ -40,6 +40,11 @@ export const contextResidentState: RosettaConcept = {
       targetId: "agent-epistemic-working-memory",
       description: "Epistemic working memory builds on the finding that an agent's plan persists only while its tokens remain in the context window, replacing that implicit state with a maintained structure of source-grounded facts, ranked hypotheses and open questions.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'ai-computation-condition-before-context-ordering',
+      description: 'Context-resident state shows that eviction simply destroys a plan, so compaction must be treated as a load-bearing operation; condition-before-context ordering addresses a different lever, placing first-pass findings ahead of the long context on a retry.',
+    },
   ],
   complexPlanePosition: {
     real,

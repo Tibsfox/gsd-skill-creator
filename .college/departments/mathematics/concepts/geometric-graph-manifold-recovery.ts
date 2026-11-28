@@ -46,6 +46,16 @@ export const geometricGraphManifoldRecovery: RosettaConcept = {
       targetId: "math-bakry-emery-curvature-dimension",
       description: "Bakry-Emery states an analytic Gamma-calculus curvature-dimension condition CD(K,N) on the smooth limit; Gromov-Hausdorff recovery is the metric-geometric bridge certifying that the discretizing graph faithfully carries that synthetic geometry — a deliberately distinct theme, not a curvature duplicate.",
     },
+    {
+      type: "analogy",
+      targetId: "math-chordal-distance-matrix-completion",
+      description: "Geometric graph manifold recovery recovers the geodesic metric from rescaled hop counts once the expected average degree exceeds a critical threshold, much as chordal distance matrix completion lets local data admit a global completion exactly when the specification graph is chordal.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "math-finsler-directed-data-embedding",
+      description: "Geometric graph manifold recovery shows a random geometric graph's rescaled hop-count metric converging to Riemannian geodesic distance above a degree threshold, while Finsler directed data embedding treats direction-dependent distance, its graph operators converging to a weighted Laplacian and a transport operator.",
+    },
   ],
   complexPlanePosition: {
     real,

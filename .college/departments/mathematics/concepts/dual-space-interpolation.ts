@@ -79,6 +79,11 @@ export const dualSpaceInterpolation: RosettaConcept = {
       targetId: "math-polynomial-spectral-projectors",
       description: "The polynomials p_i of polynomial spectral projectors are Lagrange cardinal functions or, for repeated roots, Hermite blending functions: the members paired with point evaluation in the basis dual to the evaluation and derivative functionals at the eigenvalues; substituting the matrix for the variable turns them into the spectral projectors.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'math-mapped-basis-approximation',
+      description: 'Dual-space interpolation reads each interpolation condition as a linear functional and ties solvability to an invertible collocation matrix, whereas mapped basis approximation changes the approximation space, composing each basis function with a map while the sampled values stay fixed.',
+    },
   ],
   complexPlanePosition: {
     real,

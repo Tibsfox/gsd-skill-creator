@@ -36,6 +36,11 @@ export const geometricHorizonReliabilityDecay: RosettaConcept = {
       targetId: "agent-context-resident-state",
       description: "Context-resident state says an agent's early plan lives in its context and not in persistent hidden state; the horizon study fits that view, finding that bounding the context window steepens decay.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-test-time-scaling-inflection-point",
+      description: "Geometric horizon reliability decay describes task success with one per-step reliability parameter, to be budgeted for the target step count, whereas the test-time scaling inflection point sets a per-session token budget where marginal Elo gains match an independent-sampling reference.",
+    },
   ],
   complexPlanePosition: {
     real,

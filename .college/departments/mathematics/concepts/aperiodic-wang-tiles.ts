@@ -65,6 +65,11 @@ export const aperiodicWangTiles: RosettaConcept = {
       targetId: 'math-ratios',
       description: 'The forced non-periodicity is pinned to quadratic-irrational stripe densities -- irrational proportions such as the golden ratio that no finite integer period can ever match',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'math-delone-set-bounded-displacement-equivalence',
+      description: 'Aperiodic Wang tiles admit no periodic tiling and force stripe densities to a quadratic irrational, whereas Delone set bounded displacement equivalence asks when a bounded-distance bijection matches a point set to a lattice, comparing point counts with density times volume.',
+    },
   ],
   complexPlanePosition: {
     real,

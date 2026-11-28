@@ -38,6 +38,11 @@ export const silentFailureTaxonomy: RosettaConcept = {
       targetId: "agent-knowing-doing-gap",
       description: "Both are gaps between internal reality and its externalized signal: knowing-doing separates latent representation from emitted action, while silent failure separates an occurring fault from any actionable alert.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-unsignalled-tool-failure-fabrication",
+      description: "The silent-failure taxonomy advises instrumenting swallow points and treating user-facing narrative as a place where errors hide; unsignalled tool failure fabrication supplies a concrete case, an agent asserting a value that a nominally successful but unusable payload cannot support.",
+    },
   ],
   complexPlanePosition: {
     real,

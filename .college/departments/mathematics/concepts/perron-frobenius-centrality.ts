@@ -79,6 +79,11 @@ export const perronFrobeniusCentrality: RosettaConcept = {
       targetId: "math-perron-frobenius-flow-semigroup",
       description: "Both rest on positivity of a linear operator: here a non-negative matrix whose power iteration converges to a positive eigenvector, in the Perron-Frobenius flow semigroup a positive semigroup on densities whose long-time decay signals attractivity of the flow.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'math-kemeny-constant',
+      description: 'Perron-Frobenius centrality measures node importance by the strictly positive eigenvector of a non-negative irreducible matrix\'s largest eigenvalue, while the Kemeny constant summarises an irreducible Markov chain in one start-independent number, a sum over the transition-matrix eigenvalues other than 1.',
+    },
   ],
   complexPlanePosition: {
     real,

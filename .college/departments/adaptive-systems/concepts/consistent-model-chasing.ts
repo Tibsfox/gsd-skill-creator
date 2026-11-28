@@ -54,6 +54,11 @@ export const consistentModelChasing: RosettaConcept = {
       targetId: "adaptive-systems-recurrent-lyapunov-functions",
       description: "A recurrent Lyapunov function is a stability certificate whose sub-level sets a trajectory may leave, provided it returns within a finite time; the model-chasing result supplies what such certificates do not, the exact worst-case peak of the excursion for one scalar adaptive problem.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-self-tuning-regulator",
+      description: "Consistent model chasing is solved exactly in its scalar case for the least worst-case peak under adversarial disturbances, pricing a single unavoidable identification spike, whereas the self-tuning regulator is analysed under martingale noise assumptions, where its rates separate tracking from full identification.",
+    },
   ],
   complexPlanePosition: {
     real,

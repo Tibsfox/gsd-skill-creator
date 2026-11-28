@@ -45,6 +45,11 @@ export const absoluteStabilityCircleCriterion: RosettaConcept = {
       targetId: "elec-region-of-attraction-estimation",
       description: "The circle criterion certifies global stability for every nonlinearity in a sector using a quadratic Lyapunov function; when only local stability holds, region of attraction estimation uses sublevel sets of such a function to bound the region of attraction instead.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-control-barrier-function-safety-filter',
+      description: 'Absolute stability asks that a loop be stable for every static, memoryless nonlinearity in a known sector; the control barrier function safety filter adds an input override whose switching between nominal and filtered modes can produce instability even when each mode is stable.',
+    },
   ],
   complexPlanePosition: {
     real,

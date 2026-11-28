@@ -55,6 +55,11 @@ export const actionAuthorityAlignment: RosettaConcept = {
       targetId: "agent-action-graded-harm-severity",
       description: "Action-authority alignment asks the relational yes-or-no question of whether an executed action exceeded granted authority; action-graded harm severity keeps the same action-level view and adds an ordinal grade of how harmful that action was.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-realized-authority-structure-measurement',
+      description: 'Action-authority alignment enforces least privilege outside the weights, rejecting at the tool-call boundary any action exceeding its grant, while realized authority structure measurement gauges how much joint participation a whole system needs and how much authority each participant holds.',
+    },
   ],
   complexPlanePosition: {
     real,

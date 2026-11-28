@@ -38,6 +38,11 @@ export const declarativeAgentControl: RosettaConcept = {
       targetId: "agent-llm-as-code",
       description: "LLM-as-code marks the imperative pole of the same axis, where control flow is expressed as executable code the agent runs, contrasted here with declarative NL policy the agent reads.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-skill-state-machine-compilation",
+      description: "Declarative agent control vests orchestration in an agent reading natural-language skill files, not in code the agent merely obeys, whereas skill state machine compilation separates a skill's knowledge from its control flow, letting explicit transition conditions determine the next operation.",
+    },
   ],
   complexPlanePosition: {
     real,

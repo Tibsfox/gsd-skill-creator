@@ -54,6 +54,11 @@ export const perronFrobeniusFlowSemigroup: RosettaConcept = {
       targetId: "elec-region-of-attraction-estimation",
       description: "A region of attraction is the set of initial states that converge; almost global attractivity says that set misses only a Lebesgue-null set, and the semigroup criterion tests this by tracking densities rather than individual trajectories.",
     },
+    {
+      type: "analogy",
+      targetId: "math-thermodynamic-formalism-birkhoff-spectrum",
+      description: "As the Perron-Frobenius flow semigroup decides almost global attractivity by moving densities instead of points, the thermodynamic formalism of the Birkhoff spectrum computes the dimension of level sets of orbit averages by a supremum over invariant measures of a map.",
+    },
   ],
   complexPlanePosition: {
     real,

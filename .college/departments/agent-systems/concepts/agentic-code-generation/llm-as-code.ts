@@ -33,6 +33,11 @@ export const llmAsCode: RosettaConcept = {
       targetId: "agent-intent-routing",
       description: "Intent routing is LLM-as-code in miniature: the program calls the model to classify, then a deterministic dispatcher owns the branch taken on the result.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-intent-revision-salvage",
+      description: "LLM-as-code argues that unreliable completion follows from assigning deterministic looping to a probabilistic system and cannot be fixed by a stronger model; intent revision salvage likewise treats deciding which cached sub-results to keep, patch or discard as role design, not model capability.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -41,6 +41,11 @@ export const correlatedFailureReliabilityComposition: RosettaConcept = {
       targetId: "elec-triple-modular-redundancy-granularity",
       description: "Triple modular redundancy masks a single fault inside the voted boundary; a model shared by every agent is a fault source outside any such boundary, which is why same-model redundancy is over-credited.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-homogeneous-agent-symmetry-trap",
+      description: "Correlated-failure reliability composition finds that a different model reduces the association between agents' failures, whereas the homogeneous agent symmetry trap is addressed by having each agent read its public role and the shared task context so all derive one division of labor.",
+    },
   ],
   complexPlanePosition: {
     real,

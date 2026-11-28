@@ -39,6 +39,11 @@ export const executionGroundedSelection: RosettaConcept = {
       targetId: "agent-fragment-completion-semantics",
       description: "Execution-grounded selection runs complete candidates to choose among them; fragment completion semantics extends execution-as-evidence to incomplete code by first constructing the executable completion that a claim silently assumes.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-team-scaling-coverage-conversion',
+      description: 'Execution-grounded selection treats choosing among candidates as a signal-quality problem settled by running them on diverse inputs, while team scaling coverage conversion splits any accuracy change in a multi-agent workflow exactly into a coverage dividend and a transformation change.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

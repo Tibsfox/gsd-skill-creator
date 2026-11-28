@@ -75,6 +75,11 @@ export const bakryEmeryCurvatureDimension: RosettaConcept = {
       targetId: "math-geometric-graph-manifold-recovery",
       description: "Both concepts live in the discrete-curvature cluster: geometric-graph-manifold-recovery already cites Bakry-Emery's curvature-dimension condition as the continuum criterion its graph estimator approximates, so the loop closes when Bakry-Emery points back to the graph-recovery application that discretizes it.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'math-trickle-down-spectral-gap',
+      description: 'Bakry-Émery curvature-dimension formalises Ricci curvature through the Bochner method as a per-vertex semidefinite test on a graph; an integrated form of that method yields streamlined proofs of the trickle-down spectral gap theorems, where expanding links force a spectral gap.',
+    },
   ],
   complexPlanePosition: {
     real,

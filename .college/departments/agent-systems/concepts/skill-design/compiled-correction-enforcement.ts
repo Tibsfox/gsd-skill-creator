@@ -35,6 +35,11 @@ export const compiledCorrectionEnforcement: RosettaConcept = {
       targetId: 'agent-runtime-skill-spec-enforcement',
       description: 'Compiled corrections are only load-bearing if the runtime actually blocks task completion on a failed check, so this pattern rides on the same must-pass-before-complete enforcement machinery.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-task-state-enforcement-ladder',
+      description: 'Compiled correction enforcement makes a violated preference block task closure as a failing test would, while the task state enforcement ladder compares transcript, checklist, directive and gate rungs and finds enforcement bounded by the correctness of its state and matcher.',
+    },
   ],
   complexPlanePosition: {
     real,

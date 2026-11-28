@@ -36,6 +36,11 @@ export const programmaticMemoryQuery: RosettaConcept = {
       targetId: "agent-operator-vocabulary-thesis",
       description: "Same shape over a knowledge graph: typed operators give the model the right vocabulary to compute over the graph, as filtering, aggregation, ranking and temporal comparison do over structured memory.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-executable-world-model-induction",
+      description: "Programmatic memory query makes computed queries over a complete structured log the retrieval mechanism, whereas executable world model induction has the agent express its evolving understanding of an unknown environment as programs in a persistent workspace and plan within them.",
+    },
   ],
   complexPlanePosition: {
     real,

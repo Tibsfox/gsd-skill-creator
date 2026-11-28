@@ -38,6 +38,16 @@ export const capabilityGateAuthorization: RosettaConcept = {
       targetId: "agent-taint-triggered-capability-confinement",
       description: "Capability-gate authorization separates exposing a tool from authorizing a specific call, re-authorizing each model-emitted call's argument values under default deny, whereas taint-triggered capability confinement has the harness narrow the capability set once untrusted data enters the execution context.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-credential-bound-tool-scope",
+      description: "Capability-gate authorization answers its confused-deputy vulnerability by re-authorizing each model-emitted call before execution under default deny, whereas credential-bound tool scope answers the stochastic deputy problem by binding scope to a verified credential and enforcing it below the agent.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "agent-partial-order-recovery-admission",
+      description: "Capability-gate authorization re-authorizes each model-emitted call's argument values under default deny before execution, whereas partial-order recovery admission shadow-executes each proposal and admits it under a product order over branch-level violation state, not an aggregate score.",
+    },
   ],
   complexPlanePosition: {
     real,

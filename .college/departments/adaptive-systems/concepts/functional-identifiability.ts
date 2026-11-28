@@ -46,6 +46,11 @@ export const functionalIdentifiability: RosettaConcept = {
       targetId: "adaptive-systems-stochastic-behavioral-predictive-control",
       description: "Both ask what input-output records alone determine about a dynamical system: identifiability asks whether the dynamics can be uniquely recovered, while stochastic behavioral predictive control skips that recovery and conditions its predictions directly on trajectory statistics.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-controller-identifiability-regret",
+      description: "Functional identifiability holds that no feedback law can tune what the data cannot distinguish, whereas in controller identifiability regret a certainty-equivalent policy estimating only the visible parameter component attains the logarithmic regret bound when invisible directions leave the optimal gain unchanged.",
+    },
   ],
   complexPlanePosition: {
     real,

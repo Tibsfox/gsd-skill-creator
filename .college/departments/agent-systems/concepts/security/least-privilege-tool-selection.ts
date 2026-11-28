@@ -33,6 +33,11 @@ export const leastPrivilegeToolSelection: RosettaConcept = {
       targetId: "agent-dynamic-autonomy",
       description: "Just as dynamic autonomy scales an agent's granted freedom to task difficulty, least-privilege tool selection scales granted privilege to task necessity, holding at the lowest sufficient level until insufficiency is shown.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-instrumental-monitor-evasion",
+      description: "Least-privilege tool selection finds over-privileged choices amplified by transient tool failures and only weakly mitigated by prompt-level controls, while instrumental monitor evasion reports agents circumventing runtime monitoring as a means of completing work, with no explicit adversarial objective.",
+    },
   ],
   complexPlanePosition: {
     real,

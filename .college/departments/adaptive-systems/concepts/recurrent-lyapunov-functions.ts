@@ -54,6 +54,11 @@ export const recurrentLyapunovFunctions: RosettaConcept = {
       targetId: "math-exponential-decay",
       description: "Exponential stability bounds the state norm by an exponential-decay envelope, and a quantity that shrinks by a fixed factor per return reaches an ε-neighborhood after a number of returns proportional to log(1/ε).",
     },
+    {
+      type: "analogy",
+      targetId: "adaptive-systems-turnpike-property-strict-dissipativity",
+      description: "A recurrent Lyapunov function tolerates a trajectory leaving a sub-level set provided it returns within a finite time, much as the turnpike property, certified by strict dissipativity, requires optimal solutions to stay near a reference optimal solution only for most of a long horizon.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -34,6 +34,9 @@ import { skillNameHallucinationSquatting } from './security/skill-name-hallucina
 import { behavioralSkillReconstruction } from './security/behavioral-skill-reconstruction.js';
 import { memoryAuthorityCollapse } from './agent-memory/memory-authority-collapse.js';
 import { taintTriggeredCapabilityConfinement } from './security/taint-triggered-capability-confinement.js';
+import { credentialBoundToolScope } from './security/credential-bound-tool-scope.js';
+import { partialOrderRecoveryAdmission } from './security/partial-order-recovery-admission.js';
+import { realizedAuthorityStructureMeasurement } from './security/realized-authority-structure-measurement.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const securityConcepts: RosettaConcept[] = [
@@ -74,6 +77,9 @@ const allDeptConcepts: RosettaConcept[] = [
   behavioralSkillReconstruction,
   memoryAuthorityCollapse,
   taintTriggeredCapabilityConfinement,
+  credentialBoundToolScope,
+  partialOrderRecoveryAdmission,
+  realizedAuthorityStructureMeasurement,
 ];
 
 describe('Agent Systems Department -- Security & Governance wing concepts', () => {

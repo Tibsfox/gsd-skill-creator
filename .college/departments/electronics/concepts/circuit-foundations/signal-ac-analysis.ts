@@ -24,6 +24,11 @@ export const signalAcAnalysis: RosettaConcept = {
       targetId: 'math-logarithmic-scales',
       description: 'Bode plots use logarithmic frequency and dB scales from mathematical logarithms',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-nonsinusoidal-reactive-power-readouts',
+      description: 'Signal and AC analysis characterizes sinusoidal AC signals by amplitude, frequency and phase, while nonsinusoidal reactive power readouts address distortion, where differently weighted readouts agree on a sinusoid yet can disagree once voltage and current share a harmonic.',
+    },
   ],
   complexPlanePosition: {
     real: 0.72,

@@ -36,6 +36,11 @@ export const harnessInstructionPrivilegeEscalation: RosettaConcept = {
       targetId: "agent-stored-prompt-injection",
       description: "Stored injection plants adversarial content in long-lived agentic state for later sessions; persistent goals and scheduled tasks are harness-provided mechanisms through which this escalation was also reproduced.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-reserved-token-injection-authority",
+      description: "Harness instruction privilege escalation arises when the harness's context construction elevates low-level malicious content to a higher instruction level, whereas reserved-token injection authority traces much of a template-wrapped injection's authority to the learned vector of a reserved control token.",
+    },
   ],
   complexPlanePosition: {
     real,

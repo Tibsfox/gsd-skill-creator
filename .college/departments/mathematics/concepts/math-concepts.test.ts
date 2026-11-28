@@ -49,6 +49,14 @@ import { discreteConvexAnalysis } from './discrete-convex-analysis.js';
 import { equivariantHopfWaveSelection } from './equivariant-hopf-wave-selection.js';
 import { gromovWassersteinSubmetryChain } from './gromov-wasserstein-submetry-chain.js';
 import { sylvesterProductSpectrumReduction } from './sylvester-product-spectrum-reduction.js';
+import { chordalDistanceMatrixCompletion } from './chordal-distance-matrix-completion.js';
+import { deloneSetBoundedDisplacementEquivalence } from './delone-set-bounded-displacement-equivalence.js';
+import { finslerDirectedDataEmbedding } from './finsler-directed-data-embedding.js';
+import { kemenyConstant } from './kemeny-constant.js';
+import { mappedBasisApproximation } from './mapped-basis-approximation.js';
+import { marchenkoPasturLaw } from './marchenko-pastur-law.js';
+import { thermodynamicFormalismBirkhoffSpectrum } from './thermodynamic-formalism-birkhoff-spectrum.js';
+import { trickleDownSpectralGap } from './trickle-down-spectral-gap.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 // ─── All 12 Concepts ───────────────────────────────────────────────────────
@@ -236,7 +244,7 @@ describe('Phase 679 — new concept assertions', () => {
   describe('D-09: Dept-local targetId resolution', () => {
     const deptPrefix = 'math-';
     // July-2026 back-link target outside the original 12 (resolution only).
-    const localIds = new Set([...allConcepts, ultradiscretisationCellularAutomata, complexStepHarmonicReconstruction, discreteConvexAnalysis, equivariantHopfWaveSelection, gromovWassersteinSubmetryChain, sylvesterProductSpectrumReduction].map((c) => c.id));
+    const localIds = new Set([...allConcepts, ultradiscretisationCellularAutomata, complexStepHarmonicReconstruction, discreteConvexAnalysis, equivariantHopfWaveSelection, gromovWassersteinSubmetryChain, sylvesterProductSpectrumReduction, chordalDistanceMatrixCompletion, deloneSetBoundedDisplacementEquivalence, finslerDirectedDataEmbedding, kemenyConstant, mappedBasisApproximation, marchenkoPasturLaw, thermodynamicFormalismBirkhoffSpectrum, trickleDownSpectralGap].map((c) => c.id));
 
     it.each(newConcepts.map((c, i) => [newConceptNames[i], c] as const))(
       '%s dept-local targetIds resolve within the dept',
@@ -304,6 +312,14 @@ const allDeptConcepts: RosettaConcept[] = [
   equivariantHopfWaveSelection,
   gromovWassersteinSubmetryChain,
   sylvesterProductSpectrumReduction,
+  chordalDistanceMatrixCompletion,
+  deloneSetBoundedDisplacementEquivalence,
+  finslerDirectedDataEmbedding,
+  kemenyConstant,
+  mappedBasisApproximation,
+  marchenkoPasturLaw,
+  thermodynamicFormalismBirkhoffSpectrum,
+  trickleDownSpectralGap,
 ];
 
 describe('June-2026 arXiv pass — new concept assertions', () => {

@@ -36,6 +36,11 @@ export const canaryToolProbes: RosettaConcept = {
       targetId: "ai-computation-lexical-anchor-probe",
       description: "Both test whether a score reflects reasoning or surface cues: the lexical anchor probe checks reliance on familiar variable names, and the canary subtlety ablation softens give-away phrases to rule out phrase-spotting.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-tool-schema-interface-invariance",
+      description: "Canary tool probes plant typed diagnostic tools in an agent's tool set so a wrong-tool outcome yields a per-weakness profile, whereas tool schema interface invariance tests whether agents behave consistently across functionally equivalent tool definitions of the same executable action.",
+    },
   ],
   complexPlanePosition: {
     real,

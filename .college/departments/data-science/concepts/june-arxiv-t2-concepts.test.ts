@@ -32,6 +32,11 @@ import { causalEstimandsUnstructuredData } from './causal-estimands-unstructured
 import { causalVarianceDecomposition } from './causal-variance-decomposition.js';
 import { debiasedInferenceMultipleMeasurements } from './debiased-inference-multiple-measurements.js';
 import { probabilitiesOfCausationBounds } from './probabilities-of-causation-bounds.js';
+import { bayesianOptimalExperimentalDesign } from './bayesian-optimal-experimental-design.js';
+import { dynamicTreatmentRegimeSharpBounds } from './dynamic-treatment-regime-sharp-bounds.js';
+import { markovBoundaryCausalDiscovery } from './markov-boundary-causal-discovery.js';
+import { parallelTrendsSensitivityAnalysis } from './parallel-trends-sensitivity-analysis.js';
+import { proximalCausalInferenceBridgeFunctions } from './proximal-causal-inference-bridge-functions.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -63,6 +68,11 @@ const allDeptConcepts: RosettaConcept[] = [
   causalVarianceDecomposition,
   debiasedInferenceMultipleMeasurements,
   probabilitiesOfCausationBounds,
+  bayesianOptimalExperimentalDesign,
+  dynamicTreatmentRegimeSharpBounds,
+  markovBoundaryCausalDiscovery,
+  parallelTrendsSensitivityAnalysis,
+  proximalCausalInferenceBridgeFunctions,
 ];
 
 describe('data-science Department -- June-2026 arXiv T2 concepts', () => {

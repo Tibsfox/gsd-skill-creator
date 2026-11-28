@@ -54,6 +54,11 @@ export const jeffreysApproximateBayesFactor: RosettaConcept = {
       targetId: "log-epistemic-standards",
       description: "Bayesian belief revision asks how strongly evidence should shift belief; the approximate Bayes factor supplies that strength from routinely reported statistics, including evidence in favour of a null hypothesis.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-birnbaum-likelihood-principle",
+      description: "The Jeffreys approximate Bayes factor estimates how much better one hypothesis predicted the data than the other; the Birnbaum likelihood principle instead states what counts as evidence, holding that observations with proportional likelihood functions are evidentially equal.",
+    },
   ],
   complexPlanePosition: {
     real,

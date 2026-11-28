@@ -121,6 +121,14 @@ import { silentSkillStaleness } from './skill-design/silent-skill-staleness.js';
 import { skillLineageContamination } from './skill-design/skill-lineage-contamination.js';
 import { skillSelectionCreditStarvation } from './skill-design/skill-selection-credit-starvation.js';
 import { traceCorpusBehaviorAutomaton } from './integration-evaluation/trace-corpus-behavior-automaton.js';
+import { intentRevisionSalvage } from './agentic-code-generation/intent-revision-salvage.js';
+import { readTimeMemoryCuration } from './agent-memory/read-time-memory-curation.js';
+import { skillStateMachineCompilation } from './skill-design/skill-state-machine-compilation.js';
+import { teamScalingCoverageConversion } from './multi-agent-orchestration/team-scaling-coverage-conversion.js';
+import { testTimeScalingInflectionPoint } from './integration-evaluation/test-time-scaling-inflection-point.js';
+import { toolSchemaInterfaceInvariance } from './skill-design/tool-schema-interface-invariance.js';
+import { unsignalledToolFailureFabrication } from './integration-evaluation/unsignalled-tool-failure-fabrication.js';
+import { versionDependentJudgeError } from './integration-evaluation/version-dependent-judge-error.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -281,6 +289,14 @@ const allDeptConcepts: RosettaConcept[] = [
   skillLineageContamination,
   skillSelectionCreditStarvation,
   traceCorpusBehaviorAutomaton,
+  intentRevisionSalvage,
+  readTimeMemoryCuration,
+  skillStateMachineCompilation,
+  teamScalingCoverageConversion,
+  testTimeScalingInflectionPoint,
+  toolSchemaInterfaceInvariance,
+  unsignalledToolFailureFabrication,
+  versionDependentJudgeError,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv T2 concepts', () => {

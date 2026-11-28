@@ -75,6 +75,11 @@ export const bolometerPpmTelemetry: RosettaConcept = {
         'corruption: a multivibrator pulse period survives a faded transmitter, and a ' +
         'melodic rhythm survives a noisy listener',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-vernier-time-to-digital-converter',
+      description: 'The bolometer encoder puts a bridge-unbalance signal into the period of a pulse stream, an encoding immune to amplitude drift, whereas the Vernier time-to-digital converter measures a time interval with two delay lines whose unit delays differ slightly.',
+    },
   ],
   metadata: {
     elcDegree: '1.13',

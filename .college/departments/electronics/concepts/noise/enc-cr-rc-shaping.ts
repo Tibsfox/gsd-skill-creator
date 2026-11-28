@@ -56,6 +56,11 @@ export const encCrRcShaping: RosettaConcept = {
         'weighted point — for the noise curve, the τ at which the two contributions equal; for the ' +
         'cadence, the scale-degree-1 arrival at which the line has used up its local space',
     },
+    {
+      type: 'analogy',
+      targetId: 'elec-averaging-optimal-repetition-count',
+      description: 'In CR-RC shaping series noise dominates at short shaping times and parallel noise at long ones, giving equivalent noise charge a minimum; averaging optimal repetition count finds a comparable turning point, a signal-to-noise enhancement peaking at an optimal number of repeats.',
+    },
   ],
   metadata: {
     elcDegree: '1.62',

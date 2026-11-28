@@ -54,6 +54,11 @@ export const intuitionisticModalLogic: RosettaConcept = {
       targetId: "logic-many-valued-logic",
       description: "Both leave classical two-valued semantics, one by enlarging the set of truth values and the other by evaluating formulas across ordered information states, and each must then decide afresh how its operators behave.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-godel-modal-embedding-intuitionistic-logic",
+      description: "Intuitionistic modal logic changes the propositional base beneath box and diamond, so that diamond needs its own axioms, while the Gödel modal embedding of intuitionism translates intuitionistic formulas into a modal logic, preserving provability in both directions.",
+    },
   ],
   complexPlanePosition: {
     real,

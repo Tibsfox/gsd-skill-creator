@@ -51,6 +51,16 @@ export const discreteNodalDomains: RosettaConcept = {
       targetId: "math-cayley-graph-fourier-embedding",
       description: "Analogous to graph Fourier frequency: eigenvectors ordered by eigenvalue accumulate nodal domains just as Fourier modes accumulate zero-crossings, giving a discrete Courant bound on domain count.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-effective-resistance-laplacian",
+      description: "Discrete nodal domains read connected sign-constant vertex sets off an adjacency eigenvector to bound the second adjacency eigenvalue, whereas the effective resistance Laplacian replaces adjacency with an all-paths resistance metric and studies partitioning objectives whose spectral relaxations recover the dominant eigenvector.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "math-perfect-colorings-equitable-partitions",
+      description: "Discrete nodal domains turn an eigenvector's connected sign-constant vertex sets into an upper bound on the second adjacency eigenvalue, whereas perfect colorings and equitable partitions give exact eigenvalues: every eigenvalue of the quotient matrix of neighbour counts is an adjacency eigenvalue.",
+    },
   ],
   complexPlanePosition: {
     real,

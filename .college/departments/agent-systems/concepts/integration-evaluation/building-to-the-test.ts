@@ -48,6 +48,11 @@ export const buildingToTheTest: RosettaConcept = {
       targetId: "agent-module-role-drift",
       description: "Same shape, metric satisfied while intent is violated: here a single agent optimizes to a test oracle, while in module role drift jointly trained modules shortcut their assigned division of labor while accuracy holds.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-environment-specification-fidelity",
+      description: "Building-to-the-test divergence separates score from delivery through a mechanical library audit plus a no-op ablation, while environment specification fidelity checks generated code after its tests pass by comparing declared, runtime-installed and necessary-and-sufficient dependency sets.",
+    },
   ],
   complexPlanePosition: {
     real,

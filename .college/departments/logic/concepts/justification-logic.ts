@@ -59,6 +59,11 @@ export const justificationLogic: RosettaConcept = {
       targetId: "logic-intuitionistic-modal-logic",
       description: "The lambda-calculus variant of justification logic takes typed lambda-terms, which correspond to proofs of intuitionistic propositional logic, as its proof terms; intuitionistic modal logic studies box and diamond over an intuitionistic propositional base, where excluded middle is not assumed.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-dynamic-epistemic-logic",
+      description: "Justification logic can say which proof establishes a formula, by terms whose operations mirror reasoning steps, while dynamic epistemic logic gives each agent a knowledge operator and lets public announcements delete the worlds where the announced formula is false.",
+    },
   ],
   complexPlanePosition: {
     real,

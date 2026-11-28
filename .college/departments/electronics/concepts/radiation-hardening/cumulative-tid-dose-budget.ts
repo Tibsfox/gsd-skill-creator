@@ -97,6 +97,11 @@ export const cumulativeTidDoseBudget: RosettaConcept = {
         'The MUS 1.5 long-form harmonic motion is the structural rhyme: a time-integrated gesture that ' +
         'resolves at structural cadence. Both are time-integrated forms with thresholded resolution',
     },
+    {
+      type: 'analogy',
+      targetId: 'elec-displacement-damage-niel',
+      description: 'The cumulative ionising-dose budget locates the elapsed time at which accumulated dose crosses the chain failure dose, and displacement damage is a parallel non-ionizing channel, budgeted apart, in which atoms knocked off lattice sites raise leakage current.',
+    },
   ],
   metadata: {
     elcDegree: '1.5',

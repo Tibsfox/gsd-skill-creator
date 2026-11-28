@@ -59,6 +59,11 @@ export const invalidInstrumentPluralityIdentification: RosettaConcept = {
       targetId: "data-science-probabilities-of-causation-bounds",
       description: "Invalid-instrument plurality identification keeps a causal effect identified despite unmeasured causes via a majority or plurality rule on valid instruments, whereas probabilities of causation bounds cover quantities that stay partially identified, with intervals tightened by causal information encoded in covariates and mediators.",
     },
+    {
+      type: "analogy",
+      targetId: "data-science-proximal-causal-inference-bridge-functions",
+      description: "Invalid instrument plurality identification handles unmeasured causes by treating each instrument's slope ratio as a candidate effect, judged by a majority or plurality rule; proximal causal inference bridge functions handle an unmeasured confounder by solving integral equations over two proxy sets.",
+    },
   ],
   complexPlanePosition: {
     real,

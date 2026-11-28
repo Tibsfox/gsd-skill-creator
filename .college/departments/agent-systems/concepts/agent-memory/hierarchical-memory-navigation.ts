@@ -38,6 +38,11 @@ export const hierarchicalMemoryNavigation: RosettaConcept = {
       targetId: "agent-hybrid-retrieval",
       description: "Navigate-then-drill resembles pairing a coarse index pass with fine-grained retrieval, except the levels are explicit hierarchy nodes traversed in sequence rather than heterogeneous scores fused into one ranked list.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-read-time-memory-curation",
+      description: "Hierarchical memory navigation keeps summarized entities pointing down to the raw trajectories they abstract and traverses them top-down with a trained navigation agent, whereas read-time memory curation retains raw trajectories and has a curator compose a compact task-adaptive payload.",
+    },
   ],
   complexPlanePosition: {
     real,

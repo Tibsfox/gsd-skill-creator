@@ -32,6 +32,8 @@ import { bipartiteGraphicalCausalModels } from './bipartite-graphical-causal-mod
 import { causalEstimandsUnstructuredData } from './causal-estimands-unstructured-data.js';
 import { debiasedInferenceMultipleMeasurements } from './debiased-inference-multiple-measurements.js';
 import { plasmodeBenchmarkValidityLimits } from './plasmode-benchmark-validity-limits.js';
+import { empiricalBayesFGModeling } from './empirical-bayes-f-g-modeling.js';
+import { markovBoundaryCausalDiscovery } from './markov-boundary-causal-discovery.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -70,6 +72,8 @@ const allDeptConcepts: RosettaConcept[] = [
   causalEstimandsUnstructuredData,
   debiasedInferenceMultipleMeasurements,
   plasmodeBenchmarkValidityLimits,
+  empiricalBayesFGModeling,
+  markovBoundaryCausalDiscovery,
 ];
 
 describe('Data-Science Department -- June-2026 arXiv concepts', () => {

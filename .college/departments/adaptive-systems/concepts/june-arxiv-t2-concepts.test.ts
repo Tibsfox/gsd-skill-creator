@@ -22,6 +22,10 @@ import { stochasticBehavioralPredictiveControl } from './stochastic-behavioral-p
 import { consistentModelChasing } from './consistent-model-chasing.js';
 import { extremumSeekingControl } from './extremum-seeking-control.js';
 import { recurrentLyapunovFunctions } from './recurrent-lyapunov-functions.js';
+import { controllerIdentifiabilityRegret } from './controller-identifiability-regret.js';
+import { riskSensitiveControlRenyiDivergence } from './risk-sensitive-control-renyi-divergence.js';
+import { selfTuningRegulator } from './self-tuning-regulator.js';
+import { turnpikePropertyStrictDissipativity } from './turnpike-property-strict-dissipativity.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -42,6 +46,10 @@ const allDeptConcepts: RosettaConcept[] = [
   consistentModelChasing,
   extremumSeekingControl,
   recurrentLyapunovFunctions,
+  controllerIdentifiabilityRegret,
+  riskSensitiveControlRenyiDivergence,
+  selfTuningRegulator,
+  turnpikePropertyStrictDissipativity,
 ];
 
 describe('adaptive-systems Department -- June-2026 arXiv T2 concepts', () => {

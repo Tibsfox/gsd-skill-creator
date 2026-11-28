@@ -54,6 +54,11 @@ export const decisionInducedUncertaintyMeasures: RosettaConcept = {
       targetId: "log-decision-making",
       description: "Choosing the act with the smallest expected loss under uncertainty is the starting point: the best attainable expected loss is exactly what this concept reads as the uncertainty of a distribution.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-bayesian-optimal-experimental-design",
+      description: "Decision-induced uncertainty measures show that Bayesian predictive experimental design may take a coherent choice criterion from any of the loss-derived functions; Bayesian optimal experimental design maximizes one criterion, the average Kullback-Leibler divergence of posterior from prior.",
+    },
   ],
   complexPlanePosition: {
     real,

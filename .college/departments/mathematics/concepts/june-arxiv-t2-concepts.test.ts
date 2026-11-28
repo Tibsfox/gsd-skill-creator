@@ -54,6 +54,17 @@ import { discreteConvexAnalysis } from './discrete-convex-analysis.js';
 import { equivariantHopfWaveSelection } from './equivariant-hopf-wave-selection.js';
 import { gromovWassersteinSubmetryChain } from './gromov-wasserstein-submetry-chain.js';
 import { metricDimensionEntropyBound } from './metric-dimension-entropy-bound.js';
+import { chordalDistanceMatrixCompletion } from './chordal-distance-matrix-completion.js';
+import { deloneSetBoundedDisplacementEquivalence } from './delone-set-bounded-displacement-equivalence.js';
+import { effectiveResistanceLaplacian } from './effective-resistance-laplacian.js';
+import { finslerDirectedDataEmbedding } from './finsler-directed-data-embedding.js';
+import { friezeKannanSpectralRegularity } from './frieze-kannan-spectral-regularity.js';
+import { genericChainingMajorizingMeasures } from './generic-chaining-majorizing-measures.js';
+import { kemenyConstant } from './kemeny-constant.js';
+import { mappedBasisApproximation } from './mapped-basis-approximation.js';
+import { marchenkoPasturLaw } from './marchenko-pastur-law.js';
+import { perfectColoringsEquitablePartitions } from './perfect-colorings-equitable-partitions.js';
+import { trickleDownSpectralGap } from './trickle-down-spectral-gap.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -115,6 +126,17 @@ const allDeptConcepts: RosettaConcept[] = [
   equivariantHopfWaveSelection,
   gromovWassersteinSubmetryChain,
   metricDimensionEntropyBound,
+  chordalDistanceMatrixCompletion,
+  deloneSetBoundedDisplacementEquivalence,
+  effectiveResistanceLaplacian,
+  finslerDirectedDataEmbedding,
+  friezeKannanSpectralRegularity,
+  genericChainingMajorizingMeasures,
+  kemenyConstant,
+  mappedBasisApproximation,
+  marchenkoPasturLaw,
+  perfectColoringsEquitablePartitions,
+  trickleDownSpectralGap,
 ];
 
 describe('mathematics Department -- June-2026 arXiv T2 concepts', () => {

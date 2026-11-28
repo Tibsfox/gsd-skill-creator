@@ -89,6 +89,11 @@ export const dSeparation: RosettaConcept = {
       targetId: 'logic-probabilistic-circuits-tractable-inference',
       description: 'D-separation certifies conditional independence from DAG topology by tracing open trails rather than integrating, whereas probabilistic circuits make the numbers themselves exactly computable: under decomposability and smoothness a marginal takes one bottom-up pass linear in circuit size.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-markov-boundary-causal-discovery',
+      description: 'Under d-separation, completeness means the graph captures exactly the conditional independences shared by every distribution it admits; Markov boundary causal discovery notes that graphs sharing a skeleton and v-structures imply the same independences, so observational data determine only that equivalence class.',
+    },
   ],
   complexPlanePosition: {
     real,

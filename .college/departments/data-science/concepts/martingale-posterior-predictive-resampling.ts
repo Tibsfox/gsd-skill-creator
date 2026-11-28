@@ -54,6 +54,11 @@ export const martingalePosteriorPredictiveResampling: RosettaConcept = {
       targetId: "data-science-density-evolution",
       description: "Gaussian kernel density estimation appears there as a deterministic smoothing path over bandwidths; here the same estimator is run forward as a predictive rule, so its limit is random and supports credibility intervals for kernel density estimates.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-empirical-bayes-f-g-modeling",
+      description: "Martingale posterior predictive resampling yields a posterior for any functional of its limit, read from the spread across forward simulations; empirical Bayes f-g modeling targets each parallel problem's posterior mean, seeking risk near that of the Bayes rule that knows the prior.",
+    },
   ],
   complexPlanePosition: {
     real,

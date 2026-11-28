@@ -40,6 +40,21 @@ export const formalProofSystems: RosettaConcept = {
       targetId: 'logic-nonstandard-models-hoare-logic',
       description: 'Formal proof systems cover soundness, completeness and proof assistants that verify software correctness; nonstandard models of Hoare logic concern an axiomatic semantics of programs that has nonstandard models, similar to Skolem\'s for Peano\'s naturals, and proof obligations that standard trace models always satisfy.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-cyclic-proofs-infinite-descent',
+      description: 'Formal proof systems describe sequent calculus proofs as trees and define soundness, while cyclic proofs and infinite descent admit infinite trees or finite graphs whose open leaves link back to an earlier sequent, with a global descent condition keeping them sound.',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-guarded-recursion',
+      description: 'Formal proof systems list proof assistants such as Lean, which verify formal proofs, and guarded recursion is a type-based principle, implemented as an embedded language in Lean, for adding recursive definitions to a formal system without making it inconsistent.',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-weak-normalization-of-proofs',
+      description: 'Formal proof systems present natural deduction through introduction and elimination rules for each connective, and weak normalization of proofs shows that detours, where an introduction is at once followed by the matching elimination, can be contracted away from every proof.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

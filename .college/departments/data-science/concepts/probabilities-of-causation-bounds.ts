@@ -54,6 +54,16 @@ export const probabilitiesOfCausationBounds: RosettaConcept = {
       targetId: "data-confidence-intervals",
       description: "Both report an interval, but a confidence interval shrinks as the sample grows, while a partial-identification interval keeps its width with unlimited data and narrows only when new kinds of information are added.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-dynamic-treatment-regime-sharp-bounds",
+      description: "Probabilities of causation bounds call an interval sharp when populations consistent with the data attain both endpoints; dynamic treatment regime sharp bounds hold a regime's value to that standard, its endpoints attained by causal models reproducing the data.",
+    },
+    {
+      type: "analogy",
+      targetId: "data-science-parallel-trends-sensitivity-analysis",
+      description: "Probabilities of causation bounds confine an individual-level counterfactual probability to an interval using experimental and observational frequencies; parallel trends sensitivity analysis reaches its bounds by a different route, making the gap between two untreated changes a free parameter.",
+    },
   ],
   complexPlanePosition: {
     real,
