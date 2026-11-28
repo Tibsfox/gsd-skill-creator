@@ -1,0 +1,140 @@
+---
+name: intent-revision-salvage
+description: >
+  Use when the user changes the request after work has started: a new goal, a
+  changed constraint, a different input or output form. Restarting wastes
+  valid work and carrying on unchanged answers the old question, and judging
+  each finished piece on its own is unreliable. Write the commitments as they
+  stood, classify the revision once against the whole list, then propagate
+  keep, patch or discard through the work items by what each depends on, with
+  no fresh judgment per item. Undo what discarded items left in the world
+  under the usual confirmation rules, and report the three lists. Distinct
+  from goal-ambiguity-gate (an underspecified request before acting) and
+  context-handoff (carrying state across sessions). Backed by a
+  belief-revision account of mid-task intent change (arxiv 2609.37453).
+  Triggers on a mid-task change of mind and on deciding what finished work
+  survives it.
+description-frequency: on-demand
+user-invocable: true
+version: 1.0.0
+format: 2025-10-02
+triggers:
+  - "actually, change the target to the other module"
+  - "I changed my mind, which of the finished work can we keep"
+  - "the requirement changed halfway through the task"
+updated: 2026-11-28
+status: ACTIVE
+source: arxiv 2609.37453 (intent revision salvage)
+---
+
+# Intent Revision Salvage
+
+A procedure for the turn in which the request changes under work already
+done. One classification of what changed, then bookkeeping.
+
+## Why
+
+When a user changes their mind mid-task, salvage (deciding which cached
+sub-results to keep, patch or discard) is a matter of role design, not model
+capability. Restarting wastes valid work, and continuing unchanged answers
+the old question. A belief-revision account (arxiv 2609.37453) models the
+plan as a commitment hierarchy and proves that no policy observing only a
+node's local view can be both safe and cost optimal. Asked the question one
+node at a time, a language model is unreliable; asked to classify the
+revision once, with a deterministic layer propagating the decision, it
+reaches the cost-optimal oracle on all three models tested. Across three
+environments the policy is reported to recover the full achievable savings,
+43% cheaper than restart, at 100% correctness.
+
+In a session here there is no deterministic layer unless you make one. The
+equivalent is a written commitment list and a dependency rule applied the
+same way to every item, so that the only judgment is the single
+classification.
+
+## Data classes touched
+
+Governs the plan and the work products of the current task. Boundary rule:
+"discard" on an item that has already changed shared state (a commit, a
+pushed branch, a published file, a memory entry) is a destructive or
+outward-facing action and follows the confirmation rules for those; the
+salvage decision does not authorize it.
+
+## How
+
+1. **Recognize a revision.** A message after work has started that changes
+   the goal, a constraint, the scope, an input or the form of the output. A
+   message that only adds detail consistent with everything done so far is
+   not a revision, and a new unrelated task is not one either.
+2. **Write the commitments as they stood**, before interpreting the change:
+   the goal; the decisions taken under it; the work items, each marked done
+   or pending, each with the commitment it depends on. Use the plan or task
+   list if there is one; otherwise reconstruct it from the session. Keep it
+   short: one line per item.
+3. **Classify the revision once**, against the whole list. Write one
+   sentence: which commitment changed, how (replaced, narrowed, widened,
+   added, withdrawn), and the ruling for work that depended on it: patched,
+   and by what change, or discarded. If one ruling cannot cover everything
+   that depends on a commitment, the list is too coarse: split that
+   commitment in step 2 and classify again. If the message can be read as
+   changing two different commitments with different consequences, ask one
+   question first (`goal-ambiguity-gate`).
+4. **Propagate by dependency.** For every work item, apply the same rule:
+
+   | The item depends on | Result |
+   |---|---|
+   | no changed commitment | keep, untouched |
+   | a changed commitment | the ruling of step 3 for that commitment: patch as stated there, or discard |
+   | an item that was patched or discarded | the same ruling as that item |
+
+   Do not re-open items one by one to ask whether each "still looks right":
+   the per-item view is the one the proof shows cannot be both safe and cost
+   optimal.
+5. **Deal with what discarded items left behind.** List their effects: files
+   written, commits, messages sent, memory entries, running subagents.
+   Reverse your own edits from this task by editing them back; never
+   `git checkout`, `git restore` or delete a file that had changes before
+   the task began. For any commit, pushed or not, propose the revert and
+   ask; for anything published or sent, ask. Stop subagents still working to
+   the old commitment.
+6. **Report the three lists** (kept, patched, discarded) under the
+   one-sentence classification, then continue with the patched and pending
+   items. If the plan lives in a file, update the file so that the next
+   session or a subagent reads the revised commitments, not the old ones.
+
+### Robustness rule
+
+Decide by dependency, not by cost or polish. An item that took an hour and
+depends on the changed commitment is discarded or patched; an item that was
+trivial and depends on nothing changed is kept.
+
+## Confidence / failure model
+
+The classification in step 3 and the dependency marks in step 2 are **LLM
+judgments**; the propagation in step 4 is mechanical once they are written.
+The paper's result is for a deterministic layer that propagates the
+decision, in three environments and on three models; a table followed by
+hand is this skill's approximation of that layer, and it is only as good as
+the dependency marks. Fail-closed defaults: (a) an item whose dependency you
+cannot determine is treated as depending on the changed commitment; (b) an
+ambiguous revision gets one question, not a guess; (c) nothing already
+pushed, published or sent is undone without the operator.
+
+## When to skip
+
+- No work has been done yet: take the revised request as the request.
+- The change is a pure addition that depends on nothing existing and changes
+  nothing existing: append it.
+- The user says to start over: that is their classification; do it, and
+  still list the effects of step 5.
+
+## Integration
+
+- **goal-ambiguity-gate** — for a request that is underspecified before
+  work starts, and for the one question of step 3.
+- **context-handoff** — a handoff written after a revision carries the
+  revised commitment list and the three lists, so that the old goal does not
+  return in the next session.
+- **relay-sufficiency-gate** — a brief already sent under the old
+  commitment is stale: stop or re-brief the child.
+- **memory-authority-label** — an approval given for the old plan is scoped
+  to it and does not carry over to the patched one.

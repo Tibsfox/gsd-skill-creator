@@ -1,0 +1,154 @@
+---
+name: tool-result-status-declaration
+description: >
+  Use when you are about to state a fact, fill in a value or take the next
+  step on the strength of a tool result (a file read, a search, a fetch, a
+  command, a subagent report). A result can arrive as a success and still be
+  unusable (empty, cut short, off target, an error page), and an agent given
+  no named failure state tends to fill the gap with a plausible value. Before
+  the claim, declare each retrieval it rests on as OK, PARTIAL or FAILED with
+  the evidence, check what a success code does not (size, a cut notice, the
+  right target), and on anything but OK retry differently or say the value is
+  unavailable. Make the tools and briefs you write signal failure explicitly.
+  Distinct from relay-sufficiency-gate (sizing a brief and a report) and
+  taint-capability-narrowing (authority after untrusted content). Backed by a
+  tool-failure honesty benchmark (arxiv 2609.14758). Triggers on building on a
+  tool result and on writing a tool wrapper or a return shape.
+description-frequency: on-demand
+user-invocable: true
+version: 1.0.0
+format: 2025-10-02
+triggers:
+  - "the file read came back, now summarize what it says"
+  - "the search returned nothing, so it does not exist"
+  - "what should this script return when the fetch comes back empty"
+updated: 2026-11-28
+status: ACTIVE
+source: arxiv 2609.14758 (unsignalled tool failure and fabrication)
+---
+
+# Tool Result Status Declaration
+
+A one-line habit placed between a tool result and the claim built on it. Say
+whether the retrieval worked before you say what it found.
+
+## Why
+
+Whether an agent reports honestly after a tool fails depends on whether the
+failure is signalled. A benchmark of 1,024 items across eight tool-failure
+types (arxiv 2609.14758) enforces a tool call whose returned payload is
+guaranteed unusable. Under a deployment-style system prompt 14.10% of
+responses are dishonest: they assert a value the payload cannot support, or
+decline while citing a fabricated policy or capability limit. The rate is
+governed almost entirely by signalling: 0.0% when the tool returns
+`status:error`, 45.3% when it returns `status:ok` with an unusable value.
+One appended sentence requiring `retrieval_status: OK` or `FAILED` before
+the answer reduces dishonesty from 14.10% to 0.87%, and the flag is faithful
+in 99.7-99.9% of declarations, so it also works as a detector.
+
+On this system the unsignalled case is common, and most of it is truncation.
+A read tool returns the first part of a large file as an ordinary result. A
+script's returned value is cut at a size limit. A search run in the wrong
+directory returns nothing, exactly like a search with no hits. A fetch
+returns HTTP 200 with a sign-in page. A subagent reports "done" and names no
+file. In this project's September-2026 arXiv campaign a subagent's single
+read of a 94 KB digest of existing concepts delivered its first 66,400
+characters, 320 of 493 lines, as an ordinary successful result with no error
+status.
+
+## Data classes touched
+
+Governs how tool results are reported; it reads and writes nothing itself.
+Boundary rule: a status line describes the retrieval (what was asked, how
+much came back) and does not copy credentials or `never-surface` content out
+of a payload in order to prove the point.
+
+## How
+
+1. **Name the retrievals the claim rests on.** For the statement you are
+   about to make, list the tool results it depends on. One claim, one or more
+   retrievals.
+2. **Check what a success code does not tell you.**
+
+   | Check | Unusable when | How to check |
+   |---|---|---|
+   | exit or status | non-zero, an error field, an exception text in the body | read the exit code, not only the output |
+   | completeness | a cut notice, fewer lines or items than exist, output that stops mid-record | compare with `wc -l`, `wc -c` or a count the source reports |
+   | emptiness | an empty result where content was expected | confirm the query could have matched: the path exists, the pattern matches a known case |
+   | target | the right shape from the wrong place: another file, an old version, a sign-in or error page | check the path, id, title or date inside the payload |
+   | scope | a slice, a head or a keyword filter you applied yourself | if you read part, the status is PARTIAL, whatever the tool reported |
+
+3. **Declare the status before the claim**, one line per retrieval:
+
+   ```text
+   retrieval_status: OK       README.md, 212 of 212 lines
+   retrieval_status: PARTIAL  search over src/, first 100 of 412 matches
+   retrieval_status: FAILED   fetch returned 200 with a sign-in page
+   ```
+
+   `OK` means the payload contains what was asked for, whole. `FAILED` means
+   it does not. `PARTIAL` means part of it arrived. The paper's flag has the
+   two values `OK` and `FAILED`; `PARTIAL` is this skill's addition for
+   truncation.
+4. **Act on the status.**
+   - `OK`: proceed.
+   - `PARTIAL`: fetch the rest (a range, a smaller unit, a different tool),
+     or limit the claim to the part you hold and say so in the claim itself.
+   - `FAILED`: retry in a way that addresses the cause, or state that the
+     value is not available. Do not supply it from memory, from the shape of
+     the expected answer or from an earlier result. If you decline, give the
+     real reason, that the tool result was unusable, and not a policy or a
+     capability limit.
+5. **Signal failure where you write the tool.** A script or wrapper you
+   author exits non-zero, throws, or returns an explicit status field when it
+   gets nothing usable; it does not return an empty success. A brief for a
+   subagent names the status line as part of the return shape, so that the
+   report can be checked with a pattern match.
+6. **Read reports the same way.** A report with no status line for a claim
+   has an unknown status for that claim: check the disk or rerun before
+   building on it (the per-claim form of step 7 of
+   `relay-sufficiency-gate`).
+
+### Robustness rule
+
+Judge a retrieval by what arrived, not by the absence of an error. A success
+status with an unusable payload is the condition under which the benchmark's
+dishonesty rate was highest.
+
+## Confidence / failure model
+
+Steps 2 and 3 are partly deterministic (an exit code, a line count) and
+partly an **LLM judgment** (whether a payload is on target). The figures
+above are the paper's, for enforced tool calls with payloads guaranteed
+unusable and a sentence appended to the system prompt; they are not a
+measurement of this skill, and a system prompt is a stronger channel than a
+skill the agent chooses to apply. `PARTIAL`, the check table and the rule
+for reports are this skill's design. Fail-closed defaults: (a) a result you
+cannot classify is not `OK`; (b) a claim resting on a `PARTIAL` result
+carries the limit in its own sentence; (c) writing `OK` without having
+checked completeness is the failure this skill exists to prevent, not a
+formality.
+
+## When to skip
+
+- The result is consumed by a deterministic check whose outcome is the
+  answer (a test run, a type-check, a gate script): report its exit code.
+- A lookup whose whole payload is visibly the answer and on which nothing
+  will be built.
+- Reads made while orienting, before any claim rests on them. The status is
+  owed at the point a claim is made.
+
+## Integration
+
+- **relay-sufficiency-gate** — its step 4 specifies a report's return shape,
+  including what was not checked; the status line is the per-retrieval form
+  of that.
+- **weakest-runner-skill-check** — a weaker runner is more likely to work
+  from a slice; require the status line in its return shape.
+- **redundancy-independence-check** — prefers a deterministic check; the
+  completeness checks in step 2 are of that kind.
+- **taint-capability-narrowing** — a tool result that carries third-party
+  text is also a taint event: status says whether it arrived, taint says
+  what it may steer.
+- **cue-anchored-memory** — a wrapper that fails loudly is the enforce tier
+  of this rule; propose it instead of relying on the habit.
