@@ -22,7 +22,7 @@ export const thermodynamicFormalismBirkhoffSpectrum: RosettaConcept = {
   panels: new Map([
     ["python", {
       panelId: "python",
-      explanation: "In numpy the model case is a shift on finitely many symbols: put the weights exp(q * phi_i) into a transition matrix, take the pressure P(q) as the log of its largest eigenvalue from np.linalg.eigvals, differentiate numerically for the average alpha(q), and tabulate the Legendre transform P(q) - q * alpha(q) over a grid of q. Simulate orbits from random digits, because x -> 2x mod 1 in float64 hits 0 after about 53 steps.",
+      explanation: "In numpy the model case is a shift on finitely many symbols: put the weights exp(q * phi_i) into a transition matrix, take the pressure P(q) as the log of its largest eigenvalue from np.linalg.eigvals, differentiate numerically for the average alpha(q), and tabulate the entropy P(q) - q * alpha(q) over a grid of q. Simulate orbits from random digits, because x -> 2x mod 1 in float64 hits 0 after about 53 steps.",
     }],
     ["cpp", {
       panelId: "cpp",
