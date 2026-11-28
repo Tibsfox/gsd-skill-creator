@@ -36,8 +36,11 @@ process observations from the campaign.
 - **Budget the second opinion at the start.** A strict triage proposed 1
   concept from 240 electronics papers; the second opinion admitted 6 more.
 - **Decide what an unknown record means before excluding on it.** Excluding
-  sessions with no lineage record would have excluded all of them under the
-  default configuration.
+  sessions with no lineage record would have excluded every session-retro log,
+  which carries no skill field.
+- **Read a default from the schema, not from one record.** A skill and the
+  draft notes said skill mining is off by default; the schema default is on.
+  The ship review found it.
 - **Wait for CI on the pushed tip before the binding gate.** The gate's CI step
   reads the remote tip, so a gate run before the push passes that step on the
   previous release's commit.

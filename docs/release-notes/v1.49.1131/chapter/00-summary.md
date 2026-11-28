@@ -6,9 +6,9 @@ v1.49.1131 is a dev-line release that ships the **August-2026 arXiv College
 campaign**: 57 teaching concepts in seven departments, each grounded in a paper
 from the August-2026 arXiv scan and independently fact-checked against its
 abstract. It also adds 57 reciprocal back-links from existing concepts, forges
-5 skills from the new concepts and refines 5 existing skills. 8 commits from
+5 skills from the new concepts and refines 5 existing skills. 10 commits from
 the v1.49.1130 tag, not counting the release-notes and release commits; 199
-files changed, +7,287 / −87 outside the release notes, 177 of them under
+files changed, +7,314 / −87 outside the release notes, 177 of them under
 `.college/departments/`. No source code under `src/` changes.
 
 ## What shipped
@@ -34,14 +34,15 @@ files changed, +7,287 / −87 outside the release notes, 177 of them under
 ## Verification
 
 - `npx tsc --noEmit` clean.
-- `npx vitest run .college`: 174 files, 3,993 passed, 5 todo.
+- `npx vitest run .college`: 174 files, 4,000 passed, 5 todo.
 - Whole suite (`npx vitest run`) at `69b43b2b0`: 2,099 files passed, 8 skipped;
   39,090 tests passed, 80 skipped, 7 todo; 0 failed.
 - College source-boundary audit: 1,951 files, 0 violations.
 - Skills: frontmatter doctor, `validate` and `detect-conflicts` pass; the LLM
   critique stage of `skill ship` was rate-limited and did not run.
-- Pre-push ship review by five independent read-only reviewers; results are in
-  the release README.
+- Pre-push ship review by five independent read-only reviewers: no blocker,
+  seven confirmed findings (one major), five fixed before the push. Details are
+  in the release README.
 - Pre-tag gate: full suite, CI green on the pushed tip, LoaderContext and
   ProcessContext chokepoint audits, adversarial ship-review attestation.
 

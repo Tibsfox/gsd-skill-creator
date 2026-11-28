@@ -25,12 +25,12 @@ guidance: five new skills and five refinements.
 
 ## Summary
 
-v1.49.1131 is a dev-line ship: 8 commits ahead of the v1.49.1130 tag
+v1.49.1131 is a dev-line ship: 10 commits ahead of the v1.49.1130 tag
 (`29c59cb78`), not counting the release-notes and release commits; 199 files
-changed, +7,287 / −87 outside these release notes, with 177 of those files
-under `.college/departments/`. Two of the 8 commits are the tail of the
-previous release (its release-history refresh and a notes correction); the
-other six are this campaign.
+changed, +7,314 / −87 outside these release notes, with 177 of those files
+under `.college/departments/`. Two of the 10 commits are the tail of the
+previous release (its release-history refresh and a notes correction), six are
+this campaign, and two are fixes from the ship review.
 
 Its content is the August-2026 arXiv College campaign, run on 2026-11-27 with
 the pipeline that produced v1.49.1130. The month was fetched and ranked,
@@ -154,8 +154,8 @@ The concept ids, by department:
   `elec-triple-modular-redundancy-granularity`.
 
 Six concepts cite two papers each, because curation merged same-idea proposals
-into one concept. Each department gains a cohort test that pins the exact
-number of concepts it covers; the seven hold 377 tests.
+into one concept. Each department gains a cohort test that pins the exact ids
+of the concepts it covers; the seven hold 384 tests.
 
 ### College: fact-check
 
@@ -184,12 +184,12 @@ concept it relates to. The reverse edge is an `analogy` when the forward edge
 is one (11) and a `cross-reference` otherwise (46). A dependency is never
 reversed, since that would make a two-way dependency.
 
-The 57 edges land in 55 existing concept files, two of which receive two:
-agent-systems 19, mathematics 9, logic 8, data-science 7, electronics 7,
-adaptive-systems 3, ai-computation 2. Twelve older cohort tests resolve
-department-local targets against hand-listed arrays, so they gain 46 imports. A
-second agent read each sentence against both concept files and replaced 4 of
-the 57.
+The 57 edges land in 55 existing concept files, two of which receive two. The
+files by department: agent-systems 19, mathematics 9, logic 8, data-science 7,
+electronics 7, adaptive-systems 3, ai-computation 2. Twelve older cohort tests
+resolve department-local targets against hand-listed arrays, so they gain 46
+imports. A second agent read each sentence against both concept files and
+replaced 4 of the 57.
 
 ### Skills: 5 forged, 5 refined
 
@@ -243,15 +243,57 @@ installed directories.
 `skill-causal-curation`, whose source is not in the repository. One finding was
 adapted against the reviewer's stricter default: in `trace-to-skill-inducer`, a
 session whose lineage is unknown sends the spec to the operator instead of
-being excluded, because the setting that records lineage is off by default and
-exclusion would have made the skill inert.
+being excluded, because session-retro logs carry no skill field and exclusion
+would have left the skill with almost no evidence to read.
 
 ## Ship review
 
 Before the push, five independent read-only reviewers read this release's diff
 and these notes, one lens each: correctness, scope and convention, test
-soundness, documentation accuracy, and security. Their findings and the fixes
-are recorded in this section before the push.
+soundness, documentation accuracy, and security. They ran as individual agents,
+and the orchestrating session checked each finding against the source before
+acting on it. The correctness and scope lenses were clean. There was no
+blocker. Seven findings were confirmed, one of them major, and five were fixed
+before the push:
+
+- **Major: a wrong default.** `trace-to-skill-inducer` and these notes said
+  that recording the skills used in a session is off by default. The schema
+  default is on and the installer writes it on; only a configuration written
+  while the key was opt-in carries an explicit `false`. The skill now says so
+  and names the command that reports such a configuration. The decision to send
+  unknown lineage to the operator stands, on a different ground: session-retro
+  logs carry no skill field.
+- `skill-staleness-check` and `skill-revocation-sweep` told the agent to
+  redeploy an edited skill with the installer's `--force` flag and no approval
+  step. Both now redeploy once the operator has accepted the edit.
+- `skill-revocation-sweep` built shell commands from a skill name without
+  checking it. A name now goes into a command only when it matches the
+  validator's pattern for a skill name.
+- The cohort tests in agent-systems, ai-computation and electronics did not pin
+  concept ids, so an id changed to another valid one stayed green. All seven
+  cohort tests now pin the exact id list. The new test was checked by changing
+  one concept id and watching it fail.
+- These notes gave per-department back-link counts that were counts of files,
+  not of edges. The list is now labelled.
+
+Two confirmed findings are left as they are:
+
+- The cohort tests check that a relationship target resolves only when the
+  target carries the department's own prefix, so a target with a wrong prefix
+  is not checked. Two reviewers resolved the targets in the release across
+  departments. In the new concepts the only targets that name no concept are
+  two links that name a skill, an existing convention the tests accept.
+- The cohort size is asserted against a list in the same test file. The
+  reviewer judged that it needs no change.
+
+Three reviewers also pointed at the five skill directories that tracked files
+name and the repository does not contain. That is recorded under Still Open.
+
+The reviewers sampled; they did not read every file. The correctness lens
+recomputed the worked numbers in most of the 28 try-sessions (it names 7 it did
+not reach) and three electronics formulas, and checked the other 27
+descriptions structurally. No reviewer rechecked a paper claim against its
+abstract, and two listed parts of the skills they had only searched, not read.
 
 ## Decisions Made
 
@@ -269,8 +311,8 @@ are recorded in this section before the push.
   candidates became refinements for that reason. Three more were deferred
   because the skill that owns their moment is not in the repository.
 - **Unknown lineage goes to the operator.** The reviewer proposed excluding
-  sessions with no lineage record. That would exclude every session under the
-  default configuration.
+  sessions with no lineage record. Session-retro logs carry no skill field, so
+  that would exclude most of the evidence the skill reads.
 - **Never reverse a dependency** when adding a back-link.
 
 ## Lessons Learned
@@ -282,6 +324,10 @@ are recorded in this section before the push.
   command found the last.
 - **Read a reviewer's "not checked" list as work still owed.** The fourth
   defect sat in exactly that list.
+- **Read a default from the schema.** A skill and the first draft of these
+  notes said that recording the skills used in a session is off by default. It
+  has been on by default since the key stopped being opt-in. The ship review
+  found it.
 - **Back-links need the registries.** Older cohort tests resolve
   department-local targets against hand-listed arrays. A trial without
   extending them failed 18 tests in 9 files and was reverted before the real
@@ -349,9 +395,10 @@ are recorded in this section before the push.
   their sources have never been committed. This predates the release. It blocks
   one review finding and three skill refinements that belong in those files.
 - **`skill-creator list` omits installed skills.** Not fixed here.
-- **`trace-to-skill-inducer` records lineage only when
-  `observation.mine_active_skills` is on.** It is off by default, so the
-  lineage of existing sessions is unknown.
+- **Lineage for `trace-to-skill-inducer` is thin.** A session record lists the
+  skills invoked in that session, and the setting that fills it is on by
+  default, but session-retro logs carry no skill field, so most existing
+  evidence has unknown lineage.
 - **Whether the self-modification guard should fire on read-only commands** is
   the operator's call.
 - **The `onnxruntime-node` pin** is unchanged from v1.49.1130: a fresh install
@@ -384,7 +431,7 @@ are recorded in this section before the push.
 
 ## File inventory
 
-- **Scope:** 199 files changed, +7,287 / −87, outside these release notes. 177
+- **Scope:** 199 files changed, +7,314 / −87, outside these release notes. 177
   under `.college/departments/` (agent-systems 46, logic 33, mathematics 28,
   data-science 26, electronics 21, adaptive-systems 17, ai-computation 6), 20
   under `project-claude/skills/`, and 2 documents from the tail of v1.49.1130
@@ -394,15 +441,18 @@ are recorded in this section before the push.
   the back-links, 11 barrels and 7 `DEPARTMENT.md` files.
 - **Skill files:** 10 new (a `SKILL.md` and a fixture for each of 5 skills) and
   10 changed (the same pair for each of the 5 refined skills).
-- **Commit shape:** 5 `feat`, 1 `fix`, 1 `chore`, 1 `docs`; 8 commits from the
-  v1.49.1130 tag, not counting the release-notes and release commits.
+- **Commit shape:** 5 `feat`, 2 `fix`, 1 `test`, 1 `chore`, 1 `docs`; 10
+  commits from the v1.49.1130 tag, not counting the release-notes and release
+  commits.
 - **Verification:** `npx tsc --noEmit` clean. `npx vitest run .college`: 174
-  files, 3,993 passed, 5 todo (167 files and 3,616 passed before the campaign).
+  files, 4,000 passed, 5 todo (167 files and 3,616 passed before the campaign).
   The College source-boundary audit passes over 1,951 files with 0 violations.
   The whole suite (`npx vitest run`) at `69b43b2b0`: 2,099 files passed and 8
   skipped (2,107); 39,090 tests passed, 80 skipped, 7 todo (39,177); 0 failed.
-  The one commit after it, `467b1ee21`, changes two skill markdown files; the
-  skill gates and the three test files that read the skill sources were rerun
-  on it (268 tests passed). The pre-tag gate runs the full suite again, checks
-  that CI is green on the pushed tip, and runs the LoaderContext and
-  ProcessContext chokepoint audits and the adversarial ship-review attestation.
+  The three code commits after it change three skill markdown files and add one
+  test to each of the seven cohort tests (7 tests); `tsc`, the College suite,
+  the skill gates and the five test files that read the skill sources (271
+  tests) were rerun on the last of them. The pre-tag gate runs the full suite
+  again, checks that CI is green on the pushed tip, and runs the LoaderContext
+  and ProcessContext chokepoint audits and the adversarial ship-review
+  attestation.

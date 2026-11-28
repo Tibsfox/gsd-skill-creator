@@ -26,6 +26,10 @@
   files of every command the skills mention, which is how three false
   statements about the repository were found in a skill that had passed every
   structural gate.
+- **The ship review found what the campaign's own review had not.** Five
+  read-only reviewers, one lens each, confirmed seven findings and no blocker.
+  The major one, a false statement about a default, had survived the skill
+  review, the follow-up check and the first draft of the release notes.
 - **Every commit was gated.** Each College commit passed `tsc`, `vitest
   .college` and the source-boundary audit, with files staged by name, no
   planning files and no co-author trailers.

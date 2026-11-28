@@ -35,7 +35,7 @@ v1.49.1129 and v1.49.1130 renumbered the slot before it.
 
 ## Files changed
 
-- **199 files, +7,287 / −87**, outside the release notes.
+- **199 files, +7,314 / −87**, outside the release notes.
 - **177** under `.college/departments/`: 57 concepts, 28 try-sessions, 7 cohort
   tests, 11 barrels and 7 `DEPARTMENT.md` files, and the 55 existing concept
   files and 12 test registries touched by the back-links.
