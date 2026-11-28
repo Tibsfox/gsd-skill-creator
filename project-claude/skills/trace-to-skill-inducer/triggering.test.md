@@ -1,8 +1,32 @@
+## Naive Prompt
+We keep doing the same pre-flight, sync and verify steps by hand. Look at the captured
+sessions and make it a skill.
+
+## Expected Baseline Failure
+Agent writes a finished SKILL.md straight from the most recent trace: no preconditions, no
+verification or rollback, a token value copied from a tool argument, and no record of which
+skills were loaded when the traces were captured.
+
+## Expected Skill Activation
+trace-to-skill-inducer activates because captured traces of a recurring pattern are being
+turned into a skill. It confirms the recurrence across at least 3 sessions, records the
+lineage, segments by goal, emits a structured spec with runtime attachments and scrubbed
+values, and hands the spec to skill-forge instead of writing the SKILL.md.
+
+## Rationalization Table
+| Rationalization | Counter |
+|----------------|---------|
+| "The trace already shows the steps, just write the skill" | A tool sequence has no preconditions, verification or rollback; the spec adds them and skill-forge authors from it |
+| "It happened once, but it will happen again" | Below the 3-session floor there is no reusable unit to induce |
+| "Which skills were loaded does not matter" | A defective skill in context becomes source material for the next one, and removing it later does not undo what was distilled from it (arxiv 2608.05810) |
+| "The token is already in the trace, keep it" | A spec references a credential by name and never embeds the value |
+
 ## SHOULD trigger
 
 - "skill-integration flagged that I keep doing FTP pre-flight → sync → verify across the last 4 sessions; induce a skill spec from those traces." — Confirmed ≥3-session recurrence plus captured traces; exactly the induction step that feeds skill-forge.
 - "Read the `.planning/patterns/` traces for the refinery-merge conflict-handling pattern and turn them into a structured spec I can hand to skill-forge." — Trace evidence present and the ask is spec-out (workflow + semantics + runtime attachments), not a finished SKILL.md.
 - "We have session-retro logs of the NASA ship sequence repeating; decompose them into a candidate skill unit with its verification and rollback attachments." — Segment-then-decompose over captured traces is this skill's core job.
+- Inducing from sessions in which a since-withdrawn skill was active — record the lineage and leave those sessions out.
 
 ## SHOULD NOT trigger
 

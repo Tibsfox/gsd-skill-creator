@@ -5,25 +5,27 @@ description: >
   observatory-live traces in .planning/patterns/, tool logs, correction
   records — and want to induce a reusable skill from it. Segments the traces
   into candidate skill units (an LLM judgment, not a deterministic parse) and
-  decomposes each candidate into a four-part structured spec: workflow
+  decomposes each candidate into a three-part structured spec: workflow
   structure, execution semantics, and runtime attachments (verification,
   safety, rollback, state). It emits a spec object, NOT a finished SKILL.md,
-  and hands that spec to skill-forge. It sits between skill-integration
-  (upstream frequency detector) and skill-forge (downstream author). Backed by
-  Agent-Trace-to-Skill Induction (arxiv 2606.06893v1). Triggers on inducing a
-  skill from captured traces, turning a repeated pattern into a skill spec,
-  and preparing evidence for skill-forge.
+  and hands that spec to skill-forge. It records each candidate's lineage (the
+  skills in context for those traces) and skips sessions run under an unvetted
+  skill. It sits between skill-integration (upstream frequency detector) and
+  skill-forge (downstream author). Backed by Agent-Trace-to-Skill Induction
+  (arxiv 2606.06893v1) and arxiv 2608.05810. Triggers on inducing a skill from
+  captured traces, turning a repeated pattern into a skill spec, and preparing
+  evidence for skill-forge.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.1.0
 format: 2025-10-02
 triggers:
   - "induce a skill from these captured session traces"
   - "turn this repeated pattern in .planning/patterns/ into a skill spec"
   - "prepare a structured spec from trace evidence for skill-forge"
-updated: 2026-07-18
+updated: 2026-11-27
 status: ACTIVE
-source: arxiv 2606.06893v1 (Agent-Trace-to-Skill Induction)
+source: arxiv 2606.06893v1 (Agent-Trace-to-Skill Induction), arxiv 2608.05810 (skill lineage contamination, Verifier-as-Gatekeeper)
 ---
 
 # Trace-to-Skill Inducer
@@ -63,13 +65,21 @@ never-surface record is fail-closed: do not emit it — escalate to the
    `.planning/patterns/` (session-retro / session-observatory-live JSONL). Only
    proceed on a pattern `skill-integration` already flagged, or one you can
    confirm recurs in **≥ 3 distinct sessions**. Fewer than 3 → skip (§When to
-   skip).
+   skip). Record the **lineage** of the evidence: the `activeSkills` field of
+   each session record in `.planning/patterns/sessions.jsonl`. It is empty
+   unless `observation.mine_active_skills` is on, and session-retro logs
+   carry no skill field, so an empty field means the lineage is unknown, not
+   clean. Leave out any session whose lineage includes a skill that is
+   unvetted (not tracked under `project-claude/skills/`: external, community
+   or uncommitted), withdrawn (named in a tombstone or in
+   `.claude/skills-retired/retirements.jsonl`) or known to be defective; the
+   3-session floor applies to the sessions that remain (§Lineage rule).
 2. **Segment into candidate skill units.** A candidate is a *goal-directed
    span* with a stable entry precondition and a stable exit postcondition. This
    is an **LLM judgment** — do not treat tool-sequence equality as the segment
    boundary; two traces reaching the same goal via different tool order are one
    candidate (§Robustness rule).
-3. **Decompose each candidate into the four-part spec** (this is the induction
+3. **Decompose each candidate into the three-part spec** (this is the induction
    payload, not a SKILL.md):
    - **Workflow structure** — ordered steps, branch points, loop/iteration.
    - **Execution semantics** — tools invoked, arg schema, side effects, and
@@ -82,6 +92,12 @@ never-surface record is fail-closed: do not emit it — escalate to the
    never-surface value with a named reference before the spec leaves this skill.
 5. **Emit the spec, hand to skill-forge.** Output the structured spec object and
    route it to `skill-forge`; do not scaffold or write SKILL.md frontmatter here.
+   Include the lineage from step 1 and ask `skill-forge` to write it into
+   the authored skill, since the spec object is not kept. A spec whose
+   lineage is unknown says so and goes to the operator before it is forged.
+   The spec is a candidate, not an admitted skill: admission happens at
+   forge's gates (validate, critique, test-triggering), which are structural
+   and quality gates, not the paper's critics.
 6. **Low-confidence segmentation → defer.** If step 2 cannot draw a stable
    boundary (candidate spans overlap, or entry/exit conditions are unclear),
    emit **no** spec and hand the raw evidence to `skill-forge`'s HITL / a human,
@@ -94,6 +110,24 @@ goal they achieve and the pre/post-conditions they satisfy, not by identical
 tool calls or wording. A candidate that recurs only because the same literal
 command string appears is a weaker unit than one whose *outcome* recurs.
 
+### Lineage rule
+
+A skill in the decision context is reference material for whatever is
+distilled next. Skill accumulation in a self-evolving agent is not monotonic:
+a defective skill becomes source material for later skills, forming
+cross-round contamination chains, and removing the source cannot erase what
+its descendants inherited. On Terminal-Bench 2, unconditional accumulation
+peaks and then gives back most of its gains, and post-hoc removal of the
+culprit skills recovers only a small part of the drop; Verifier-as-Gatekeeper,
+which gates admission before commit with three heterogeneous critics
+(structural validity, behavioral harmlessness, semantic consistency) and a
+marginal-gain subset selection, improves every round, reaching 72% pass@1
+with a pool roughly 5x smaller (arxiv 2608.05810). The lineage record is this
+skill's design, not the paper's method: a skill is vetted before it can
+become source material for another, and the lineage stays with every spec, so
+that a defect found later in a source skill can be traced to what was
+distilled from it.
+
 ## Confidence / failure model
 
 Segmentation wraps an **LLM judgment** — it is semi-decidable, not a
@@ -101,7 +135,8 @@ deterministic check, so it can over- or under-segment. This skill **reduces**
 the chance of authoring an under-specified skill; it does not guarantee a
 correct unit. Fail-closed default: on any uncertainty about a candidate that
 touches **shared repo state, sensitive memory, or self-modification**,
-**escalate** (to `skill-forge` HITL / `mayor-coordinator`) rather than silently
+**escalate** (to `skill-forge` HITL / `mayor-coordinator`, an example skill
+under `examples/skills/`) rather than silently
 emit a spec. The refinery-merge queue never auto-resolves conflicts; induction
 inherits that posture — never auto-emit past an unresolved boundary.
 
@@ -119,8 +154,11 @@ inherits that posture — never auto-emit past an unresolved boundary.
 
 - **skill-integration** (upstream) — its frequency detection is the trigger; this
   skill consumes what it flags.
-- **session-retro / session-observatory-live** (evidence source) — write the
-  `.planning/patterns/` traces this skill segments.
+- **`tools/session-retro/` and the session-observatory-live skill** (evidence
+  source) — write the `.planning/patterns/` traces this skill segments.
 - **skill-forge** (downstream) — receives the structured spec and does the
   authoring/validate/critique/ship; this skill never writes the SKILL.md.
 - **security-hygiene** — the scrub + never-surface escalation runs under it.
+- **skill-revocation-sweep** — a skill named in its tombstone or in
+  `retirements.jsonl` is not induced again; the lineage record is how the
+  sweep finds descendants of a withdrawn skill.

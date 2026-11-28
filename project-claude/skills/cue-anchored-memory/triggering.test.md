@@ -26,6 +26,7 @@ expires.
 - "Remember that install.cjs --force overwrites CLAUDE.md." — a situational fact with a symbol cue; it needs a cue and a delivery tier, not only a paragraph.
 - "Note for future sessions: files named *store*.ts under src/ must call ensureAllowed()." — a path-plus-symbol cue; check whether it is already enforced before writing a memory.
 - "We lost that convention when the context was compacted. Write it down properly." — a delivery failure; give it an index line or propose a compaction-event injection.
+- "MEMORY.md is too long, which lines are safe to delete?" — prune by recorded reason and return a proposal; a line with no reason is neither deleted on a guess nor kept by default.
 
 ## SHOULD NOT trigger
 - "Remember that I prefer terse answers." — a user preference, not situational; ordinary memory.

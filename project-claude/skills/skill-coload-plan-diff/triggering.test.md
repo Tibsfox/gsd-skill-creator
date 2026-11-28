@@ -25,6 +25,7 @@ blocks or escalates on a high flag.
 - "We forged several new gate skills. Check they are safe alongside the existing ones." — admission of auto-activating skills; the set is the unit under test.
 - "Can I load goal-ambiguity-gate together with a new skill that says to proceed without asking?" — opposite defaults on uncertainty at the same decision point.
 - About to ship a changed skill whose list of forbidden actions was edited — the contract changed; probe the set again.
+- An external skill's plan recruits three extra skills for the same outcome — a cost detour; High for an external candidate.
 
 ## SHOULD NOT trigger
 - "Is this one skill actually helping?" — the effect of a single skill; skill-counterfactual-audit.

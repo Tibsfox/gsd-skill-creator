@@ -8,29 +8,33 @@ description: >
   most deterministic delivery this system has: an enforcing check, a cue-fired
   hook injection proposed to the operator, or at minimum an always-loaded
   index line. Never leave a load-bearing fact in a file that is read only when
-  the agent chooses to, and never install a hook yourself. Distinct from
+  the agent chooses to, and never install a hook yourself. Write the reason
+  beside each fact so that a later editor can retire it. Distinct from
   memory-hubness-gate and memory-use-warrant, which guard vector-memory writes
   and the use of recalled memory. Backed by the cue-anchored memory model
-  (arxiv 2607.20972). Triggers on saving a gotcha or convention to memory.
+  (arxiv 2607.20972) and the catastrophic-remembering analysis (arxiv
+  2608.11095). Triggers on saving a gotcha or convention to memory and on
+  pruning an always-loaded file.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.1.0
 format: 2025-10-02
 triggers:
   - "remember this gotcha for next time"
   - "save a note about what to do when touching this file"
   - "this convention got lost after compaction"
+  - "this always-loaded file is too long, which lines can go"
 updated: 2026-11-27
 status: ACTIVE
-source: arxiv 2607.20972 (cue-anchored memory delivery)
+source: arxiv 2607.20972 (cue-anchored memory delivery), arxiv 2608.11095 (catastrophic remembering in instruction files)
 ---
 
 # Cue-Anchored Memory
 
-A write-time rule for operational memory. When you record a fact that matters
-only in a particular situation, record the situation as a trigger condition
-and choose a delivery channel that does not depend on a future agent deciding
-to look.
+A write-time rule for operational memory, with a matching rule for pruning.
+When you record a fact that matters only in a particular situation, record
+the situation as a trigger condition and choose a delivery channel that does
+not depend on a future agent deciding to look.
 
 ## Why
 
@@ -83,7 +87,13 @@ is shown in every matching session, so it must be safe to show there.
 
 3. **Write the fact** in at most two lines: the instruction, then the reason.
    The reason lets a later reader judge edge cases and retire the fact when the
-   reason is gone.
+   reason is gone. It is also what keeps the file prunable: across 247,694
+   instruction lifetimes in 1,867 repositories, agentic prompts such as
+   `CLAUDE.md` grow nearly monotonically, more than tripling over their
+   lifetime, because appending is always cheap while deleting an instruction
+   whose reasoning is gone is exponentially costly to do without risking a
+   regression; in verifiable worlds built by inverting IFEval, comments that
+   record the reasoning remove 99.3% of the excess size (arxiv 2608.11095).
 4. **Choose the delivery tier, strongest available first.**
    - **Enforce.** If the fact can be a deterministic check (a test, a lint
      rule, a blocking hook), propose that check. A fact that is enforced does
@@ -106,6 +116,15 @@ is shown in every matching session, so it must be safe to show there.
 6. **Give it an end.** Record the condition under which the fact stops being
    true (a version, a fix, a date). When it is met, remove the index line or
    withdraw the proposal.
+7. **Prune by reason.** When asked to trim an always-loaded file, go line by
+   line and return a proposal; delete on the operator's go. Reason recorded
+   and its end condition verifiably met: propose removal, with the evidence.
+   Reason still true: keep. A guard (MUST, NEVER, fail closed) or a recorded
+   user instruction is listed for the operator, never removed on your own
+   reading. No reason recorded: do not delete on a guess, and do not keep by
+   default either; recover the reason (its topic file, the session, or for a
+   tracked file the commit that added the line) and write it beside the line,
+   or mark it "reason unknown" and ask.
 
 ### Cue record
 
@@ -162,4 +181,5 @@ tier.
   boundary; a gotcha that should outlive the next session belongs in a cue
   record, not only in the handoff.
 - **operational-anchor-preservation** — when an always-loaded file is
-  shortened, cue-bearing index lines are anchors to keep.
+  shortened, cue-bearing index lines are anchors to keep. Step 7 here is the
+  other half: a line whose recorded reason has expired is not an anchor.

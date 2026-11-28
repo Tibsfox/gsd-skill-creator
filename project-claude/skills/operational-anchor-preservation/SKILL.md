@@ -1,27 +1,30 @@
 ---
 name: operational-anchor-preservation
 description: >
-  Use before you shorten, compress, or rewrite the BODY of an existing SKILL.md
-  or agent .md — the moment you are about to cut text to reduce length. First
-  inventory the file's operational anchors (exact code / command / API snippets,
-  fail-closed workflow guards, and rule / threshold statements), preserve every
-  one, then judge the rewrite by expected downstream task cost (exploration,
-  debugging, recovery tokens) rather than by the resulting line count. A shorter
-  skill that strips an anchor makes the agent MORE expensive per task, so length
-  is never the objective and rewrite is not compression. Backed by Preserving
-  Operational Anchors When Compressing Agent Instructions (arxiv 2606.09421v2).
-  Triggers on shortening or refactoring a skill or agent body.
+  Use before you shorten, compress, or rewrite the BODY of an existing
+  SKILL.md or agent .md — the moment you are about to cut text to reduce
+  length. First inventory the file's operational anchors (exact code / command
+  / API snippets, fail-closed workflow guards, and rule / threshold
+  statements), preserve every one, then judge the rewrite by expected
+  downstream task cost (exploration, debugging, recovery tokens) rather than
+  by the resulting line count. A shorter skill that strips an anchor makes the
+  agent MORE expensive per task, so length is never the objective. Shorten by
+  factoring (a repeated rule stated once at its scope, a repeated procedure
+  shared, differences kept as exceptions), never by deleting a rule that no
+  sampled task exercised. Backed by Preserving Operational Anchors When
+  Compressing Agent Instructions (arxiv 2606.09421v2) and SkillZip (arxiv
+  2608.11079). Triggers on shortening or refactoring a skill or agent body.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.1.0
 format: 2025-10-02
 triggers:
   - "shorten or compress this SKILL.md"
   - "rewrite an agent body to reduce length"
   - "refactor a skill without losing what makes it work"
-updated: 2026-07-18
+updated: 2026-11-27
 status: ACTIVE
-source: arxiv 2606.09421v2 (Preserving Operational Anchors When Compressing Agent Instructions)
+source: arxiv 2606.09421v2 (Preserving Operational Anchors When Compressing Agent Instructions), arxiv 2608.11079 (SkillZip, coverage-constrained skill factoring)
 ---
 
 # Operational Anchor Preservation
@@ -76,12 +79,25 @@ safety-critical body escalate (below), they do not auto-apply.
    - **Rule/threshold** — any number, if/then conditional, decision branch,
      invariant, or formula. Preserve the **number and the branch structure**.
 
-3. **Rewrite may reflow prose, not anchors.** Collapse redundant narration,
-   merge examples, cut restatement — but each inventoried anchor must reappear
-   with equal force. If a rewrite would drop or soften one, that is a behaviour
-   change, not compression: restore it or go to escalation.
+3. **Factor before you cut.** The evaluation-free way to a shorter body is
+   structural (SkillZip, arxiv 2608.11079): state a rule that repeats across
+   steps once, at the scope it governs; turn a repeated action sequence into
+   one shared procedure that the steps refer to; keep what differs as explicit
+   exceptions beside the shared statement. Then check coverage as a hard
+   constraint: every trigger, workflow edge, tool requirement, obligation and
+   output field of the original is still stated in the rewrite. In the paper
+   the method enforces this and preserves unique rare rules by construction;
+   here it is a manual check, so list each item and tick it. Never delete a
+   rule because no sampled task exercised it.
 
-4. **Score by expected task cost.** Ask: would removing this fragment force the
+4. **Rewrite may reflow prose, not anchors.** Collapse redundant narration,
+   merge examples, cut restatement — but each inventoried anchor must reappear
+   with equal force; one that step 3 factored reappears once, at a scope
+   covering every step it was taken from. If a rewrite would drop or soften
+   one, that is a behaviour change, not compression: restore it or go to
+   escalation.
+
+5. **Score by expected task cost.** Ask: would removing this fragment force the
    agent into ≥1 extra exploratory tool call (re-grep a path, re-derive a
    command, trip a guard to relearn it, replan a recovery)? If yes, it is an
    anchor — keep it, whatever it costs in lines. Accept the rewrite only when the
@@ -107,7 +123,12 @@ keep it** — a retained non-anchor costs a few tokens; a dropped anchor costs t
 next agent a debugging loop. For any rewrite touching shared repo state (a skill
 two convoy branches both edited — `refinery-merge` never auto-resolves that,
 neither do you), sensitive/never-surface memory, or a safety-critical guard, do
-not auto-apply: surface it via `mayor-coordinator` escalation for operator review.
+not auto-apply: surface it via `mayor-coordinator` escalation for operator review
+(`mayor-coordinator` and `refinery-merge` are example skills under
+`examples/skills/`).
+
+The factoring step is taken from SkillZip (arxiv 2608.11079), whose abstract
+reports effectiveness without figures, so none are quoted here.
 
 ## When to skip
 
