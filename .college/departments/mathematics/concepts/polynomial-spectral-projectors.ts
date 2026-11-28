@@ -54,6 +54,11 @@ export const polynomialSpectralProjectors: RosettaConcept = {
       targetId: "math-riemannian-active-subspaces",
       description: "An active subspace is spanned by leading eigenvectors of a symmetric matrix of averaged gradient information, so it is the range of a sum of orthogonal spectral projectors, the case the spectral theorem for normal matrices describes.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-sylvester-product-spectrum-reduction",
+      description: "Polynomial spectral projectors resolve a square matrix into projector and nilpotent parts, with diagonalizability holding exactly when every nilpotent part is zero, whereas Sylvester product spectrum reduction determines only the nonzero spectrum of a large factored matrix and leaves zero-eigenvalue structure undetermined.",
+    },
   ],
   complexPlanePosition: {
     real,

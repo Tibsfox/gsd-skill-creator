@@ -77,6 +77,11 @@ export const optimalTransport: RosettaConcept = {
       targetId: "math-contracting-transport-maps",
       description: "Optimal transport picks the cost-minimising map, whereas a contracting transport map is constrained to be 1-Lipschitz; Caffarelli's theorem links them, since the Brenier map from a Gaussian onto a more log-concave measure is contracting.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'math-gromov-wasserstein-submetry-chain',
+      description: 'Optimal transport relaxes the Monge transport map to a Kantorovich coupling and takes the minimum cost as the Wasserstein distance; the Gromov-Wasserstein submetry chain uses a distance that also couples measures, but between metric measure spaces with no common ambient space.',
+    },
   ],
   complexPlanePosition: {
     real,

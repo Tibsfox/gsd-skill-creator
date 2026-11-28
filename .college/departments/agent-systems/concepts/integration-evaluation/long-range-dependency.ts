@@ -39,6 +39,11 @@ export const longRangeDependency: RosettaConcept = {
       targetId: "agent-run-dependency-graph",
       description: "Both model agent execution as a dependency DAG: long-range-dependency is the failure mode where a distant upstream node's output must reach a much-later node, and run-dependency-graph is the structure that makes those edges explicit and traceable.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-geometric-horizon-reliability-decay',
+      description: 'This benchmark attributes its failures to breakdowns in long-range state tracking, clue adherence and intermediate-result propagation, while geometric horizon reliability decay reports that degradation is driven by step count, not context length, and that bounding the context window steepens decay.',
+    },
   ],
   complexPlanePosition: {
     real: -0.3,

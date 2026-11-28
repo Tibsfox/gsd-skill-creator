@@ -45,6 +45,11 @@ export const runDependencyGraph: RosettaConcept = {
       targetId: "agent-long-range-dependency",
       description: "The run-dependency graph is the DAG representation that surfaces long-range dependencies as explicit far-apart edges; long-range-dependency is the evaluation-relevant failure these edges expose when a distant producer feeds a much-later consumer.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-trace-corpus-behavior-automaton',
+      description: 'A run dependency graph predicts one run\'s failure from its dependency layer and localizes the faulting step from its execution layer, whereas a trace corpus behavior automaton collapses the entire corpus into one finite-state machine whose per-state features predict failure.',
+    },
   ],
   complexPlanePosition: {
     real,

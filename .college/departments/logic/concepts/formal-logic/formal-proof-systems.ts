@@ -35,6 +35,11 @@ export const formalProofSystems: RosettaConcept = {
       targetId: "logic-local-completeness-abstract-interpretation",
       description: "Formal proof systems define soundness and completeness of a deduction calculus against its semantics; abstract interpretation applies the same pair to a program analysis measured against concrete execution, and local completeness asks for the completeness half at only one precondition at a time.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-nonstandard-models-hoare-logic',
+      description: 'Formal proof systems cover soundness, completeness and proof assistants that verify software correctness; nonstandard models of Hoare logic concern an axiomatic semantics of programs that has nonstandard models, similar to Skolem\'s for Peano\'s naturals, and proof obligations that standard trace models always satisfy.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

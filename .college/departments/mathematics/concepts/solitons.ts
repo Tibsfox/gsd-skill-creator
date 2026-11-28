@@ -67,6 +67,11 @@ export const solitons: RosettaConcept = {
       targetId: "math-ultradiscretisation-cellular-automata",
       description: "The box-ball automaton obtained by ultradiscretising a discrete Korteweg-de Vries equation carries blocks of balls that keep their sizes through collisions and exchange only a phase shift, the cellular-automaton counterpart of soliton scattering.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'math-equivariant-hopf-wave-selection',
+      description: 'The soliton-resolution conjecture claims that long-time solutions decompose into a finite sum of modulated solitons plus a dispersive remainder, whereas equivariant Hopf wave selection is local bifurcation theory near onset, where a steady state loses stability and an oscillation is born.',
+    },
   ],
   complexPlanePosition: {
     real,

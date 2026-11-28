@@ -70,6 +70,11 @@ export const lyapunovGradientStability: RosettaConcept = {
       targetId: 'math-exponential-decay',
       description: 'A negative top Lyapunov exponent makes the gradient norm decay exponentially with depth (vanishing), while a positive one makes it grow exponentially (exploding) -- the canonical exponential growth / decay pattern',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'adaptive-systems-recurrent-lyapunov-functions',
+      description: 'Gradient stability seeks marginal stability, with residual connections pushing the top exponent toward zero so error signals survive many layers, whereas recurrent Lyapunov functions guarantee stability under mild conditions and let algorithms certify practical stability from trajectory data alone.',
+    },
   ],
   complexPlanePosition: {
     real,

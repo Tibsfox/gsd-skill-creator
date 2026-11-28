@@ -25,6 +25,11 @@ export const predicateLogic: RosettaConcept = {
       targetId: 'code-algorithms-efficiency',
       description: 'Database queries (SQL WHERE clauses) implement predicate logic -- FOL is the theoretical foundation of relational databases',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-decidable-first-order-fragments',
+      description: 'Where predicate logic covers quantifier scope and binding and Gödel\'s completeness and incompleteness results, decidable first-order fragments ask which syntactic restrictions on first-order formulas let an algorithm tell, for every sentence, whether some structure makes it true.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

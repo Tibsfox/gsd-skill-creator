@@ -19,6 +19,9 @@ import {
   bleloraMesh,
 } from './index.js';
 import { stochasticBehavioralPredictiveControl } from './stochastic-behavioral-predictive-control.js';
+import { consistentModelChasing } from './consistent-model-chasing.js';
+import { extremumSeekingControl } from './extremum-seeking-control.js';
+import { recurrentLyapunovFunctions } from './recurrent-lyapunov-functions.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -36,6 +39,9 @@ const allDeptConcepts: RosettaConcept[] = [
   twoGateGuardrail,
   bleloraMesh,
   stochasticBehavioralPredictiveControl,
+  consistentModelChasing,
+  extremumSeekingControl,
+  recurrentLyapunovFunctions,
 ];
 
 describe('adaptive-systems Department -- June-2026 arXiv T2 concepts', () => {

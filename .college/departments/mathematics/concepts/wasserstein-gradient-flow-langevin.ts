@@ -51,6 +51,11 @@ export const wassersteinGradientFlowLangevin: RosettaConcept = {
       targetId: "math-scale-critical-equations",
       description: "The sharp phase transition at temperature of order one behaves like a scale-critical threshold: above τ_c the entropic diffusion dominates and the law stays diffuse, below τ_c the risk curvature wins and the measure concentrates, a balance-of-exponents bifurcation.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-piecewise-deterministic-markov-samplers",
+      description: "Mean-field Langevin dynamics drives interacting particles by a stochastic differential equation whose stationary law is a self-consistent Gibbs measure, whereas for piecewise deterministic Markov samplers the target is the invariant distribution, with no Metropolis accept-reject step and no reversibility.",
+    },
   ],
   complexPlanePosition: {
     real,

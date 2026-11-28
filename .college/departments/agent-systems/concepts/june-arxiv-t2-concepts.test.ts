@@ -110,6 +110,17 @@ import { environmentIndexedConstrainedDecoding } from './agentic-code-generation
 import { logitExpectationVerifierScoring } from './integration-evaluation/logit-expectation-verifier-scoring.js';
 import { partialProgramCompilerFeedback } from './agentic-code-generation/partial-program-compiler-feedback.js';
 import { semanticEditOperatorAlgebra } from './agentic-code-generation/semantic-edit-operator-algebra.js';
+import { canaryToolProbes } from './integration-evaluation/canary-tool-probes.js';
+import { coverageConstrainedSkillFactoring } from './skill-design/coverage-constrained-skill-factoring.js';
+import { geometricHorizonReliabilityDecay } from './integration-evaluation/geometric-horizon-reliability-decay.js';
+import { incentiveCompatibleTaskMarket } from './multi-agent-orchestration/incentive-compatible-task-market.js';
+import { instructionFileCatastrophicRemembering } from './skill-design/instruction-file-catastrophic-remembering.js';
+import { intraSkillShapleyValuation } from './integration-evaluation/intra-skill-shapley-valuation.js';
+import { judgePanelRoleAllocation } from './integration-evaluation/judge-panel-role-allocation.js';
+import { silentSkillStaleness } from './skill-design/silent-skill-staleness.js';
+import { skillLineageContamination } from './skill-design/skill-lineage-contamination.js';
+import { skillSelectionCreditStarvation } from './skill-design/skill-selection-credit-starvation.js';
+import { traceCorpusBehaviorAutomaton } from './integration-evaluation/trace-corpus-behavior-automaton.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -259,6 +270,17 @@ const allDeptConcepts: RosettaConcept[] = [
   logitExpectationVerifierScoring,
   partialProgramCompilerFeedback,
   semanticEditOperatorAlgebra,
+  canaryToolProbes,
+  coverageConstrainedSkillFactoring,
+  geometricHorizonReliabilityDecay,
+  incentiveCompatibleTaskMarket,
+  instructionFileCatastrophicRemembering,
+  intraSkillShapleyValuation,
+  judgePanelRoleAllocation,
+  silentSkillStaleness,
+  skillLineageContamination,
+  skillSelectionCreditStarvation,
+  traceCorpusBehaviorAutomaton,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv T2 concepts', () => {

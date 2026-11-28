@@ -51,6 +51,11 @@ export const causalDensityRatio: RosettaConcept = {
       targetId: "data-science-invalid-instrument-plurality-identification",
       description: "Density-ratio reweighting reproduces interventional expectations from observational samples under positivity, with the ratio collapsing to q(x)/p(x) in a Markovian model; invalid instrument plurality identification instead identifies effects when treatment and outcome share unmeasured causes, through possibly invalid instruments, and both rest on explicit identification assumptions.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-causal-estimands-unstructured-data",
+      description: "The density ratio reweights observational samples to reproduce the interventional expectation of any test function f(Y); causal estimands for unstructured data instead choose a scalar feature-scoring function with the largest causal contrast when the outcome is a clinical note or image.",
+    },
   ],
   complexPlanePosition: {
     real,

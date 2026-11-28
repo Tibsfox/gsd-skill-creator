@@ -33,6 +33,11 @@ export const activeExperimentalist: RosettaConcept = {
       targetId: "agent-answer-conditioned-information-gain",
       description: "HExA's iterative design of query-relevant experiments mirrors answer-conditioned information gain, choosing interventions expected to most reduce uncertainty about the specific query the agent must resolve.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-strategy-lock-in",
+      description: "The active experimentalist agent designs, runs and refines experiments and integrates the accumulated evidence to act, while strategy lock-in observes that agents execute reliably yet lock into a default strategy instead of revising it as experimental evidence accumulates.",
+    },
   ],
   complexPlanePosition: {
     real,

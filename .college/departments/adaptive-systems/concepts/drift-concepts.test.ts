@@ -16,6 +16,7 @@ import {
   lorenzPredictabilityLimit,
 } from './index.js';
 import { toolRelianceBistability } from './tool-reliance-bistability.js';
+import { infinitesimalPeriodHomeostasis } from './infinitesimal-period-homeostasis.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 // All adaptive-systems concepts — needed so dept-local targetId resolution covers
@@ -25,6 +26,7 @@ const allDeptConcepts: RosettaConcept[] = [
   contextEquilibrium,
   agentStabilityIndex,
   toolRelianceBistability,
+  infinitesimalPeriodHomeostasis,
 ];
 
 const driftConcepts: RosettaConcept[] = [

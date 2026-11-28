@@ -39,6 +39,11 @@ export const eulerFormula: RosettaConcept = {
       targetId: 'culinary-emulsification',
       description: 'Concept rotation on the Complex Plane -- like emulsifying oil and water into a stable mixture',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'math-complex-step-harmonic-reconstruction',
+      description: 'The Euler formula splits e^(i*theta) into a real part cos(theta) and an imaginary part sin(theta), while complex-step harmonic reconstruction treats any holomorphic function f = u + iv, whose harmonic real and imaginary parts are tied together by the Cauchy-Riemann equations.',
+    },
   ],
   complexPlanePosition: {
     real,

@@ -81,6 +81,11 @@ export const predictionPoweredInference: RosettaConcept = {
       targetId: "data-science-causal-density-ratio",
       description: "PPI's rectifier is a control-variate cousin of change-of-measure reweighting: both correct a biased-but-cheap estimate using a re-weighting term, so linking to causal-density-ratio exposes the shared importance-weighting structure behind the two corrections.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-debiased-inference-multiple-measurements',
+      description: 'Prediction-powered inference buys validity with a gold-standard labeled sample drawn from the same distribution as the unlabeled pool; debiased inference with multiple imperfect measurements has no such sample and instead identifies misclassification rates from the disagreement among at least three measurements.',
+    },
   ],
   complexPlanePosition: {
     real,

@@ -151,6 +151,11 @@ export const sarAdcMultiOrbitCalibrationDrift: RosettaConcept = {
         'patterns that hold global integrity by emitting a known-reference event at a ' +
         'controlled cadence.',
     },
+    {
+      type: 'analogy',
+      targetId: 'elec-port-extension-de-embedding',
+      description: 'Here a calibration loop, not tighter parts, closes the drift budget by fitting gain and offset and applying them retroactively; port extension de-embedding likewise corrects by calculation, modelling an adapter as a matched, lossless delay line and correcting phase only.',
+    },
   ],
   metadata: {
     elcDegree: '1.55',

@@ -67,6 +67,11 @@ export const manyValuedLogic: RosettaConcept = {
       targetId: 'log-propositional-logic',
       description: 'It relaxes propositional logic\'s bivalence while keeping the connective and inference structure, adding truth values such as "both" and "neither"',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-ltl-finite-infinite-trace-semantics',
+      description: 'Many-valued logic\'s three-valued systems add a value for the undefined or indeterminate; the finite and infinite trace semantics of linear temporal logic includes LTL3, which reports false, true or inconclusive when a monitor has seen only a finite prefix.',
+    },
   ],
   complexPlanePosition: {
     real,

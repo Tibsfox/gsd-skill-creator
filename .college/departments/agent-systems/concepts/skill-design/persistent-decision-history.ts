@@ -43,6 +43,11 @@ export const persistentDecisionHistory: RosettaConcept = {
       targetId: "agent-skill-as-artifact",
       description: "Persistent decision history is the memory-layer complement of the skill-as-artifact hub: skills are the durable behavioral artifacts, decision history is the durable episodic record of how and why they were applied. Every other skill-design concept anchors to this hub, and the memory layer completes the pairing.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-instruction-file-catastrophic-remembering",
+      description: "Persistent decision history attaches each revision's decision trail, rejected alternatives included, to the skill, while instruction file catastrophic remembering describes prompts that grow because an instruction whose latent reasoning is gone is costly to delete safely.",
+    },
   ],
   complexPlanePosition: {
     real,

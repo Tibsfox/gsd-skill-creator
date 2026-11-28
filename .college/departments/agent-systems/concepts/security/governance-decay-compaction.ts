@@ -38,6 +38,11 @@ export const governanceDecayCompaction: RosettaConcept = {
       targetId: "agent-action-authority-alignment",
       description: "The reciprocal 'safety cannot live inside the model' pairing: governance decays because rules do not survive context-window compaction, while authority alignment fails because privilege cannot be reliably weight-encoded. Both demand an external enforcement layer that outlives the model's own state.",
     },
+    {
+      type: "analogy",
+      targetId: "agent-memory-authority-collapse",
+      description: "In governance decay, compaction silently removes an in-context constraint, mitigated by constraint pinning, a parallel to memory authority collapse, where consolidation keeps a claim but erases its source constraints and persisted authority labels are the remedy.",
+    },
   ],
   complexPlanePosition: {
     real,

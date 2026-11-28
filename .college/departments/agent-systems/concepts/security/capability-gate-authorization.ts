@@ -33,6 +33,11 @@ export const capabilityGateAuthorization: RosettaConcept = {
       targetId: "agent-compliance-trace-check",
       description: "The PDP/PEP decisions — scope, ceiling, idempotency, default-deny — are exactly the enforceable predicates a compliance trace validates against the agent's manual.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-taint-triggered-capability-confinement",
+      description: "Capability-gate authorization separates exposing a tool from authorizing a specific call, re-authorizing each model-emitted call's argument values under default deny, whereas taint-triggered capability confinement has the harness narrow the capability set once untrusted data enters the execution context.",
+    },
   ],
   complexPlanePosition: {
     real,

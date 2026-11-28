@@ -101,6 +101,11 @@ export const redundantPairThrusterDriver: RosettaConcept = {
         'follow the same conductor cue — a conductor lapse takes both voices out at the ' +
         'same instant, regardless of how independent the parts are notated',
     },
+    {
+      type: 'analogy',
+      targetId: 'elec-triple-modular-redundancy-granularity',
+      description: 'This pair\'s lesson that the common-mode-failure rate sets the value of redundancy has a parallel in triple modular redundancy granularity, where a fault is outvoted only if it reaches one copy, so what is triplicated decides what is protected.',
+    },
   ],
   metadata: {
     elcDegree: '1.39',

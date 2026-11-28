@@ -28,6 +28,10 @@ import {
 import { causalDensityRatio } from './causal-density-ratio.js';
 import { decisionInducedUncertaintyMeasures } from './decision-induced-uncertainty-measures.js';
 import { invalidInstrumentPluralityIdentification } from './invalid-instrument-plurality-identification.js';
+import { causalEstimandsUnstructuredData } from './causal-estimands-unstructured-data.js';
+import { causalVarianceDecomposition } from './causal-variance-decomposition.js';
+import { debiasedInferenceMultipleMeasurements } from './debiased-inference-multiple-measurements.js';
+import { probabilitiesOfCausationBounds } from './probabilities-of-causation-bounds.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -55,6 +59,10 @@ const allDeptConcepts: RosettaConcept[] = [
   causalDensityRatio,
   decisionInducedUncertaintyMeasures,
   invalidInstrumentPluralityIdentification,
+  causalEstimandsUnstructuredData,
+  causalVarianceDecomposition,
+  debiasedInferenceMultipleMeasurements,
+  probabilitiesOfCausationBounds,
 ];
 
 describe('data-science Department -- June-2026 arXiv T2 concepts', () => {

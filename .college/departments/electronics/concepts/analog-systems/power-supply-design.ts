@@ -25,6 +25,11 @@ export const powerSupplyDesign: RosettaConcept = {
       targetId: 'elec-feedback-stability',
       description: 'Switching regulator control loops require stability analysis to prevent oscillation',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-crowbar-latchup-protection',
+      description: 'Power supply design covers linear and switching regulators and the thermal resistance that determines junction temperature, whereas crowbar latchup protection removes power and keeps it off once a fault threshold is crossed, and because latchup damage is thermal, what counts is energy delivered first.',
+    },
   ],
   complexPlanePosition: {
     real: 0.62,

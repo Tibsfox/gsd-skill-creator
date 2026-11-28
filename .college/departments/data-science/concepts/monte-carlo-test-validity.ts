@@ -54,6 +54,11 @@ export const monteCarloTestValidity: RosettaConcept = {
       targetId: "data-science-martingale-posterior-predictive-resampling",
       description: "Both simulate new data from a distribution conditioned on the observed data; the martingale posterior uses such draws to express uncertainty, while this concept asks when data-conditioned copies still calibrate a p-value.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-plasmode-benchmark-validity-limits",
+      description: "Monte Carlo test validity prices failed joint exchangeability of data and simulated copies at a factor of two in type-I error, whereas plasmode benchmark validity limits concern semi-synthetic estimator benchmarks whose difficulty is set by regularity and projection.",
+    },
   ],
   complexPlanePosition: {
     real,

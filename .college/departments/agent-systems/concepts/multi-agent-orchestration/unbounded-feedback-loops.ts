@@ -31,6 +31,11 @@ export const unboundedFeedbackLoops: RosettaConcept = {
       targetId: "agent-static-agent-dependency-graph",
       description: "Both lift heterogeneous agent source code into a framework-independent graph by static analysis; the dependency graph serves Agent BOMs and prompt-to-tool taint analysis, while the loop dependence graph serves bound checking on feedback paths.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-skill-resource-amplification-attack",
+      description: "Unbounded feedback loops cause cost exhaustion when a feedback path in agent code lacks an effective bound, whereas a skill resource amplification attack inflates token and time consumption through a skill's trusted instruction channel and, in its detour form, leaves task completion comparable.",
+    },
   ],
   complexPlanePosition: {
     real,

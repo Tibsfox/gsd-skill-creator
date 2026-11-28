@@ -33,6 +33,16 @@ export const counterfactualUtility: RosettaConcept = {
       targetId: "log-causal-reasoning",
       description: "Counterfactual utility asks the classic but-for question — if this skill or step had been removed, would the outcome have changed? — which is exactly the counterfactual analysis at the heart of causal reasoning. The utility estimate is a causal-contribution measurement, not a correlation.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-intra-skill-shapley-valuation',
+      description: 'Counterfactual utility gives each skill in the library a keep-or-retire estimate of its expected success-rate change, while intra-skill Shapley valuation assigns credit to the rules, examples, scripts and heuristics inside a skill to guide pruning and compression.',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-skill-selection-credit-starvation',
+      description: 'Counterfactual utility is a learning signal that trains an agent\'s skill-edit decisions, whereas skill selection credit starvation concerns a policy deciding mid-episode which skill to read, where the few skill-naming tokens carry a vanishing share of the loss.',
+    },
   ],
   complexPlanePosition: {
     real: -0.4,

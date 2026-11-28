@@ -35,6 +35,11 @@ export const instructionHierarchyRepair: RosettaConcept = {
       targetId: 'agent-streaming-guardrail',
       description: 'The sequential output monitor is a post-generation review-and-repair guardrail analogous to streaming-guardrail\'s emission-time interception, but keyed to privilege-ordering violations rather than content filtering.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-harness-instruction-privilege-escalation',
+      description: 'Hierarchy repair localizes a violation to instruction identification, conflict resolution or response realization inside the model\'s own reasoning, whereas harness instruction privilege escalation places the failure upstream, where an attacker induces an agent to elevate low-level malicious content during context construction.',
+    },
   ],
   complexPlanePosition: {
     real,

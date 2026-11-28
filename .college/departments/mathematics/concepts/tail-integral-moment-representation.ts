@@ -46,6 +46,11 @@ export const tailIntegralMomentRepresentation: RosettaConcept = {
       targetId: "math-ratios",
       description: "The Frullani identity underlying the log-moment evaluates ∫(f(at)-f(bt))/t dt to (f(0)-f(∞))·log(b/a), so the log-moment constant is literally a log of the scale ratio b/a, tying tail integrals to ratio structure.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-bernstein-functions-hausdorff-sequences",
+      description: "The tail-integral representation writes the moments of one random variable as weighted integrals of its tail functions, whereas the theory of Bernstein functions and Hausdorff sequences characterises whole classes of functions and sequences through Laplace transforms and moment sequences of positive measures.",
+    },
   ],
   complexPlanePosition: {
     real,

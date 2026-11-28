@@ -38,6 +38,11 @@ export const operationalAnchorPreservation: RosettaConcept = {
       targetId: "agent-skill-ir-compilation",
       description: "Compiling a skill into a compact intermediate representation is itself a rewrite; anchor preservation bounds what that compilation may strip without degrading runtime cost.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-coverage-constrained-skill-factoring",
+      description: "Anchor preservation finds that which anchors are load-bearing differs by task and learns a rewrite policy that keeps the right ones, whereas coverage-constrained skill factoring states a repeated rule once and shares repeated action sequences, preserving unique rare rules by construction.",
+    },
   ],
   complexPlanePosition: {
     real,

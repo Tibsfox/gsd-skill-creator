@@ -38,6 +38,11 @@ export const declarativeProtocolEnactment: RosettaConcept = {
       targetId: "agent-loop-specification",
       description: "Both treat orchestration as a declarative artifact interpreted at runtime — a loop spec captures iterative control structure while a protocol grammar captures interaction structure — so the two compose as complementary declarative primitives for agent execution.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-incentive-compatible-task-market",
+      description: "When a goal decomposes, declarative enactment has an LLM agent run several declaratively specified protocols concurrently, whereas in the incentive-compatible task market winning bidders decompose work and subcontract it through the same mechanism, with agents bidding on tasks using private costs.",
+    },
   ],
   complexPlanePosition: {
     real,

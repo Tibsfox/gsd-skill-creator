@@ -31,6 +31,9 @@ import { actionAuthorityAlignment } from './security/action-authority-alignment.
 import { runtimeSkillSpecEnforcement } from './security/runtime-skill-spec-enforcement.js';
 import { skillScannerEvasion } from './security/skill-scanner-evasion.js';
 import { skillNameHallucinationSquatting } from './security/skill-name-hallucination-squatting.js';
+import { behavioralSkillReconstruction } from './security/behavioral-skill-reconstruction.js';
+import { memoryAuthorityCollapse } from './agent-memory/memory-authority-collapse.js';
+import { taintTriggeredCapabilityConfinement } from './security/taint-triggered-capability-confinement.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const securityConcepts: RosettaConcept[] = [
@@ -68,6 +71,9 @@ const allDeptConcepts: RosettaConcept[] = [
   skillPermissionDualPlane,
   skillScannerEvasion,
   skillNameHallucinationSquatting,
+  behavioralSkillReconstruction,
+  memoryAuthorityCollapse,
+  taintTriggeredCapabilityConfinement,
 ];
 
 describe('Agent Systems Department -- Security & Governance wing concepts', () => {

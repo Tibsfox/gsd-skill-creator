@@ -38,6 +38,11 @@ export const sameCapabilityRiskRetrieval: RosettaConcept = {
       targetId: "agent-silent-failure-taxonomy",
       description: "Surfacing a family-correct but wrong-procedure or stale-resource sibling is a silent failure: no retrieval error is raised while downstream execution quietly drifts toward the wrong outcome.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-canary-tool-probes",
+      description: "Same-capability risk retrieval finds its lever in choosing one representative per capability family, which keeps a sibling pointing at a stale resource out of the top results, whereas canary tool probes are diagnostic, finding that susceptibility to planted canaries predicts task failure.",
+    },
   ],
   complexPlanePosition: {
     real,

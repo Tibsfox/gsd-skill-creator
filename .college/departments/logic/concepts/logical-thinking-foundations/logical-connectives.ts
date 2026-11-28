@@ -25,6 +25,11 @@ export const logicalConnectives: RosettaConcept = {
       targetId: 'code-control-flow',
       description: 'Boolean expressions in conditionals are propositional logic -- if/else implements the conditional connective directly',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-selection-function-conditionals',
+      description: 'Logical connectives combine propositions into compound propositions with precisely defined truth conditions, the conditional included, whereas selection function conditionals give a connective that is not truth-functional, under which modus ponens remains valid but strengthening the antecedent fails.',
+    },
   ],
   complexPlanePosition: {
     real: 0.75,

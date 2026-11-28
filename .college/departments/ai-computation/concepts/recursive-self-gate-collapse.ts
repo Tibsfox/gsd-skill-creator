@@ -40,6 +40,11 @@ export const recursiveSelfGateCollapse: RosettaConcept = {
       targetId: 'ai-computation-blind-tool-deference',
       description: 'A model trusting its own perplexity or binary self-score as a quality gate is the training-time analogue of Blind Tool Deference: an agent accepting a signal as authoritative without an independent check, so errors pass through unexamined.',
     },
+    {
+      type: 'analogy',
+      targetId: 'ai-computation-self-authored-retrieval-collapse',
+      description: 'Recursive self-gate collapse shows a gate powered by the generating model cannot arrest a fine-tuning loop, while self-authored retrieval collapse describes a loop running through a search tool, where an LLM disproportionately cites its own content.',
+    },
   ],
   complexPlanePosition: {
     real,

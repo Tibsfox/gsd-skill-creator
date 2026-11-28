@@ -43,6 +43,11 @@ export const skillResourceSupplyChain: RosettaConcept = {
       targetId: "agent-skill-name-hallucination-squatting",
       description: "Resource supply-chain attacks hide malice in the scripts and data bundled with a real skill; skill name hallucination squatting needs no existing skill, only a hallucinated name the attacker registers first.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-behavioral-skill-reconstruction",
+      description: "The defenses argued for here are cross-modal reasoning over a skill's prose and code, resource-level vetting and execution-time containment, whereas behavioral skill reconstruction is a confidentiality threat that uses only legitimate interactions, so disclosure-focused defenses provide limited coverage.",
+    },
   ],
   complexPlanePosition: {
     real,

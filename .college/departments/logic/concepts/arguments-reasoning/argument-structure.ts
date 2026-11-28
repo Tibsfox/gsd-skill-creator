@@ -24,6 +24,11 @@ export const argumentStructure: RosettaConcept = {
       targetId: 'writ-textual-evidence',
       description: 'Literary evidence works like argument premises -- both require assessing whether evidence actually supports the claim',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-evidential-argumentation-labelling-semantics',
+      description: 'Argument mapping here diagrams how premises support a conclusion, with counterarguments and rebuttals; evidential argumentation labelling semantics works instead on a directed graph of whole arguments joined by attacks and supports, where a labelling marks each argument in, out or undecided.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

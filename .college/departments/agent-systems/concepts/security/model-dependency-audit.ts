@@ -38,6 +38,11 @@ export const modelDependencyAudit: RosettaConcept = {
       targetId: "agent-deterministic-control-plane",
       description: "Both treat undeclared upstream artifacts as an auditable supply chain and lean on content-addressed identity to pin them: model provenance here, config/control-plane provenance there. Auditing which model a dependency resolves to is the same move as fixing which config a deterministic control plane executes.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-action-channel-model-identity-audit",
+      description: "Model dependency audit recursively traces a model's upstream artifacts so builders can audit license, provenance and contamination risk, whereas the action-channel model identity audit fingerprints a deployed model by its tool-call distribution to catch a provider silently substituting the advertised model.",
+    },
   ],
   complexPlanePosition: {
     real,

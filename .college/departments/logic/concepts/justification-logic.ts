@@ -54,6 +54,11 @@ export const justificationLogic: RosettaConcept = {
       targetId: "log-epistemic-standards",
       description: "Epistemology asks what justifies a belief; justification logic gives that question a formal syntax, reading t:A as the statement that t is the evidence or reason that justifies A.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-intuitionistic-modal-logic",
+      description: "The lambda-calculus variant of justification logic takes typed lambda-terms, which correspond to proofs of intuitionistic propositional logic, as its proof terms; intuitionistic modal logic studies box and diamond over an intuitionistic propositional base, where excluded middle is not assumed.",
+    },
   ],
   complexPlanePosition: {
     real,

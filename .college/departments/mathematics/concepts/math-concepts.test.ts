@@ -44,6 +44,11 @@ import { perronFrobeniusFlowSemigroup } from './perron-frobenius-flow-semigroup.
 import { polynomialSpectralProjectors } from './polynomial-spectral-projectors.js';
 import { riemannianActiveSubspaces } from './riemannian-active-subspaces.js';
 import { ultradiscretisationCellularAutomata } from './ultradiscretisation-cellular-automata.js';
+import { complexStepHarmonicReconstruction } from './complex-step-harmonic-reconstruction.js';
+import { discreteConvexAnalysis } from './discrete-convex-analysis.js';
+import { equivariantHopfWaveSelection } from './equivariant-hopf-wave-selection.js';
+import { gromovWassersteinSubmetryChain } from './gromov-wasserstein-submetry-chain.js';
+import { sylvesterProductSpectrumReduction } from './sylvester-product-spectrum-reduction.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 // ─── All 12 Concepts ───────────────────────────────────────────────────────
@@ -231,7 +236,7 @@ describe('Phase 679 — new concept assertions', () => {
   describe('D-09: Dept-local targetId resolution', () => {
     const deptPrefix = 'math-';
     // July-2026 back-link target outside the original 12 (resolution only).
-    const localIds = new Set([...allConcepts, ultradiscretisationCellularAutomata].map((c) => c.id));
+    const localIds = new Set([...allConcepts, ultradiscretisationCellularAutomata, complexStepHarmonicReconstruction, discreteConvexAnalysis, equivariantHopfWaveSelection, gromovWassersteinSubmetryChain, sylvesterProductSpectrumReduction].map((c) => c.id));
 
     it.each(newConcepts.map((c, i) => [newConceptNames[i], c] as const))(
       '%s dept-local targetIds resolve within the dept',
@@ -294,6 +299,11 @@ const allDeptConcepts: RosettaConcept[] = [
   perronFrobeniusFlowSemigroup,
   polynomialSpectralProjectors,
   riemannianActiveSubspaces,
+  complexStepHarmonicReconstruction,
+  discreteConvexAnalysis,
+  equivariantHopfWaveSelection,
+  gromovWassersteinSubmetryChain,
+  sylvesterProductSpectrumReduction,
 ];
 
 describe('June-2026 arXiv pass — new concept assertions', () => {

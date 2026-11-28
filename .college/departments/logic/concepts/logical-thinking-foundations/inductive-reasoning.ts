@@ -25,6 +25,11 @@ export const inductiveReasoning: RosettaConcept = {
       targetId: 'data-probability-basics',
       description: 'Probability theory formalizes inductive reasoning -- statistical inference is quantified induction',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-pessimistic-meta-induction',
+      description: 'Inductive reasoning ties inductive strength to sample size, representativeness and number of confirming instances; the pessimistic meta-induction projects science\'s record of once-successful, later-rejected theories onto present ones and is graded by a further standard, convergence to the truth.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

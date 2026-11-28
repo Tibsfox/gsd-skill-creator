@@ -54,6 +54,11 @@ export const invalidInstrumentPluralityIdentification: RosettaConcept = {
       targetId: "stat-regression",
       description: "The outcome slope and treatment slopes of each instrument come from ordinary regressions on the instruments; candidate effects are ratios or hyperplane intersections built from those fitted coefficients.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-probabilities-of-causation-bounds",
+      description: "Invalid-instrument plurality identification keeps a causal effect identified despite unmeasured causes via a majority or plurality rule on valid instruments, whereas probabilities of causation bounds cover quantities that stay partially identified, with intervals tightened by causal information encoded in covariates and mediators.",
+    },
   ],
   complexPlanePosition: {
     real,

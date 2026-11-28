@@ -11,13 +11,14 @@ import {
   lyapunovGradientStability,
   lorenzPredictabilityLimit,
 } from './index.js';
+import { recurrentLyapunovFunctions } from './recurrent-lyapunov-functions.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [lyapunovGradientStability];
 const juneConceptNames = ['lyapunovGradientStability'];
 
 // Resolution target set for adaptive-systems- targetIds (math-* refs are external per D-13).
-const allDeptConcepts: RosettaConcept[] = [...juneConcepts, lorenzPredictabilityLimit];
+const allDeptConcepts: RosettaConcept[] = [...juneConcepts, lorenzPredictabilityLimit, recurrentLyapunovFunctions];
 
 describe('Adaptive Systems Department -- June-2026 arXiv concepts', () => {
 

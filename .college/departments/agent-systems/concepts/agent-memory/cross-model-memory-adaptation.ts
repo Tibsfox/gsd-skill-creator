@@ -35,6 +35,11 @@ export const crossModelMemoryAdaptation: RosettaConcept = {
       targetId: 'agent-non-readable-inter-model-encoding',
       description: 'Both move information across a model boundary and optimize the encoding for the consuming model rather than for a human reader; Non-Readable Inter-Model Encoding does this for live agent-to-agent communication, whereas this mechanism does it for persistent, replayable memory.',
     },
+    {
+      type: 'analogy',
+      targetId: 'agent-model-handoff-tax',
+      description: 'Cross-model memory adaptation shapes how an experience is stored and presented so memory written by one model drives another, just as the model handoff tax shows the trajectory a receiving model inherits should vary with handoff direction.',
+    },
   ],
   complexPlanePosition: {
     real,

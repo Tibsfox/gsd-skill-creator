@@ -35,6 +35,11 @@ export const unlearningSuppressionReversal: RosettaConcept = {
       targetId: 'ai-computation-local-linearity-steering',
       description: 'Like local-linearity steering, a single linear direction in activation space is enough to move the model\'s output across a behavioral boundary, here restoring most of the suppressed facts.',
     },
+    {
+      type: 'analogy',
+      targetId: 'agent-revoked-skill-resurrection',
+      description: 'Unlearning leaves a fact in the shared early-layer latent space where a steering direction can resurface it, much as in revoked skill resurrection a deployed agent may reconstruct a skill deleted from the registry out of archives, transcripts, schemas or memory entries.',
+    },
   ],
   complexPlanePosition: {
     real,

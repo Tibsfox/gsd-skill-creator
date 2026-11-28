@@ -38,6 +38,11 @@ export const biTemporalFactInvalidation: RosettaConcept = {
       targetId: "agent-engram-maturation",
       description: "Sibling mechanism from the same Engram system; maturation governs how facts strengthen or decay with reuse over time, complementing the valid-time invalidation of facts that have been directly contradicted.",
     },
+    {
+      type: "analogy",
+      targetId: "agent-silent-skill-staleness",
+      description: "Bi-temporal fact invalidation tags every fact with a valid-time and closes that interval on contradiction, much as silent skill staleness argues for tying each skill to the release it describes, since a skill can go stale with no explicit signal.",
+    },
   ],
   complexPlanePosition: {
     real,

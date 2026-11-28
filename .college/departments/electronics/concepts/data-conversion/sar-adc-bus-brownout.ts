@@ -126,6 +126,11 @@ export const sarAdcBusBrownout: RosettaConcept = {
         'cannot self-flag — the failure surfaces only when an external reference (the ' +
         'ground operator, the audience) detects the drift.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-predictive-quantization-residual-saturation',
+      description: 'This converter binary-searches an N-bit word each conversion and fails when a collapsed reference pins codes at zero or full-scale; predictive quantization digitizes only a prediction residual, and its failure is residual saturation, an out-of-range error clipped irreversibly.',
+    },
   ],
   metadata: {
     elcDegree: '1.31',

@@ -46,6 +46,11 @@ export const equilateralDimension: RosettaConcept = {
       targetId: "math-optimal-transport",
       description: "The ℓ1 metric that endows the cross-polytope with 2n mutually-equidistant vertices is the discrete Earth-Mover / L1 distance at the heart of optimal transport, so equilateral sets probe the same L1 geometry from an extremal, packing-style angle.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-metric-dimension-entropy-bound",
+      description: "Equilateral dimension shows how the choice of metric governs how many points of a normed space can be mutually equidistant, whereas the metric dimension entropy bound uses entropy to bound from below the smallest resolving set of a connected graph.",
+    },
   ],
   complexPlanePosition: {
     real,

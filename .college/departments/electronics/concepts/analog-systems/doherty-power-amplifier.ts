@@ -45,6 +45,11 @@ export const dohertyPowerAmplifier: RosettaConcept = {
       targetId: "elec-digital-predistortion-pa-linearization",
       description: "The Doherty amplifier buys back-off efficiency with a nonlinear Class-C peaking stage, and digital predistortion is the linearizer it is paired with to meet adjacent-channel leakage limits.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-bode-fano-matching-bound',
+      description: 'The Doherty output combiner must perform impedance matching together with load modulation and phase compensation; the Bode-Fano matching bound, the first check on any broadband amplifier match, says a lossless passive network matching a reactive load trades bandwidth against reflection.',
+    },
   ],
   complexPlanePosition: {
     real,

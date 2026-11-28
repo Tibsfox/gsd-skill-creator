@@ -54,6 +54,11 @@ export const localCompletenessAbstractInterpretation: RosettaConcept = {
       targetId: "agent-static-agent-dependency-graph",
       description: "A statically recovered dependency graph with taint tracking is an abstraction of agent code; local completeness names the condition under which such a static abstraction reports no spurious flow for a given input condition.",
     },
+    {
+      type: "analogy",
+      targetId: "logic-stochastic-workflow-substitution-equivalence",
+      description: "Local completeness asks that abstract computation yield exactly the abstraction of the concrete computation at one precondition, enabling compositional reasoning; stochastic workflow substitution equivalence is a probabilistic analogue, where compatible Markov kernels descend to quotient classes and descent commutes with composition.",
+    },
   ],
   complexPlanePosition: {
     real,

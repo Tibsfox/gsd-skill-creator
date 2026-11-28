@@ -71,6 +71,12 @@ import { providerSideToolMemory } from './agent-memory/provider-side-tool-memory
 import { ragMetamorphicMutationTesting } from './integration-evaluation/rag-metamorphic-mutation-testing.js';
 import { skillCompositionSafetyFuzzing } from './security/skill-composition-safety-fuzzing.js';
 import { underspecificationSemanticCollapse } from './agentic-code-generation/underspecification-semantic-collapse.js';
+import { coverageConstrainedSkillFactoring } from './skill-design/coverage-constrained-skill-factoring.js';
+import { geometricHorizonReliabilityDecay } from './integration-evaluation/geometric-horizon-reliability-decay.js';
+import { intraSkillShapleyValuation } from './integration-evaluation/intra-skill-shapley-valuation.js';
+import { skillLineageContamination } from './skill-design/skill-lineage-contamination.js';
+import { skillSelectionCreditStarvation } from './skill-design/skill-selection-credit-starvation.js';
+import { traceCorpusBehaviorAutomaton } from './integration-evaluation/trace-corpus-behavior-automaton.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -169,6 +175,12 @@ const allDeptConcepts: RosettaConcept[] = [
   ragMetamorphicMutationTesting,
   skillCompositionSafetyFuzzing,
   underspecificationSemanticCollapse,
+  coverageConstrainedSkillFactoring,
+  geometricHorizonReliabilityDecay,
+  intraSkillShapleyValuation,
+  skillLineageContamination,
+  skillSelectionCreditStarvation,
+  traceCorpusBehaviorAutomaton,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv concepts', () => {

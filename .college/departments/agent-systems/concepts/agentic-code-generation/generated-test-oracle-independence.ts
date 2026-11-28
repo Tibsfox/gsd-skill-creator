@@ -36,6 +36,11 @@ export const generatedTestOracleIndependence: RosettaConcept = {
       targetId: "agent-self-correction-grading-bias",
       description: "Both are failures of evaluator independence: self-correction grading bias has an evaluator grade output it silently patched, while here the tests were written with the faulty implementation in view.",
     },
+    {
+      type: "analogy",
+      targetId: "agent-correlated-failure-reliability-composition",
+      description: "Just as the remedy here is to generate tests from the specification, blind to the implementation, correlated-failure reliability composition finds that using a different model reduces the association between two agents' failures and warns against crediting same-model agents as independent redundancy.",
+    },
   ],
   complexPlanePosition: {
     real,

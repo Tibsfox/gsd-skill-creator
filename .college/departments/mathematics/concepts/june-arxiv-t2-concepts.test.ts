@@ -48,6 +48,12 @@ import { geometricGraphManifoldRecovery } from './geometric-graph-manifold-recov
 import { bregmanProjection } from './bregman-projection.js';
 import { cayleyGraphFourierEmbedding } from './cayley-graph-fourier-embedding.js';
 import { combinatorialDiscrepancy } from './combinatorial-discrepancy.js';
+import { bernsteinFunctionsHausdorffSequences } from './bernstein-functions-hausdorff-sequences.js';
+import { complexStepHarmonicReconstruction } from './complex-step-harmonic-reconstruction.js';
+import { discreteConvexAnalysis } from './discrete-convex-analysis.js';
+import { equivariantHopfWaveSelection } from './equivariant-hopf-wave-selection.js';
+import { gromovWassersteinSubmetryChain } from './gromov-wasserstein-submetry-chain.js';
+import { metricDimensionEntropyBound } from './metric-dimension-entropy-bound.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -103,6 +109,12 @@ const allDeptConcepts: RosettaConcept[] = [
   bregmanProjection,
   cayleyGraphFourierEmbedding,
   combinatorialDiscrepancy,
+  bernsteinFunctionsHausdorffSequences,
+  complexStepHarmonicReconstruction,
+  discreteConvexAnalysis,
+  equivariantHopfWaveSelection,
+  gromovWassersteinSubmetryChain,
+  metricDimensionEntropyBound,
 ];
 
 describe('mathematics Department -- June-2026 arXiv T2 concepts', () => {

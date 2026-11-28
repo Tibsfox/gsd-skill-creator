@@ -28,6 +28,10 @@ import { causalDensityRatio } from './causal-density-ratio.js';
 import { causalSdeSigmaSeparation } from './causal-sde-sigma-separation.js';
 import { martingalePosteriorPredictiveResampling } from './martingale-posterior-predictive-resampling.js';
 import { monteCarloTestValidity } from './monte-carlo-test-validity.js';
+import { bipartiteGraphicalCausalModels } from './bipartite-graphical-causal-models.js';
+import { causalEstimandsUnstructuredData } from './causal-estimands-unstructured-data.js';
+import { debiasedInferenceMultipleMeasurements } from './debiased-inference-multiple-measurements.js';
+import { plasmodeBenchmarkValidityLimits } from './plasmode-benchmark-validity-limits.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -62,6 +66,10 @@ const allDeptConcepts: RosettaConcept[] = [
   causalSdeSigmaSeparation,
   martingalePosteriorPredictiveResampling,
   monteCarloTestValidity,
+  bipartiteGraphicalCausalModels,
+  causalEstimandsUnstructuredData,
+  debiasedInferenceMultipleMeasurements,
+  plasmodeBenchmarkValidityLimits,
 ];
 
 describe('Data-Science Department -- June-2026 arXiv concepts', () => {

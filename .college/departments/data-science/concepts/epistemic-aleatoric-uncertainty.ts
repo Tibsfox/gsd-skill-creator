@@ -56,6 +56,11 @@ export const epistemicAleatoricUncertainty: RosettaConcept = {
       targetId: "data-science-decision-induced-uncertainty-measures",
       description: "The law-of-total-variance split is the squared-error instance of the general pattern in decision-induced uncertainty measures: uncertainty of the averaged prediction equals average member uncertainty plus a dependence term, whatever loss defines uncertainty.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-causal-variance-decomposition",
+      description: "The law of total variance that here separates irreducible noise from an epistemic term, itself partitioned again into sample-reducible and mechanism-reducible pieces, gives causal variance decomposition one component per explanatory variable, components that need a causal graph for a causal reading.",
+    },
   ],
   complexPlanePosition: {
     real,

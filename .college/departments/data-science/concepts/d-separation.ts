@@ -84,6 +84,11 @@ export const dSeparation: RosettaConcept = {
       targetId: "data-science-causal-sde-sigma-separation",
       description: "Sigma-separation keeps d-separation's collider rule but weakens the non-collider rule inside feedback loops; on an acyclic graph every strongly connected component is one node and the two criteria coincide.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-probabilistic-circuits-tractable-inference',
+      description: 'D-separation certifies conditional independence from DAG topology by tracing open trails rather than integrating, whereas probabilistic circuits make the numbers themselves exactly computable: under decomposability and smoothness a marginal takes one bottom-up pass linear in circuit size.',
+    },
   ],
   complexPlanePosition: {
     real,

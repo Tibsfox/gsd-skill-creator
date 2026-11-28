@@ -54,6 +54,16 @@ export const stochasticBehavioralPredictiveControl: RosettaConcept = {
       targetId: "stat-regression",
       description: "The conditional mean of a jointly Gaussian window is the linear least-squares regression of the future outputs on the known part, so the mean predictor is a regression fitted to recorded trajectories.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-consistent-model-chasing",
+      description: "Each names its own hazard: behavioral predictive control risks optimism, treating a covariance estimated from finite data as exact, while consistent model chasing, a worst-case design for adversarial disturbances, risks the transient paid while its set of consistent models is still large.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-extremum-seeking-control",
+      description: "Behavioral predictive control re-optimizes inputs each step through a convex problem over feedforward or disturbance affine feedback policies, whereas extremum seeking control behaves on average like gradient descent, settling near a merely local extremum with a residual oscillation from its dither.",
+    },
   ],
   complexPlanePosition: {
     real,

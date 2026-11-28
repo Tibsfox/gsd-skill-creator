@@ -54,6 +54,11 @@ export const toolRelianceBistability: RosettaConcept = {
       targetId: "adaptive-systems-lyapunov-gradient-stability",
       description: "Both read behavior off a local linearization: the sign of the rate law's slope at an equilibrium decides its stability here, as the size of Jacobian products decides whether gradients vanish or explode in recurrent networks.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-infinitesimal-period-homeostasis",
+      description: "In tool reliance bistability, pushing tool availability past a critical value destroys the competent state and returning it to that value does not restore that state, whereas infinitesimal period homeostasis keeps an oscillator's period nearly flat near an isolated parameter value.",
+    },
   ],
   complexPlanePosition: {
     real,

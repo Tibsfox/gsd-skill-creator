@@ -64,6 +64,11 @@ export const hourglassPersistence: RosettaConcept = {
       targetId: 'mathematics-fractal-geometry',
       description: 'Hourglass Persistence on self-similar filtered complexes reproduces the classical fractal-persistence scaling laws; the fractal geometry wing supplies the continuous analogue',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-local-verification-cohomological-obstruction',
+      description: 'Hourglass persistence yields a per-path contraction index that composes across product complexes via the Künneth formula, whereas the local verification cohomological obstruction proves that simplex-supported consistency checks cannot see harmonic evidence, whose detection requires a statistic on a cycle basis.',
+    },
   ],
   complexPlanePosition: {
     real,

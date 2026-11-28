@@ -36,6 +36,11 @@ export const logitExpectationVerifierScoring: RosettaConcept = {
       targetId: "agent-false-success",
       description: "False success, an agent asserting completion it did not achieve, is the case a verifier score has to catch, so it marks a standing limit to test before trusting judge-based verification.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-judge-panel-role-allocation",
+      description: "Logit-expectation verifier scoring spends verification compute on a judge model's score granularity, repeated evaluation and criteria decomposition, whereas judge panel role allocation treats panel design as an allocation problem: drop copies, add complements, route specialists to slices.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -127,6 +127,11 @@ export const pioneer6ElectrometerLogCompander: RosettaConcept = {
         'temperature, wired into a difference, cancel the temperature dependence to first ' +
         'order. This pattern recurs across domain-7 entries.',
     },
+    {
+      type: 'analogy',
+      targetId: 'elec-ring-down-logarithmic-adc',
+      description: 'The compander\'s calibrated word rests on keeping feedback transimpedance, thermal voltage and diode saturation current stable; the ring-down logarithmic ADC needs the same of a resonator Q that sets its scale and a threshold that sets its lower end.',
+    },
   ],
   metadata: {
     elcDegree: '1.44',

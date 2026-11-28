@@ -45,6 +45,11 @@ export const heldOutEvolutionGate: RosettaConcept = {
       targetId: "agent-anchored-metric-co-evolution",
       description: "Anchored metric co-evolution applies the held-out admission principle to the metric itself: an evolved grader is checked against hidden ground truth on a locked set that metric selection never reads, instead of being assumed trustworthy.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-skill-lineage-contamination',
+      description: 'The held-out evolution gate commits a self-evolved candidate only if it does not regress on a disjoint split, and skill lineage contamination gives a further reason to vet before commit: a defective skill becomes reference material for skills distilled later.',
+    },
   ],
   complexPlanePosition: {
     real,

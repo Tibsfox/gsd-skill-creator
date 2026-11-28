@@ -54,6 +54,11 @@ export const causalSdeSigmaSeparation: RosettaConcept = {
       targetId: "adaptive-systems-functional-identifiability",
       description: "Both ask what the structure of a differential-equation model lets data determine: functional identifiability concerns recovering unknown ODE dynamics, this concept concerns reading independences and causal effects from an SDE system's graph.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-bipartite-graphical-causal-models",
+      description: "A causal SDE model reads each equation as the mechanism generating one process and uses sigma-separation with a sample-path do-calculus, while bipartite graphical causal models treat equilibrium systems lacking that equation-variable pairing with B-separation and their own do-calculus.",
+    },
   ],
   complexPlanePosition: {
     real,

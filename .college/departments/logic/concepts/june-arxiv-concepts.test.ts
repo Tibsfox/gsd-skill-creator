@@ -12,13 +12,14 @@ import {
   abductiveReasoning,
   aiVerifiedProof,
 } from './index.js';
+import { ltlFiniteInfiniteTraceSemantics } from './ltl-finite-infinite-trace-semantics.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [manyValuedLogic, abductiveReasoning];
 const juneConceptNames = ['manyValuedLogic', 'abductiveReasoning'];
 
 // Resolution target set for logic- targetIds (log-* foundational + math-* are external per D-13).
-const allDeptConcepts: RosettaConcept[] = [...juneConcepts, aiVerifiedProof];
+const allDeptConcepts: RosettaConcept[] = [...juneConcepts, aiVerifiedProof, ltlFiniteInfiniteTraceSemantics];
 
 describe('Logic Department -- June-2026 arXiv concepts', () => {
 

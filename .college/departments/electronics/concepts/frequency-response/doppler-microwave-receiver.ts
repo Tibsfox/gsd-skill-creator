@@ -77,6 +77,11 @@ export const dopplerMicrowaveReceiver: RosettaConcept = {
       targetId: "elec-haus-adler-noise-measure",
       description: "This receiver applies the Friis cascade where parametric-amplifier gain is high enough to make later stages negligible; the Haus-Adler noise measure extends the same cascade arithmetic to rank stages when gain is modest.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-mixer-first-receiver-frequency-translation',
+      description: 'This parametric-amplifier-fronted superheterodyne trades cascade noise temperature against IF noise-equivalent bandwidth and Doppler-tracking PLL residual error; a mixer-first receiver\'s dominant design constraints lie instead in mixer parasitics, baseband circuit robustness and multi-phase clock generation.',
+    },
   ],
   metadata: {
     elcDegree: '1.16',
