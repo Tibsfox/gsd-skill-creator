@@ -253,9 +253,10 @@ Three behaviours do change with the upgrade:
   the handler ran with the parameter undefined. The required parameters are
   `topic`, `name` and `domain` of the scout server.
 - `z.string().datetime()` no longer accepts a timestamp without seconds, such
-  as `2026-01-01T00:00Z`. The 19 schema fields that use it validate timestamps
-  the code writes itself, which carry seconds, and no tracked data file has the
-  shorter form.
+  as `2026-01-01T00:00Z`. 19 schema fields use it. No tracked data file has the
+  shorter form, and none was found in the local data stores that were searched.
+  A value in the shorter form from a hand-written file or another tool would
+  now be rejected.
 - js-yaml 4.3 reads `1_000` as a string where 4.1 read the number 1000. No
   tracked YAML file or frontmatter block has a value in that form.
 
@@ -282,8 +283,10 @@ carry no code panels.
 
 The four CI-maintenance commits came after that review, so a sixth independent
 read-only reviewer read them separately. It compared the old and new versions
-of zod, js-yaml and the other direct dependencies with probe scripts, and it
-confirmed that the new characterization test fails without the fix. It found no
+of zod, js-yaml, fast-xml-parser and nanoid with probe scripts. The other
+upgraded packages, among them the MCP SDK, mysql2 and basic-ftp, were not
+probed and rest on the test suite. It confirmed that the new characterization
+test fails without the fix. It found no
 blocker or major problem. Its two minor observations, the required MCP
 parameters and the js-yaml number form, are recorded above and need no code
 change.
