@@ -1,3 +1,4 @@
 export { cumulativeTidDoseBudget } from './cumulative-tid-dose-budget.js';
 export { paschenCoronaVacuumTransition } from './paschen-corona-vacuum-transition.js';
 export { tidSeuGermanium } from './tid-seu-germanium.js';
+export { tripleModularRedundancyGranularity } from './triple-modular-redundancy-granularity.js';

@@ -63,6 +63,15 @@ elec-ohms-law-fundamentals
 - elec-region-of-attraction-estimation -- The set of initial states from which a nonlinear loop converges to equilibrium; invariant Lyapunov sublevel sets give certified but conservative inner estimates of it (arXiv:2607.07231)
 - elec-breakdown-voltage-cutoff-frequency-limit -- Breakdown voltage times cutoff frequency is a geometry-free material limit, V_br*f_T = E_c*v_sat/(2*pi), so speed is bought with voltage unless the material changes (arXiv:2607.27625)
 
+### August-2026 arXiv scan (7 concepts)
+- elec-bode-fano-matching-bound -- A passive LTI network matching a reactive load trades bandwidth against reflection under a budget fixed by the load; beating it means leaving that network class (arXiv:2608.14933)
+- elec-predictive-quantization-residual-saturation -- Predict the next sample and convert only the residual to cut conversion depth; a prediction error beyond the residual range is irreversibly clipped (arXiv:2608.00992)
+- elec-mixer-first-receiver-frequency-translation -- A passive mixer placed first translates baseband impedance up to RF, giving clock-tuned selectivity and blocker tolerance at the cost of noise and clocking burden (arXiv:2608.22647)
+- elec-port-extension-de-embedding -- Port extension moves a network analyzer reference plane through an adapter modeled as ideal delay; it corrects phase but leaves the adapter mismatch in the data (arXiv:2608.06313)
+- elec-ring-down-logarithmic-adc -- Counting the cycles of a ringing LC tank that still exceed a threshold gives N = (Q/pi)*ln(A0/Vth): a logarithmic ADC with no logarithmic element (arXiv:2609.22116)
+- elec-crowbar-latchup-protection -- A crowbar watches a supply for a fault threshold and removes power fast and latched, before a latched-up parasitic pnpn path can overheat the part (arXiv:2608.27772)
+- elec-triple-modular-redundancy-granularity -- TMR masks a single fault only inside the voted boundary: triplicating just state or whole blocks leaves fault paths open, full triplication closes them at area cost (arXiv:2608.21288)
+
 ## Calibration Models
 
 - Electronics domain: circuit simulation parameters, MNA convergence tolerances, safety voltage thresholds

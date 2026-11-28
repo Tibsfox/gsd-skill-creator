@@ -5,3 +5,4 @@ export { solarCellShuntRegulator } from './solar-cell-shunt-regulator.js';
 export { squarewaveInverterVacuumTube } from './squarewave-inverter-vacuum-tube.js';
 export { squibCduVernierGmkPowerChain } from './squib-cdu-vernier-gmk-power-chain.js';
 export { wideBandgapPowerDevices } from './wide-bandgap-power-devices.js';
+export { crowbarLatchupProtection } from './crowbar-latchup-protection.js';
