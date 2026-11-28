@@ -29,3 +29,9 @@ export { recurrentLyapunovFunctions } from './recurrent-lyapunov-functions.js';
 export { consistentModelChasing } from './consistent-model-chasing.js';
 export { infinitesimalPeriodHomeostasis } from './infinitesimal-period-homeostasis.js';
 export { extremumSeekingControl } from './extremum-seeking-control.js';
+
+// September-2026 arXiv (4 concepts)
+export { riskSensitiveControlRenyiDivergence } from './risk-sensitive-control-renyi-divergence.js';
+export { controllerIdentifiabilityRegret } from './controller-identifiability-regret.js';
+export { selfTuningRegulator } from './self-tuning-regulator.js';
+export { turnpikePropertyStrictDissipativity } from './turnpike-property-strict-dissipativity.js';

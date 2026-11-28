@@ -92,6 +92,16 @@ data-data-sources
 - data-science-debiased-inference-multiple-measurements -- Three or more conditionally independent error-prone measurements identify their own error rates, so downstream inference stays valid without gold-standard labels (arXiv:2608.18294)
 - data-science-plasmode-benchmark-validity-limits -- A resample-and-regenerate benchmark can refute a universal claim about an estimator but cannot certify one; overlap and outcome-model projection decide what it shows (arXiv:2609.26186)
 
+### September-2026 arXiv (8 concepts)
+- data-science-proximal-causal-inference-bridge-functions -- Two proxy sets identify an effect under unmeasured confounding; the treatment bridge is a balance condition, weights on one proxy set balancing the other (arXiv:2609.38175, arXiv:2609.22383)
+- data-science-parallel-trends-sensitivity-analysis -- Difference-in-differences rests on untestable parallel trends; sensitivity analysis states how strong a violation must be to overturn the effect on the treated (arXiv:2609.19386, arXiv:2609.19081)
+- data-science-local-false-discovery-rate -- The posterior null probability of one test under a two-groups mixture; conditioning on a covariate sharpens which hypotheses to reject under Bayesian FDR control (arXiv:2609.09471)
+- data-science-empirical-bayes-f-g-modeling -- Learn a shared prior from many parallel problems and shrink: g-modeling fits it by marginal likelihood and survives adaptive sampling; Tweedie-based f-modeling may not (arXiv:2609.17158, arXiv:2609.11136)
+- data-science-bayesian-optimal-experimental-design -- Pick the experiment maximizing expected information gain; signal-to-noise bounds from covariance and Fisher matrices avoid nested Monte Carlo, exact when linear-Gaussian (arXiv:2609.32282)
+- data-science-birnbaum-likelihood-principle -- Evidence depends on the data only through the likelihood function; Birnbaum's theorem shows this is equivalent to the sufficiency and conditionality principles together (arXiv:2609.26776)
+- data-science-dynamic-treatment-regime-sharp-bounds -- Sets of transition probabilities compatible with confounded data, combined by backward induction, give sharp bounds on a treatment regime's value and a maximin rule (arXiv:2609.06397)
+- data-science-markov-boundary-causal-discovery -- The Markov boundary is the minimal set shielding a target from all other variables; boundaries found by reweighting assemble into a causal graph's equivalence class (arXiv:2609.23535)
+
 ## Calibration Models
 
 - Statistical models -- quantitative domains require precision calibration

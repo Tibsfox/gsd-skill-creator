@@ -2,7 +2,7 @@
 
 **Domain:** mathematics
 **Source:** "The Space Between" mathematical foundations
-**Status:** Active -- 48 concepts across 4 wings
+**Status:** Active -- 60 concepts across 4 wings
 
 ## Wings
 
@@ -63,6 +63,18 @@
 | Discrete Convex Analysis | Algebra | Python, C++, Lisp | math-bregman-projection, math-ultradiscretisation-cellular-automata, math-chip-firing-graph-riemann-roch · August-2026 arXiv 2608.16090 |
 | Equivariant Hopf Wave Selection | Calculus | Python, C++, Lisp | math-solitons, math-polynomial-spectral-projectors, math-euler-formula · August-2026 arXiv 2608.24376 |
 | Metric Dimension Entropy Bound | Geometry | Python, C++, Lisp | math-equilateral-dimension, math-combinatorial-discrepancy, mathematics-ollivier-ricci-curvature · August-2026 arXiv 2608.27788 |
+| Finsler Directed Data Embedding | Geometry | Python, C++, Lisp | math-geometric-graph-manifold-recovery, math-perron-frobenius-flow-semigroup, math-cayley-graph-fourier-embedding · September-2026 arXiv 2609.37649 |
+| Marchenko-Pastur Law | Algebra | Python, C++, Lisp | math-complex-step-harmonic-reconstruction, math-sylvester-product-spectrum-reduction, math-generic-chaining-majorizing-measures · September-2026 arXiv 2609.11011 |
+| Generic Chaining Majorizing Measures | Geometry | Python, C++, Lisp | math-combinatorial-discrepancy, math-measure-quantization, math-tail-integral-moment-representation · September-2026 arXiv 2609.13959 |
+| Chordal Distance Matrix Completion | Algebra | Python, C++, Lisp | math-geometric-graph-manifold-recovery, math-effective-resistance-laplacian, math-bregman-projection · September-2026 arXiv 2609.10403 |
+| Kemeny Constant | Algebra | Python, C++, Lisp | math-perron-frobenius-centrality, math-effective-resistance-laplacian, math-perfect-colorings-equitable-partitions · September-2026 arXiv 2609.17481 |
+| Perfect Colorings and Equitable Partitions | Algebra | Python, C++, Lisp | math-discrete-nodal-domains, math-cayley-graph-fourier-embedding, math-perron-frobenius-centrality · September-2026 arXiv 2609.09225 |
+| Delone Set Bounded Displacement Equivalence | Geometry | Python, C++, Lisp | math-aperiodic-wang-tiles, math-combinatorial-discrepancy, math-optimal-transport · September-2026 arXiv 2609.01763 |
+| Effective Resistance Laplacian | Algebra | Python, C++, Lisp | math-discrete-nodal-domains, math-chip-firing-graph-riemann-roch, math-metric-dimension-entropy-bound · September-2026 arXiv 2609.04768 |
+| Thermodynamic Formalism Birkhoff Spectrum | Complex Analysis | Python, C++, Lisp | math-perron-frobenius-flow-semigroup, math-fractal-geometry, math-perron-frobenius-centrality · September-2026 arXiv 2609.20036 |
+| Trickle-Down Spectral Gap | Geometry | Python, C++, Lisp | math-bakry-emery-curvature-dimension, mathematics-ollivier-ricci-curvature, math-discrete-convex-analysis · September-2026 arXiv 2609.19514 |
+| Frieze-Kannan Spectral Regularity | Algebra | Python, C++, Lisp | math-combinatorial-discrepancy, math-perron-frobenius-centrality, math-cayley-graph-fourier-embedding · September-2026 arXiv 2609.37912 |
+| Mapped Basis Approximation | Algebra | Python, C++, Lisp | math-dual-space-interpolation, math-trig-functions, math-bernstein-functions-hausdorff-sequences · September-2026 arXiv 2609.07743 |
 
 > **ID-prefix note (intentional):** most concept IDs use the `math-` prefix, but the Phase-744 additions (Coherent Functor, Ollivier-Ricci Curvature, Hourglass Persistence, Tonnetz Lattice) and Cramér-Wold Slicing carry `mathematics-` IDs. Cross-reference resolution treats both prefixes as dept-local — the split is expected, not a defect.
 

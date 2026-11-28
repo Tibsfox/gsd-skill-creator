@@ -65,3 +65,17 @@ export { gromovWassersteinSubmetryChain } from './gromov-wasserstein-submetry-ch
 export { discreteConvexAnalysis } from './discrete-convex-analysis.js';
 export { equivariantHopfWaveSelection } from './equivariant-hopf-wave-selection.js';
 export { metricDimensionEntropyBound } from './metric-dimension-entropy-bound.js';
+
+// September-2026 arXiv (12 concepts)
+export { finslerDirectedDataEmbedding } from './finsler-directed-data-embedding.js';
+export { marchenkoPasturLaw } from './marchenko-pastur-law.js';
+export { genericChainingMajorizingMeasures } from './generic-chaining-majorizing-measures.js';
+export { chordalDistanceMatrixCompletion } from './chordal-distance-matrix-completion.js';
+export { kemenyConstant } from './kemeny-constant.js';
+export { perfectColoringsEquitablePartitions } from './perfect-colorings-equitable-partitions.js';
+export { deloneSetBoundedDisplacementEquivalence } from './delone-set-bounded-displacement-equivalence.js';
+export { effectiveResistanceLaplacian } from './effective-resistance-laplacian.js';
+export { thermodynamicFormalismBirkhoffSpectrum } from './thermodynamic-formalism-birkhoff-spectrum.js';
+export { trickleDownSpectralGap } from './trickle-down-spectral-gap.js';
+export { friezeKannanSpectralRegularity } from './frieze-kannan-spectral-regularity.js';
+export { mappedBasisApproximation } from './mapped-basis-approximation.js';

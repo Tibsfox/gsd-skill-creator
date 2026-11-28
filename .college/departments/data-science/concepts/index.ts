@@ -43,3 +43,13 @@ export { probabilitiesOfCausationBounds } from './probabilities-of-causation-bou
 export { bipartiteGraphicalCausalModels } from './bipartite-graphical-causal-models.js';
 export { debiasedInferenceMultipleMeasurements } from './debiased-inference-multiple-measurements.js';
 export { plasmodeBenchmarkValidityLimits } from './plasmode-benchmark-validity-limits.js';
+
+// September-2026 arXiv (8 concepts)
+export { proximalCausalInferenceBridgeFunctions } from './proximal-causal-inference-bridge-functions.js';
+export { parallelTrendsSensitivityAnalysis } from './parallel-trends-sensitivity-analysis.js';
+export { localFalseDiscoveryRate } from './local-false-discovery-rate.js';
+export { empiricalBayesFGModeling } from './empirical-bayes-f-g-modeling.js';
+export { bayesianOptimalExperimentalDesign } from './bayesian-optimal-experimental-design.js';
+export { birnbaumLikelihoodPrinciple } from './birnbaum-likelihood-principle.js';
+export { dynamicTreatmentRegimeSharpBounds } from './dynamic-treatment-regime-sharp-bounds.js';
+export { markovBoundaryCausalDiscovery } from './markov-boundary-causal-discovery.js';

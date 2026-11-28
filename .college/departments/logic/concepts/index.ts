@@ -37,3 +37,12 @@ export { selectionFunctionConditionals } from './selection-function-conditionals
 export { nonstandardModelsHoareLogic } from './nonstandard-models-hoare-logic.js';
 export { pessimisticMetaInduction } from './pessimistic-meta-induction.js';
 export { intuitionisticModalLogic } from './intuitionistic-modal-logic.js';
+
+// September-2026 arXiv (7 concepts)
+export { dynamicEpistemicLogic } from './dynamic-epistemic-logic.js';
+export { descriptiveComplexity } from './descriptive-complexity.js';
+export { cyclicProofsInfiniteDescent } from './cyclic-proofs-infinite-descent.js';
+export { gaifmanLocalityNormalForm } from './gaifman-locality-normal-form.js';
+export { guardedRecursion } from './guarded-recursion.js';
+export { godelModalEmbeddingIntuitionisticLogic } from './godel-modal-embedding-intuitionistic-logic.js';
+export { weakNormalizationOfProofs } from './weak-normalization-of-proofs.js';

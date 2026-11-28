@@ -51,6 +51,10 @@ A system passes this benchmark if: (a) it maintains an internal representation o
 | Consistent Model Chasing | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-stochastic-behavioral-predictive-control, adaptive-systems-functional-identifiability, adaptive-systems-extremum-seeking-control · August-2026 arXiv 2608.13651 |
 | Infinitesimal Period Homeostasis | Panel D — Biological Roots | Python, C++, Lisp | adaptive-systems-tool-reliance-bistability, adaptive-systems-lorenz-predictability-limit, math-equivariant-hopf-wave-selection · August-2026 arXiv 2608.04126 |
 | Extremum Seeking Control | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-stochastic-behavioral-predictive-control, adaptive-systems-consistent-model-chasing, adaptive-systems-infinitesimal-period-homeostasis · August-2026 arXiv 2609.00484 |
+| Risk-Sensitive Control Rényi Divergence | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-stochastic-behavioral-predictive-control, adaptive-systems-consistent-model-chasing, math-information-geometry · September-2026 arXiv 2609.07045 |
+| Controller Identifiability Regret | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-functional-identifiability, adaptive-systems-self-tuning-regulator, adaptive-systems-consistent-model-chasing · September-2026 arXiv 2609.37063 |
+| Self-Tuning Regulator | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-consistent-model-chasing, adaptive-systems-controller-identifiability-regret, stat-regression · September-2026 arXiv 2609.11831 |
+| Turnpike Property and Strict Dissipativity | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-recurrent-lyapunov-functions, adaptive-systems-functional-identifiability, adaptive-systems-stochastic-behavioral-predictive-control · September-2026 arXiv 2609.02071 |
 
 ## Cross-References
 

@@ -85,6 +85,15 @@ log-classification-principles
 - logic-pessimistic-meta-induction -- Induction over science's discarded theories, graded by convergence to truth: enumerative induction can converge everywhere, meta-induction arguably not even almost everywhere (arXiv:2608.17213)
 - logic-intuitionistic-modal-logic -- Modal logic on an intuitionistic base: box and diamond stop being interdefinable, giving two families, intuitionistic (IML) and constructive (CML) modal logics (arXiv:2608.29708)
 
+### September-2026 arXiv (7 concepts)
+- logic-dynamic-epistemic-logic -- Knowledge is truth in every world an agent cannot rule out, and an announcement deletes worlds; a Moore sentence becomes false by being announced (arXiv:2609.37440, arXiv:2609.21317)
+- logic-descriptive-complexity -- A complexity class is the set of finite-structure properties a logic can define, so membership is a defining formula and hardness a first-order reduction (arXiv:2609.18261)
+- logic-cyclic-proofs-infinite-descent -- Induction as infinite descent: a proof may be an infinite tree or a finite cyclic graph, sound when every infinite path keeps unfolding an inductive predicate (arXiv:2609.26337)
+- logic-gaifman-locality-normal-form -- Every first-order sentence is equivalent to a Boolean combination of basic local sentences about far-apart points with bounded-radius neighbourhoods (arXiv:2609.37337)
+- logic-guarded-recursion -- A recursive definition is accepted only when its self-reference has a later type, usable one step on, which keeps recursion over streams sound; embedded in Lean (arXiv:2609.24345)
+- logic-godel-modal-embedding-intuitionistic-logic -- The Gödel embedding translates intuitionistic logic into the modal logic S4 so that a formula is intuitionistically provable exactly when its image is provable in S4 (arXiv:2609.24673)
+- logic-weak-normalization-of-proofs -- A propositional proof with cuts can be rewritten to a normal proof if each step is chosen well; explicit local rules for the choice give a deterministic algorithm (arXiv:2609.14314)
+
 ## Calibration Models
 
 None currently -- future phases will add argument quality assessment models.
