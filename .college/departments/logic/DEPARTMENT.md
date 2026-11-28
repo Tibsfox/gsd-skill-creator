@@ -73,6 +73,18 @@ log-classification-principles
 - logic-justification-logic -- Justification logic replaces the modal box with explicit proof terms t:A, so a logic reasons about its own proofs; via Curry-Howard terms can be lambda-terms (arXiv:2607.24433)
 - logic-algorithmic-information-conservation -- Algorithmic information is the shortest-description length of an individual object; conservation inequalities say computable processing cannot create it (arXiv:2607.23830)
 
+### August-2026 arXiv scan (10 concepts)
+- logic-stochastic-workflow-substitution-equivalence -- Stages of a stochastic workflow as Markov kernels: if each respects an observer's equivalence, equivalent components give equal downstream closed-event probabilities (arXiv:2608.03588)
+- logic-ltl-finite-infinite-trace-semantics -- What a finite prefix settles about an infinite-trace temporal property: definitive prefixes, three-valued LTL3 verdicts, safety, liveness and monitorability (arXiv:2608.23096, arXiv:2608.02454)
+- logic-probabilistic-circuits-tractable-inference -- Sum-product computation graphs whose structural constraints make marginals and conditionals exact and linear-time; weighted model counting compiles formulas into them (arXiv:2608.16565, arXiv:2608.22632)
+- logic-decidable-first-order-fragments -- Restricting first-order syntax to two variables or to guarded quantifiers makes satisfiability decidable; the triguarded fragment subsumes both fragments (arXiv:2608.02013)
+- logic-evidential-argumentation-labelling-semantics -- Acceptability on a graph of attacks and evidence-rooted supports: three-valued labellings and strict extensions split on support cycles, agree without them (arXiv:2608.27824)
+- logic-local-verification-cohomological-obstruction -- Chained evidence is path-independent iff its cochain is exact; checks on single steps and overlaps cannot see the harmonic part, which needs a cycle-basis statistic (arXiv:2608.11252)
+- logic-selection-function-conditionals -- Stalnaker reads 'if A then C' as: C holds at the selected closest A-world; the semantics is axiomatizable sententially but not with first-order quantifiers (arXiv:2608.07387)
+- logic-nonstandard-models-hoare-logic -- Hoare-logic rules, like first-order arithmetic, admit nonstandard models, so they do not fix a unique operational semantics without added proof obligations (arXiv:2608.22998)
+- logic-pessimistic-meta-induction -- Induction over science's discarded theories, graded by convergence to truth: enumerative induction can converge everywhere, meta-induction arguably not even almost everywhere (arXiv:2608.17213)
+- logic-intuitionistic-modal-logic -- Modal logic on an intuitionistic base: box and diamond stop being interdefinable, giving two families, intuitionistic (IML) and constructive (CML) modal logics (arXiv:2608.29708)
+
 ## Calibration Models
 
 None currently -- future phases will add argument quality assessment models.

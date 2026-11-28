@@ -2,7 +2,7 @@
 
 **Domain:** mathematics
 **Source:** "The Space Between" mathematical foundations
-**Status:** Active -- 41 concepts across 4 wings
+**Status:** Active -- 48 concepts across 4 wings
 
 ## Wings
 
@@ -56,6 +56,13 @@
 | Combinatorial Discrepancy | Geometry | Python, C++, Lisp | math-measure-quantization, math-equilateral-dimension, stat-multiple-testing · July-2026 arXiv 2608.00140 |
 | Riemannian Active Subspaces | Geometry | Python, C++, Lisp | math-information-geometry, math-polynomial-spectral-projectors, math-geometric-graph-manifold-recovery · July-2026 arXiv 2607.25163 |
 | Contracting Transport Maps | Geometry | Python, C++, Lisp | math-optimal-transport, math-bakry-emery-curvature-dimension, mathematics-ollivier-ricci-curvature · July-2026 arXiv 2607.27711 |
+| Complex-Step Harmonic Reconstruction | Complex Analysis | Python, C++, Lisp | math-euler-formula, math-complex-numbers, math-polynomial-spectral-projectors · August-2026 arXiv 2608.17924 |
+| Sylvester Product Spectrum Reduction | Algebra | Python, C++, Lisp | math-polynomial-spectral-projectors, math-riemannian-active-subspaces, math-exponential-decay · August-2026 arXiv 2608.00367 |
+| Bernstein Functions and Hausdorff Sequences | Calculus | Python, C++, Lisp | math-tail-integral-moment-representation, math-exponential-decay, math-logarithmic-scales · August-2026 arXiv 2608.29449 |
+| Gromov-Wasserstein Submetry Chain | Geometry | Python, C++, Lisp | math-optimal-transport, math-entropic-curvature-displacement-convexity, math-contracting-transport-maps · August-2026 arXiv 2608.11680 |
+| Discrete Convex Analysis | Algebra | Python, C++, Lisp | math-bregman-projection, math-ultradiscretisation-cellular-automata, math-chip-firing-graph-riemann-roch · August-2026 arXiv 2608.16090 |
+| Equivariant Hopf Wave Selection | Calculus | Python, C++, Lisp | math-solitons, math-polynomial-spectral-projectors, math-euler-formula · August-2026 arXiv 2608.24376 |
+| Metric Dimension Entropy Bound | Geometry | Python, C++, Lisp | math-equilateral-dimension, math-combinatorial-discrepancy, mathematics-ollivier-ricci-curvature · August-2026 arXiv 2608.27788 |
 
 > **ID-prefix note (intentional):** most concept IDs use the `math-` prefix, but the Phase-744 additions (Coherent Functor, Ollivier-Ricci Curvature, Hourglass Persistence, Tonnetz Lattice) and Cramér-Wold Slicing carry `mathematics-` IDs. Cross-reference resolution treats both prefixes as dept-local — the split is expected, not a defect.
 

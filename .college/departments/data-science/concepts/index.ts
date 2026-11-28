@@ -34,3 +34,12 @@ export { monteCarloTestValidity } from './monte-carlo-test-validity.js';
 export { invalidInstrumentPluralityIdentification } from './invalid-instrument-plurality-identification.js';
 export { decisionInducedUncertaintyMeasures } from './decision-induced-uncertainty-measures.js';
 export { jeffreysApproximateBayesFactor } from './jeffreys-approximate-bayes-factor.js';
+
+// August-2026 arXiv scan (7 concepts)
+export { causalEstimandsUnstructuredData } from './causal-estimands-unstructured-data.js';
+export { piecewiseDeterministicMarkovSamplers } from './piecewise-deterministic-markov-samplers.js';
+export { causalVarianceDecomposition } from './causal-variance-decomposition.js';
+export { probabilitiesOfCausationBounds } from './probabilities-of-causation-bounds.js';
+export { bipartiteGraphicalCausalModels } from './bipartite-graphical-causal-models.js';
+export { debiasedInferenceMultipleMeasurements } from './debiased-inference-multiple-measurements.js';
+export { plasmodeBenchmarkValidityLimits } from './plasmode-benchmark-validity-limits.js';

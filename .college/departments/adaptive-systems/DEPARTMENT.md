@@ -47,6 +47,10 @@ A system passes this benchmark if: (a) it maintains an internal representation o
 | BLE-LoRa Mesh | Physical-Systems (Panel C) | TypeScript | adaptive-systems-two-gate-guardrail, adaptive-systems-agent-stability-index |
 | Stochastic Behavioral Predictive Control | Control-Theoretic (Panel B) | Python, C++, Lisp | adaptive-systems-functional-identifiability, data-science-epistemic-aleatoric-uncertainty, adaptive-systems-lorenz-predictability-limit · July-2026 arXiv 2607.15949 |
 | Tool Reliance Bistability | Control-Theoretic (Panel B) | Python, C++, Lisp | adaptive-systems-context-equilibrium, elec-region-of-attraction-estimation, adaptive-systems-lorenz-predictability-limit · July-2026 arXiv 2607.18460 |
+| Recurrent Lyapunov Functions | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-lyapunov-gradient-stability, adaptive-systems-stochastic-behavioral-predictive-control, adaptive-systems-extremum-seeking-control · August-2026 arXiv 2608.26447 |
+| Consistent Model Chasing | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-stochastic-behavioral-predictive-control, adaptive-systems-functional-identifiability, adaptive-systems-extremum-seeking-control · August-2026 arXiv 2608.13651 |
+| Infinitesimal Period Homeostasis | Panel D — Biological Roots | Python, C++, Lisp | adaptive-systems-tool-reliance-bistability, adaptive-systems-lorenz-predictability-limit, math-equivariant-hopf-wave-selection · August-2026 arXiv 2608.04126 |
+| Extremum Seeking Control | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-stochastic-behavioral-predictive-control, adaptive-systems-consistent-model-chasing, adaptive-systems-infinitesimal-period-homeostasis · August-2026 arXiv 2609.00484 |
 
 ## Cross-References
 

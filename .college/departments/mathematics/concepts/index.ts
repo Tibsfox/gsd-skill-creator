@@ -56,3 +56,12 @@ export { entropicCurvatureDisplacementConvexity } from './entropic-curvature-dis
 export { combinatorialDiscrepancy } from './combinatorial-discrepancy.js';
 export { riemannianActiveSubspaces } from './riemannian-active-subspaces.js';
 export { contractingTransportMaps } from './contracting-transport-maps.js';
+
+// August-2026 arXiv scan (7 concepts)
+export { complexStepHarmonicReconstruction } from './complex-step-harmonic-reconstruction.js';
+export { sylvesterProductSpectrumReduction } from './sylvester-product-spectrum-reduction.js';
+export { bernsteinFunctionsHausdorffSequences } from './bernstein-functions-hausdorff-sequences.js';
+export { gromovWassersteinSubmetryChain } from './gromov-wasserstein-submetry-chain.js';
+export { discreteConvexAnalysis } from './discrete-convex-analysis.js';
+export { equivariantHopfWaveSelection } from './equivariant-hopf-wave-selection.js';
+export { metricDimensionEntropyBound } from './metric-dimension-entropy-bound.js';

@@ -23,3 +23,9 @@ export { singleLambdaPrinciple } from './single-lambda-principle.js';
 // July-2026 arXiv (2 concepts)
 export { stochasticBehavioralPredictiveControl } from './stochastic-behavioral-predictive-control.js';
 export { toolRelianceBistability } from './tool-reliance-bistability.js';
+
+// August-2026 arXiv scan (4 concepts)
+export { recurrentLyapunovFunctions } from './recurrent-lyapunov-functions.js';
+export { consistentModelChasing } from './consistent-model-chasing.js';
+export { infinitesimalPeriodHomeostasis } from './infinitesimal-period-homeostasis.js';
+export { extremumSeekingControl } from './extremum-seeking-control.js';

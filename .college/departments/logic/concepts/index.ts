@@ -25,3 +25,15 @@ export { defeasibleDeonticCompilation } from './defeasible-deontic-compilation.j
 export { localCompletenessAbstractInterpretation } from './local-completeness-abstract-interpretation.js';
 export { justificationLogic } from './justification-logic.js';
 export { algorithmicInformationConservation } from './algorithmic-information-conservation.js';
+
+// August-2026 arXiv scan (10 concepts)
+export { stochasticWorkflowSubstitutionEquivalence } from './stochastic-workflow-substitution-equivalence.js';
+export { ltlFiniteInfiniteTraceSemantics } from './ltl-finite-infinite-trace-semantics.js';
+export { probabilisticCircuitsTractableInference } from './probabilistic-circuits-tractable-inference.js';
+export { decidableFirstOrderFragments } from './decidable-first-order-fragments.js';
+export { evidentialArgumentationLabellingSemantics } from './evidential-argumentation-labelling-semantics.js';
+export { localVerificationCohomologicalObstruction } from './local-verification-cohomological-obstruction.js';
+export { selectionFunctionConditionals } from './selection-function-conditionals.js';
+export { nonstandardModelsHoareLogic } from './nonstandard-models-hoare-logic.js';
+export { pessimisticMetaInduction } from './pessimistic-meta-induction.js';
+export { intuitionisticModalLogic } from './intuitionistic-modal-logic.js';

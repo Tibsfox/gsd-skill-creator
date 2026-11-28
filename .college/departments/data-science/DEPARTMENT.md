@@ -83,6 +83,15 @@ data-data-sources
 - data-science-decision-induced-uncertainty-measures -- A decision problem induces matched measures of uncertainty, discrepancy and dependence, each essentially determining the others, so its design criteria agree (arXiv:2607.26077, arXiv:2607.15196)
 - data-science-jeffreys-approximate-bayes-factor -- A p-value plus the effective sample size gives an approximate Bayes factor under a unit-information prior, so the same p-value is weaker evidence in larger samples (arXiv:2607.12132)
 
+### August-2026 arXiv scan (7 concepts)
+- data-science-causal-estimands-unstructured-data -- When outcomes or treatments are text or images, define the causal query through a learned scalar feature chosen for the largest causal contrast (arXiv:2608.03085, arXiv:2608.00657)
+- data-science-piecewise-deterministic-markov-samplers -- Samplers that follow deterministic paths between random velocity changes; sticky variants let coordinates rest at exact zero for spike-and-slab variable selection (arXiv:2608.27770)
+- data-science-causal-variance-decomposition -- Variance-explained components depend on conditioning order and are not causal in general; a causal graph defines causal counterparts and says which are identified (arXiv:2608.27140)
+- data-science-probabilities-of-causation-bounds -- Individual counterfactual probabilities (necessity, sufficiency, both) are only partially identified; data give bounds, and covariates and mediators tighten them (arXiv:2608.12657)
+- data-science-bipartite-graphical-causal-models -- A bipartite graph of variable and equation nodes makes an intervention name the equation it replaces, removing the ambiguity of do(X = x) in equilibrium systems (arXiv:2608.19831)
+- data-science-debiased-inference-multiple-measurements -- Three or more conditionally independent error-prone measurements identify their own error rates, so downstream inference stays valid without gold-standard labels (arXiv:2608.18294)
+- data-science-plasmode-benchmark-validity-limits -- A resample-and-regenerate benchmark can refute a universal claim about an estimator but cannot certify one; overlap and outcome-model projection decide what it shows (arXiv:2609.26186)
+
 ## Calibration Models
 
 - Statistical models -- quantitative domains require precision calibration
