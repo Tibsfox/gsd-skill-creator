@@ -66,10 +66,13 @@ never-surface record is fail-closed: do not emit it — escalate to the
    proceed on a pattern `skill-integration` already flagged, or one you can
    confirm recurs in **≥ 3 distinct sessions**. Fewer than 3 → skip (§When to
    skip). Record the **lineage** of the evidence: the `activeSkills` field of
-   each session record in `.planning/patterns/sessions.jsonl`. It is empty
-   unless `observation.mine_active_skills` is on, and session-retro logs
-   carry no skill field, so an empty field means the lineage is unknown, not
-   clean. Leave out any session whose lineage includes a skill that is
+   each session record in `.planning/patterns/sessions.jsonl`. It is filled
+   at session end when `observation.mine_active_skills` is on. That is the
+   default, but a config written while the key was opt-in can carry an
+   explicit `false` (`skill-creator integration migrate` reports it).
+   Session-retro logs carry no skill field. A missing field, or an empty
+   one from a session where mining was off, means the lineage is unknown,
+   not clean. Leave out any session whose lineage includes a skill that is
    unvetted (not tracked under `project-claude/skills/`: external, community
    or uncommitted), withdrawn (named in a tombstone or in
    `.claude/skills-retired/retirements.jsonl`) or known to be defective; the

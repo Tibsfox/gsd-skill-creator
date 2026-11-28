@@ -75,7 +75,10 @@ never repeats the withdrawn instructions or any `never-surface` content.
 2. **Inventory the carriers.** Search for the skill name and for two or three
    of its distinctive anchors (a command, a flag, a phrase), including hidden
    and gitignored paths (`.claude/`, `~/.claude/`, `.planning/patterns/`),
-   which a default search skips.
+   which a default search skips. Put the name into a command only when it
+   matches `^[a-z0-9-]{1,64}$`, the validator's rule for a skill name; a name
+   with any other character is reported to the operator and never reaches a
+   shell.
 
    | Surface | Where | Action |
    |---|---|---|
@@ -141,8 +144,8 @@ shared state or a published location without the operator.
 
 ## When to skip
 
-- The skill is being edited in place under the same name. Redeploy that one
-  file with
+- The skill is being edited in place under the same name. Once the operator
+  has accepted the edit, redeploy that one file with
   `node project-claude/install.cjs --only .claude/skills/<name>/SKILL.md --force`.
   A rename is not skipped: the installer never removes the old-named
   installed directory, so sweep the old name as a routine removal.

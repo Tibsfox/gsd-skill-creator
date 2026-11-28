@@ -83,8 +83,8 @@ unnecessary.
    (correct or remove it, citing the upstream change), or unaffected (leave it
    exactly as it is). Do not take the occasion to rewrite the skill:
    overbroad editing is associated with higher recall but lower precision.
-   Make each correction in the tracked source under `project-claude/` and
-   redeploy that file with
+   Make each correction in the tracked source under `project-claude/`, show
+   the operator the diff, and once it is accepted redeploy that file with
    `node project-claude/install.cjs --only .claude/skills/<name>/SKILL.md --force`;
    never hand-edit a copy under `.claude/`. A stale line in `CLAUDE.md` or
    in memory is proposed to the operator with the upstream change, not edited
