@@ -130,7 +130,7 @@ export type MonitorEntry = z.infer<typeof MonitorEntrySchema>;
  */
 export const MonitorConfigSchema = z.object({
   /** Bus configuration for context */
-  busConfig: z.any(),
+  busConfig: z.any().optional(),
   /** Path to the JSONL log file */
   logPath: z.string().default('.planning/den/logs/monitor.jsonl'),
   /** Total token budget for the session */

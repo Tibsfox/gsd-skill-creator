@@ -74,7 +74,7 @@ export const PortMessageSchema = z.object({
   priority: z.enum(MESSAGE_PRIORITIES),
 
   /** Message payload (any shape). */
-  payload: z.unknown(),
+  payload: z.unknown().optional(),
 
   /** Name of port to send replies to. */
   replyPort: z.string().optional(),

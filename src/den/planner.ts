@@ -127,7 +127,7 @@ export type TrajectoryEntry = z.infer<typeof TrajectoryEntrySchema>;
  */
 export const PlannerConfigSchema = z.object({
   /** Bus configuration for message sending */
-  busConfig: z.any(),
+  busConfig: z.any().optional(),
   /** Path to the JSONL trajectory log file */
   logPath: z.string().default('.planning/den/logs/planner.jsonl'),
 });

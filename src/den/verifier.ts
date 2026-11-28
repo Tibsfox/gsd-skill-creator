@@ -35,7 +35,7 @@ import { sendMessage } from './bus.js';
  */
 export const VerifierConfigSchema = z.object({
   /** Bus configuration for sending verdict messages */
-  busConfig: z.any(),
+  busConfig: z.any().optional(),
   /** Path to the JSONL verifier log file */
   logPath: z.string().default('.planning/den/logs/verifier.jsonl'),
   /** Agent ID for this verifier instance */

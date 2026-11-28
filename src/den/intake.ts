@@ -77,7 +77,7 @@ export type IntakeResult = z.infer<typeof IntakeResultSchema>;
  */
 export const IntakeConfigSchema = z.object({
   /** Bus configuration for message sending */
-  busConfig: z.any(),
+  busConfig: z.any().optional(),
 });
 
 /** TypeScript type for intake config */

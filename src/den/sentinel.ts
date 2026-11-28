@@ -38,7 +38,7 @@ import { sendMessage } from './bus.js';
  */
 export const SentinelConfigSchema = z.object({
   /** Bus configuration for message sending */
-  busConfig: z.any(),
+  busConfig: z.any().optional(),
   /** Path to the JSONL sentinel log file */
   logPath: z.string().default('.planning/den/logs/sentinel.jsonl'),
   /** Agent identifier */

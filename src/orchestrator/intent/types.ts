@@ -80,14 +80,14 @@ export const ClassificationResultSchema = z.object({
   /** How the classification was determined */
   type: z.enum(['exact-match', 'classified', 'ambiguous', 'no-match']),
   /** Matched command metadata, or null if no match */
-  command: z.any().nullable(),
+  command: z.any().nullable().optional(),
   /** Confidence score normalized to 0-1 */
   confidence: z.number().min(0).max(1),
   /** Extracted arguments from user input */
   arguments: ExtractedArgumentsSchema,
   /** Alternative candidate commands with confidence scores */
   alternatives: z.array(z.object({
-    command: z.any(),
+    command: z.any().optional(),
     confidence: z.number(),
   })),
   /** Current project lifecycle stage, if determined */

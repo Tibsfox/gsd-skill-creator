@@ -36,7 +36,7 @@ import { decodeMessage, formatTimestamp } from './encoder.js';
  */
 export const CommsLogConfigSchema = z.object({
   /** Bus configuration for scanning directories */
-  busConfig: z.any(),
+  busConfig: z.any().optional(),
   /** Maximum number of timeline entries (default 200) */
   maxEntries: z.number().int().positive().default(200),
 });

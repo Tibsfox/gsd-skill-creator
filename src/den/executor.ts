@@ -32,7 +32,7 @@ import { sendMessage } from './bus.js';
  */
 export const ExecutorConfigSchema = z.object({
   /** Bus configuration for message sending */
-  busConfig: z.any(),
+  busConfig: z.any().optional(),
   /** Path to the JSONL execution log file */
   logPath: z.string().default('.planning/den/logs/executor.jsonl'),
   /** Agent identifier */

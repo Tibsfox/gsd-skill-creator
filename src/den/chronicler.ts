@@ -34,7 +34,7 @@ import { formatTimestamp, parseTimestamp } from './encoder.js';
  */
 export const ChroniclerConfigSchema = z.object({
   /** Bus configuration for message routing */
-  busConfig: z.any(),
+  busConfig: z.any().optional(),
   /** Path to the JSONL chronicler log file */
   logPath: z.string().default('.planning/den/logs/chronicler.jsonl'),
   /** Agent identifier */

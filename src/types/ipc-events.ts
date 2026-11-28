@@ -288,7 +288,7 @@ export type StagingDebriefReadyEvent = z.infer<typeof StagingDebriefReadyEventSc
 export const DebugIpcRawEventSchema = z.object({
   direction: z.enum(['send', 'receive']),
   command: z.string(),
-  payload: z.unknown(),
+  payload: z.unknown().optional(),
 });
 export type DebugIpcRawEvent = z.infer<typeof DebugIpcRawEventSchema>;
 

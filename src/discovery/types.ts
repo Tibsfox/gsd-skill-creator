@@ -33,7 +33,7 @@ export const ToolUseBlockSchema = z.object({
 export const ToolResultBlockSchema = z.object({
   type: z.literal('tool_result'),
   tool_use_id: z.string(),
-  content: z.unknown(), // Can be string or array
+  content: z.unknown().optional(), // Can be string or array
 }).passthrough();
 
 /** Union of known content block types, with fallback for unknown */

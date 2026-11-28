@@ -94,7 +94,7 @@ export const KernelMessageSchema = z.object({
   receiver: z.string().min(1),
 
   /** Message payload -- typed by type convention, not schema-enforced. */
-  payload: z.unknown(),
+  payload: z.unknown().optional(),
 
   /** ISO 8601 timestamp. */
   timestamp: z.string(),

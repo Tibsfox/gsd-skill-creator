@@ -140,7 +140,7 @@ export type ConfigEntry = z.infer<typeof ConfigEntrySchema>;
  */
 export const ConfiguratorConfigSchema = z.object({
   /** Bus configuration (passed through, not used directly by Configurator) */
-  busConfig: z.any(),
+  busConfig: z.any().optional(),
   /** Path to the JSONL configuration log file */
   logPath: z.string().default('.planning/den/logs/configurator.jsonl'),
   /** Skills currently loaded and available */

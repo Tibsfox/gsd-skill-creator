@@ -154,7 +154,7 @@ export type EscalationResult = z.infer<typeof EscalationResultSchema>;
  */
 export const CoordinatorConfigSchema = z.object({
   /** Bus configuration for message sending */
-  busConfig: z.any(),
+  busConfig: z.any().optional(),
   /** Path to the JSONL decision log file */
   logPath: z.string().default('.planning/den/logs/coordinator.jsonl'),
   /** Default positions to poll during readiness checks */
