@@ -1,13 +1,14 @@
 # Release History
 
-1173 milestones shipped across the v1.0 → v1.49.1130 arc. The table below lists every shipped release, newest first.
+1174 milestones shipped across the v1.0 → v1.49.1131 arc. The table below lists every shipped release, newest first.
 
 Each version links to a detailed release notes directory with full feature descriptions. `Commits` is the count of commits between this tag and the previous tag (from git; falls back to first-parent + date-bounded counting when long-divergent parallel branches inflate the default count). `Phases` and `Plans` come from structured GSD metadata in the release README. `Chapters` links each available chapter file: `[s]` 00-summary, `[r]` 03-retrospective, `[l]` 04-lessons, `[c]` 99-context. `Lessons` counts extracted lessons, formatted `applied/total` when any are known closed. `Quality` grades each README+chapters corpus against [`TEMPLATE.md`](TEMPLATE.md); [`v1.49.165`](release-notes/v1.49.165/) is the canonical gold standard.
 
-**Snapshot:** 1173 releases · 1172 with retrospectives · 902 with extracted lessons · quality A:794 B:98 C:62 D:14 F:205 (avg 84) · source of truth: Postgres `release_history` schema, regenerated via `tools/release-history/refresh.mjs`.
+**Snapshot:** 1174 releases · 1173 with retrospectives · 903 with extracted lessons · quality A:794 B:98 C:62 D:15 F:205 (avg 84) · source of truth: Postgres `release_history` schema, regenerated via `tools/release-history/refresh.mjs`.
 
 | Version | Name | Shipped | Commits | Phases | Plans | Chapters | Lessons | Quality | Notes |
 |---------|------|---------|---------|--------|-------|----------|---------|---------|-------|
+| [v1.49.1131](release-notes/v1.49.1131) | The August-2026 arXiv College Campaign | 2026-11-27 | 13 | — | — | [s](release-notes/v1.49.1131/chapter/00-summary.md) [r](release-notes/v1.49.1131/chapter/03-retrospective.md) [l](release-notes/v1.49.1131/chapter/04-lessons.md) [c](release-notes/v1.49.1131/chapter/99-context.md) | 3 | D 68 |  |
 | [v1.49.1130](release-notes/v1.49.1130) | The July-2026 arXiv College Campaign | 2026-11-27 | 19 | — | — | [s](release-notes/v1.49.1130/chapter/00-summary.md) [r](release-notes/v1.49.1130/chapter/03-retrospective.md) [l](release-notes/v1.49.1130/chapter/04-lessons.md) [c](release-notes/v1.49.1130/chapter/99-context.md) | 4 | D 68 |  |
 | [v1.49.1129](release-notes/v1.49.1129) | The June-2026 arXiv College Campaign | 2026-07-19 | 65 | — | — | [s](release-notes/v1.49.1129/chapter/00-summary.md) [r](release-notes/v1.49.1129/chapter/03-retrospective.md) [l](release-notes/v1.49.1129/chapter/04-lessons.md) [c](release-notes/v1.49.1129/chapter/99-context.md) | 3 | D 61 |  |
 | [v1.49.1128](release-notes/v1.49.1128) | The Flywheel Capability Roadmap: The Adaptive-Learning Loop Closes From Observation Through Memory, College, Research, and Learning Into a Navigable Whole | 2026-07-13 | 186 | — | — | [s](release-notes/v1.49.1128/chapter/00-summary.md) [r](release-notes/v1.49.1128/chapter/03-retrospective.md) [l](release-notes/v1.49.1128/chapter/04-lessons.md) [c](release-notes/v1.49.1128/chapter/99-context.md) | 7 | F 55 |  |
