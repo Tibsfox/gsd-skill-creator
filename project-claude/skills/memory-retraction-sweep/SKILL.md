@@ -63,9 +63,11 @@ Reads and edits memory files, handoffs and planning notes. Boundary rules:
 own actions are recorded: while an observation session is active, the
 tool-trace hook writes each search pattern, each file path read or edited,
 each agent description and the start of each shell command to
-`.planning/sessions/current.tool-trace.jsonl`, and the guard hooks log the
-start of the commands they inspect under `.claude/hooks/.log/`, so for a
-*sensitive* target those files are carriers too and the operator is told;
+`.planning/sessions/current.tool-trace.jsonl`, and two guard hooks keep
+decision logs under `.claude/hooks/.log/`: `git-add-blocker.js` records the
+start of each command it blocks or lets through on an override, and
+`self-mod-guard.js` records the path it matched; for a *sensitive* target
+those files are carriers too and the operator is told;
 (2) a note recording the
 retraction must not restate a target that was withdrawn for being sensitive;
 (3) edits to tracked files, skills, `CLAUDE.md` and anything under
