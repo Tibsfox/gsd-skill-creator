@@ -15,6 +15,9 @@ describe('agent-systems Department — August-2026 arXiv scan concepts', () => {
     expect(concepts).toHaveLength(21);
     expect(new Set(concepts.map((c) => c.id)).size).toBe(21);
   });
+  it('the cohort ids are pinned', () => {
+    expect(concepts.map((c) => c.id).sort()).toEqual(["agent-action-channel-model-identity-audit","agent-behavioral-skill-reconstruction","agent-canary-tool-probes","agent-correlated-failure-reliability-composition","agent-coverage-constrained-skill-factoring","agent-geometric-horizon-reliability-decay","agent-harness-instruction-privilege-escalation","agent-incentive-compatible-task-market","agent-instruction-file-catastrophic-remembering","agent-intra-skill-shapley-valuation","agent-judge-panel-role-allocation","agent-memory-authority-collapse","agent-model-handoff-tax","agent-revoked-skill-resurrection","agent-silent-skill-staleness","agent-skill-lineage-contamination","agent-skill-resource-amplification-attack","agent-skill-selection-credit-starvation","agent-strategy-lock-in","agent-taint-triggered-capability-confinement","agent-trace-corpus-behavior-automaton"]);
+  });
   it.each(concepts.map((c, i) => [names[i], c] as const))('%s valid fields', (_n, c) => {
     expect(c.id).toBeTruthy();
     expect(c.name).toBeTruthy();

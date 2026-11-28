@@ -25,6 +25,9 @@ describe('logic Department — August-2026 arXiv scan concepts', () => {
     expect(concepts).toHaveLength(10);
     expect(new Set(concepts.map((c) => c.id)).size).toBe(10);
   });
+  it('the cohort ids are pinned', () => {
+    expect(concepts.map((c) => c.id).sort()).toEqual(["logic-decidable-first-order-fragments","logic-evidential-argumentation-labelling-semantics","logic-intuitionistic-modal-logic","logic-local-verification-cohomological-obstruction","logic-ltl-finite-infinite-trace-semantics","logic-nonstandard-models-hoare-logic","logic-pessimistic-meta-induction","logic-probabilistic-circuits-tractable-inference","logic-selection-function-conditionals","logic-stochastic-workflow-substitution-equivalence"]);
+  });
   it.each(concepts.map((c, i) => [names[i], c] as const))('%s valid fields', (_n, c) => {
     expect(c.id).toBeTruthy();
     expect(c.name).toBeTruthy();

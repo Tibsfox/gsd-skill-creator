@@ -19,6 +19,9 @@ describe('adaptive-systems Department — August-2026 arXiv scan concepts', () =
     expect(concepts).toHaveLength(4);
     expect(new Set(concepts.map((c) => c.id)).size).toBe(4);
   });
+  it('the cohort ids are pinned', () => {
+    expect(concepts.map((c) => c.id).sort()).toEqual(["adaptive-systems-consistent-model-chasing","adaptive-systems-extremum-seeking-control","adaptive-systems-infinitesimal-period-homeostasis","adaptive-systems-recurrent-lyapunov-functions"]);
+  });
   it.each(concepts.map((c, i) => [names[i], c] as const))('%s valid fields', (_n, c) => {
     expect(c.id).toBeTruthy();
     expect(c.name).toBeTruthy();

@@ -38,6 +38,9 @@ describe('electronics Department — August-2026 arXiv scan concepts', () => {
     expect(concepts).toHaveLength(7);
     expect(new Set(concepts.map((c) => c.id)).size).toBe(7);
   });
+  it('the cohort ids are pinned', () => {
+    expect(concepts.map((c) => c.id).sort()).toEqual(["elec-bode-fano-matching-bound","elec-crowbar-latchup-protection","elec-mixer-first-receiver-frequency-translation","elec-port-extension-de-embedding","elec-predictive-quantization-residual-saturation","elec-ring-down-logarithmic-adc","elec-triple-modular-redundancy-granularity"]);
+  });
   it.each(concepts.map((c, i) => [names[i], c] as const))('%s valid fields', (_n, c) => {
     expect(c.id).toBeTruthy();
     expect(c.name).toBeTruthy();

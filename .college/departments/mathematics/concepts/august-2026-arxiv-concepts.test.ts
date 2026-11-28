@@ -22,6 +22,9 @@ describe('mathematics Department — August-2026 arXiv scan concepts', () => {
     expect(concepts).toHaveLength(7);
     expect(new Set(concepts.map((c) => c.id)).size).toBe(7);
   });
+  it('the cohort ids are pinned', () => {
+    expect(concepts.map((c) => c.id).sort()).toEqual(["math-bernstein-functions-hausdorff-sequences","math-complex-step-harmonic-reconstruction","math-discrete-convex-analysis","math-equivariant-hopf-wave-selection","math-gromov-wasserstein-submetry-chain","math-metric-dimension-entropy-bound","math-sylvester-product-spectrum-reduction"]);
+  });
   it.each(concepts.map((c, i) => [names[i], c] as const))('%s valid fields', (_n, c) => {
     expect(c.id).toBeTruthy();
     expect(c.name).toBeTruthy();

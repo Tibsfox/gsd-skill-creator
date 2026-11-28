@@ -22,6 +22,9 @@ describe('data-science Department — August-2026 arXiv scan concepts', () => {
     expect(concepts).toHaveLength(7);
     expect(new Set(concepts.map((c) => c.id)).size).toBe(7);
   });
+  it('the cohort ids are pinned', () => {
+    expect(concepts.map((c) => c.id).sort()).toEqual(["data-science-bipartite-graphical-causal-models","data-science-causal-estimands-unstructured-data","data-science-causal-variance-decomposition","data-science-debiased-inference-multiple-measurements","data-science-piecewise-deterministic-markov-samplers","data-science-plasmode-benchmark-validity-limits","data-science-probabilities-of-causation-bounds"]);
+  });
   it.each(concepts.map((c, i) => [names[i], c] as const))('%s valid fields', (_n, c) => {
     expect(c.id).toBeTruthy();
     expect(c.name).toBeTruthy();

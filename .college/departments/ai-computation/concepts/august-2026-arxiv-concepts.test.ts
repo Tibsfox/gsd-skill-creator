@@ -15,6 +15,9 @@ describe('ai-computation Department — August-2026 arXiv scan concepts', () => 
     expect(concepts).toHaveLength(1);
     expect(new Set(concepts.map((c) => c.id)).size).toBe(1);
   });
+  it('the cohort ids are pinned', () => {
+    expect(concepts.map((c) => c.id).sort()).toEqual(["ai-computation-self-authored-retrieval-collapse"]);
+  });
   it.each(concepts.map((c, i) => [names[i], c] as const))('%s valid fields', (_n, c) => {
     expect(c.id).toBeTruthy();
     expect(c.name).toBeTruthy();
