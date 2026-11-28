@@ -41,3 +41,11 @@
   descriptions; the names have not been restored.
 - **Five skills named as neighbours by tracked skill files have never been
   committed** to the repository.
+- **CI had not run for four months.** The first run of this release failed in
+  four jobs for reasons outside the release: 24 new dependency advisories, a
+  withdrawn binary download that broke the build on Linux, and a new Clippy
+  lint. All three were fixed forward, and the zod upgrade among them needed 16
+  schema keys marked optional to keep their behaviour.
+- **A fresh Linux install no longer gets the embedding model package,** because
+  the pinned `onnxruntime-node` downloads a GPU binary that is gone. Embeddings
+  then use the heuristic fallback. The pin has not been changed.

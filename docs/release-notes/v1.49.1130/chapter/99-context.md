@@ -32,7 +32,7 @@ and v1.49.1129 renumbered the slot before it.
 
 ## Files changed
 
-- **178 files, +6,515 / −80**, outside the release notes.
+- **197 files, +7,012 / −295**, outside the release notes.
 - **161** under `.college/departments/`: 57 concepts, 19 try-sessions, 7 cohort
   tests, barrels and `DEPARTMENT.md` rows, and the 49 existing concept files
   and 10 test registries touched by the back-links.
@@ -41,6 +41,9 @@ and v1.49.1129 renumbered the slot before it.
 - **2** under `src/scan-arxiv/`: the fetcher and its tests.
 - **1** test under `src/observation/`, and `docs/RELEASE-HISTORY.md` (the
   post-ship refresh of the previous release).
+- **19** for the CI maintenance: 15 schema files, the type shim under
+  `src/embeddings/`, the characterization test, the memory-arena allocator and
+  `package-lock.json`.
 
 ## T14 ship sequence (operator-only authorization)
 
@@ -54,6 +57,9 @@ Milestone-specific notes:
 - Adversarial ship review (step P) ran on the `e179dfe91..HEAD` diff as five
   individual read-only lens reviewers, with each finding checked by the
   orchestrating session. The workflow script was not used.
+- The first CI run failed in four jobs because of drift since the previous run
+  (dependency advisories, a withdrawn binary download, a Clippy lint). Four
+  commits fixed it forward, and one more read-only reviewer read those commits.
 
 ## Engine state at close
 

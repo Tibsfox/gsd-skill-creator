@@ -33,6 +33,13 @@ process observations from the campaign.
   followed by a space passed the frontmatter doctor and failed `validate`.
 - **Never reverse a dependency edge** when adding reciprocal links; use a
   cross-reference.
+- **Run CI before starting a ship.** The lanes had not run for four months, so
+  three unrelated breaks surfaced at the last step.
+- **Compare versions when a security upgrade lands.** The suite caught the zod
+  behaviour change in 1 of the 16 schema keys it affected; probing the old and
+  new versions side by side found the rest.
+- **A clean-checkout check has to do its own install.** Only a fresh `npm ci`
+  shows what CI will install.
 - **A test must fail when its rule is removed.** The fetcher test named for
   the never-cache rule stayed green with the rule deleted; its replacement was
   checked by removing the guard.

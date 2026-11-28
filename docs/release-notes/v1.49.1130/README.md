@@ -8,8 +8,9 @@ summary: >
   and independently fact-checked against its abstract, plus 57 reciprocal
   back-links from existing concepts. It also fixes the arXiv scanner so it can
   reach a month that is no longer among the newest listings, forges 5 skills
-  from the new concepts and refines 2 existing skills.
-tags: [dev-line, college, arxiv, skills, scan-arxiv]
+  from the new concepts and refines 2 existing skills. It clears 24 dependency
+  advisories and two build breaks that had built up since the previous CI run.
+tags: [dev-line, college, arxiv, skills, scan-arxiv, ci, dependencies]
 ---
 
 # v1.49.1130 — The July-2026 arXiv College Campaign
@@ -24,9 +25,9 @@ guidance.
 
 ## Summary
 
-v1.49.1130 is a dev-line ship: 11 commits ahead of the v1.49.1129 tag
-(`41a2922e6`), not counting the release-notes and release commits; 178 files
-changed, +6,515 / −80 outside the release notes, with 161 of those files under
+v1.49.1130 is a dev-line ship: 15 commits ahead of the v1.49.1129 tag
+(`41a2922e6`), not counting the release-notes and release commits; 197 files
+changed, +7,012 / −295 outside the release notes, with 161 of those files under
 `.college/departments/`.
 
 Its content is the July-2026 arXiv College campaign. The month was fetched and
@@ -37,12 +38,14 @@ a quarter of June's 219, and the lower number is deliberate: the departments
 were crowded after June, so the curators were told to refute each proposal
 after opening the concept files of its nearest neighbours.
 
-Three smaller pieces ship with it:
+Four smaller pieces ship with it:
 
 - a fix to the arXiv fetcher, without which a scan of an older month returned
   nothing for the large categories;
 - 57 reciprocal back-links, one from an existing concept to each new one;
-- 5 skills forged from the new concepts, and 2 existing skills refined.
+- 5 skills forged from the new concepts, and 2 existing skills refined;
+- CI maintenance: 24 dependency advisories cleared and two build breaks fixed,
+  all three caused by changes outside the repository since the last CI run.
 
 ## Mission Overview
 
@@ -210,6 +213,52 @@ ids, prefixes and exports cannot drift between agents.
 - A College observation-buffer test built a path with forward-slash string
   operations and failed only on Windows. It now uses separator-agnostic joins.
 
+## CI maintenance
+
+The first CI run for this release was also the first since v1.49.1129 shipped,
+four months earlier. Four jobs failed, none of them because of the campaign's
+changes. On the release diff itself the macOS test leg passed, and the Windows
+leg failed on one timing test in the cache preloader. Three things outside the
+repository had changed, and each is fixed here.
+
+- **24 dependency advisories** (2 critical, 13 high, 8 moderate, 1 low) failed
+  the security audit. `npm audit fix` without `--force` clears all 24 and
+  changes only the lockfile: 43 packages change, 12 are added and 1 is removed.
+  The direct dependencies that move are zod (4.3.6 to 4.6.7), vitest (4.1.8 to
+  4.1.12), the MCP SDK (1.29.0 to 1.32.2), js-yaml, mysql2, nanoid, basic-ftp
+  and fast-xml-parser.
+- **The build no longer needs an optional package.** `tsc` failed on Linux
+  because npm now drops `@huggingface/transformers` there: the
+  `onnxruntime-node` 1.20.1 pinned under it downloads a GPU binary at install
+  time, and that download now returns 404. The embedding service already falls
+  back to the heuristic embedder when the package is missing, so a type shim is
+  enough for the build to pass with or without it.
+- **One Clippy lint.** The newer stable Rust toolchain on CI reports
+  `needless_range_loop` in the memory-arena buddy allocator. The loop is now an
+  iterator search with the same result.
+
+The zod upgrade changes behaviour, and that needed a fix of its own. Under zod
+4.3 an object schema accepted a missing key when the key was typed `z.any()`
+or `z.unknown()`. From 4.6 the key has to be present unless it is optional.
+16 keys in 15 schemas relied on the old behaviour: the den `busConfig` keys,
+the kernel, port and debug-IPC message payloads, the tool-result content, and
+the classification command fields. They are now marked optional, so they behave
+as before, and a characterization test covers all 15 schemas. Only one existing
+test had caught the change.
+
+Three behaviours do change with the upgrade:
+
+- The MCP agent bridge builds required tool parameters as `z.unknown()`. A
+  call that omits a required parameter is now rejected by validation; before,
+  the handler ran with the parameter undefined. The required parameters are
+  `topic`, `name` and `domain` of the scout server.
+- `z.string().datetime()` no longer accepts a timestamp without seconds, such
+  as `2026-01-01T00:00Z`. The 19 schema fields that use it validate timestamps
+  the code writes itself, which carry seconds, and no tracked data file has the
+  shorter form.
+- js-yaml 4.3 reads `1_000` as a string where 4.1 read the number 1000. No
+  tracked YAML file or frontmatter block has a value in that form.
+
 ## Ship review
 
 Before the push, five independent read-only reviewers read the diff, one lens
@@ -230,6 +279,14 @@ minor findings were confirmed and fixed before the push:
 One low-confidence finding was left as it is: the electronics cohort test
 asserts only that `panels` is a Map, and the five new electronics concepts
 carry no code panels.
+
+The four CI-maintenance commits came after that review, so a sixth independent
+read-only reviewer read them separately. It compared the old and new versions
+of zod, js-yaml and the other direct dependencies with probe scripts, and it
+confirmed that the new characterization test fails without the fix. It found no
+blocker or major problem. Its two minor observations, the required MCP
+parameters and the js-yaml number form, are recorded above and need no code
+change.
 
 ## Decisions Made
 
@@ -266,6 +323,11 @@ carry no code panels.
 - **A lint that passes is not the validator.** A frontmatter value containing a
   colon followed by a space passed the frontmatter doctor and then failed
   `validate` as a YAML mapping error.
+- **Run CI before starting the ship.** The lane had not run for four months, so
+  three unrelated breaks surfaced at the last step of this release.
+- **A security upgrade can change behaviour.** The suite caught the zod change
+  in 1 of the 16 keys it affected. The other 15 were found by comparing the old
+  and new versions directly.
 - **A test must fail when its rule is removed.** The test named for the
   never-cache rule stayed green with the rule deleted. The replacement was
   checked by removing the guard and watching it fail.
@@ -280,6 +342,9 @@ carry no code panels.
   claim. Grounding descriptions in abstracts held; the general statement
   written from memory in a hint did not.
 - **A concept file was a syntax error** and no test or type-check had noticed.
+- **The first CI run in four months failed in four jobs,** all for reasons
+  outside the release: new advisories, a withdrawn binary download and a new
+  Clippy lint.
 
 ## Retrospective
 
@@ -303,6 +368,8 @@ carry no code panels.
 - **The skills did not pass their full gate.** The LLM stages of `skill ship`
   were rate-limited; a single independent review stood in for the critique.
 - **Reviewers lacked author lists** and removed names they could not verify.
+- **CI drift was found last.** Nothing had run the CI lanes since July, so the
+  dependency and toolchain breaks were found only after the first push.
 
 ## Still Open (deferred, not ship blockers)
 
@@ -320,6 +387,11 @@ carry no code panels.
   `typed-skill-graph-selection` are referred to by tracked skill files,
   including three of this release's, but their sources have never been
   committed. This predates the release.
+- **The `onnxruntime-node` pin.** A fresh install on Linux x64 no longer gets
+  `@huggingface/transformers`, because the GPU binary that the pinned 1.20.1
+  downloads is gone. Embeddings then use the heuristic fallback. An existing
+  install keeps the package. The choice between skipping the GPU download at
+  install time and moving the pin has not been made.
 - **`cue-anchored-memory` is a write-time rule.** Delivering a memory when its
   cue fires would need a hook; none was built.
 - **NASA v1.49.1131 / obs#31:** the next NASA degree (a clone of 1.310,
@@ -350,18 +422,25 @@ carry no code panels.
 
 ## File inventory
 
-- **Scope:** 178 files changed, +6,515 / −80, outside the release notes. 161 under
+- **Scope:** 197 files changed, +7,012 / −295, outside the release notes. 161 under
   `.college/departments/` (agent-systems 63, mathematics 26, data-science 25,
   electronics 18, adaptive-systems 11, logic 10, ai-computation 8), 13 under
   `project-claude/skills/`, 2 under `src/scan-arxiv/`, 1 test under
-  `src/observation/`, and `docs/RELEASE-HISTORY.md`.
+  `src/observation/`, `docs/RELEASE-HISTORY.md`, and 19 for the CI maintenance
+  (15 schema files, the type shim, the characterization test, the allocator and
+  `package-lock.json`).
 - **New College files:** 83, which is 57 concepts, 19 try-sessions and 7 cohort
   tests.
-- **Commit shape:** 5 `feat`, 3 `fix`, 2 `test`, 1 `chore`; 11 commits from the
-  v1.49.1129 tag, not counting the release-notes and release commits.
+- **Commit shape:** 5 `feat`, 6 `fix`, 2 `test`, 1 `build`, 1 `chore`; 15
+  commits from the v1.49.1129 tag, not counting the release-notes and release
+  commits.
 - **Verification:** `npx tsc --noEmit` clean. `npx vitest run .college`: 167
   files, 3,616 passed, 5 todo (160 files and 3,248 passed before the campaign).
   The College source-boundary audit passes over 1,859 files with 0 violations.
-  The whole suite (`npx vitest run`) at `7baf78449`, the last code commit: 2,091 files passed and 8 skipped (2,099); 38,661 tests passed, 80 skipped, 7 todo (38,748); 0 failed. The pre-tag gate runs the full suite again, with the LoaderContext
-  and ProcessContext chokepoint audits and the adversarial ship-review
-  attestation.
+  The whole suite (`npx vitest run`) at `9837640da`, the last code commit: 2,092
+  files passed and 8 skipped (2,100); 38,693 tests passed, 80 skipped, 7 todo
+  (38,780); 0 failed. CI passed on the same commit in all eight jobs, including
+  the Ubuntu, macOS and Windows test legs. A fresh clone with its own `npm ci`
+  builds without the optional package and passes the security audit. The
+  pre-tag gate runs the full suite again, with the LoaderContext and
+  ProcessContext chokepoint audits and the adversarial ship-review attestation.
