@@ -87,3 +87,7 @@ export { recallControlledAbortCascade } from './recall-controlled-abort-cascade.
 
 // August-2026 arXiv scan (1 concepts)
 export { selfAuthoredRetrievalCollapse } from './self-authored-retrieval-collapse.js';
+
+// September-2026 arXiv (2 concepts)
+export { toolMediatedHarmDecisionGap } from './tool-mediated-harm-decision-gap.js';
+export { conditionBeforeContextOrdering } from './condition-before-context-ordering.js';

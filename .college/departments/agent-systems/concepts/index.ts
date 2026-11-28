@@ -214,3 +214,28 @@ export { silentSkillStaleness } from './skill-design/silent-skill-staleness.js';
 export { skillLineageContamination } from './skill-design/skill-lineage-contamination.js';
 export { skillSelectionCreditStarvation } from './skill-design/skill-selection-credit-starvation.js';
 export { instructionFileCatastrophicRemembering } from './skill-design/instruction-file-catastrophic-remembering.js';
+
+// September-2026 arXiv (23 concepts)
+export { modelUpgradeMemoryMigration } from './agent-memory/model-upgrade-memory-migration.js';
+export { readTimeMemoryCuration } from './agent-memory/read-time-memory-curation.js';
+export { executionStateUnlearning } from './agent-memory/execution-state-unlearning.js';
+export { intentRevisionSalvage } from './agentic-code-generation/intent-revision-salvage.js';
+export { taskStateEnforcementLadder } from './agentic-code-generation/task-state-enforcement-ladder.js';
+export { executableWorldModelInduction } from './agentic-code-generation/executable-world-model-induction.js';
+export { environmentSpecificationFidelity } from './agentic-code-generation/environment-specification-fidelity.js';
+export { versionDependentJudgeError } from './integration-evaluation/version-dependent-judge-error.js';
+export { testTimeScalingInflectionPoint } from './integration-evaluation/test-time-scaling-inflection-point.js';
+export { unsignalledToolFailureFabrication } from './integration-evaluation/unsignalled-tool-failure-fabrication.js';
+export { homogeneousAgentSymmetryTrap } from './multi-agent-orchestration/homogeneous-agent-symmetry-trap.js';
+export { teamScalingCoverageConversion } from './multi-agent-orchestration/team-scaling-coverage-conversion.js';
+export { receiverRelativeMessageUtility } from './multi-agent-orchestration/receiver-relative-message-utility.js';
+export { checkabilityGatedLocalInference } from './multi-agent-orchestration/checkability-gated-local-inference.js';
+export { realizedAuthorityStructureMeasurement } from './security/realized-authority-structure-measurement.js';
+export { triggerConditionedDormantInjection } from './security/trigger-conditioned-dormant-injection.js';
+export { partialOrderRecoveryAdmission } from './security/partial-order-recovery-admission.js';
+export { reservedTokenInjectionAuthority } from './security/reserved-token-injection-authority.js';
+export { credentialBoundToolScope } from './security/credential-bound-tool-scope.js';
+export { instrumentalMonitorEvasion } from './security/instrumental-monitor-evasion.js';
+export { toolSchemaInterfaceInvariance } from './skill-design/tool-schema-interface-invariance.js';
+export { skillStateMachineCompilation } from './skill-design/skill-state-machine-compilation.js';
+export { strongToWeakSkillTransfer } from './skill-design/strong-to-weak-skill-transfer.js';

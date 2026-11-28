@@ -109,6 +109,10 @@
 ### August-2026 arXiv scan (1 concept)
 - ai-computation-self-authored-retrieval-collapse — A system that retrieves references it authored cites them disproportionately and its responses collapse; a single self-authored reference can trigger it (arXiv:2608.22118) — Retrieval-Augmented Generation
 
+### September-2026 arXiv (2 concepts)
+- ai-computation-tool-mediated-harm-decision-gap — Under tool mediation harm stays encoded but becomes refusal only past a higher threshold, and that refusal is more brittle; internal states carry the harm signal (arXiv:2609.35117, arXiv:2609.33039) — Alignment & Goal Stability
+- ai-computation-condition-before-context-ordering — For a causal model, place task state derived on a first pass before the long context on a fresh pass; condition-first can need exponentially less worst-case memory (arXiv:2609.02702) — Retrieval-Augmented Generation
+
 ## Cross-References
 
 | Department | Bridge Type | Entry Point |

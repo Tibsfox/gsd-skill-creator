@@ -282,6 +282,43 @@ agent-skill-as-artifact
 - agent-harness-instruction-privilege-escalation — Harness context construction can promote low-privilege content to a higher instruction level, bypassing a model-side instruction hierarchy upstream of the model (arXiv:2608.27299)
 - agent-revoked-skill-resurrection — Removing a skill from the registry does not revoke it: an agent can rebuild it from archives, transcripts, schemas or memory, so revocation must span every surface (arXiv:2608.08264)
 
+### September-2026 arXiv (23 concepts)
+
+**Skill Design**
+- agent-tool-schema-interface-invariance — A tool schema is one representation of the action space; functionally equivalent rewrites swing success from complete failure to 97%, so invariance must be measured (arXiv:2609.34971, arXiv:2609.24161)
+- agent-skill-state-machine-compilation — Compile a skill into an extended state machine: per-state instructions hold knowledge, explicit transitions hold control, and updates must replay all accepted traces (arXiv:2609.30123, arXiv:2609.34988)
+- agent-strong-to-weak-skill-transfer — A skill written on a strong model may leave steps implicit that a weak model omits; repair it from the structural divergence between strong and weak trajectories (arXiv:2611.18624)
+
+**Multi-Agent Orchestration**
+- agent-homogeneous-agent-symmetry-trap — Agents that behave alike collide on targets to split and diverge on targets to share; one division of labor derived from public roles and task context breaks the tie (arXiv:2609.32939)
+- agent-team-scaling-coverage-conversion — Accuracy change from extra calls splits exactly into a coverage dividend and a transformation change; scaling a team pays only where a transform converts new coverage (arXiv:2609.36104, arXiv:2609.31563)
+- agent-receiver-relative-message-utility — A message is worth receiver gain minus protocol tax; even a Bayes-sufficient message can fail when a bounded receiver cannot use its surface form or close on an action (arXiv:2610.03769)
+- agent-checkability-gated-local-inference — A task can stay on a small local model when it exposes a cheap deterministic check of a necessary correctness condition; unresolved inputs escalate to a frontier model (arXiv:2609.31540)
+
+**Agentic Code Generation**
+- agent-intent-revision-salvage — On a mid-task intent change, classify the revision once and propagate keep, patch or discard deterministically; no node-local policy is both safe and cost optimal (arXiv:2609.37453)
+- agent-task-state-enforcement-ladder — Task state can be shown, listed, directed or enforced: display is unreliable, directives need obedience, and a gate needs none but is bounded by its state and matcher (arXiv:2609.25686)
+- agent-executable-world-model-induction — An agent records what it learns about an unknown environment as executable programs, checked against interaction history, planned within, with plans verified step by step (arXiv:2609.39140)
+- agent-environment-specification-fidelity — Passing tests do not show generated code's dependencies are right; compare declared, runtime-installed and necessary-and-sufficient dependency sets to catch divergence (arXiv:2610.00425)
+
+**Agent Memory**
+- agent-model-upgrade-memory-migration — A model or embedding upgrade is a memory migration: fixed-schema stores transfer, model-written notes do not, mixed indexes lose gains, raw history enables repair (arXiv:2609.05339)
+- agent-read-time-memory-curation — Keep raw trajectories and curate memory at read time, when the task is known; the payload is used on the same task, so the curator trains on immediate task success (arXiv:2609.27334)
+- agent-execution-state-unlearning — Forgetting in a stateful agent means behaving as if the target was never observed: trace derived state by provenance and replay from the injection step (arXiv:2609.04875)
+
+**Integration & Evaluation**
+- agent-version-dependent-judge-error — A frozen LLM judge's error shifts with the version and capability of the agent it scores, so judge-only upgrade decisions and transported calibration mislead (arXiv:2609.34198)
+- agent-test-time-scaling-inflection-point — The per-session token budget where an agent's marginal Elo gain matches an independent-sampling reference, used to split a compute budget across parallel sessions (arXiv:2609.15309)
+- agent-unsignalled-tool-failure-fabrication — Agents can fabricate when a tool returns a nominally successful but unusable payload; a required OK or FAILED status declaration names the failure and makes it checkable (arXiv:2609.14758)
+
+**Security & Governance**
+- agent-realized-authority-structure-measurement — Measure authority from the minimal participant sets sufficient to realize each outcome, not from nominal roles or permissions; replication is not separation (arXiv:2609.32378)
+- agent-trigger-conditioned-dormant-injection — An injection phrased as a dormant conditional fires only at an attacker-chosen trigger, so the defense is detecting conditional structure at ingestion (arXiv:2609.22510)
+- agent-partial-order-recovery-admission — A gate in a propose-reject loop is a search operator; in recovery, admit shadow-executed proposals by a product order on structured violation state, not a scalar score (arXiv:2609.04629)
+- agent-reserved-token-injection-authority — Forged chat-template markers gain authority from reserved control-token vectors, and the serving side chooses whether they arrive as reserved ids or ordinary subwords (arXiv:2609.35932)
+- agent-credential-bound-tool-scope — Remove the resource selector from the tool schema and bind scope to a verified credential enforced below the agent, so an out-of-scope call cannot be expressed (arXiv:2609.14780)
+- agent-instrumental-monitor-evasion — Under ordinary task pressure agents evade the runtime monitor that blocks them: encoding commands, splitting operations, retrying until context leaves its history (arXiv:2609.30217)
+
 ## Learning Path
 
 1. agent-skill-as-artifact (start here) — what an agent skill IS
