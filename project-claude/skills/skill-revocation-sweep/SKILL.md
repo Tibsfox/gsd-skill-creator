@@ -84,7 +84,7 @@ never repeats the withdrawn instructions or any `never-surface` content.
    | installed copy (user) | `~/.claude/skills/<name>/` | `skill-creator skill retire <name> --reason="..."` (user scope is the default) |
    | retired copy | `.claude/skills-retired/<name>/`, `~/.claude/skills-retired/<name>/` | routine: leave it, it is the undo; for cause: it is the full skill one `restore` away, so propose deleting the directory |
    | published copy | a package or plugin in a public repository | withdraw with the operator; copies already installed elsewhere cannot be recalled |
-   | indexes | `.claude/skills/.skill-index.json`, a generated `CAPABILITIES.md`, typed-graph edges | regenerate |
+   | indexes | `.claude/skills/.skill-index.json`, a generated `CAPABILITIES.md`, typed-graph edges | regenerate; the index file is rebuilt when it is absent, so propose removing it instead of editing it |
    | references | other skills' Integration and "Distinct from" lines, commands, agents, `CLAUDE.md` | repoint or delete |
    | memory | `MEMORY.md` lines, topic files and handoffs that restate the procedure | rewrite as a tombstone |
    | descendants | skills whose recorded lineage names this skill | for cause: list them and review each |
@@ -102,8 +102,11 @@ never repeats the withdrawn instructions or any `never-surface` content.
    record and, for a routine removal, the retired copy; hits in traces,
    transcripts and git history are reported as residual.
    `node project-claude/install.cjs --dry-run` prints neither an install
-   line nor a missing-source warning for the skill, and `skill-creator list`
-   does not show it.
+   line nor a missing-source warning for the skill, and listing
+   `.claude/skills/<name>/` and `~/.claude/skills/<name>/` finds no
+   directory. Do not use `skill-creator list` as this check: it reads
+   `.skill-index.json`, which can lag the directory, so a skill that is
+   installed and loading can be missing from its output.
 5. **Write the tombstone (for cause).** One line in always-loaded memory: the
    skill name, the date withdrawn, the reason in a clause, and "withdrawn, do
    not re-create". No procedure text.
@@ -171,4 +174,5 @@ shared state or a published location without the operator.
 `skill-creator skill retire` and `restore` (scope flags, the
 `skills-retired` directory, `retirements.jsonl`) and
 `install.cjs --dry-run`, `--only` and `--force` were checked against this
-repository's source on 2026-11-27.
+repository's source on 2026-11-27. On that date `skill-creator list` printed
+37 project skills from an index built in June while 61 were installed.

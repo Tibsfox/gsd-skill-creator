@@ -111,7 +111,7 @@ is shown in every matching session, so it must be safe to show there.
    operator; apply it only on an explicit go. In this repository a hook is
    authored in `project-claude/hooks/` and `project-claude/settings-hooks.json`
    and deployed with `node project-claude/install.cjs`; in a project with no
-   such source tree, use the harness's own settings route (`update-config`).
+   such source tree, use the harness's own settings route (its `update-config` skill).
    The index line is the one tier you write directly.
 6. **Give it an end.** Record the condition under which the fact stops being
    true (a version, a fix, a date). When it is met, remove the index line or
@@ -169,8 +169,8 @@ tier.
 ## Integration
 
 - **`project-claude/` and `install.cjs`** — the route for installing a proposed
-  hook in this repository, on the operator's go. `update-config` is the
-  harness route where a project has no such source tree.
+  hook in this repository, on the operator's go. The harness's
+  `update-config` skill is the route where a project has no such source tree.
 - **security-hygiene** — hooks and `.claude/` are self-modification; "propose,
   do not install" is that skill's confirmation rule applied to memory.
 - **memory-hubness-gate / memory-use-warrant** — guard writes into vector
