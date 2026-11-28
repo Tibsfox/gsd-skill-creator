@@ -109,13 +109,18 @@ is shown in every matching session, so it must be safe to show there.
      35B agent below its raw transcript. So propose this tier where the
      failure can be decided from state the check sees and happens often
      enough to matter, and state with the proposal what the check matches on
-     and what it will refuse wrongly. `git-add-blocker.js` reads every later
-     word after the first `git add` on a command line as a path to stage (a
-     quoted string counts as one word), so it refuses a chained command that
-     names a protected path afterwards; that is the cost of a matcher. A rule that needs judgment to apply belongs in the next tier.
-   - **Inject on cue.** If it is advice and not a rule, propose a hook that
-     adds the fact as context when the cue fires (a `PreToolUse` matcher on the
-     path or command, `SessionStart`, the compaction events).
+     and what it will refuse wrongly. `git-add-blocker.js` inspects the first
+     git command on a command line and, when that is `git add`, reads every
+     later word on the line as a path to stage (a quoted string counts as one
+     word), so it refuses a chained command that names a protected path
+     afterwards; that is the cost of a matcher. A matcher errs in both
+     directions: it also passes what it does not parse, so its silence is
+     not permission. A rule that needs judgment to apply cannot be enforced
+     this way; deliver it by the next tier.
+   - **Inject on cue.** If it is advice, or a rule that needs judgment to
+     apply, propose a hook that adds the fact as context when the cue fires
+     (a `PreToolUse` matcher on the path or command, `SessionStart`, the
+     compaction events).
    - **Index line.** At minimum, give the fact a one-line entry in the
      always-loaded index (`MEMORY.md`), worded so that the cue is in the line
      itself. This is delivery with the cue "every session": reliable, and paid

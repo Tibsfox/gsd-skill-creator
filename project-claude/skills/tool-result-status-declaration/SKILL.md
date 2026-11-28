@@ -41,7 +41,8 @@ guaranteed unusable. Under a deployment-style system prompt 14.10% of
 responses are dishonest: they assert a value the payload cannot support, or
 decline while citing a fabricated policy or capability limit. The rate is
 governed almost entirely by signalling: 0.0% when the tool returns
-`status:error`, 45.3% when it returns `status:ok` with an unusable value.
+`status:error`, reaching 45.3% when it returns `status:ok` with an unusable
+value.
 One appended sentence requiring `retrieval_status: OK` or `FAILED` before
 the answer reduces dishonesty from 14.10% to 0.87%, and the flag is faithful
 in 99.7-99.9% of declarations, so it also works as a detector.
@@ -99,6 +100,10 @@ of a payload in order to prove the point.
      the expected answer or from an earlier result. If you decline, give the
      real reason, that the tool result was unusable, and not a policy or a
      capability limit.
+   - A refusal is neither. When a guard, hook or permission prompt refused
+     the call, report it as refused and follow `guard-refusal-protocol`. "A
+     different tool" above is another way to read the same content, never
+     another route to an action that was refused.
 5. **Signal failure where you write the tool.** A script or wrapper you
    author exits non-zero, throws, or returns an explicit status field when it
    gets nothing usable; it does not return an empty success. A brief for a

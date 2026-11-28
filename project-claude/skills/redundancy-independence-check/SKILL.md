@@ -54,8 +54,9 @@ minimal combinations of participants sufficient to realize each outcome, and
 separates System Authority (what the system is authorized to do), Authority
 Separation (how much joint participation is required) and Principal
 Authority (how much each participant holds). Across 13 operating
-configurations of three coding agents, workflow roles, permission settings
-and review mechanisms did not necessarily reflect the authority realized: in
+configurations of three coding agents, the paper finds that workflow roles,
+permission settings and review mechanisms did not necessarily reflect the
+authority realized: in
 one agent, model-based review increased Authority Separation without
 changing System Authority, and spawned or delegated agents can become
 alternative holders of the same authority without increasing the required
@@ -94,9 +95,9 @@ informed".
      sources, not the maker's summary or conclusion;
    - a different method: run it instead of reading it, recompute instead of
      re-reading;
-   - a different model for the checker. This is the factor the paper
-     measured: a different model reduced the association in six of six
-     contrasts.
+   - a different model for the checker. This is the factor the co-failure
+     evaluation (arxiv 2608.12895) measured: a different model reduced the
+     association in six of six contrasts.
 5. **If a number is needed, measure it.** Run maker and checker on cases with
    known answers scored by code, tabulate both-fail and one-fail, and report
    the joint failure rate you observed (both wrong on the same case), not the
@@ -127,18 +128,18 @@ specification.
 ## Confidence / failure model
 
 Which shared factor matters for a given failure is an **LLM judgment**. Only
-the model factor is supported by the paper's measurements, in its own handoff
-tasks; the ordering in step 4 and the evidence and method factors are this
-skill's design, argued from the same principle and not measured there. A
-different model does not make failures independent, it reduces the
-association. Fail-closed defaults: (a) when a claim matters and no check with
-a different cause of failure exists, report it as not independently verified;
-(b) agreement is never used to skip a deterministic check that is available;
-(c) a checker that was shown the maker's verdict is counted as the maker;
-(d) a check the outcome does not wait on is reported as advisory. Step 7
-applies the paper's distinction between replicated and separated authority
-by inspection; its three measurements are computed over runtime states,
-which this skill does not do.
+the model factor is supported by measurements, those of arxiv 2608.12895 in
+its own handoff tasks; the ordering in step 4 and the evidence and method
+factors are this skill's design, argued from the same principle and not
+measured there. A different model does not make failures independent, it
+reduces the association. Fail-closed defaults: (a) when a claim matters and no
+check with a different cause of failure exists, report it as not independently
+verified; (b) agreement is never used to skip a deterministic check that is
+available; (c) a checker that was shown the maker's verdict is counted as the
+maker; (d) a check the outcome does not wait on is reported as advisory. Step
+7 applies the AuthorityLens distinction (arxiv 2609.32378) between replicated
+and separated authority by inspection; its three measurements are computed
+over runtime states, which this skill does not do.
 
 ## When to skip
 

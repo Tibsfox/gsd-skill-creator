@@ -21,7 +21,7 @@ triggers:
   - "pick the best candidate"
   - "majority vote on code"
   - "select from N samples"
-  - "validate the generated output"
+  - "check the generated output"
   - "behavioural verification of code"
 updated: 2026-11-28
 status: ACTIVE

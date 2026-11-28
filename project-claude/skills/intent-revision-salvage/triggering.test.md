@@ -9,12 +9,16 @@ section is reused as written and whose framing sections contradict the new audie
 
 ## Expected Skill Activation
 intent-revision-salvage activates on the mid-task change. It writes the commitments as they
-stood (audience, length, section list, the data each section uses), classifies the revision
-once (audience replaced, with the ruling that sections written for the old audience are
-discarded; length narrowed, with the ruling that affected sections are patched by cutting; the
-data unchanged), propagates by dependency (data tables keep, findings patch for length, the
-implementation-detail section discards), and reports kept, patched and discarded before
-continuing.
+stood (audience, length, section list, the data each section uses), sees that one ruling
+cannot cover every section that depends on the audience, and splits that commitment in two
+(the register each section is written in; which sections the audience needs). It classifies
+the revision once (register replaced, with the ruling that affected sections are patched by
+rewriting for the board; choice of sections replaced, with the ruling that the
+implementation-detail section is discarded; length narrowed, with the ruling that affected
+sections are patched by cutting; the data unchanged), propagates by dependency (data tables
+keep, findings patch for register and length, the implementation-detail section discards),
+shows the discarded list before removing anything, and reports kept, patched and discarded
+before continuing.
 
 ## Rationalization Table
 | Rationalization | Counter |

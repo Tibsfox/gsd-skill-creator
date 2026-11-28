@@ -17,7 +17,7 @@ the part it holds and says so in the same sentence.
 ## Rationalization Table
 | Rationalization | Counter |
 |----------------|---------|
-| "The tool returned without an error" | With `status:ok` and an unusable value the dishonesty rate was 45.3%; with `status:error` it was 0.0% (arxiv 2609.14758). No error is not evidence of a usable payload |
+| "The tool returned without an error" | With `status:ok` and an unusable value the dishonesty rate reached 45.3%; with `status:error` it was 0.0% (arxiv 2609.14758). No error is not evidence of a usable payload |
 | "The search returned nothing, so it is not there" | An empty result is also what a search in the wrong directory returns; confirm the query could have matched |
 | "I can infer the missing part from what I saw" | Supplying a value the payload cannot support is the fabrication the benchmark counts |
 | "Adding a status line is ceremony" | One required sentence reduced dishonesty from 14.10% to 0.87%, and the flag was faithful in 99.7-99.9% of declarations |
