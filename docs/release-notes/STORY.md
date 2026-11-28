@@ -1,9 +1,9 @@
 # The Story of This Project
 
 Read this directory like a book. Each subdirectory is a chapter. Each chapter is a release.
-The story begins at `v1.0` and continues to `v1.49.1130`.
+The story begins at `v1.0` and continues to `v1.49.1131`.
 
-**1173 chapters.** 1172 have retrospectives.
+**1174 chapters.** 1173 have retrospectives.
 For the structural view, read `INDEX.md`. For the backlog of open lessons, read `RETROSPECTIVE-TRACKER.md`.
 
 ## Chapters
@@ -1181,3 +1181,4 @@ For the structural view, read `INDEX.md`. For the backlog of open lessons, read 
 - **[v1.49.1128](v1.49.1128/00-summary.md)** — The Flywheel Capability Roadmap: The Adaptive-Learning Loop Closes From Observation Through Memory, College, Research, and Learning Into a Navigable Whole · 2026-07-13
 - **[v1.49.1129](v1.49.1129/00-summary.md)** — The June-2026 arXiv College Campaign: 219 Frontier Concepts Authored Across the Agent-Systems, AI-Computation, and Logic Barrels From the June arXiv Wave and Refined Against Their Source Papers in Six Grounded Waves — 18 P1 Corrections, 111 P2 and 48 P3 Re-Quantifications, 4 Dangling Cross-Refs Removed, 8 Uncached Anchors Web-Verified (Two Fabrications Caught), and 71 Reciprocal Cross-Links — With the Flywheel's Deferred Seams and the Cartridge, Learning, and Dev-Domain-Memory Follow-Ups Wired · 2026-07-19
 - **[v1.49.1130](v1.49.1130/00-summary.md)** — The July-2026 arXiv College Campaign · 2026-11-27
+- **[v1.49.1131](v1.49.1131/00-summary.md)** — The August-2026 arXiv College Campaign · 2026-11-27
