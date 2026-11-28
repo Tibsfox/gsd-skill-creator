@@ -424,18 +424,12 @@ impl ChunkAllocator for BuddyAllocator {
         }
 
         // Find smallest level >= target that has a free block
-        let mut found_level = None;
-        for level in target_level..self.num_levels {
-            if !self.free_lists[level].is_empty() {
-                found_level = Some(level);
-                break;
-            }
-        }
-
-        let found_level = found_level.ok_or(ArenaError::OutOfSlots {
-            requested: 1,
-            available: 0,
-        })?;
+        let found_level = (target_level..self.num_levels)
+            .find(|&level| !self.free_lists[level].is_empty())
+            .ok_or(ArenaError::OutOfSlots {
+                requested: 1,
+                available: 0,
+            })?;
 
         // Pop from the found level
         let offset = self.free_lists[found_level].pop().unwrap();
