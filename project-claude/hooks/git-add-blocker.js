@@ -509,19 +509,70 @@ function nameIndex(words) {
   return i;
 }
 
+// The options of the wrappers below that run the command after them: short
+// letters that take a value (sv) or not (sf), long options that take a value
+// (lv) or not (lf), and the words before the command (pos: a priority, a mask
+// or a duration). An option not listed here makes the command a guess.
+const WRAPPER_SPECS = {
+  nohup: {sv: '', sf: '', lv: [], lf: ['--help', '--version'], pos: 0},
+  setsid: {sv: '', sf: 'cfw', lv: [], lf: ['--ctty', '--fork', '--wait', '--help', '--version'], pos: 0},
+  time: {sv: 'fo', sf: 'apqvV', lv: ['--format', '--output'], lf: ['--append', '--portability', '--quiet', '--verbose', '--help', '--version'], pos: 0},
+  nice: {sv: 'n', sf: '', lv: ['--adjustment'], lf: ['--help', '--version'], pos: 0, num: true},
+  ionice: {sv: 'cnpPu', sf: 't', lv: ['--class', '--classdata', '--pid', '--pgid', '--uid'], lf: ['--ignore', '--help', '--version'], pos: 0},
+  stdbuf: {sv: 'ioe', sf: '', lv: ['--input', '--output', '--error'], lf: ['--help', '--version'], pos: 0},
+  chrt: {sv: 'TPD', sf: 'bdfiorRampvhV', lv: ['--sched-runtime', '--sched-period', '--sched-deadline'], lf: ['--all-tasks', '--batch', '--deadline', '--fifo', '--idle', '--max', '--other', '--pid', '--reset-on-fork', '--rr', '--verbose', '--help', '--version'], pos: 1},
+  taskset: {sv: '', sf: 'acphV', lv: [], lf: ['--all-tasks', '--cpu-list', '--pid', '--help', '--version'], pos: 1},
+  timeout: {sv: 'ks', sf: 'fpv', lv: ['--kill-after', '--signal'], lf: ['--foreground', '--preserve-status', '--verbose', '--help', '--version'], pos: 1},
+};
+for (const sp of Object.values(WRAPPER_SPECS)) { sp.lv = new Set(sp.lv); sp.lf = new Set(sp.lf); }
+
+// Past the options of the wrapper at words[i] (and its priority, mask or
+// duration): the index of its command, and whether an option was one the
+// spec does not list.
+function wrapperSkip(words, i, spec) {
+  let j = i + 1, guessed = false;
+  while (j < words.length && /^-./.test(words[j])) {
+    const a = words[j];
+    if (a === '--') { j += 1; break; }
+    if (spec.num && /^--?\d+$/.test(a)) { j += 1; continue; }   // nice -10
+    if (a.startsWith('--')) {
+      const kind = longOptionKind(a, spec.lv, spec.lf);
+      if (kind === 'unknown') guessed = true;
+      j += kind === 'value' ? 2 : 1;
+      continue;
+    }
+    let step = 1;
+    for (let p = 1; p < a.length; p++) {
+      if (spec.sv.includes(a[p])) { if (p === a.length - 1) step = 2; break; }
+      if (!spec.sf.includes(a[p])) guessed = true;
+    }
+    j += step;
+  }
+  return {j: j + spec.pos, guessed};
+}
+
 // The same, past "command" and "builtin", which run the command after them,
 // and past the wrappers below (sudo, doas, busybox, env, nice, timeout, ...).
 function commandIndex(words) {
-  let i = nameIndex(words);
+  return commandScan(words).i;
+}
+
+// commandIndex, and whether a wrapper on the way had an option it does not
+// know, so that the command found is a guess.
+function commandScan(words) {
+  let i = nameIndex(words), guessed = false;
   for (let guard = 0; guard < 64 && i < words.length; guard++) {
     const w = baseName(words[i]);
     const start = i;
     if (w === 'command' || w === 'builtin') {
       i += 1;
       while (i < words.length && /^-[pvV]+$/.test(words[i])) i += 1;
-    } else if (w === 'nohup' || w === 'setsid' || w === 'time') {
-      i += 1;
-      while (i < words.length && /^-[A-Za-z]+$/.test(words[i])) i += 1;
+    } else if (Object.prototype.hasOwnProperty.call(WRAPPER_SPECS, w) || (i > 0 && words[i - 1] === 'time' && /^-./.test(words[i]))) {
+      // "time -p" after the keyword time, which nameIndex has passed
+      const at = Object.prototype.hasOwnProperty.call(WRAPPER_SPECS, w) ? i : i - 1;
+      const r = wrapperSkip(words, at, WRAPPER_SPECS[baseName(words[at])]);
+      if (r.guessed) guessed = true;
+      i = r.j;
     } else if (w === 'exec') {
       i += 1;
       while (i < words.length && /^-/.test(words[i])) i += words[i] === '-a' ? 2 : 1;
@@ -560,18 +611,10 @@ function commandIndex(words) {
       if (!edits) i = j;
     } else if (w === 'busybox') {
       i += 1;
-    } else if (w === 'timeout') {
-      i += 1;
-      while (i < words.length && /^-/.test(words[i])) i += /^(?:-k|-s|--kill-after|--signal)$/.test(words[i]) ? 2 : 1;
-      i += 1;                                           // the duration
-    } else if (w === 'nice' || w === 'ionice' || w === 'stdbuf' || w === 'chrt' || w === 'taskset') {
-      i += 1;
-      while (i < words.length && /^-/.test(words[i])) i += /^-[nciopeu]$/.test(words[i]) ? 2 : 1;
-      if ((w === 'chrt' || w === 'taskset') && i < words.length) i += 1;   // priority or mask
     }
     if (i === start) break;
   }
-  return Math.min(i, words.length);
+  return {i: Math.min(i, words.length), guessed};
 }
 
 function isGitCommand(cmd) {
@@ -1981,7 +2024,7 @@ const IGNORE_FILE_RE = /(?:^|\/)(?:\.gitignore|info\/exclude)$/;
 const IGNORE_REMOVERS = new Set(['rm', 'unlink', 'shred', 'truncate', 'mv', 'ed', 'ex']);
 const IGNORE_COPIERS = new Set(['cp', 'ln', 'install', 'rsync']);
 const SUDO_OPTIONS_WITH_VALUE = new Set(['--user', '--group', '--close-from', '--chdir', '--host', '--prompt', '--role', '--type', '--other-user', '--command-timeout', '--chroot', '--auth-type', '--login-class']);
-const SUDO_LONG_FLAGS = new Set(['--askpass', '--background', '--bell', '--edit', '--help', '--login', '--list', '--non-interactive', '--preserve-env', '--preserve-groups', '--remove-timestamp', '--reset-timestamp', '--set-home', '--shell', '--stdin', '--validate', '--version']);
+const SUDO_LONG_FLAGS = new Set(['--no-update', '--askpass', '--background', '--bell', '--edit', '--help', '--login', '--list', '--non-interactive', '--preserve-env', '--preserve-groups', '--remove-timestamp', '--reset-timestamp', '--set-home', '--shell', '--stdin', '--validate', '--version']);
 const DOAS_OPTIONS_WITH_VALUE = new Set([]);
 // Commands that xargs may run on operands from its input without changing a
 // file; xargs with any other command may rewrite whatever the input names.
@@ -2130,12 +2173,14 @@ function appendsVisibleText(c) {
   return false;
 }
 
-// Some data value of the line names an ignore file (G=.gitignore).
+// Some data value of the line names an ignore file (G=.gitignore), also
+// through a brace list or a glob that can match one (G=.git?gnore).
 function dataNamesIgnoreFile(run) {
   const st = run.ignoreData || (run.ignoreData = { at: 0, yes: false });
   const toks = dataTokens(run);
+  const dots = lineGlobsDots(run);
   for (; !st.yes && st.at < toks.length; st.at++) {
-    if (/(?:^|\/)(?:\.gitignore|info\/exclude)$/.test(toks[st.at])) st.yes = true;
+    if (/(?:^|\/)(?:\.gitignore|info\/exclude)$/.test(toks[st.at]) || isIgnoreFileName(toks[st.at], dots)) st.yes = true;
   }
   return st.yes;
 }
@@ -2386,7 +2431,10 @@ function ignoreChangeBy(c, run) {
   // line: echo, printf, a heredoc or a here-string; "cat other >> .gitignore" is not
   let res = c.redirs.some(isIgnoreFile) ? (appendsVisibleText(c) ? 'append' : 'change') : null;
   if (w.some(x => /^GIT_CONFIG_(?:KEY_\d+|PARAMETERS)=[\s\S]*excludesfile/i.test(x))) return 'change';
-  const ni = commandIndex(w);
+  const scan = commandScan(w);
+  // a wrapper option the hook does not know: the command after it is a guess
+  if (scan.guessed) return 'change';
+  const ni = scan.i;
   if (ni >= w.length) return res;
   const base = baseName(w[ni]);
   const args = w.slice(ni + 1);
@@ -2419,7 +2467,9 @@ function ignoreChangeBy(c, run) {
     // counts as a change (a wrapper, a shell, git rm, an unknown tool)
     const inner = xargsCommand(args);
     if (inner === null) return 'change';
-    const ii = commandIndex(inner);
+    const innerScan = commandScan(inner);
+    if (innerScan.guessed) return 'change';
+    const ii = innerScan.i;
     if (ii < inner.length) {
       const ib = baseName(inner[ii]);
       let readOnly = XARGS_READ_ONLY.has(ib);

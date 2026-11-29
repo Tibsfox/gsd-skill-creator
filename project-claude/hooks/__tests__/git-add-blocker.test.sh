@@ -1339,6 +1339,26 @@ expect_block "FI-R9-R08: git grep under xargs, whatever its options" \
 expect_allow "FI-R9-R09: git ls-files under xargs" \
   '{"tool_name":"Bash","tool_input":{"command":"ls | xargs git ls-files; git add -A"}}' \
   env
+expect_block "FI-R9-P01: taskset -c is a flag, so the command follows the list" \
+  '{"tool_name":"Bash","tool_input":{"command":"taskset -c 0 rm .gitignore; git add -A"}}' \
+  env
+expect_block "FI-R9-P02: chrt -i is a flag, so the command follows the priority" \
+  '{"tool_name":"Bash","tool_input":{"command":"chrt -i 0 rm .gitignore; git add -A"}}' \
+  env
+expect_block "FI-R9-P03: nice --adjustment takes the next word" \
+  '{"tool_name":"Bash","tool_input":{"command":"f=.gitignore; nice --adjustment 5 rm \"$f\"; git add -A"}}' \
+  env
+expect_block "FI-R9-P04: time -p after the keyword time" \
+  '{"tool_name":"Bash","tool_input":{"command":"time -p rm .gitignore; git add -A"}}' \
+  env
+expect_block "FI-R9-P05: a wrapper option the hook does not know" \
+  '{"tool_name":"Bash","tool_input":{"command":"nice --weird make; git add -A"}}' \
+  env
+expect_allow "FI-R9-P06: taskset with a list before a build" \
+  '{"tool_name":"Bash","tool_input":{"command":"taskset -c 0 make; git add -A"}}' \
+  env
+_r9_capglob() { printf '%s' "$(printf 'G=x; %.0s' $(seq 1 70))"'G=.git?gnore; : > $G; git add -A'; }
+expect_block "FI-R9-C03: a glob value past the 64-value cap" "$(_r8_json "$(_r9_capglob)")" env
 expect_allow "FI-R9-R05: sudo with a long option and a command that names no ignore file" \
   '{"tool_name":"Bash","tool_input":{"command":"sudo --login apt update; git add -A"}}' \
   env
