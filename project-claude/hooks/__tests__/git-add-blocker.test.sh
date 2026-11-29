@@ -1389,23 +1389,23 @@ expect_block "FI-R10-G01: git diff --output names the ignore file" \
 expect_block "FI-R10-G02: an output option of stash show, the name in a variable" \
   '{"tool_name":"Bash","tool_input":{"command":"F=.gitignore; git stash show -p --output \"$F\"; git add -A"}}' \
   env
-expect_block "FI-R10-G03: a pager set by -c" \
-  '{"tool_name":"Bash","tool_input":{"command":"git -c core.pager=./pager.sh log; git add -A"}}' \
+expect_block "FI-R10-G03: a pager set by -c that removes the ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"git -c core.pager=\"rm .gitignore\" log; git add -A"}}' \
   env
-expect_block "FI-R10-G04: a quoted pager value on the line" \
-  '{"tool_name":"Bash","tool_input":{"command":"GIT_PAGER=\"less -R | ./p.sh\" git log; git add -A"}}' \
+expect_block "FI-R10-G04: a quoted pager value that removes the ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"GIT_PAGER=\"rm .gitignore\" git log; git add -A"}}' \
   env
 expect_block "FI-R10-G05: a trace variable names the ignore file" \
   '{"tool_name":"Bash","tool_input":{"command":"GIT_TRACE=$PWD/.gitignore git status; git add -A"}}' \
   env
-expect_block "FI-R10-G06: git grep -O runs a program" \
-  '{"tool_name":"Bash","tool_input":{"command":"git grep -O./open.sh foo; git add -A"}}' \
+expect_block "FI-R10-G06: git grep -O given a command on the ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"git grep -O\"rm .gitignore\" foo; git add -A"}}' \
   env
-expect_block "FI-R10-G07: rebase --exec runs a program" \
-  '{"tool_name":"Bash","tool_input":{"command":"git rebase --exec ./clean.sh main; git add -A"}}' \
+expect_block "FI-R10-G07: rebase --exec given a command on the ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"git rebase --exec \"rm .gitignore\" main; git add -A"}}' \
   env
-expect_block "FI-R10-G08: rg --pre runs a program" \
-  '{"tool_name":"Bash","tool_input":{"command":"rg --pre ./pre.sh foo; git add -A"}}' \
+expect_block "FI-R10-G08: rg --pre given a command on the ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"rg --pre \"rm .gitignore\" foo; git add -A"}}' \
   env
 expect_block "FI-R10-X01: taskset -c under xargs" \
   '{"tool_name":"Bash","tool_input":{"command":"ls | xargs taskset -c 0 rm cat; git add -A"}}' \
@@ -1442,6 +1442,39 @@ expect_block "FI-R10-E07: a dash after two env assignments" \
   env
 expect_block "FI-R10-E08: exec with dash words after its end-of-options marker" \
   '{"tool_name":"Bash","tool_input":{"command":"exec -- -a x rm .gitignore; git add -A"}}' \
+  env
+expect_block "FI-R10-E09: env -S at the end of an option cluster" \
+  '{"tool_name":"Bash","tool_input":{"command":"env -vS\"git add -f .env\""}}' \
+  env
+expect_block "FI-R10-E10: env --split-string abbreviated" \
+  '{"tool_name":"Bash","tool_input":{"command":"env --spl=\"git add -f .env\""}}' \
+  env
+expect_block "FI-R10-E11: env -C after another option and its value" \
+  '{"tool_name":"Bash","tool_input":{"command":"env -u X -C .planning git add -f x"}}' \
+  env
+expect_block "FI-R10-E12: env -C at the end of an option cluster" \
+  '{"tool_name":"Bash","tool_input":{"command":"env -iC .planning git add -f x"}}' \
+  env
+expect_block "FI-R10-O03: a time output option abbreviated to one letter" \
+  '{"tool_name":"Bash","tool_input":{"command":"time --o=.gitignore true; git add -A"}}' \
+  env
+expect_block "FI-R10-G09: git config -f with the ignore file attached" \
+  '{"tool_name":"Bash","tool_input":{"command":"git config -f.gitignore a.b c; git add -A"}}' \
+  env
+expect_block "FI-R10-G10: an option cluster ending in o before the ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"git archive -vo .gitignore HEAD; git add -A"}}' \
+  env
+expect_block "FI-R10-W01: more wrappers than the hook follows" \
+  '{"tool_name":"Bash","tool_input":{"command":"command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command rm .gitignore; git add -A"}}' \
+  env
+expect_allow "FI-R10-A08: a pager with options set on the line" \
+  '{"tool_name":"Bash","tool_input":{"command":"GIT_PAGER=\"less -R\" git log; git add -A"}}' \
+  env
+expect_allow "FI-R10-A09: a commit message that mentions the ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"git commit -m \"update .gitignore\"; git add -A"}}' \
+  env
+expect_allow "FI-R10-A10: showing the ignore file at a revision" \
+  '{"tool_name":"Bash","tool_input":{"command":"git show HEAD:.gitignore; git add -A"}}' \
   env
 
 # The hook lets an unforced add whose pathspec is filled in at run time pass,

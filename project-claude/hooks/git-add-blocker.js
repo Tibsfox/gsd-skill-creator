@@ -519,7 +519,7 @@ const WRAPPER_SPECS = {
   time: {sv: 'fo', sf: 'apqvV', lv: ['--format', '--output'], lf: ['--append', '--portability', '--quiet', '--verbose', '--help', '--version'], pos: 0, out: ['o', '--output']},
   // GNU and uutils env: -S puts the command inside its value, and
   // --ignore-signal takes a value in one and only an attached one in the other
-  env: {sv: 'uCSaf', sf: 'i0vhV', lv: ['--unset', '--chdir', '--split-string', '--argv0', '--file'], lf: ['--ignore-environment', '--null', '--debug', '--list-signal-handling', '--default-signal', '--block-signal', '--help', '--version'], pos: 0, gs: 'S', lg: ['--split-string', '--ignore-signal']},
+  env: {sv: 'uCSaf', sf: 'i0vhV', lv: ['--unset', '--chdir', '--split-string', '--argv0', '--file'], lf: ['--ignore-environment', '--null', '--debug', '--list-signal-handling', '--default-signal', '--block-signal', '--help', '--version'], pos: 0, gs: 'S', lg: ['--split-string', '--ignore-signal'], dir: 'C', ldir: ['--chdir'], lsplit: ['--split-string']},
   exec: {sv: 'a', sf: 'cl', lv: [], lf: [], pos: 0},
   command: {sv: '', sf: 'pvV', lv: [], lf: [], pos: 0},
   builtin: {sv: '', sf: '', lv: [], lf: [], pos: 0},
@@ -531,15 +531,20 @@ const WRAPPER_SPECS = {
   taskset: {sv: '', sf: 'acphV', lv: [], lf: ['--all-tasks', '--cpu-list', '--pid', '--help', '--version'], pos: 1},
   timeout: {sv: 'ks', sf: 'fpv', lv: ['--kill-after', '--signal'], lf: ['--foreground', '--preserve-status', '--verbose', '--help', '--version'], pos: 1},
 };
-for (const sp of Object.values(WRAPPER_SPECS)) { sp.lv = new Set([...sp.lv, ...(sp.lg || [])]); sp.lf = new Set(sp.lf); sp.lg = new Set(sp.lg || []); sp.out = new Set(sp.out || []); }
+for (const sp of Object.values(WRAPPER_SPECS)) {
+  sp.lv = new Set([...sp.lv, ...(sp.lg || [])]); sp.lf = new Set(sp.lf); sp.lg = new Set(sp.lg || []);
+  sp.out = new Set(sp.out || []); sp.ldir = new Set(sp.ldir || []); sp.lsplit = new Set(sp.lsplit || []);
+}
 
 // Past the options of the wrapper at words[i] (and its priority, mask or
 // duration): the index of its command, whether an option was one the spec
 // does not list or one that leaves the command unknown, and the files its
-// output options name (time -o).
+// output options name (time -o), the directories its directory options name
+// (env -C) and the strings its split options give (env -S), each with the
+// index after it.
 function wrapperSkip(words, i, spec) {
   let j = i + 1, guessed = false;
-  const outputs = [];
+  const outputs = [], dirs = [], splits = [];
   while (j < words.length && /^-./.test(words[j])) {
     const a = words[j];
     if (a === '--') { j += 1; break; }
@@ -547,8 +552,13 @@ function wrapperSkip(words, i, spec) {
     if (a.startsWith('--')) {
       const kind = longOptionKind(a, spec.lv, spec.lf);
       const name = a.split('=')[0];
-      const is = (set) => [...set].some(o => o === name || (name.length > 3 && o.startsWith(name)));
-      if (is(spec.out)) outputs.push(a.includes('=') ? a.slice(a.indexOf('=') + 1) : (words[j + 1] || ''));
+      const is = (set, min = 3) => [...set].some(o => o === name || (name.length > min && o.startsWith(name)));
+      const val = a.includes('=') ? a.slice(a.indexOf('=') + 1) : words[j + 1];
+      // an output option is matched on any prefix: a wrong match costs
+      // nothing, since it counts only when its value is an ignore file
+      if (is(spec.out, 2)) outputs.push(val === undefined ? '' : val);
+      if (is(spec.ldir)) dirs.push(val);
+      if (is(spec.lsplit)) splits.push({value: val === undefined ? '' : val, next: a.includes('=') ? j + 1 : j + 2});
       // env -S puts the command in its value, and --ignore-signal takes a
       // value in one env and not in another: step over the option alone, so
       // the word after it is still read as a possible command
@@ -559,9 +569,16 @@ function wrapperSkip(words, i, spec) {
     }
     let step = 1;
     for (let p = 1; p < a.length; p++) {
-      if (spec.gs && spec.gs.includes(a[p])) { guessed = true; break; }
+      if (spec.gs && spec.gs.includes(a[p])) {
+        guessed = true;
+        const attached = a.slice(p + 1);
+        splits.push({value: attached || (words[j + 1] || ''), next: attached ? j + 1 : j + 2});
+        break;
+      }
       if (spec.sv.includes(a[p])) {
-        if (spec.out.has(a[p])) outputs.push(p === a.length - 1 ? (words[j + 1] || '') : a.slice(p + 1));
+        const v = p === a.length - 1 ? words[j + 1] : a.slice(p + 1);
+        if (spec.out.has(a[p])) outputs.push(v === undefined ? '' : v);
+        if (spec.dir && spec.dir.includes(a[p])) dirs.push(v);
         if (p === a.length - 1) step = 2;
         break;
       }
@@ -569,7 +586,7 @@ function wrapperSkip(words, i, spec) {
     }
     j += step;
   }
-  return {j: j + spec.pos, guessed, outputs};
+  return {j: j + spec.pos, guessed, outputs, dirs, splits};
 }
 
 // The same, past "command" and "builtin", which run the command after them,
@@ -583,7 +600,8 @@ function commandIndex(words) {
 function commandScan(words) {
   let i = nameIndex(words), guessed = false;
   const outputs = [];
-  for (let guard = 0; guard < 64 && i < words.length; guard++) {
+  let guard = 0;
+  for (; guard < 64 && i < words.length; guard++) {
     const w = baseName(words[i]);
     const start = i;
     if (Object.prototype.hasOwnProperty.call(WRAPPER_SPECS, w) || (i > 0 && words[i - 1] === 'time' && /^-./.test(words[i]))) {
@@ -637,6 +655,8 @@ function commandScan(words) {
     }
     if (i === start) break;
   }
+  // more wrappers than the hook follows: the command is not known
+  if (guard >= 64 && i < words.length) guessed = true;
   return {i: Math.min(i, words.length), guessed, outputs};
 }
 
@@ -1368,6 +1388,11 @@ function lineFacts(P) {
         const to = x === '-C' || x === '--chdir' ? c.words[j + 1]
           : x.startsWith('--chdir=') ? x.slice(8) : /^-[^-]*C./.test(x) ? x.slice(x.indexOf('C') + 1) : null;
         if (to && isProtectedPath(to)) facts.cdTarget = to;
+      }
+      // the same options as the wrapper table reads them (clusters, values
+      // after other options, abbreviations)
+      for (const to of wrapperSkip(c.words, k, WRAPPER_SPECS.env).dirs) {
+        if (!facts.cdTarget && to && isProtectedPath(to)) facts.cdTarget = to;
       }
     }
   }
@@ -2441,98 +2466,116 @@ function assignedValues(run) {
 const IGNORE_EDITOR_APPS = new Set(['vi', 'vim', 'nvim', 'nano', 'emacs', 'code', 'micro', 'kak', 'hx', 'patch', 'sponge', 'sudoedit']);
 
 // What a git command can do to an ignore file through its own words and the
-// line's assignments. It counts as a change when:
-//   - the command or the line assigns a name that changes what git runs or
-//     where it writes (DANGEROUS_ASSIGNMENT_RE: a pager, an external diff,
-//     git's own variables), unless the value runs nothing (a pager of cat,
-//     less or more, an editor of true) or, for a trace variable, names no
-//     ignore file;
-//   - -c sets a key that is not on a short list of keys that run and write
-//     nothing, or --config-env sets one from the environment;
-//   - an option's value is an ignore file (--output=.gitignore, -o
-//     .gitignore, --output .gitignore), on any subcommand;
-//   - an option or a subcommand runs a program it is given (grep -O, rebase
-//     --exec, difftool --extcmd, bisect run, submodule foreach, …).
-const GIT_SAFE_CONFIG_RE = /^(?:color\..+|core\.(?:quotepath|autocrlf|safecrlf|filemode|longpaths|pager|fsmonitor)|pager\.[^.]+|user\.(?:name|email)|advice\..+|(?:commit|tag)\.gpgsign|init\.defaultbranch|safe\.directory|log\.(?:showsignature|decorate|date)|diff\.(?:noprefix|renames|mnemonicprefix)|column\.ui|i18n\..+|gc\.auto|maintenance\.auto|fetch\.prune|pull\.rebase|merge\.conflictstyle|rebase\.autostash)$/i;
-const GIT_PAGER_KEY_RE = /^(?:core\.pager|pager\.[^.]+)$/i;
-const SAFE_PAGER_RE = /^(?:cat|less|more|true|false|)(?:\s+-[A-Za-z]+)*$/;
-const SAFE_EDITOR_RE = /^(?:true|:)$/;
-const GIT_PROGRAM_OPTIONS = {
-  grep: ['-O', '--open-files-in-pager'],
-  difftool: ['-x', '--extcmd'],
-  rebase: ['-x', '--exec'],
-  archive: ['--exec'],
-  clone: ['-u', '--upload-pack'],
-  fetch: ['--upload-pack'],
-  pull: ['--upload-pack'],
-  'ls-remote': ['--upload-pack'],
-  push: ['--receive-pack', '--exec'],
-  'send-email': ['--smtp-server', '--to-cmd', '--cc-cmd', '--header-cmd', '--sendmail-cmd'],
-};
-// subcommands that run a command they are given (after the word named here)
-const GIT_PROGRAM_SUBCOMMANDS = new Map([['bisect', 'run'], ['submodule', 'foreach'], ['filter-branch', '']]);
+// line's assignments, read as the operator chose: an option, a -c value, or
+// the value of a name that changes how commands run (DANGEROUS_ASSIGNMENT_RE)
+// counts as a change when it names an ignore file or mentions one ("rm
+// .gitignore" given as a pager, a filter or a command to run). A program
+// given only by its name or path (./clean.sh) is not read, as a script run
+// on its own line is not.
+const IGNORE_MENTION_RE = /\.gitignore|info\/exclude/;
 const ASSIGN_WORD_RE = /^([A-Za-z_][A-Za-z0-9_]*)(?:\[[^\]]*\])?\+?=([\s\S]*)$/;
+// commands that set a name from their other words or their input
+const SETTERS = new Set(['read', 'printf', 'mapfile', 'readarray', 'for']);
+// git subcommands that run a command given as their operands
+const GIT_OPERAND_RUNNERS = new Set(['bisect', 'submodule', 'filter-branch']);
+// Whether a value names or mentions an ignore file, directly or through a
+// variable the line sets. Where the value is program text or an option's
+// value (capped), a name set more ways than the hook keeps counts as one.
+function mentionsIgnoreFile(v, run, isIgnoreFile, depth = 0, capped = true) {
+  if (typeof v !== 'string') return false;
+  if (IGNORE_MENTION_RE.test(v) || isIgnoreFile(v)) return true;
+  if (depth > 3 || !hasExpansion(v)) return false;
+  const st = assignedValues(run);
+  for (const m of v.matchAll(/\$\{?([A-Za-z_][A-Za-z0-9_]*)/g)) {
+    if (capped && st.capped.has(m[1])) return true;
+    for (const val of st.map.get(m[1]) || []) if (mentionsIgnoreFile(val, run, isIgnoreFile, depth + 1, capped)) return true;
+  }
+  return false;
+}
 
-// The names that stay set for later commands: assignments alone and
-// declare-family arguments, anywhere on the line.
+// The values the line gives names that stay set for later commands:
+// assignments alone and declare-family arguments; for read, printf -v,
+// mapfile and "for N in", the command's other words and input; and
+// ${N:=v} or ${N=v} anywhere.
 function lineSetNames(run) {
-  if (run.setNames && run.setNames.n === run.parses.length) return run.setNames.list;
-  const list = [];
-  for (const P of run.parses) {
+  // kept as the parses arrive, and only for names that change how commands run
+  const st = run.setNames || (run.setNames = {done: 0, list: []});
+  const keep = (n, v) => { if (DANGEROUS_ASSIGNMENT_RE.test(n + '=')) st.list.push([n, v]); };
+  while (st.done < run.parses.length) {
+    const P = run.parses[st.done++];
     for (const c of P.cmds) {
       tick(run);
       const cw = c.words;
       const cn = commandIndex(cw);
-      const from = cn >= cw.length ? cw : DECLARATIONS.has(baseName(cw[cn])) ? cw.slice(cn + 1) : [];
-      for (const x of from) { const m = ASSIGN_WORD_RE.exec(x); if (m) list.push([m[1], m[2]]); }
+      const b = cn < cw.length ? baseName(cw[cn]) : '';
+      const from = cn >= cw.length ? cw : DECLARATIONS.has(b) ? cw.slice(cn + 1) : [];
+      for (const x of from) { const m = ASSIGN_WORD_RE.exec(x); if (m) keep(m[1], m[2]); }
+      if (SETTERS.has(b)) {
+        const names = cw.slice(cn + 1).filter(x => /^[A-Za-z_][A-Za-z0-9_]*$/.test(x) && DANGEROUS_ASSIGNMENT_RE.test(x + '='));
+        if (names.length) {
+          const text = cw.slice(cn + 1).concat(c.herestr || []).join(' ');
+          for (const x of names) keep(x, text);
+        }
+      }
+      for (const x of cw) if (x.includes('${')) for (const m of x.matchAll(/\$\{([A-Za-z_][A-Za-z0-9_]*):?=([^}]*)\}/g)) keep(m[1], m[2]);
     }
   }
-  run.setNames = {n: run.parses.length, list};
-  return list;
+  return st.list;
+}
+
+// The words after a git subcommand. An option word with an attached value
+// that names or mentions an ignore file (--output=.gitignore, -f.gitignore,
+// --exec=rm .gitignore) counts, and so does the word after an option when it
+// mentions one, or when it is a path to one given to a long option, to a
+// short cluster ending in o (git config: f), or to a subcommand that runs its
+// operands. A commit message (-m, --message), a revision path
+// (HEAD:.gitignore) and a pathspec with magic (:!.gitignore) are not read.
+function gitWordsMentionIgnoreFile(opts, sub, run, isIgnoreFile) {
+  const mentions = (v) => mentionsIgnoreFile(v, run, isIgnoreFile);
+  const revPath = (x) => /^[^\s:]+:[^\s:]*$/.test(x) && isIgnoreFile(x.slice(x.indexOf(':') + 1));
+  for (let k = 0; k < opts.length; k++) {
+    const x = opts[k];
+    if (x === '--') break;
+    const prev = k > 0 ? opts[k - 1] : '';
+    if ((GIT_MESSAGE_SUBCOMMANDS.has(sub) || sub === 'stash') && (/^--message=/.test(x) || prev === '--message' || /^-[A-Za-z]*m$/.test(prev) || /^-[A-Za-z]*m./.test(x))) continue;
+    if (x.startsWith('-')) {
+      const body = x.startsWith('--') ? (x.includes('=') ? x.slice(x.indexOf('=') + 1) : '') : x.slice(2);
+      if (body && mentions(body)) return true;
+      continue;
+    }
+    if (/^:/.test(x) || revPath(x)) continue;
+    const afterLong = prev.startsWith('--') && !prev.includes('=');
+    if (isIgnoreFile(x)) {
+      if (GIT_OPERAND_RUNNERS.has(sub) || afterLong) return true;
+      if (/^-[A-Za-z]*o$/.test(prev) && sub !== 'ls-files' && sub !== 'grep') return true;
+      if (/^-[A-Za-z]*f$/.test(prev) && sub === 'config') return true;
+      // a literal path is an operand; a variable may hold program text
+      if (!hasExpansion(x)) continue;
+    }
+    // a command an operand runner is given, or a long option's value: as
+    // program text; an operand or a short option's value: by its own text
+    // and the values the line gives it
+    if (GIT_OPERAND_RUNNERS.has(sub) || afterLong ? mentions(x) : mentionsIgnoreFile(x, run, isIgnoreFile, 0, false)) return true;
+  }
+  return false;
 }
 
 function gitMayChangeIgnoreFile(w, ni, j, run, isIgnoreFile) {
+  const mentions = (v) => mentionsIgnoreFile(v, run, isIgnoreFile);
   const sets = lineSetNames(run).slice();
   for (let k = 0; k < ni; k++) { const m = ASSIGN_WORD_RE.exec(w[k]); if (m) sets.push([m[1], m[2]]); }
-  for (const [name, val] of sets) {
-    if (!DANGEROUS_ASSIGNMENT_RE.test(name + '=')) continue;
-    if (/^GIT_TRACE/.test(name)) { if (isIgnoreFile(val)) return true; continue; }
-    if (/PAGER$/.test(name) && SAFE_PAGER_RE.test(val)) continue;
-    if (/EDITOR$|^VISUAL$/.test(name) && SAFE_EDITOR_RE.test(val)) continue;
-    return true;
-  }
+  for (const [name, val] of sets) if (DANGEROUS_ASSIGNMENT_RE.test(name + '=') && mentions(val)) return true;
   for (let k = ni + 1; k < j; k++) {
     const fromEnv = w[k] === '--config-env' || w[k].startsWith('--config-env=');
     if (w[k] !== '-c' && !fromEnv) continue;
     const kv = w[k].startsWith('--config-env=') ? w[k].slice(13) : (w[k + 1] || '');
     const key = kv.split('=')[0];
     const val = kv.includes('=') ? kv.slice(key.length + 1) : '';
-    if (!GIT_SAFE_CONFIG_RE.test(key)) return true;
-    const limited = GIT_PAGER_KEY_RE.test(key) || /^core\.fsmonitor$/i.test(key);
-    if (limited && (fromEnv || !(GIT_PAGER_KEY_RE.test(key) ? SAFE_PAGER_RE.test(val) : /^(?:false|0|)$/i.test(val)))) return true;
+    // --config-env takes the value from the environment variable it names
+    if (mentions(fromEnv ? '$' + val : val)) return true;
   }
-  const sub = w[j];
-  if (sub === undefined) return false;
-  const opts = w.slice(j + 1);
-  for (let k = 0; k < opts.length; k++) {
-    const x = opts[k];
-    if (x === '--') break;
-    if (x.startsWith('--')) {
-      const val = x.includes('=') ? x.slice(x.indexOf('=') + 1) : opts[k + 1];
-      if (val !== undefined && isIgnoreFile(val)) return true;
-    } else if (/^-o/.test(x) && sub !== 'ls-files' && sub !== 'grep') {
-      if (isIgnoreFile(x.length > 2 ? x.slice(2) : (opts[k + 1] || ''))) return true;
-    }
-  }
-  const prog = GIT_PROGRAM_OPTIONS[sub];
-  if (prog && opts.some(x => prog.some(o => o.startsWith('--')
-    ? (x.split('=')[0].length >= 4 && o.startsWith(x.split('=')[0]))
-    : new RegExp('^-[A-Za-z]*' + o[1]).test(x)))) return true;
-  if (GIT_PROGRAM_SUBCOMMANDS.has(sub)) {
-    const after = GIT_PROGRAM_SUBCOMMANDS.get(sub);
-    if (!after || opts.includes(after)) return true;
-  }
-  return false;
+  if (w[j] === undefined) return false;
+  return gitWordsMentionIgnoreFile(w.slice(j + 1), w[j], run, isIgnoreFile);
 }
 
 // What one command does to the ignore rules: 'change', 'append' (adds
@@ -2571,8 +2614,14 @@ function ignoreChangeBy(c, run) {
     if (gitMayChangeIgnoreFile(w, ni, j, run, isIgnoreFile)) return 'change';
   }
   // rg runs the program given to --pre on every file it searches, and the one
-  // given to --hostname-bin
-  if (base === 'rg' && args.some(x => /^--(?:pre|hostname-bin)(?:=|$)/.test(x))) return 'change';
+  // given to --hostname-bin: a change when that program's text names or
+  // mentions an ignore file
+  if (base === 'rg') {
+    for (let k = 0; k < args.length; k++) {
+      const m = /^--(?:pre|hostname-bin)(?:=([\s\S]*))?$/.exec(args[k]);
+      if (m && mentionsIgnoreFile(m[1] !== undefined ? m[1] : (args[k + 1] || ''), run, isIgnoreFile)) return 'change';
+    }
+  }
   // commandIndex stops at sudo for "sudo -e", which edits its operands, and
   // at sudo or doas for an option it does not know: the command is then not
   // known, so the line counts as a change; sudo -e changes the rules when an
@@ -2906,6 +2955,11 @@ function dirRoots(run) {
           if (val === undefined || !literal(val)) r.unknown = true;
           else { add(path.resolve(r.cur, val)); if (!r.prot && isProtectedPath(val)) r.prot = val; }
         }
+        // the same options as the wrapper table reads them
+        for (const val of wrapperSkip(w, k, WRAPPER_SPECS.env).dirs) {
+          if (val === undefined || !literal(val)) r.unknown = true;
+          else { add(path.resolve(r.cur, val)); if (!r.prot && isProtectedPath(val)) r.prot = val; }
+        }
       }
       // after popd the directory is not known (DIRSTACK can be rewritten)
       if (name === 'popd') { r.unknown = true; continue; }
@@ -3143,6 +3197,8 @@ function scriptsGivenToAShell(cmd) {
       if (!s) continue;
       out.push((s[1] || words[m + 1] || '') + ' ' + words.slice(m + (s[1] ? 1 : 2)).join(' '));
     }
+    // the same, as the wrapper table reads env -S (in a cluster, abbreviated)
+    for (const sp of wrapperSkip(words, k, WRAPPER_SPECS.env).splits) out.push(sp.value + ' ' + words.slice(sp.next).join(' '));
   }
   if (runsAStringItIsGiven(cmd)) {
     for (const w of words) {
