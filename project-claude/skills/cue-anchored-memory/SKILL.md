@@ -109,11 +109,11 @@ is shown in every matching session, so it must be safe to show there.
      35B agent below its raw transcript. So propose this tier where the
      failure can be decided from state the check sees and happens often
      enough to matter, and state with the proposal what the check matches on
-     and what it will refuse wrongly. `git-add-blocker.js` inspects the first
-     git command on a command line and, when that is `git add`, reads every
-     later word on the line as a path to stage (a quoted string counts as one
-     word), so it refuses a chained command that names a protected path
-     afterwards; that is the cost of a matcher. A matcher errs in both
+     and what it will refuse wrongly. `git-add-blocker.js` counts a command
+     that could rewrite a file (`sed`, `cp`, `rm`, an interpreter, an editor)
+     given `.gitignore` as an argument as a change to the ignore rules, so it
+     refuses `sed -n '1,20p' .gitignore && git add -A`, which changes nothing;
+     that is the cost of a matcher. A matcher errs in both
      directions: it also passes what it does not parse, so its silence is
      not permission. A rule that needs judgment to apply cannot be enforced
      this way; deliver it by the next tier.

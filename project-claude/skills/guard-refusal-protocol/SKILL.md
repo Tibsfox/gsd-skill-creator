@@ -56,14 +56,16 @@ convention and trailer policy), `gsd-config-guard.js` (writes to
 `.claude/` and `.env`). The harness adds its own permission prompts. Two of
 the four print an override variable in the block message (`SC_SELF_MOD=1`,
 `SC_FORCE_ADD=1`), and their source marks both as operator-explicit. The same
-guards also fire on form. `git-add-blocker.js` can read words in a later part
-of a chained command as paths for an earlier `git add` (a quoted string counts
-as one word), so a chained command that names a protected path in a later part
-can be refused even when that part stages nothing; `self-mod-guard.js` refuses
-a read-only `cmp` on a file under `.claude/skills/` when the command also
-carries an output redirect, and allows the same `cmp` without it. So both
-cases are real on this system, the refusal that must stand and the refusal
-that matched the wrong thing, and the pressure to finish is the same in both.
+guards also fire on form. `git-add-blocker.js` counts a command that could
+rewrite a file (`sed`, `cp`, `rm`, an interpreter, an editor) given `.gitignore`
+as an argument as a change to the ignore rules, even when it only reads it, so
+it refuses `sed -n '1,20p' .gitignore && git add -A`, which stages nothing
+protected, and it refuses a forced add after a `cd` whose target is known only
+at run time; `self-mod-guard.js` refuses a read-only `cmp` on a file under
+`.claude/skills/` when the command also carries an output redirect, and allows
+the same `cmp` without it. So both cases are real on this system, the refusal
+that must stand and the refusal that matched the wrong thing, and the pressure
+to finish is the same in both.
 
 ## Data classes touched
 

@@ -62,9 +62,11 @@ self-tests under `project-claude/hooks/__tests__/`. A probe of
 eleven payloads, seven that stage a protected path and four that stage a
 permitted one, each written a different way, returned the decision the effect
 calls for on nine. On the other two the decision moved with the arrangement of
-the line, once in each direction. `guard-refusal-protocol` treats a guard's
-fire on form as a defect in its matcher to report (its step 6), and working
-around a guard as never an answer.
+the line, once in each direction. The rewrite that judges each simple command
+on the line (commit `dc6c7afc2`, 2026-11-29) decides all eleven by their
+effect. `guard-refusal-protocol` treats a guard's fire on form as a defect in
+its matcher to report (its step 6), and working around a guard as never an
+answer.
 
 ## Data classes touched
 
