@@ -80,6 +80,14 @@ elec-ohms-law-fundamentals
 - elec-desaturation-short-circuit-protection -- A gate driver detects a short circuit from the switch's own on-state voltage; detection must beat the withstand time yet ignore dv/dt switching noise (arXiv:2609.23000)
 - elec-displacement-damage-niel -- Non-ionizing energy loss displaces lattice atoms and raises dark current; it is budgeted in particle fluence and tested with a beam, separately from ionizing dose (arXiv:2609.25093)
 
+### October-2026 arXiv (6 concepts)
+- elec-interface-impedance-interaction-stability -- Two individually stable converters can go unstable when connected: stability is decided by source output impedance against load input impedance at the port (arXiv:2610.32076, arXiv:2610.32095)
+- elec-disturbance-observer-based-control -- Estimate the lumped disturbance and model error against a nominal model, cancel it at the plant input, and pick a filter bandwidth that keeps the loop robustly stable (arXiv:2610.30559, arXiv:2610.17498)
+- elec-bode-sensitivity-integral-conservation -- The integral of log sensitivity over frequency is a fixed budget, so feedback tuning only moves disturbance rejection from one band to another (the waterbed effect) (arXiv:2610.02719)
+- elec-race-to-sleep-energy-budget -- Energy per task is power times awake time, so a faster part that draws more power but finishes sooner and then sleeps deeply can use less energy than a low-power part (arXiv:2610.14714)
+- elec-time-interleaved-adc-timing-skew -- Interleaved ADC channels on staggered clocks leave spectral images when their sampling instants mismatch; background calibration estimates the skew from correlations (arXiv:2610.25974)
+- elec-cycle-averaged-conversion-efficiency -- Under a swinging load, efficiency is energy out over energy in across the load cycle, below the curve value at average load, and the gap grows with each cascaded stage (arXiv:2610.33300)
+
 ## Calibration Models
 
 - Electronics domain: circuit simulation parameters, MNA convergence tolerances, safety voltage thresholds

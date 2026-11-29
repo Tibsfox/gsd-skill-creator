@@ -8,3 +8,5 @@ export { wideBandgapPowerDevices } from './wide-bandgap-power-devices.js';
 export { crowbarLatchupProtection } from './crowbar-latchup-protection.js';
 export { nonsinusoidalReactivePowerReadouts } from './nonsinusoidal-reactive-power-readouts.js';
 export { desaturationShortCircuitProtection } from './desaturation-short-circuit-protection.js';
+export { interfaceImpedanceInteractionStability } from './interface-impedance-interaction-stability.js';
+export { cycleAveragedConversionEfficiency } from './cycle-averaged-conversion-efficiency.js';

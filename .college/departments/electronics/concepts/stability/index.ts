@@ -9,3 +9,5 @@ export { feedbackLinearization } from './feedback-linearization.js';
 export { absoluteStabilityCircleCriterion } from './absolute-stability-circle-criterion.js';
 export { regionOfAttractionEstimation } from './region-of-attraction-estimation.js';
 export { controlBarrierFunctionSafetyFilter } from './control-barrier-function-safety-filter.js';
+export { disturbanceObserverBasedControl } from './disturbance-observer-based-control.js';
+export { bodeSensitivityIntegralConservation } from './bode-sensitivity-integral-conservation.js';
