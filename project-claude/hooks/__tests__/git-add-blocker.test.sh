@@ -1434,6 +1434,15 @@ expect_allow "FI-R10-A06: GIT_EDITOR=true before rebase --continue" \
 expect_allow "FI-R10-A07: a user name set by -c" \
   '{"tool_name":"Bash","tool_input":{"command":"git -c user.name=x commit -m y; git add -A"}}' \
   env
+expect_block "FI-R10-E06: a dash after env assignments, then a remove" \
+  '{"tool_name":"Bash","tool_input":{"command":"env A=1 - rm .gitignore; git add -A"}}' \
+  env
+expect_block "FI-R10-E07: a dash after two env assignments" \
+  '{"tool_name":"Bash","tool_input":{"command":"env A=1 B=2 - rm .gitignore; git add -A"}}' \
+  env
+expect_block "FI-R10-E08: exec with dash words after its end-of-options marker" \
+  '{"tool_name":"Bash","tool_input":{"command":"exec -- -a x rm .gitignore; git add -A"}}' \
+  env
 
 # The hook lets an unforced add whose pathspec is filled in at run time pass,
 # because git refuses an untracked ignored path unless it is forced. That

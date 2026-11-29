@@ -593,10 +593,19 @@ function commandScan(words) {
       if (r.guessed) guessed = true;
       outputs.push(...r.outputs);
       i = r.j;
-      // env: "-" (an empty environment) and the assignments before the command
+      // env: after the options, every word the hook skipped before the table
+      // ("-" for an empty environment, assignments, and a dash word after
+      // them, which one env takes as the start of the command and another
+      // skips), so the command found is never earlier than it was
       if (baseName(words[at]) === 'env') {
-        if (words[i] === '-') i += 1;
-        while (i < words.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i])) i += 1;
+        while (i < words.length && (/^-/.test(words[i]) || /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i]))) {
+          i += /^(?:-u|-C|--unset|--chdir)$/.test(words[i]) ? 2 : 1;
+        }
+      }
+      // exec: every dash word after the options, as before the table (-a
+      // takes a value)
+      if (baseName(words[at]) === 'exec') {
+        while (i < words.length && /^-/.test(words[i])) i += words[i] === '-a' ? 2 : 1;
       }
     } else if (w === 'sudo' || w === 'doas') {
       // the command after the options and assignments; "sudo -e" edits its
