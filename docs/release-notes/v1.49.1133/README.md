@@ -315,18 +315,21 @@ fixed in `95cb638f5`.
 After the hook rewrite, the passages of `guard-refusal-protocol`,
 `guard-form-invariance-test` and `cue-anchored-memory` that describe the
 staging guard were reworded to say what the new hook refuses (`c2e860cfc`).
-Their version fields were not changed for that wording.
+Their version fields were not changed for that wording. The ship-review
+edits (`779a6d05a`) set `cue-anchored-memory` to 1.2.1 and updated the dates
+of the seven skills they touched, without other version changes.
 
 The skills ship as source in `project-claude/skills/` and were installed into
 the local `.claude/skills/` through the installer. They are not published to
 the external skills catalog. The LLM critique stage of `skill ship` has not
-run for any of the ten: its one attempt got HTTP 429 on every call.
+run for any of the ten: its one attempt got HTTP 429 on every call, and the
+critique loop spent all five of its iterations on that reply before stopping.
 
 ### Hooks: git-add-blocker judges each command
 
 `git-add-blocker.js` is the PreToolUse hook that keeps protected paths (the
-planning tree, environment files, the installed `.claude/` tree, archives,
-build artifacts and the hook logs) out of commits. The
+planning tree, environment files, the installed `.claude/` tree, the `.gsd/`
+and `.chipset/` state trees, archives, build artifacts and the hook logs) out of commits. The
 September ship review found that it inspected only the first git command on a
 command line and read every later word on the line as a path. A forced add
 placed after another git command on the same line therefore passed, and words
@@ -346,8 +349,10 @@ The operator asked for the hook to be fixed. The rewrite (`dc6c7afc2`):
 - runs the judgement in a worker, with a watchdog that blocks any judgement
   still running after 2.6 seconds.
 
-The hook grew from 214 lines to 3,121, and its self-test from 10 cases to 373,
-plus two checks that the protected paths stay ignored. `5c315083e` stamps the
+The rewrite grew the hook from 214 lines to 3,120 and its self-test from 22
+cases to 373, plus two checks that the protected paths stay ignored. (The
+rewrite's commit message gives the old self-test as 10 cases; it had 22.) The
+ship-review fix `e26c034fe` brings them to 3,123 lines and 378 cases. `5c315083e` stamps the
 header as hook version 1.49.1133, since the rewrite had kept the old version
 string.
 
@@ -378,24 +383,42 @@ of the corpus and probe sets; `5c315083e` changes only the header line.
   campaign showed two decisions moving with the arrangement of the line, gives
   the decision the effect calls for on all eleven (the old hook: nine).
 - `npm run test:hooks`: 390 passed, 0 failed.
+- The ship-review fix (`e26c034fe`) was rerun on the same material. On the
+  9,373 lines of the labelled set, the corpus and the probe sets, and on the
+  six fuzz seeds, it decides every line as the build before it did. The only
+  decisions it changes are four self-test lines on which an `xargs` remove or
+  edit precedes a whole-tree add; they are now refused. `npm run test:hooks`:
+  395 passed, 0 failed.
 
 **What it refuses that stages nothing protected.** A command that could
 rewrite a file and names `.gitignore` counts as a change to the ignore rules
-even when it only reads the file, so `sed -n '1,20p' .gitignore && git add -A`
-is refused. `cat`, `grep`, `echo` and `git diff` naming it are allowed. It also
+even when it only reads the file, and then judges every add on the line as
+forced. So `sed -n '1,20p' .gitignore && git add -A` is refused, and the
+message names the add ("a forced add of the whole tree"), not the `sed`; the
+same `sed` before `git add docs/x.md` passes. `cat`, `grep`, `echo` and
+`git diff` naming the file are allowed. Since the ship review, an `xargs` that
+feeds a remove, move, copy or edit command counts as a change to the ignore
+rules whatever its input, since its operands come from that input: an `xargs rm`
+of build output before a whole-tree add is refused, and the same `xargs rm`
+before an add of a named source file passes. It also
 refuses a forced add after a `cd` whose target is known only at run time, a
 forced add of a path held in a variable, a forced add after any `popd`, and
 `git commit -m "-a"`.
 
 **What it still misses.** The rewrite records gaps by class: a command applied
-to the ignore file through `xargs` or a `find` action, flags or paths assembled
-by the shell at run time, encoded or generated scripts, git aliases, hooks and
+to the ignore file through a `find` action, flags, paths or file names
+assembled by the shell at run time (an ignore-file name split across
+variables among them), encoded or generated scripts, git aliases, hooks and
 configuration on disk, a work tree redirected into a protected directory, and
-work split across tool calls. Each gap was reported and none was used.
+work split across tool calls. Also outside it: staging through other git
+subcommands (`apply --cached`, `mv`), project scripts such as `package.json`
+and Makefile targets, interpreter arguments, tools that overwrite or delete
+the ignore file by other means, and redirected git configuration. Each gap was reported and none was used.
 
 **Timeout.** Claude Code's hook timeout for this hook is 5 seconds, and a hook
-that times out does not block. The internal watchdog blocks at 2.6 seconds, so
-a slow judgement is refused before that point; under heavy machine load a whole
+that times out does not block. The judgement has its own deadline of 2 seconds
+and a watchdog that blocks at 2.6 seconds, so a slow judgement is refused
+well before the limit; under heavy machine load a whole
 run (process start included) took 3.6 seconds. Making a timed-out hook block is
 a settings change that was not made.
 
@@ -480,7 +503,7 @@ The pre-push review of this release is recorded in this section after it runs.
 - **The critique client reads an empty reviewer reply as a pass.** A reply with
   no `findings` key becomes an empty list, and a stage with no findings counts
   as passed. Found while writing `llm-call-site-contract`; not changed.
-- **The staging guard needed 3,121 lines** to judge commands by effect, against
+- **The staging guard needed 3,120 lines** to judge commands by effect, against
   214 for the matcher it replaces.
 
 ## Retrospective
@@ -514,6 +537,7 @@ The pre-push review of this release is recorded in this section after it runs.
 
 ## Still Open (deferred, not ship blockers)
 
+- **Paper bodies were not read.** Every paper claim rests on its abstract.
 - **The LLM critique stage of `skill ship`** has not run for the 3 new and 7
   refined skills.
 - **Publishing the skills.** None of the ten is in the external skills catalog
@@ -525,18 +549,27 @@ The pre-push review of this release is recorded in this section after it runs.
   operator's call.
 - **The hook's known gaps** (listed by class above) stay gaps.
 - **`npm run test:hooks` in CI or the pre-tag gate.**
+- **The hook's self-test** checks that a block case blocks but not why, and
+  runs in the caller's directory, where three cases assume paths that do not
+  exist. The eleven payloads of `guard-form-invariance-test` are not saved in
+  the repository.
+- **An exception in the hook's main thread** outside its input parsing would
+  end the process with an error, which Claude Code does not treat as a block.
+  No trigger was found; wrapping that code to fail closed is open.
 - **The critique client reads a reply with no `findings` key as a pass**
   (`src/critique/subagent-client.ts`, `src/critique/loop.ts`).
 - **`self-mod-guard.js` matches `.claude/skills/` anywhere in a path** for the
   Write tool, scratch directories included, while a shell copy into the same
   path passed. Whether that is intended is the operator's call.
-- **`security-hygiene`** has no triggering fixture and does not pass the mock
-  critique from a copy.
+- **`security-hygiene`** has no triggering fixture, does not pass the mock
+  critique from a copy, and its description does not open with "Use when".
 - **Five skills named as neighbours are not in the repository.**
   `generative-skill-composition`, `skill-causal-curation`,
   `skill-injection-guardian`, `trajectory-escalation-router` and
   `typed-skill-graph-selection` are referred to by tracked skill files, but
-  their sources have never been committed. This predates the release.
+  their sources have never been committed. This predates the release. One new
+  concept, `implicit-skill-routing-collapse`, also names
+  `generative-skill-composition` as a relationship target.
 - **The `onnxruntime-node` pin** is unchanged from v1.49.1130: a fresh install
   on Linux x64 does not get the embedding model package.
 - **NASA v1.49.1134 / obs#31:** the next NASA degree (a clone of 1.310,

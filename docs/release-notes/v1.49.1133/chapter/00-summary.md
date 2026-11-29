@@ -35,10 +35,13 @@ them under `.college/departments/`. No source code under `src/` changes.
 - **The staging guard rewritten** at the operator's request (`dc6c7afc2`,
   stamped hook version 1.49.1133 in `5c315083e`): per-command judging, strict
   forced adds, the old matcher as a floor, a watchdog that blocks a slow
-  judgement. Self-test 10 → 373 cases plus two ignore checks. On a labelled
+  judgement. Self-test 22 → 373 cases plus two ignore checks. On a labelled
   set of 273 lines it misses none of 34 forced stagings of a protected path,
   where the old hook missed 21. Three guard skills reworded to match
-  (`c2e860cfc`).
+  (`c2e860cfc`). The ship review found two ways past it, fixed in `e26c034fe`:
+  an `xargs` remove or edit now counts as an ignore-rule change whatever its
+  input, and a variable given more than 64 values counts as set some other
+  way (self-test 378 cases).
 - **The T14 ship sequence corrected** (`65b7fbbe9`): run `git add` alone and
   `git commit` separately; the claim that the hook blocks a standalone commit
   was false.

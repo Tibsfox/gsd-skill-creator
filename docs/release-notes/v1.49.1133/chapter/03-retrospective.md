@@ -39,5 +39,6 @@
 - **The skills did not pass their full gate.** The LLM critique was
   rate-limited, and the skills are not published.
 - **The hook's tests run only locally,** and a timed-out hook does not block.
-- **The hook has known gaps,** recorded by class and never used.
+- **The hook has known gaps,** recorded by class and never used. The ship
+  review found two more, both fixed before the push.
 - **Paper claims rest on abstracts.** The paper bodies were not read.
