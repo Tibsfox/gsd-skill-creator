@@ -77,8 +77,10 @@ salvage decision does not authorize it.
    message that only adds detail consistent with everything done so far is
    not a revision, and a new unrelated task is not one either. Nor is a
    change the user proposed and then declined: nothing in effect changed.
-   Note it as rejected, under the closed heading of step 6 if the plan lives
-   in a file, and continue the work in effect; steps 2 to 5 do not apply.
+   Record it as *rejected* and continue the work in effect; steps 2 to 6 do
+   not apply. In a plan file the rejected line goes under the closed heading
+   described in step 6, not in the working list, and a later brief names it
+   only when the child must avoid it, with its mark.
 2. **Write the commitments as they stood**, before interpreting the change:
    the goal; the decisions taken under it; the work items, each marked done
    or pending, each with the commitment it depends on. Use the plan or task

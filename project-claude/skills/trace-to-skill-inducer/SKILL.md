@@ -78,10 +78,10 @@ through `cue-anchored-memory` and follows that skill's rules for memory writes.
    or uncommitted), withdrawn (named in a tombstone or in
    `.claude/skills-retired/retirements.jsonl`) or known to be defective; the
    3-session floor applies to the sessions that remain (§Lineage rule). Mark each
-   remaining session as a success (the pattern ran to its goal and the result was
-   verified) or as a failure or correction. A pattern evidenced only by failures
-   and corrections is a repair note for those tasks, not a skill (§Evidence
-   rule).
+   remaining session as a success (the pattern ran to its goal without correction
+   and the result was verified) or as a failure or correction. A pattern
+   evidenced only by failures and corrections is a repair note for those tasks,
+   not a skill (§Evidence rule).
 2. **Segment into candidate skill units.** A candidate is a *goal-directed
    span* with a stable entry precondition and a stable exit postcondition. This
    is an **LLM judgment** — do not treat tool-sequence equality as the segment
