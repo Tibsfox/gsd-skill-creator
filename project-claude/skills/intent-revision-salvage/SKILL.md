@@ -65,9 +65,9 @@ degradation can deepen or persist as the interaction continues.
 ## Data classes touched
 
 Governs the plan and the work products of the current task. Boundary rule:
-"discard" or "patch" on an item that has already changed shared state (a commit, a
-pushed branch, a published file, a memory entry) is a destructive or
-outward-facing action and follows the confirmation rules for those; the
+"discard" or "patch" on an item that has already changed shared state (a
+commit, a pushed branch, a published file, a memory entry) is a destructive
+or outward-facing action and follows the confirmation rules for those; the
 salvage decision does not authorize it.
 
 ## How
@@ -119,8 +119,10 @@ salvage decision does not authorize it.
    `git restore` or delete a file that had changes before the task began.
    The go for the list does not cover a commit, a memory entry or anything
    published or sent: for any commit, pushed or not, propose the revert and
-   ask; for the others, ask. Stopping a subagent that still works to the old
-   commitment needs no go.
+   ask; for the others, ask. A patch of such an item (amending a commit,
+   rewriting a memory entry, changing something published or sent) is
+   proposed and asked about in the same way. Stopping a subagent that still
+   works to the old commitment needs no go.
 6. **Report the three lists** (kept, patched, discarded) under the
    one-sentence classification, then continue with the patched and pending
    items. If the plan lives in a file, update the file so that the next
@@ -152,7 +154,8 @@ whose dependency you cannot determine is treated as depending on the changed
 commitment; (b) an ambiguous revision gets one question, not a guess; (c)
 nothing discarded is undone before the operator has seen the discarded list
 and given the go, and no commit, pushed or not, no memory entry and nothing
-published or sent is undone without the operator's go for that item.
+published or sent is undone or patched without the operator's go for that
+item.
 
 ## When to skip
 

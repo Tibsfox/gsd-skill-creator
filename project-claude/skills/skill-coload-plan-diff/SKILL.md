@@ -165,8 +165,9 @@ and this check deploys nothing.
      is stated once and referenced from the other skill. Record a
      `conflicts-with` edge for `typed-skill-graph-selection` for a hard or a
      soft conflict (a redundancy is not a conflict), then run step 4 again.
-   - A cost detour in a first-party skill: tighten that skill's wording and
-     run step 4 again; no edge is recorded for a single skill.
+   - A cost detour in a first-party skill: propose tightening that skill's
+     wording, apply it on the operator's go, then run step 4 again; no edge
+     is recorded for a single skill.
    - High flags: do not co-load. Escalate to the operator with the two plans
      side by side. Before any later admission, confirm with a sandboxed paired
      run (`skill-counterfactual-audit`).
