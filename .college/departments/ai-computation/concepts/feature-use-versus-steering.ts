@@ -34,7 +34,7 @@ export const featureUseVersusSteering: RosettaConcept = {
     {
       type: "cross-reference",
       targetId: "ai-computation-scaffold-default-tool-call-prior",
-      description: "The tool-call vector is reported as causally necessary and sufficient; because its abstract does not say the interventions stayed at natural-range values, that claim is read under this contract.",
+      description: "The tool-call vector is reported as causally necessary and sufficient; because its abstract does not report whether the interventions stayed at natural-range values, that claim is read under this contract.",
     },
     {
       type: "cross-reference",

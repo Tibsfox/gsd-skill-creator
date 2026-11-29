@@ -34,7 +34,7 @@ export const scaffoldDefaultToolCallPrior: RosettaConcept = {
     {
       type: "cross-reference",
       targetId: "ai-computation-feature-use-versus-steering",
-      description: "The vector is reported as causally necessary and sufficient, but the abstract does not say the interventions stay at natural-range values, so the claim is read under the use-versus-steering contract.",
+      description: "The vector is reported as causally necessary and sufficient, but the abstract does not report whether the interventions stay at natural-range values, so the claim is read under the use-versus-steering contract.",
     },
     {
       type: "cross-reference",

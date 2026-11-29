@@ -37,7 +37,7 @@ export const markovChainTreeTheorem: RosettaConcept = {
     {
       type: "cross-reference",
       targetId: "math-kemeny-constant",
-      description: "Kemeny's constant is the stationary-weighted sum of mean hitting times; with both factors written as tree and forest sums it reduces to total two-tree forest weight over total tree weight, with no start state left in the formula.",
+      description: "Kemeny's constant is the stationary-weighted sum of mean hitting times; for a rate network (continuous time), with both factors written as tree and forest sums, it reduces to the total weight of directed two-tree forests, each tree pointing to its root, over the total tree weight, with no start state left in the formula.",
     },
     {
       type: "analogy",
@@ -47,7 +47,7 @@ export const markovChainTreeTheorem: RosettaConcept = {
     {
       type: "cross-reference",
       targetId: "math-chip-firing-graph-riemann-roch",
-      description: "The reduced Laplacian whose determinant sums spanning trees, giving stationary weights here, is the matrix whose cokernel is the sandpile group of chip-firing, so by the matrix-tree theorem that group has order the tree count.",
+      description: "The reduced Laplacian whose determinant sums spanning trees, giving stationary weights here, is the matrix whose cokernel is the sandpile group of chip-firing, so for the undirected unit-weight graph the matrix-tree theorem gives that group the tree count as its order.",
     },
     {
       type: "dependency",

@@ -30,7 +30,7 @@ export const quantitativeGammaConvergence: RosettaConcept = {
     }],
     ["lisp", {
       panelId: "lisp",
-      explanation: "In Lisp a family of functionals is a function returning closures: (penalised f g) yields (lambda (tt) (lambda (x) (+ (funcall f x) (* tt (funcall g x))))). A K-functional is then a higher-order operator, (k-functional f g), mapping tt to the minimum of that closure over a grid of x; tabulating it for nonnegative g shows a nondecreasing concave function of tt, and a short loop reads off how fast it decays as tt tends to zero.",
+      explanation: "In Lisp a family of functionals is a function returning closures: (penalised f g) yields (lambda (tt) (lambda (x) (+ (funcall f x) (* tt (funcall g x))))). A K-functional is then a higher-order operator, (k-functional f g), mapping tt to the minimum of that closure over a grid of x; tabulating it for nonnegative g shows a nondecreasing concave function of tt, and a short loop reads off how fast it approaches its limit as tt tends to zero (zero when min f is 0).",
     }],
   ]),
   relationships: [

@@ -37,7 +37,7 @@ export const typedClaimAssuranceLedger: RosettaConcept = {
       description: "A prefix monitor is one of the ledger's methods; the prefix-determined share measures how much of an outcome is already fixed at the step where such a monitor reads the run.",
     },
     {
-      type: "dependency",
+      type: "cross-reference",
       targetId: "logic-ltl-finite-infinite-trace-semantics",
       description: "The ledger's outer tier is a finite-trace temporal logic over recorded events; that concept covers what a temporal property can mean when a monitor sees only a finite prefix.",
     },
