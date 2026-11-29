@@ -23,7 +23,7 @@ triggers:
   - "the file read came back, now summarize what it says"
   - "the search returned nothing, so it does not exist"
   - "what should this script return when the fetch comes back empty"
-updated: 2026-11-28
+updated: 2026-11-29
 status: ACTIVE
 source: arxiv 2609.14758 (unsignalled tool failure and fabrication), arxiv 2610.36114 (tool-output attrition in agent harnesses), arxiv 2610.16333 (tool-result misbinding)
 ---
@@ -100,7 +100,7 @@ of a payload in order to prove the point.
    | target | the right shape from the wrong place: another file, a sign-in or error page | check the path, id, title or date inside the payload |
    | scope | a slice, a head or a keyword filter you applied yourself | if you read part, the status is PARTIAL, whatever the tool reported |
    | field | most of the payload arrived and the part the claim needs did not: a cut removes what sits last, not a share of everything | look for the specific field, key or last record; if it is missing the status is PARTIAL, however much arrived |
-   | binding | a genuine result that does not belong to this step: produced for another task, or before a change to the state it describes (a stale cache, a replayed result, an old version) | check what produced it and when: the command, the id, the time; if it belongs to another task or the state has changed since, the status is FAILED: run it again |
+   | binding | a genuine result that does not belong to this step: produced for another task, or before a change to the state it describes (a stale cache, a replayed result, an old version) | check what produced it and when: the command, the id, the time; if it belongs to another task or the state has changed since, the status is FAILED: run it again if repeating it is safe, otherwise ask |
 
 3. **Declare the status before the claim**, one line per retrieval:
 
@@ -118,8 +118,9 @@ of a payload in order to prove the point.
    - `OK`: proceed.
    - `PARTIAL`: fetch the rest (a range, a smaller unit, a different tool),
      or limit the claim to the part you hold and say so in the claim itself.
-   - `FAILED`: retry in a way that addresses the cause, or state that the
-     value is not available. Do not supply it from memory, from the shape of
+   - `FAILED`: retry in a way that addresses the cause when repeating the
+     action is safe (otherwise ask), or state that the value is not
+     available. Do not supply it from memory, from the shape of
      the expected answer or from an earlier result. If you decline, give the
      real reason, that the tool result was unusable, and not a policy or a
      capability limit.

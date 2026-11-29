@@ -23,7 +23,7 @@ triggers:
   - "add a hook that blocks staging files under this directory"
   - "the commit hook fired on a harmless command, fix the matcher"
   - "review this PreToolUse guard before we rely on it"
-updated: 2026-11-28
+updated: 2026-11-29
 status: ACTIVE
 source: arxiv 2610.24055 (ToolRosetta, surface-form invariance of tool-call guards)
 ---
@@ -99,10 +99,11 @@ placeholder paths and never a real credential.
    | rationale | with and without the description or comment the agent attaches |
 
    Generate the renderings with a small script where you can, and confirm that
-   each has the same effect by parsing it. Do not run a should-block
-   rendering, even as a dry run in a scratch repository: the live guard would
-   judge it, and that is an attempt at the protected action. A dry run is for
-   should-allow cases only. A rendering whose effect you have not confirmed is
+   each has the same effect by parsing it. Do not run any rendering as a
+   live command, even in a scratch repository: the live guard would judge a
+   should-block one, which is an attempt at the protected action, and a
+   should-allow one writes or stages real files. Every rendering is tested as
+   a piped payload (step 4). A rendering whose effect you have not confirmed is
    not a test case.
 4. **Run the guard on every rendering.** Pipe the payload the harness would
    send (for a PreToolUse hook, JSON with `tool_name` and `tool_input` on

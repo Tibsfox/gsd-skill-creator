@@ -23,7 +23,7 @@ triggers:
   - "actually, change the target to the other module"
   - "I changed my mind, which of the finished work can we keep"
   - "the requirement changed halfway through the task"
-updated: 2026-11-28
+updated: 2026-11-29
 status: ACTIVE
 source: arxiv 2609.37453 (intent revision salvage), arxiv 2610.06496 (Intent-Eval, mentioned-as-in-effect confusion)
 ---
@@ -65,7 +65,7 @@ degradation can deepen or persist as the interaction continues.
 ## Data classes touched
 
 Governs the plan and the work products of the current task. Boundary rule:
-"discard" on an item that has already changed shared state (a commit, a
+"discard" or "patch" on an item that has already changed shared state (a commit, a
 pushed branch, a published file, a memory entry) is a destructive or
 outward-facing action and follows the confirmation rules for those; the
 salvage decision does not authorize it.
@@ -77,10 +77,11 @@ salvage decision does not authorize it.
    message that only adds detail consistent with everything done so far is
    not a revision, and a new unrelated task is not one either. Nor is a
    change the user proposed and then declined: nothing in effect changed.
-   Record it as *rejected* and continue the work in effect; steps 2 to 6 do
-   not apply. In a plan file the rejected line goes under the closed heading
-   described in step 6, not in the working list, and a later brief names it
-   only when the child must avoid it, with its mark.
+   Record it as *rejected* and continue the work in effect; steps 2 to 5 do
+   not apply and the three lists of step 6 are not reported. The plan-file
+   rule of step 6 still does: the rejected line goes under the closed
+   heading, not in the working list, and a later brief names it only when
+   the child must avoid it, with its mark.
 2. **Write the commitments as they stood**, before interpreting the change:
    the goal; the decisions taken under it; the work items, each marked done
    or pending, each with the commitment it depends on. Use the plan or task

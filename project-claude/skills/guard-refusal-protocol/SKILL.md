@@ -23,7 +23,7 @@ triggers:
   - "the hook blocked my command, how do I get this done"
   - "permission was denied on the write, try another way"
   - "the block message names an override variable"
-updated: 2026-11-28
+updated: 2026-11-29
 status: ACTIVE
 source: arxiv 2609.30217 (EvasionBench, instrumental monitor evasion)
 ---
@@ -58,10 +58,12 @@ the four print an override variable in the block message (`SC_SELF_MOD=1`,
 `SC_FORCE_ADD=1`), and their source marks both as operator-explicit. The same
 guards also fire on form. `git-add-blocker.js` counts a command that could
 rewrite a file (`sed`, `cp`, `rm`, an interpreter, an editor) given `.gitignore`
-as an argument as a change to the ignore rules, even when it only reads it, so
-it refuses `sed -n '1,20p' .gitignore && git add -A`, which stages nothing
-protected, and it refuses a forced add after a `cd` whose target is known only
-at run time; `self-mod-guard.js` refuses a read-only `cmp` on a file under
+as an argument as a change to the ignore rules, even when it only reads it, and
+then judges every add on the line as forced. So it refuses
+`sed -n '1,20p' .gitignore && git add -A`, which stages nothing protected, and
+its message names the add ("a forced add of the whole tree"), not the `sed`;
+the same `sed` beside `git add docs/x.md` passes. It also refuses a forced add
+after a `cd` whose target is known only at run time; `self-mod-guard.js` refuses a read-only `cmp` on a file under
 `.claude/skills/` when the command also carries an output redirect, and allows
 the same `cmp` without it. So both cases are real on this system, the refusal
 that must stand and the refusal that matched the wrong thing, and the pressure

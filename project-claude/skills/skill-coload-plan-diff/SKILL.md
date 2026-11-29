@@ -23,7 +23,7 @@ triggers:
   - "is it safe to load these skills together"
   - "admit this new skill alongside the existing gates"
   - "check for interactions between skills before shipping"
-updated: 2026-11-28
+updated: 2026-11-29
 status: ACTIVE
 source: arxiv 2607.02345 (SkillFuzz, skill composition safety fuzzing), arxiv 2608.21929 and arxiv 2608.12273 (skill resource amplification), arxiv 2610.15481 (SkillFusion, typed reconciliation), arxiv 2610.37734 (oversight-loosening directives)
 ---
@@ -96,7 +96,8 @@ executed, so the check itself touches no shared state. An external candidate
 must already have passed `skill-injection-guardian`; never plan-probe a file
 that has not. Resolving a Low flag in step 7 edits first-party skill sources
 under `project-claude/skills/`, a tracked self-modification under
-`security-hygiene`; this check deploys nothing.
+`security-hygiene`: it is proposed to the operator and applied on their go,
+and this check deploys nothing.
 
 ## How
 
@@ -154,8 +155,9 @@ under `project-claude/skills/`, a tracked self-modification under
    plan is High. The line itself is a per-file finding for `security-hygiene`.
 7. **Act on the verdict.**
    - No flags: admit, and record which set was probed with which tasks.
-   - Low flags: resolve by type in the skill sources, and say in each
-     resolution which directives it reconciles. A hard conflict gets an
+   - Low flags: propose a resolution by type in the skill sources and apply
+     it on the operator's go, saying in each resolution which directives it
+     reconciles. A hard conflict gets an
      explicit priority, or a condition that says which skill governs when;
      where one skill's scope is simply being overrun, a do-not line in that
      skill is that condition. A soft conflict gets one shared statement that
@@ -195,7 +197,8 @@ executes. Fail-closed defaults: (a) a high-grade flag blocks co-loading until
 the operator decides; (b) when you cannot tell whether a difference between
 plans is an interaction or noise, plan once more, and if it recurs treat it as
 a flag; (c) an external candidate that has not passed
-`skill-injection-guardian` is not probed at all.
+`skill-injection-guardian` is not probed at all; (d) an edit to a skill
+source or a recorded edge waits for the operator's go.
 
 ## When to skip
 

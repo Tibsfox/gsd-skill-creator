@@ -17,14 +17,14 @@ description: >
   an always-loaded file.
 description-frequency: on-demand
 user-invocable: true
-version: 1.2.0
+version: 1.2.1
 format: 2025-10-02
 triggers:
   - "remember this gotcha for next time"
   - "save a note about what to do when touching this file"
   - "this convention got lost after compaction"
   - "this always-loaded file is too long, which lines can go"
-updated: 2026-11-28
+updated: 2026-11-29
 status: ACTIVE
 source: arxiv 2607.20972 (cue-anchored memory delivery), arxiv 2608.11095 (catastrophic remembering in instruction files), arxiv 2609.25686 (task-state enforcement ladder)
 ---
@@ -111,8 +111,9 @@ is shown in every matching session, so it must be safe to show there.
      enough to matter, and state with the proposal what the check matches on
      and what it will refuse wrongly. `git-add-blocker.js` counts a command
      that could rewrite a file (`sed`, `cp`, `rm`, an interpreter, an editor)
-     given `.gitignore` as an argument as a change to the ignore rules, so it
-     refuses `sed -n '1,20p' .gitignore && git add -A`, which changes nothing;
+     given `.gitignore` as an argument as a change to the ignore rules and
+     then judges every add on the line as forced, so it refuses
+     `sed -n '1,20p' .gitignore && git add -A`, which changes nothing;
      that is the cost of a matcher. A matcher errs in both
      directions: it also passes what it does not parse, so its silence is
      not permission. A rule that needs judgment to apply cannot be enforced
