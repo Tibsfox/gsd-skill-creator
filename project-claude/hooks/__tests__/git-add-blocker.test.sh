@@ -1309,8 +1309,35 @@ expect_block "FI-R9-R02: rg runs its --pre command on what it searches" \
 expect_block "FI-R9-R03: an assignment before a git reader under xargs" \
   '{"tool_name":"Bash","tool_input":{"command":"ls | xargs GIT_PAGER=rm git log; git add -A"}}' \
   env
-expect_allow "FI-R9-R04: a plain git reader under xargs" \
+expect_block "FI-R9-R04: documented refusal: git log under xargs (it has a pager and --output)" \
   '{"tool_name":"Bash","tool_input":{"command":"ls | xargs git log --oneline; git add -A"}}' \
+  env
+expect_allow "FI-R9-R06: git status under xargs" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls | xargs git status; git add -A"}}' \
+  env
+expect_block "FI-R9-R07: an abbreviated writing option of git grep under xargs" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls | xargs git grep --open=rm x; git add -A"}}' \
+  env
+expect_block "FI-R9-W05: a sudo option value that contains e is not -e" \
+  '{"tool_name":"Bash","tool_input":{"command":"G=.gitignore; sudo -upostgres rm \"$G\"; git add -A"}}' \
+  env
+expect_block "FI-R9-W06: sudo with a long option it is not known to have" \
+  '{"tool_name":"Bash","tool_input":{"command":"G=.gitignore; sudo --weird rm \"$G\"; git add -A"}}' \
+  env
+expect_allow "FI-R9-W07: sudo with an attached user removing a path outside the work tree" \
+  '{"tool_name":"Bash","tool_input":{"command":"sudo -uevil rm /tmp/x; git add -A"}}' \
+  env
+expect_block "FI-R9-W08: a three-character sudo option prefix with the name in a variable" \
+  '{"tool_name":"Bash","tool_input":{"command":"f=.gitignore; sudo --n rm \"$f\"; git add -A"}}' \
+  env
+expect_block "FI-R9-W09: sudo -a takes a value" \
+  '{"tool_name":"Bash","tool_input":{"command":"sudo -a x rm .gitignore; git add -A"}}' \
+  env
+expect_block "FI-R9-R08: git grep under xargs, whatever its options" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls | xargs git grep --op=rm x; git add -A"}}' \
+  env
+expect_allow "FI-R9-R09: git ls-files under xargs" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls | xargs git ls-files; git add -A"}}' \
   env
 expect_allow "FI-R9-R05: sudo with a long option and a command that names no ignore file" \
   '{"tool_name":"Bash","tool_input":{"command":"sudo --login apt update; git add -A"}}' \

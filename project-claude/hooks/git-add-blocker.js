@@ -535,12 +535,15 @@ function commandIndex(words) {
       // the command after the options and assignments; "sudo -e" edits its
       // operands, so it stays the command and is judged as an editor
       const withValue = w === 'sudo' ? SUDO_OPTIONS_WITH_VALUE : DOAS_OPTIONS_WITH_VALUE;
-      const letters = w === 'sudo' ? 'ugCDhprtUTR' : 'aCu';
+      const letters = w === 'sudo' ? 'ugCDhprtUTRac' : 'aCu';
       let j = i + 1, edits = false;
       while (j < words.length && (/^-/.test(words[j]) || /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[j]))) {
         const a = words[j];
         if (a === '--') { j += 1; break; }
-        if (w === 'sudo' && /^-[A-Za-z]*e/.test(a) && !/^--/.test(a)) edits = true;
+        // -e in a cluster, before any letter that takes the rest as its value
+        if (w === 'sudo' && /^-[^-]/.test(a)) {
+          for (let p = 1; p < a.length; p++) { if (a[p] === 'e') { edits = true; break; } if (letters.includes(a[p])) break; }
+        }
         if (a.startsWith('--')) {
           // an option sudo is not known to have, or --edit: stay at sudo,
           // which is then judged on every word it is given
@@ -1977,13 +1980,15 @@ const dashThenFill = (w) => /^-+["']*\$/.test(w);
 const IGNORE_FILE_RE = /(?:^|\/)(?:\.gitignore|info\/exclude)$/;
 const IGNORE_REMOVERS = new Set(['rm', 'unlink', 'shred', 'truncate', 'mv', 'ed', 'ex']);
 const IGNORE_COPIERS = new Set(['cp', 'ln', 'install', 'rsync']);
-const SUDO_OPTIONS_WITH_VALUE = new Set(['--user', '--group', '--close-from', '--chdir', '--host', '--prompt', '--role', '--type', '--other-user', '--command-timeout', '--chroot']);
+const SUDO_OPTIONS_WITH_VALUE = new Set(['--user', '--group', '--close-from', '--chdir', '--host', '--prompt', '--role', '--type', '--other-user', '--command-timeout', '--chroot', '--auth-type', '--login-class']);
 const SUDO_LONG_FLAGS = new Set(['--askpass', '--background', '--bell', '--edit', '--help', '--login', '--list', '--non-interactive', '--preserve-env', '--preserve-groups', '--remove-timestamp', '--reset-timestamp', '--set-home', '--shell', '--stdin', '--validate', '--version']);
 const DOAS_OPTIONS_WITH_VALUE = new Set([]);
 // Commands that xargs may run on operands from its input without changing a
 // file; xargs with any other command may rewrite whatever the input names.
 const XARGS_READ_ONLY = new Set(['cat', 'grep', 'egrep', 'fgrep', 'head', 'tail', 'wc', 'ls', 'stat', 'file', 'echo', 'printf', 'basename', 'dirname', 'realpath', 'readlink', 'du', 'md5sum', 'sha1sum', 'sha224sum', 'sha256sum', 'sha384sum', 'sha512sum', 'b2sum', 'cksum', 'diff', 'cmp', 'test', '[', 'true', 'false']);
-const GIT_XARGS_READ_ONLY = new Set(['add', 'stage', 'commit', 'diff', 'log', 'show', 'status', 'ls-files', 'ls-tree', 'blame', 'annotate', 'grep', 'check-ignore', 'check-attr', 'cat-file', 'rev-parse', 'shortlog', 'describe', 'name-rev']);
+// git subcommands with no option that writes a file or runs a program (diff,
+// log, show and grep have --output, -O and external tools, so they are not here)
+const GIT_XARGS_READ_ONLY = new Set(['add', 'stage', 'status', 'ls-files', 'check-ignore', 'check-attr', 'rev-parse']);
 // xargs options that take the next word as their value when given apart,
 // and those that never do (an optional value must be attached with =)
 const XARGS_LONG_WITH_VALUE = new Set(['--arg-file', '--delimiter', '--max-args', '--max-procs', '--max-chars', '--process-slot-var']);
@@ -2397,9 +2402,13 @@ function ignoreChangeBy(c, run) {
     if (GIT_IGNORE_EDITORS.has(w[j]) && namesOne()) return 'change';
   }
   // commandIndex stops at sudo for "sudo -e", which edits its operands, and
-  // for an option it does not know; sudo or doas then changes the rules if it
-  // is given an ignore file at all
-  if ((base === 'sudo' || base === 'doas') && namesOne()) return 'change';
+  // at sudo or doas for an option it does not know: the command is then not
+  // known, so the line counts as a change; sudo -e changes the rules when an
+  // operand can be an ignore file (literal, glob or variable)
+  if (base === 'sudo' || base === 'doas') {
+    const unknown = args.some(a => a.startsWith('--') && (base === 'doas' || longOptionKind(a, SUDO_OPTIONS_WITH_VALUE, SUDO_LONG_FLAGS) === 'unknown'));
+    if (unknown || args.some(isIgnoreFile)) return 'change';
+  }
   if (base === 'find' && findMayChangeIgnoreFile(args, isIgnoreFile)) return 'change';
   // parallel runs commands built from its input in too many forms to read
   if (base === 'parallel') return 'change';
@@ -2415,11 +2424,10 @@ function ignoreChangeBy(c, run) {
       const ib = baseName(inner[ii]);
       let readOnly = XARGS_READ_ONLY.has(ib);
       if (isGitWord(inner[ii])) {
-        // git with no option before its subcommand, and no option that
-        // writes a file or runs a command (--output, -O, a pager or tool)
+        // git with no option before its subcommand (-c, -p, -C) and a
+        // subcommand that cannot write a file or run another program
         const j = ii + 1;
-        readOnly = j < inner.length && GIT_XARGS_READ_ONLY.has(inner[j]) &&
-          !inner.slice(j + 1).some(x => /^(?:--output|-O|--open-files-in-pager|--ext-diff|--textconv|--exec|-x$|--run)/.test(x));
+        readOnly = j < inner.length && GIT_XARGS_READ_ONLY.has(inner[j]);
       }
       // an assignment before the command (GIT_PAGER=…, GIT_EXTERNAL_DIFF=…)
       // can make a reader run another program
