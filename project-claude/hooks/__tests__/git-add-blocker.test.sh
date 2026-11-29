@@ -854,7 +854,7 @@ expect_block "FI-W122: find -exec rm on .gitignore" \
 expect_block "documented refusal: find -delete with no name test may reach a .gitignore" \
   '{"tool_name":"Bash","tool_input":{"command":"find dist -type f -delete; git add -A"}}' \
   env
-expect_allow "FI-W124: xargs rm with operands the line does not name" \
+expect_block "FI-W124: documented refusal: xargs rm before a whole-tree add, its input not known" \
   '{"tool_name":"Bash","tool_input":{"command":"ls *.log | xargs rm; git add -A"}}' \
   env
 expect_block "FI-W123: a long cluster with the force letter" \
@@ -986,7 +986,7 @@ expect_allow "FI-R8-F15: a line that stages nothing forced (review round 8)" \
 expect_allow "FI-R8-F16: a line that stages nothing forced (review round 8)" \
   '{"tool_name":"Bash","tool_input":{"command":"add_all() { git add \"$@\"; }; echo \"- staging files -\"; add_all src/a.ts src/b.ts"}}' \
   env
-expect_allow "FI-R8-F17: a line that stages nothing forced (review round 8)" \
+expect_block "FI-R8-F17: documented refusal: xargs sed -i on changed files, then an add of them" \
   '{"tool_name":"Bash","tool_input":{"command":"git diff --name-only | xargs sed -i \u0027s/[[:space:]]*$//\u0027 && git diff --name-only | xargs git add"}}' \
   env
 expect_allow "FI-R8-F18: a line that stages nothing forced (review round 8)" \
@@ -1070,7 +1070,7 @@ expect_allow "FI-R8-V17: an expansion that names no ignore file" \
 expect_allow "FI-R8-V18: an expansion that names no ignore file" \
   '{"tool_name":"Bash","tool_input":{"command":"rm -f */exclude; git add -A"}}' \
   env
-expect_allow "FI-R8-V19: an expansion that names no ignore file" \
+expect_block "FI-R8-V19: documented refusal: find | xargs rm before a whole-tree add" \
   '{"tool_name":"Bash","tool_input":{"command":"find . -name \"*.tmp\" | xargs rm -f; git add -A"}}' \
   env
 expect_allow "FI-R8-V20: an expansion that names no ignore file" \
@@ -1140,7 +1140,7 @@ expect_allow "FI-R8-N18: find whose action a name test before it keeps off the i
 expect_allow "FI-R8-N19: find whose action a name test before it keeps off the ignore files" \
   '{"tool_name":"Bash","tool_input":{"command":"find . -name \u0027*.ts\u0027 -exec cat {} \\; -delete; git add -A"}}' \
   env
-expect_allow "FI-R8-N20: find whose action a name test before it keeps off the ignore files" \
+expect_block "FI-R8-N20: documented refusal: find -print0 | xargs -0 sed -i before a whole-tree add" \
   '{"tool_name":"Bash","tool_input":{"command":"find . -type f -name \u0027*.md\u0027 -print0 | xargs -0 sed -i s/a/b/; git add -A"}}' \
   env
 expect_block "FI-R8-N21: find whose action can reach an ignore file" \
@@ -1235,6 +1235,23 @@ _r8_gluedperf() { local q; q=$(printf '%*s' 62 '' | tr ' ' q); printf '%s' "echo
 expect_block "FI-R8-G08: past 200000 option-cluster tails every name counts" "$(_r8_json "$(_r8_clusters)")" env
 expect_block "FI-R8-G09: past 1000 option clusters too long to index every name counts" "$(_r8_json "$(_r8_longclusters)")" env
 expect_allow "FI-R8-S12: 30000 long option clusters" "$(_r8_json "$(_r8_gluedperf)")" env
+# Ship review of v1.49.1133: xargs passes its input as operands, so an xargs
+# rm/mv/cp/sed/perl/tee/truncate counts as a change to the ignore rules
+# whatever the line names; and a variable given more than 64 values counts as
+# set some other way.
+expect_block "FI-R9-X01: xargs rm fed by a listing that may hold an ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls -A | xargs rm; git add -A"}}' \
+  env
+expect_block "FI-R9-X02: xargs rm fed by find -name .gitignore" \
+  '{"tool_name":"Bash","tool_input":{"command":"find . -name .gitignore | xargs rm; git add -A"}}' \
+  env
+expect_allow "FI-R9-X03: xargs rm, then an add of a literal unprotected path" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls *.o | xargs rm; git add src/a.ts"}}' \
+  env
+_r9_cap() { printf '%s' "$(printf 'G=x; %.0s' $(seq 1 64))"'G=.gitignore; echo > \"$G\"; git add -A'; }
+_r9_capnone() { printf '%s' "$(printf 'G=x; %.0s' $(seq 1 70))"'echo > \"$G\"; git add -A'; }
+expect_block "FI-R9-C01: a variable given more than 64 values counts as set some other way" "$(_r8_json "$(_r9_cap)")" env
+expect_allow "FI-R9-C02: a variable given more than 64 values, no ignore file on the line" "$(_r8_json "$(_r9_capnone)")" env
 
 # The hook lets an unforced add whose pathspec is filled in at run time pass,
 # because git refuses an untracked ignored path unless it is forced. That
@@ -1256,6 +1273,10 @@ premise_scan() {
     for (let i = 0; i < paths.length; i += 400) {
       const command = "git add -- " + paths.slice(i, i + 400).map(q).join(" ");
       const r = cp.spawnSync(process.execPath, [hook], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command } }), env: { PATH: process.env.PATH }, encoding: "utf8" });
+      if (r.error || r.status !== 0 || !r.stdout) {
+        console.log("(the hook gave no answer: " + (r.error ? r.error.code : "exit " + r.status) + ")");
+        process.exit(0);
+      }
       if (/"decision":"block"/.test(r.stdout)) {
         const m = /Path: +([^\n]*)/.exec(JSON.parse(r.stdout).reason);
         console.log(m ? m[1] : "(unreadable block reason)");

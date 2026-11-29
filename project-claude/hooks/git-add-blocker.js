@@ -243,7 +243,7 @@ function decide(command, cwd, done) {
 //     sets some other way such as read or a nameref, any data of the line
 //     naming one); find -delete, -exec of a command that writes or -fprint,
 //     unless a -name test before the action in its branch rules an ignore
-//     file out; xargs with one of those commands when the ignore file is named;
+//     file out; xargs with one of those commands, whatever its input;
 //     an editor or interpreter given an ignore file; and an append whose
 //     text is not on the line.
 //     "git update-index --add" is judged as a forced add.
@@ -2121,7 +2121,7 @@ const ALIAS_WORK_LIMIT = 50000;
 // A variable whose value can be an ignore file: a value the line assigns names
 // one, or holds a reference to a variable (up to ALIAS_DEPTH hops: "A=.gitignore;
 // B=$A") or a positional parameter ("local B=$1") that can; or the line sets it
-// some other way and its data names one. Past the depth, or past
+// some other way (or more than 64 times) and its data names one. Past the depth, or past
 // ALIAS_WORK_LIMIT steps for the line, it counts as naming one.
 function variableValueNamesIgnoreFile(name, run, dots) {
   const st = assignedValues(run);
@@ -2131,7 +2131,7 @@ function variableValueNamesIgnoreFile(name, run, dots) {
     if (memo.direct.has(n)) return memo.direct.get(n);
     const list = st.map.get(n) || [];
     let yes = list.some(val => textNamesIgnoreFile(val, dots) || (POSITIONAL_REF.test(val) && dataNamesIgnoreFile(run)));
-    if (!yes && (st.indirect || setOtherwise(run, n)) && dataNamesIgnoreFile(run)) yes = true;
+    if (!yes && (st.indirect || st.capped.has(n) || setOtherwise(run, n)) && dataNamesIgnoreFile(run)) yes = true;
     memo.direct.set(n, yes);
     return yes;
   };
@@ -2251,10 +2251,12 @@ const GLUED_MARK_LIMIT = 200000;
 // The values the line assigns, by name: "N=v" before a command or alone,
 // declare/local/export/readonly/typeset arguments, and "for N in …" lists.
 // indirect: a declare-family command with options (-n makes a nameref) or
-// with an argument filled in at run time.
+// with an argument filled in at run time. capped: names given more than 64
+// values; the values past that are not kept, so such a name counts as set
+// some other way.
 function assignedValues(run) {
-  const st = run.assigned || (run.assigned = { done: 0, map: new Map(), indirect: false });
-  const put = (n, val) => { const l = st.map.get(n) || []; if (l.length < 64) l.push(val); st.map.set(n, l); };
+  const st = run.assigned || (run.assigned = { done: 0, map: new Map(), indirect: false, capped: new Set() });
+  const put = (n, val) => { const l = st.map.get(n) || []; if (l.length < 64) l.push(val); else st.capped.add(n); st.map.set(n, l); };
   const ASSIGN = /^([A-Za-z_][A-Za-z0-9_]*)(?:\[[^\]]*\])?\+?=([\s\S]*)$/;
   while (st.done < run.parses.length) {
     const P = run.parses[st.done++];
@@ -2324,7 +2326,8 @@ function ignoreChangeBy(c, run) {
     if (inner.length) {
       const ib = baseName(inner[0]);
       const touches = IGNORE_REMOVERS.has(ib) || IGNORE_COPIERS.has(ib) || ib === 'sed' || ib === 'perl' || ib === 'tee' || ib === 'truncate';
-      if (touches && (inner.slice(1).some(isIgnoreFile) || dataNamesIgnoreFile(run))) return 'change';
+      // the input is not known, so it may be an ignore file whatever the line names
+      if (touches) return 'change';
     }
   }
   if (IGNORE_REMOVERS.has(base)) {
