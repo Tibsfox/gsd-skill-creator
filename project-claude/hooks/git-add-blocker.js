@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// gsd-hook-version: 1.49.653
+// gsd-hook-version: 1.49.1133
 // Git-Add Blocker — PreToolUse hook
 //
 // BLOCKS git add / git stage / git commit -a operations that would stage
