@@ -35,8 +35,8 @@ files changed, +7,929 / −86 outside the release notes, 180 of them under
   error. Every stage after triage read each abstract whole; triage did not,
   and 887 papers were never re-read in full by a later stage.
 - **A pre-push ship review** by nine read-only reviewers. No blocker; 46
-  findings, 2 of them major and both in skill text; 43 confirmed, 38 fixed in
-  five commits, 5 left and recorded. One major was a discard that could be
+  findings, 2 of them major and both in skill text; 43 confirmed, 38 fixed
+  (35 in five fix commits, 3 in the notes), 5 left and recorded. One major was a discard that could be
   undone without asking; the other was a wrong description, in two skills, of
   the hook that blocks staging of protected paths.
 

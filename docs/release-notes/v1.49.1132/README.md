@@ -375,7 +375,8 @@ source before acting on it. A ninth reviewer then read the fix commits.
 There was no blocker. The nine reviewers reported 46 findings: 2 major, both
 in skill text, and 44 minor. One was refuted, one holds only if the ship
 follows its stated order, one repeated a finding already counted, and 43 were
-confirmed. 38 of the 43 were fixed before the push, in five commits.
+confirmed. 38 of the 43 were fixed before the push: 35 in five fix commits and
+3 in these notes.
 
 - **Major: a discard could be undone on doubt, unasked.**
   `intent-revision-salvage` treats an item whose dependency is unclear as
@@ -402,9 +403,10 @@ confirmed. 38 of the 43 were fixed before the push, in five commits.
   message in the session.
 - `memory-retraction-sweep` treated the first commit or the modification time
   of a record as the point before which nothing needs searching. Both are
-  upper bounds only, and the skill now says so. It also names the tool trace
-  and the guard hooks' logs as places where its own searches are recorded, and
-  it no longer allows a session log or transcript to be rewritten.
+  upper bounds only, and the skill now says so. It also names the places
+  where the sweep's own actions are recorded, the tool trace and the decision
+  logs of two guard hooks, and it no longer allows a session log or transcript
+  to be rewritten.
 - `tool-result-status-declaration` offered "a different tool" for a failed
   retrieval with no exception for a refusal by a guard. A refusal now goes to
   `guard-refusal-protocol`.
@@ -670,6 +672,7 @@ mutation test.
   change text in 12 skill files and 6 College files and add no test; `tsc`,
   the College suite, the boundary audit, `validate` for the edited skills and
   the three test files that read the skill sources (288 tests) were rerun on
-  the last of them and pass. The pre-tag gate runs the full suite again, checks that CI is green on the pushed tip, and runs the
+  the last of them and pass, as do the frontmatter doctor and
+  `detect-conflicts`. The pre-tag gate runs the full suite again, checks that CI is green on the pushed tip, and runs the
   LoaderContext and ProcessContext chokepoint audits and the adversarial
   ship-review attestation.
