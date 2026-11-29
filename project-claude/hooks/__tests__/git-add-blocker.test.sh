@@ -1252,6 +1252,45 @@ _r9_cap() { printf '%s' "$(printf 'G=x; %.0s' $(seq 1 64))"'G=.gitignore; echo >
 _r9_capnone() { printf '%s' "$(printf 'G=x; %.0s' $(seq 1 70))"'echo > \"$G\"; git add -A'; }
 expect_block "FI-R9-C01: a variable given more than 64 values counts as set some other way" "$(_r8_json "$(_r9_cap)")" env
 expect_allow "FI-R9-C02: a variable given more than 64 values, no ignore file on the line" "$(_r8_json "$(_r9_capnone)")" env
+# Second round of the ship review: xargs counts as a change unless its
+# command is known to be read-only, parallel always does; sudo, doas and
+# busybox are looked through; an array element counts as set some other way.
+expect_block "FI-R9-X04: xargs with a long option that takes a separate value" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls -A | xargs --max-args 1 rm; git add -A"}}' \
+  env
+expect_block "FI-R9-X05: xargs running its command through env" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls -A | xargs env rm; git add -A"}}' \
+  env
+expect_block "FI-R9-X06: xargs running git rm" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls -A | xargs git rm; git add -A"}}' \
+  env
+expect_block "FI-R9-X07: parallel counts as a change whatever it runs" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls -A | parallel rm; git add -A"}}' \
+  env
+expect_block "FI-R9-X08: xargs under sudo" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls | sudo xargs rm; git add -A"}}' \
+  env
+expect_allow "FI-R9-X09: xargs with a read-only command" \
+  '{"tool_name":"Bash","tool_input":{"command":"git diff --name-only | xargs grep -l TODO; git add -A"}}' \
+  env
+expect_block "FI-R9-W01: sudo in front of a command that removes the ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"sudo rm .gitignore; git add -A"}}' \
+  env
+expect_block "FI-R9-W02: sudo -e edits its operands" \
+  '{"tool_name":"Bash","tool_input":{"command":"sudo -e .gitignore; git add -A"}}' \
+  env
+expect_block "FI-R9-W03: busybox in front of a command that removes the ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"busybox rm .gitignore; git add -A"}}' \
+  env
+expect_allow "FI-R9-W04: sudo removing a path outside the work tree" \
+  '{"tool_name":"Bash","tool_input":{"command":"sudo rm /tmp/x; git add -A"}}' \
+  env
+expect_block "FI-R9-A01: an array element set to an ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"G[1]=.gitignore; : > \"${G[1]}\"; git add -A"}}' \
+  env
+expect_allow "FI-R9-A02: an array element that names no ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"G[1]=x; echo \"${G[1]}\"; git add -A"}}' \
+  env
 
 # The hook lets an unforced add whose pathspec is filled in at run time pass,
 # because git refuses an untracked ignored path unless it is forced. That

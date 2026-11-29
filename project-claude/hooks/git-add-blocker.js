@@ -240,10 +240,11 @@ function decide(command, cwd, done) {
 //     dot only when it spells it, unless dotglob or GLOBIGNORE is set), or
 //     named through an expansion (its own text, "$(echo .gitignore)", a
 //     value the line assigns to its variable, or, for a variable the line
-//     sets some other way such as read or a nameref, any data of the line
-//     naming one); find -delete, -exec of a command that writes or -fprint,
+//     sets some other way such as read, a nameref, an array element or more
+//     than 64 assignments, any data of the line naming one); find -delete, -exec of a command that writes or -fprint,
 //     unless a -name test before the action in its branch rules an ignore
-//     file out; xargs with one of those commands, whatever its input;
+//     file out; xargs with any command not known to be read-only, and any
+//     parallel, whatever their input;
 //     an editor or interpreter given an ignore file; and an append whose
 //     text is not on the line.
 //     "git update-index --add" is judged as a forced add.
@@ -504,11 +505,12 @@ function braceForms(w, limit) {
 // it and its "VAR=value" assignments. words.length when there is none.
 function nameIndex(words) {
   let i = 0;
-  while (i < words.length && (KEYWORD_PREFIXES.has(words[i]) || /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i]))) i += 1;
+  while (i < words.length && (KEYWORD_PREFIXES.has(words[i]) || ASSIGNMENT_RE.test(words[i]))) i += 1;
   return i;
 }
 
-// The same, past "command" and "builtin", which run the command after them.
+// The same, past "command" and "builtin", which run the command after them,
+// and past the wrappers below (sudo, doas, busybox, env, nice, timeout, ...).
 function commandIndex(words) {
   let i = nameIndex(words);
   for (let guard = 0; guard < 64 && i < words.length; guard++) {
@@ -529,6 +531,25 @@ function commandIndex(words) {
       while (i < words.length && (/^-/.test(words[i]) || /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i]))) {
         i += /^(?:-u|-C|--unset|--chdir)$/.test(words[i]) ? 2 : 1;
       }
+    } else if (w === 'sudo' || w === 'doas') {
+      // the command after the options and assignments; "sudo -e" edits its
+      // operands, so it stays the command and is judged as an editor
+      const withValue = w === 'sudo' ? SUDO_OPTIONS_WITH_VALUE : DOAS_OPTIONS_WITH_VALUE;
+      const letters = w === 'sudo' ? 'ugCDhprtUTR' : 'aCu';
+      let j = i + 1, edits = false;
+      while (j < words.length && (/^-/.test(words[j]) || /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[j]))) {
+        const a = words[j];
+        if (a === '--') { j += 1; break; }
+        if (w === 'sudo' && (a === '--edit' || /^-[A-Za-z]*e/.test(a) && !/^--/.test(a))) edits = true;
+        if (a.startsWith('--')) { j += !a.includes('=') && withValue.has(a) ? 2 : 1; continue; }
+        if (!a.startsWith('-')) { j += 1; continue; }
+        let step = 1;
+        for (let p = 1; p < a.length; p++) if (letters.includes(a[p])) { if (p === a.length - 1) step = 2; break; }
+        j += step;
+      }
+      if (!edits) i = j;
+    } else if (w === 'busybox') {
+      i += 1;
     } else if (w === 'timeout') {
       i += 1;
       while (i < words.length && /^-/.test(words[i])) i += /^(?:-k|-s|--kill-after|--signal)$/.test(words[i]) ? 2 : 1;
@@ -1949,6 +1970,34 @@ const dashThenFill = (w) => /^-+["']*\$/.test(w);
 const IGNORE_FILE_RE = /(?:^|\/)(?:\.gitignore|info\/exclude)$/;
 const IGNORE_REMOVERS = new Set(['rm', 'unlink', 'shred', 'truncate', 'mv', 'ed', 'ex']);
 const IGNORE_COPIERS = new Set(['cp', 'ln', 'install', 'rsync']);
+const SUDO_OPTIONS_WITH_VALUE = new Set(['--user', '--group', '--close-from', '--chdir', '--host', '--prompt', '--role', '--type', '--other-user', '--command-timeout', '--chroot']);
+const DOAS_OPTIONS_WITH_VALUE = new Set([]);
+// Commands that xargs may run on operands from its input without changing a
+// file; xargs with any other command may rewrite whatever the input names.
+const XARGS_READ_ONLY = new Set(['cat', 'grep', 'egrep', 'fgrep', 'rg', 'head', 'tail', 'wc', 'ls', 'stat', 'file', 'echo', 'printf', 'basename', 'dirname', 'realpath', 'readlink', 'du', 'md5sum', 'sha1sum', 'sha224sum', 'sha256sum', 'sha384sum', 'sha512sum', 'b2sum', 'cksum', 'diff', 'cmp', 'test', '[', 'true', 'false']);
+const GIT_XARGS_READ_ONLY = new Set(['add', 'stage', 'commit', 'diff', 'log', 'show', 'status', 'ls-files', 'ls-tree', 'blame', 'annotate', 'grep', 'check-ignore', 'check-attr', 'cat-file', 'rev-parse', 'shortlog', 'describe', 'name-rev']);
+// xargs options that take the next word as their value when given apart
+const XARGS_LONG_WITH_VALUE = new Set(['--arg-file', '--delimiter', '--max-args', '--max-procs', '--max-chars', '--process-slot-var']);
+
+// The command xargs runs: the words after its options. A short option that
+// takes a value (-I -d -E -L -n -P -s -a) takes the rest of its word or, at
+// the end of a cluster, the next word; -e, -l and -i take only an attached value.
+function xargsCommand(args) {
+  let k = 0;
+  while (k < args.length) {
+    const a = args[k];
+    if (a === '--') { k += 1; break; }
+    if (!a.startsWith('-') || a === '-') break;
+    if (a.startsWith('--')) { k += !a.includes('=') && XARGS_LONG_WITH_VALUE.has(a) ? 2 : 1; continue; }
+    let step = 1;
+    for (let p = 1; p < a.length; p++) {
+      if ('IdELnPsa'.includes(a[p])) { if (p === a.length - 1) step = 2; break; }
+      if ('eli'.includes(a[p])) break;
+    }
+    k += step;
+  }
+  return args.slice(k);
+}
 // Round 6's rule, kept as it was: one of these naming an ignore file changes
 // the rules, whatever its options say (a copy can be a link, sed and perl edit
 // in place under many spellings, rsync can delete its source).
@@ -2252,11 +2301,12 @@ const GLUED_MARK_LIMIT = 200000;
 // declare/local/export/readonly/typeset arguments, and "for N in …" lists.
 // indirect: a declare-family command with options (-n makes a nameref) or
 // with an argument filled in at run time. capped: names given more than 64
-// values; the values past that are not kept, so such a name counts as set
-// some other way.
+// values, whose values past that are not kept, and names of arrays given an
+// element ("G[1]=…"), whose index is not followed; such a name counts as
+// set some other way.
 function assignedValues(run) {
   const st = run.assigned || (run.assigned = { done: 0, map: new Map(), indirect: false, capped: new Set() });
-  const put = (n, val) => { const l = st.map.get(n) || []; if (l.length < 64) l.push(val); else st.capped.add(n); st.map.set(n, l); };
+  const put = (n, val, element) => { const l = st.map.get(n) || []; if (l.length < 64) l.push(val); else st.capped.add(n); if (element) st.capped.add(n); st.map.set(n, l); };
   const ASSIGN = /^([A-Za-z_][A-Za-z0-9_]*)(?:\[[^\]]*\])?\+?=([\s\S]*)$/;
   while (st.done < run.parses.length) {
     const P = run.parses[st.done++];
@@ -2268,14 +2318,14 @@ function assignedValues(run) {
       const value = (val) => (val.includes('()') ? val + ' ' + innerText(c) : val);
       for (let k = 0; k < Math.min(ni, w.length); k++) {
         const m = ASSIGN.exec(w[k]);
-        if (m) put(m[1], value(m[2]));
+        if (m) put(m[1], value(m[2]), w[k].indexOf('[') === m[1].length);
       }
       if (ni >= w.length) continue;
       const base = baseName(w[ni]);
       if (base === 'declare' || base === 'local' || base === 'export' || base === 'readonly' || base === 'typeset') {
         for (const a of w.slice(ni + 1)) {
           const m = ASSIGN.exec(a);
-          if (m) put(m[1], value(m[2]));
+          if (m) put(m[1], value(m[2]), a.indexOf('[') === m[1].length);
           else if (/^[-+]/.test(a) || hasExpansion(a)) st.indirect = true;
         }
       }
@@ -2285,7 +2335,7 @@ function assignedValues(run) {
   return st;
 }
 
-const IGNORE_EDITOR_APPS = new Set(['vi', 'vim', 'nvim', 'nano', 'emacs', 'code', 'micro', 'kak', 'hx', 'patch', 'sponge']);
+const IGNORE_EDITOR_APPS = new Set(['vi', 'vim', 'nvim', 'nano', 'emacs', 'code', 'micro', 'kak', 'hx', 'patch', 'sponge', 'sudoedit']);
 
 // What one command does to the ignore rules: 'change', 'append' (adds
 // lines to an ignore file, which matters only for a "!" negation), or null.
@@ -2316,18 +2366,27 @@ function ignoreChangeBy(c, run) {
     while (j < w.length && w[j].startsWith('-')) j += GIT_OPTIONS_WITH_VALUE.has(w[j]) ? 2 : 1;
     if (GIT_IGNORE_EDITORS.has(w[j]) && namesOne()) return 'change';
   }
+  // commandIndex stops at sudo only for "sudo -e", which edits its operands
+  if (base === 'sudo' && namesOne()) return 'change';
   if (base === 'find' && findMayChangeIgnoreFile(args, isIgnoreFile)) return 'change';
+  // parallel runs commands built from its input in too many forms to read
+  if (base === 'parallel') return 'change';
   if (base === 'xargs') {
     // "xargs rm", "xargs -I{} mv {} .gitignore": the command after xargs's
-    // options, with operands from the input that may name an ignore file
-    let k = 0;
-    while (k < args.length && args[k].startsWith('-')) k += /^-[IdEeLlnPsa]$/.test(args[k]) ? 2 : 1;
-    const inner = args.slice(k);
-    if (inner.length) {
-      const ib = baseName(inner[0]);
-      const touches = IGNORE_REMOVERS.has(ib) || IGNORE_COPIERS.has(ib) || ib === 'sed' || ib === 'perl' || ib === 'tee' || ib === 'truncate';
-      // the input is not known, so it may be an ignore file whatever the line names
-      if (touches) return 'change';
+    // options gets operands from the input, which may name an ignore file
+    // whatever the line names, so any command not known to be read-only
+    // counts as a change (a wrapper, a shell, git rm, an unknown tool)
+    const inner = xargsCommand(args);
+    const ii = commandIndex(inner);
+    if (ii < inner.length) {
+      const ib = baseName(inner[ii]);
+      let readOnly = XARGS_READ_ONLY.has(ib);
+      if (isGitWord(inner[ii])) {
+        let j = ii + 1;
+        while (j < inner.length && inner[j].startsWith('-')) j += GIT_OPTIONS_WITH_VALUE.has(inner[j]) ? 2 : 1;
+        readOnly = j < inner.length && GIT_XARGS_READ_ONLY.has(inner[j]);
+      }
+      if (!readOnly) return 'change';
     }
   }
   if (IGNORE_REMOVERS.has(base)) {
