@@ -6,9 +6,9 @@ v1.49.1132 is a dev-line release that ships the **September-2026 arXiv College
 campaign**: 62 teaching concepts in seven departments, each grounded in a paper
 from the September-2026 arXiv scan and independently fact-checked against its
 abstract. It also adds 62 reciprocal back-links from existing concepts, forges
-5 skills from the new concepts and refines 5 existing skills. 8 commits from
+5 skills from the new concepts and refines 5 existing skills. 13 commits from
 the v1.49.1131 tag, not counting the release-notes and release commits; 199
-files changed, +7,850 / −61 outside the release notes, 180 of them under
+files changed, +7,929 / −86 outside the release notes, 180 of them under
 `.college/departments/`. No source code under `src/` changes.
 
 ## What shipped
@@ -32,15 +32,22 @@ files changed, +7,850 / −61 outside the release notes, 180 of them under
   must-fix findings were in `guard-refusal-protocol`, whose draft told the
   agent to run the installer after a refusal.
 - **A pipeline finding:** a subagent's file read can be cut short with no
-  error. Every stage after triage read whole inputs; triage did not, and 887
-  papers were never re-read in full by a later stage.
+  error. Every stage after triage read each abstract whole; triage did not,
+  and 887 papers were never re-read in full by a later stage.
+- **A pre-push ship review** by nine read-only reviewers. No blocker; 46
+  findings, 2 of them major and both in skill text; 43 confirmed, 38 fixed in
+  five commits, 5 left and recorded. One major was a discard that could be
+  undone without asking; the other was a wrong description, in two skills, of
+  the hook that blocks staging of protected paths.
 
 ## Verification
 
 - `npx tsc --noEmit` clean.
 - `npx vitest run .college`: 181 files, 4,417 passed, 5 todo.
 - Whole suite (`npx vitest run`) at `ff101c9b4`, exit status 0: 2,106 files
-  passed, 8 skipped; 39,534 tests passed, 80 skipped, 7 todo; 0 failed.
+  passed, 8 skipped; 39,534 tests passed, 80 skipped, 7 todo; 0 failed. The
+  five review-fix commits after it change text only; `tsc`, the College
+  suite, the boundary audit and the skill source tests were rerun on them.
 - College source-boundary audit: 2,051 files, 0 violations.
 - Skills: frontmatter doctor, `validate` and `detect-conflicts` pass; the LLM
   critique stage of `skill ship` was rate-limited and did not run.

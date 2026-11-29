@@ -3,7 +3,8 @@
 ## What went right
 
 - **The pipeline was a rerun.** The campaign started from a copy of August's
-  scripts and needed no rebuilding.
+  scripts. The stages stayed the same; what changed was how agents are given
+  their input, after the read truncation was found.
 - **Curation against the real files.** Curators had to open the source file of
   every close neighbour before admitting a proposal. 96 first-pass proposals
   became 43 concepts; 19 more came from the second-opinion pass.
@@ -27,7 +28,11 @@
   found three must-fix defects in `guard-refusal-protocol`, a skill that had
   passed every structural gate.
 - **Hook behaviour was probed, not assumed.** Sample payloads piped into the
-  hook script corrected a false claim in two skill drafts before the review.
+  hook script corrected a false claim in two skill drafts before the skill
+  review. The probe was not enough: see What to watch.
+- **The ship review read the skills whole.** Two reviewers read all ten skill
+  files end to end against the hook and installer sources and found both
+  major defects, and a further reviewer read the fixes.
 - **Every commit was gated.** Each College commit passed `tsc`, `vitest
   .college` and the source-boundary audit, with files staged by name, no
   planning files and no co-author trailers.
@@ -48,3 +53,11 @@
 - **The account usage limit can stop a campaign mid-stage.** It cost eleven
   hours and one workflow's results.
 - **Paper claims rest on abstracts.** The paper bodies were not read.
+- **A corrected claim about a guard was still wrong.** Every probe case began
+  with `git add`, so the claim written from the probe described those cases
+  and not the hook, which inspects only the first git command on a command
+  line. The two skills now say what the source does. The hook is unchanged,
+  and changing it is the operator's call.
+- **Fixes need a reader too.** The first round of ship-review fixes had nine
+  places where a fix was incomplete or went too far, and the second round
+  had one.

@@ -36,7 +36,7 @@ v1.49.1129, v1.49.1130 and v1.49.1131 renumbered the slot before it.
 
 ## Files changed
 
-- **199 files, +7,850 / −61**, outside the release notes.
+- **199 files, +7,929 / −86**, outside the release notes.
 - **180** under `.college/departments/`: 62 concepts, 31 try-sessions, 7 cohort
   tests, 11 barrels and 7 `DEPARTMENT.md` files, and the 53 existing concept
   files and 9 test registries touched by the back-links.
@@ -59,7 +59,8 @@ Milestone-specific notes:
   step do not apply (no NASA page touched).
 - Adversarial ship review (step P) ran on the `3b38a4dd5..HEAD` diff as
   individual read-only lens reviewers, with each finding checked by the
-  orchestrating session. The workflow script was not used.
+  orchestrating session. A ninth reviewer read the fix commits. The workflow
+  script was not used.
 - The notes and review commits were pushed and CI was awaited on that tip
   before the pre-tag gate, so the gate's CI step read this release's commits.
 

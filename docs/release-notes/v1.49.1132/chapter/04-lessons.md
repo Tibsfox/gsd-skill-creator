@@ -28,10 +28,14 @@ process observations from the campaign.
 - **A skill about guards is the one most likely to teach a way round them.**
   Keep an independent review on a different model for any skill that describes
   a guard, hook or permission.
-- **Probe a guard before describing it.** Pipe a sample payload into the hook
-  script and write down what it did.
-- **After applying review findings, read the edited file end to end.** A
-  leftover default contradicted the step that had just been edited.
+- **Probe a guard and read its source before describing it.** A probe shows
+  what the guard did on the cases tried. This campaign's cases all began with
+  `git add`, and the description written from them was wrong for a chained
+  command line.
+- **After applying review findings, have the edited file read end to end by
+  someone else.** A leftover default contradicted the step that had just been
+  edited, and a further reviewer found ten more such places in the
+  ship-review fixes.
 - **Give a second reviewer the first reviewer's decisions,** or run the second
   pass after the first, so that a rescue cannot duplicate a concept that was
   just scoped.

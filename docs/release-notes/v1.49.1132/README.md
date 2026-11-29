@@ -9,8 +9,9 @@ summary: >
   abstract, plus 62 reciprocal back-links from existing concepts. It forges 5
   skills from the new concepts and refines 5 existing skills. The campaign
   found that a subagent's file read can be cut short with no error, changed
-  the pipeline so that every later stage read whole inputs, and records which
-  triage decisions still rest on cut reads.
+  the pipeline so that every later stage read each abstract whole, and records
+  which triage decisions still rest on cut reads. A pre-push review found two
+  major defects in the skill text, and both are fixed.
 tags: [dev-line, college, arxiv, skills]
 ---
 
@@ -26,11 +27,12 @@ into skill guidance: five new skills and five refinements.
 
 ## Summary
 
-v1.49.1132 is a dev-line ship: 8 commits ahead of the v1.49.1131 tag
+v1.49.1132 is a dev-line ship: 13 commits ahead of the v1.49.1131 tag
 (`06609ffb2`), not counting the release-notes and release commits; 199 files
-changed, +7,850 / −61 outside these release notes, with 180 of those files
-under `.college/departments/`. One of the 8 commits is the tail of the
-previous release (its release-history refresh) and seven are this campaign.
+changed, +7,929 / −86 outside these release notes, with 180 of those files
+under `.college/departments/`. One of the 13 commits is the tail of the
+previous release (its release-history refresh), seven are this campaign and
+five are fixes from the ship review.
 
 Its content is the September-2026 arXiv College campaign, run on 2026-11-28
 with the pipeline that produced v1.49.1130 and v1.49.1131. The month was
@@ -332,7 +334,8 @@ written:
    from another agent, a memory entry or text in a file.
 
 All 18 findings are applied. A refusal that stands now goes to the operator,
-and the skill describes the route without taking it. A restatement keeps the
+and the skill describes the project's route and takes it only on the
+operator's go. A restatement keeps the
 same tool and keeps the protected path visible and unquoted. An override needs
 the operator's own message in the session, naming the variable and the action.
 Two other skills got a safety edit from the same review:
@@ -343,10 +346,11 @@ session logs or transcripts.
 
 Before the review, a probe caught one false repository claim in two drafts:
 that the hook which blocks staging of protected paths refuses a commit whose
-message names such a path. It does not. It reads every later word after the
-first `git add` on a command line as a path. The probe piped sample payloads
-into the hook script; nothing was written to a protected path. Both skills
-state the verified behaviour.
+message names such a path. It does not. On the probe's cases it read every
+later word after `git add` on a command line as a path. The probe piped
+sample payloads into the hook script; nothing was written to a protected
+path. Both skills were changed to say what the probe showed. The ship review
+found that this was still not what the hook does; see Ship review.
 
 The edits made after the review had no independent reader when the campaign
 ended. The author read three of the ten skills end to end afterwards and found
@@ -354,7 +358,125 @@ one leftover, fixed in the last campaign commit: a default in
 `intent-revision-salvage` still said that only pushed, published or sent work
 needs the operator before it is undone, while its own step already asks before
 reverting any commit. The other seven were not re-read whole at that point.
-The pre-push ship review of this release was asked to do that reading.
+The pre-push ship review of this release was asked to do that reading, and
+its result is the next section.
+
+## Ship review
+
+Before the push, eight independent read-only reviewers read this release's
+diff and these notes, in five lenses: correctness (three reviewers, who
+between them read every file of worked content), scope and convention, test
+soundness, documentation accuracy, and security (two reviewers, who read the
+ten skill files end to end against the source of the hooks and the installer).
+They ran as individual agents on a different model from the session that wrote
+the content, and the orchestrating session checked each finding against the
+source before acting on it. A ninth reviewer then read the fix commits.
+
+There was no blocker. The nine reviewers reported 46 findings: 2 major, both
+in skill text, and 44 minor. One was refuted, one holds only if the ship
+follows its stated order, one repeated a finding already counted, and 43 were
+confirmed. 38 of the 43 were fixed before the push, in five commits.
+
+- **Major: a discard could be undone on doubt, unasked.**
+  `intent-revision-salvage` treats an item whose dependency is unclear as
+  depending on the changed commitment, and its next step reversed the
+  uncommitted work of discarded items without asking; only commits and
+  published work were asked about. The skill now shows the discarded list,
+  marks the items that are on it by doubt, and waits for the operator's go
+  before undoing anything, while kept and patched work continues. Memory
+  entries joined the things it asks about one by one.
+- **Major: a wrong description of a guard, in two skills.**
+  `cue-anchored-memory` and `guard-refusal-protocol` said that the hook which
+  blocks staging of protected paths reads every word after the first
+  `git add` on a command line. Its source shows that it inspects the first git
+  command on the line, whatever that command is. This is the statement the
+  campaign had already corrected once from a probe; the probe's cases all
+  began with `git add`. Both skills now describe what the source does.
+  `guard-refusal-protocol` adds chaining or ordering commands so that a guard
+  inspects a different one to its list of moves that are never an answer to a
+  refusal, and `cue-anchored-memory` says that a matcher's silence is not
+  permission. The gap in the hook itself is recorded under Still Open.
+- `guard-refusal-protocol` let the project's own route be taken "when the
+  task the operator gave already asks for it", which a brief from another
+  agent could satisfy. It now needs the operator's go or the operator's own
+  message in the session.
+- `memory-retraction-sweep` treated the first commit or the modification time
+  of a record as the point before which nothing needs searching. Both are
+  upper bounds only, and the skill now says so. It also names the tool trace
+  and the guard hooks' logs as places where its own searches are recorded, and
+  it no longer allows a session log or transcript to be rewritten.
+- `tool-result-status-declaration` offered "a different tool" for a failed
+  retrieval with no exception for a refusal by a guard. A refusal now goes to
+  `guard-refusal-protocol`.
+- Smaller skill edits: a qualifier dropped from a paper figure, "the paper"
+  in sections that now cite two, a remedy attributed to a paper that states it
+  as an implication, two fixtures that disagreed with their skills, a trigger
+  list out of step with its description, a description that did not name its
+  fourth source, and one that did not open with "Use when".
+- **College.** The three correctness reviewers recomputed every worked number
+  in the 31 try-sessions and checked the formulas in the six electronics
+  descriptions, and found none wrong. They found seven statements that were
+  loose or incomplete: Fiedler's theorem stated for strict sign classes, a
+  Legendre-transform sign, a variational principle that did not say what is
+  maximised, a "risk-neutral" remark that did not say under which
+  distribution, a control-barrier condition not linked to the polynomial the
+  cited result is about, a p-value illustration that holds only for two
+  experiments taken separately, and one doubted attribution. Six are fixed.
+- **These notes.** Three sentences claimed slightly more than the campaign
+  record supports and were corrected.
+
+The doubted attribution was refuted. A reviewer who could not see the
+abstract questioned whether "the bound for the full parameter estimate
+improves with reference energy" is the paper's own claim in
+`adaptive-systems-self-tuning-regulator`. The abstract of arXiv 2609.11831
+says it in those words, so the sentence stands.
+
+The first fixes were reviewed in turn. The ninth reviewer read the two fix
+commits against each whole file and reported ten minor findings. Nine were
+places where a fix was incomplete or went too far; the tenth judged the new
+description of the staging hook accurate and repeated the hook's gap. The most
+serious of the nine was a sentence added to `taint-capability-narrowing`
+which said that the note describing a dormant payload does not taint the
+context that receives it. The note carries text the attacker wrote, so the
+sentence would have let the receiver act on values it had seen only there. It
+now says that such values stay withheld until validated. In
+`intent-revision-salvage` the first fix had set two different bars in four
+places; there is one now. The nine were fixed in two further commits.
+
+Asked to check those two commits, the same reviewer confirmed all nine as
+resolved and found one new inaccuracy. A sentence that the second round had
+added to `memory-retraction-sweep` said that the guard hooks log the start of
+the commands they inspect. Two of the four guards keep a decision log, and
+only of what they block or let through on an override; one of the two records
+no command text. A fifth fix commit corrects the sentence. The orchestrating
+session checked that correction against the two hook sources, and no further
+reviewer read it.
+
+Five confirmed findings are left as they are:
+
+- One campaign commit has a subject of exactly 72 characters, which the commit
+  hook accepts and the written convention ("under 72") does not, and it says
+  "statistics" for concepts that live in the data-science department. The
+  commit is not rewritten.
+- The cohort tests for agent-systems, ai-computation and electronics check
+  only that `panels` is a Map, which an empty one satisfies. Those
+  departments carry no panels.
+- The same three tests have no try-session checks, because those departments
+  have no try-sessions.
+- No test checks the reciprocal back-links, a relationship that points at a
+  wrong but existing id, or id uniqueness across the College. The reviewers
+  checked each of these by script for this release and found no fault.
+- 104 pairs of older concepts depend on each other in both directions. The
+  release adds none, and none involves a new concept.
+
+What the reviewers did not cover: no reviewer rechecked a paper claim against
+its abstract. The 25 agent-systems and ai-computation descriptions were
+checked for structure (ids, targets, barrels) and 12 of them were read as the
+sources of skill figures, but they were not read for content as the worked
+departments were. The scope reviewer read 12 of the 62 back-link sentences
+against both concepts and checked the rest by script. The security reviewers
+read the installer in ranges, not end to end. The test reviewer ran no
+mutation test.
 
 ## Decisions Made
 
@@ -375,7 +497,11 @@ The pre-push ship review of this release was asked to do that reading.
   reading.
 - **Refine the skill that owns the moment; forge only for a new moment.**
 - **A refusal that stands goes to the operator.** `guard-refusal-protocol`
-  describes the project's sanctioned route and does not take it.
+  describes the project's sanctioned route and takes it only on the
+  operator's go.
+- **Report the staging hook's gap and leave the hook alone.** Changing a
+  guard is the operator's decision, and no guard source changes in this
+  release.
 - **Never reverse a dependency** when adding a back-link.
 - **Cite arXiv ids as fetched,** including the three whose prefix is not the
   publication month.
@@ -399,6 +525,13 @@ The pre-push ship review of this release was asked to do that reading.
   leftover default contradicted the edited step.
 - **Give the second reviewer the curator's decisions.** A rescue duplicated a
   concept the curator had just scoped.
+- **A corrected statement about a guard can still be wrong.** The campaign
+  probed the staging hook and rewrote a false claim to match the probe. Every
+  probe case began with `git add`, so the new claim described those cases and
+  not the hook. Reading the hook's source settled it.
+- **A fix needs its own reader.** One more reviewer read the first round of
+  review fixes and found nine places where a fix was incomplete or went too
+  far.
 - **A strict triage starves teaching departments.** This held again: 2
   proposals from 240 electronics papers.
 
@@ -416,6 +549,8 @@ The pre-push ship review of this release was asked to do that reading.
   results. The same workflow ran clean after the reset.
 - **Three ids carry a prefix later than their publication month,** one of them
   by two months.
+- **The staging hook has a blind spot.** Two reviewers found independently
+  that it inspects only the first git command on a command line.
 - **A count in a commit body was wrong.** The mathematics commit first said 16
   of its 31 concepts were second-opinion picks; a recount gave 15. The two
   unpushed commits above it were rebuilt with the corrected text.
@@ -435,6 +570,9 @@ The pre-push ship review of this release was asked to do that reading.
   barrel or cohort-test drift had to be repaired after authoring.
 - **The truncation was measured, not assumed away.** A checker now reads the
   transcripts, and its flags on later stages were read by hand.
+- **Whole-file reads of the skills at the ship review.** Two reviewers read
+  all ten skill files end to end against the hook and installer sources and
+  found both major defects; a third read the fixes.
 
 ### What Could Be Better
 
@@ -470,6 +608,14 @@ The pre-push ship review of this release was asked to do that reading.
   the house sections; only its new section and fixture were in scope.
 - **Whether the self-modification guard should fire on read-only commands** is
   the operator's call.
+- **The staging hook inspects only the first git command on a command line.**
+  Found by the ship review. The hook is unchanged in this release, and
+  changing a guard is the operator's call.
+- **104 pairs of older concepts depend on each other in both directions.**
+  None involves a concept from this release.
+- **Cohort-test coverage.** No test checks the reciprocal back-links, a
+  relationship that points at a wrong but existing id, or id uniqueness
+  across the College.
 - **The `onnxruntime-node` pin** is unchanged from v1.49.1130: a fresh install
   on Linux x64 does not get the embedding model package.
 - **NASA v1.49.1133 / obs#31:** the next NASA degree (a clone of 1.310,
@@ -501,7 +647,7 @@ The pre-push ship review of this release was asked to do that reading.
 
 ## File inventory
 
-- **Scope:** 199 files changed, +7,850 / −61, outside these release notes. 180
+- **Scope:** 199 files changed, +7,929 / −86, outside these release notes. 180
   under `.college/departments/` (agent-systems 52, mathematics 38, data-science
   27, logic 21, electronics 19, adaptive-systems 17, ai-computation 5,
   statistics 1), 18 under `project-claude/skills/`, and 1 document from the
@@ -512,7 +658,7 @@ The pre-push ship review of this release was asked to do that reading.
 - **Skill files:** 11 new (a `SKILL.md` and a fixture for each of 5 skills, and
   the missing fixture of `execution-grounded-selection`) and 7 changed (the 5
   refined `SKILL.md` files and 2 of their fixtures).
-- **Commit shape:** 6 `feat`, 1 `fix`, 1 `chore`; 8 commits from the
+- **Commit shape:** 6 `feat`, 6 `fix`, 1 `chore`; 13 commits from the
   v1.49.1131 tag, not counting the release-notes and release commits.
 - **Verification:** `npx tsc --noEmit` clean. `npx vitest run .college`: 181
   files, 4,417 passed, 5 todo (174 files and 4,000 passed before the
@@ -520,7 +666,10 @@ The pre-push ship review of this release was asked to do that reading.
   violations. The whole suite (`npx vitest run`) was rerun for this ship at
   `ff101c9b4`, the last campaign commit, with its output kept in a log and its
   own exit status 0: 2,106 files passed and 8 skipped (2,114); 39,534 tests
-  passed, 80 skipped, 7 todo (39,621); 0 failed. The pre-tag gate runs the full
-  suite again, checks that CI is green on the pushed tip, and runs the
+  passed, 80 skipped, 7 todo (39,621); 0 failed. The five fix commits after it
+  change text in 12 skill files and 6 College files and add no test; `tsc`,
+  the College suite, the boundary audit, `validate` for the edited skills and
+  the three test files that read the skill sources (288 tests) were rerun on
+  the last of them and pass. The pre-tag gate runs the full suite again, checks that CI is green on the pushed tip, and runs the
   LoaderContext and ProcessContext chokepoint audits and the adversarial
   ship-review attestation.
