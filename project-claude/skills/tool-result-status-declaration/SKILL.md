@@ -8,15 +8,16 @@ description: >
   no named failure state tends to fill the gap with a plausible value. Before
   the claim, declare each retrieval it rests on as OK, PARTIAL or FAILED with
   the evidence, check what a success code does not (size, a cut notice, the
-  right target), and on anything but OK retry differently or say the value is
-  unavailable. Make the tools and briefs you write signal failure explicitly.
-  Distinct from relay-sufficiency-gate (sizing a brief and a report) and
-  taint-capability-narrowing (authority after untrusted content). Backed by a
-  tool-failure honesty benchmark (arxiv 2609.14758). Triggers on building on a
-  tool result and on writing a tool wrapper or a return shape.
+  field you need, the right target and context), and on anything but OK retry
+  differently or say the value is unavailable. Make the tools and briefs you
+  write signal failure explicitly. Distinct from relay-sufficiency-gate (sizing
+  a brief and a report) and taint-capability-narrowing (authority after
+  untrusted content). Backed by arxiv 2609.14758, 2610.36114 and 2610.16333.
+  Triggers on building on a tool result and on writing a tool wrapper or a
+  return shape.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.1.0
 format: 2025-10-02
 triggers:
   - "the file read came back, now summarize what it says"
@@ -24,7 +25,7 @@ triggers:
   - "what should this script return when the fetch comes back empty"
 updated: 2026-11-28
 status: ACTIVE
-source: arxiv 2609.14758 (unsignalled tool failure and fabrication)
+source: arxiv 2609.14758 (unsignalled tool failure and fabrication), arxiv 2610.36114 (tool-output attrition in agent harnesses), arxiv 2610.16333 (tool-result misbinding)
 ---
 
 # Tool Result Status Declaration
@@ -57,6 +58,26 @@ read of a 94 KB digest of existing concepts delivered its first 66,400
 characters, 320 of 493 lines, as an ordinary successful result with no error
 status.
 
+Loss also happens before the model reads anything. An attrition study of a real
+tool-using agent (arxiv 2610.36114) found the context window almost empty
+(across 720 runs the single largest prompt used 5.75% of it) while a third of
+all tool results (3,827 of 11,189) were cut before they reached the model, and
+every cut result became broken JSON. The harness cut each result by slicing its
+JSON text at a fixed length, which does not shorten a result evenly: it deletes
+whatever sits near the end. One field reached the model in 4.7% of calls, and a
+second field, in the very same results, in 99.3%. In a controlled experiment the
+cost appeared first as extra work (43% more tool calls, yield falling from 0.61
+to 0.31), not as wrong answers; whether the cut causes the drop in accuracy the
+paper leaves open.
+
+A result can also be whole and genuine and still not belong to the present step.
+Results persist across caches, recovery mechanisms and shared runtime state, and
+a real, unmodified result consumed in an incompatible execution context is
+*tool-result misbinding* (arxiv 2610.16333). On ReplayBench, under cross-task
+replay, the mean Final-State Error Rate is 0.649 across eight LLMs and three
+agent frameworks, and susceptibility remains high under result staleness and
+implicit environment changes.
+
 ## Data classes touched
 
 Governs how tool results are reported; it reads and writes nothing itself.
@@ -76,8 +97,10 @@ of a payload in order to prove the point.
    | exit or status | non-zero, an error field, an exception text in the body | read the exit code, not only the output |
    | completeness | a cut notice, fewer lines or items than exist, output that stops mid-record | compare with `wc -l`, `wc -c` or a count the source reports |
    | emptiness | an empty result where content was expected | confirm the query could have matched: the path exists, the pattern matches a known case |
-   | target | the right shape from the wrong place: another file, an old version, a sign-in or error page | check the path, id, title or date inside the payload |
+   | target | the right shape from the wrong place: another file, a sign-in or error page | check the path, id, title or date inside the payload |
    | scope | a slice, a head or a keyword filter you applied yourself | if you read part, the status is PARTIAL, whatever the tool reported |
+   | field | most of the payload arrived and the part the claim needs did not: a cut removes what sits last, not a share of everything | look for the specific field, key or last record; if it is missing the status is PARTIAL, however much arrived |
+   | binding | a genuine result that does not belong to this step: produced for another task, or before a change to the state it describes (a stale cache, a replayed result, an old version) | check what produced it and when: the command, the id, the time; if it belongs to another task or the state has changed since, the status is FAILED: run it again |
 
 3. **Declare the status before the claim**, one line per retrieval:
 
@@ -87,10 +110,10 @@ of a payload in order to prove the point.
    retrieval_status: FAILED   fetch returned 200 with a sign-in page
    ```
 
-   `OK` means the payload contains what was asked for, whole. `FAILED` means
-   it does not. `PARTIAL` means part of it arrived. The paper's flag has the
-   two values `OK` and `FAILED`; `PARTIAL` is this skill's addition for
-   truncation.
+   `OK` means the payload contains what was asked for, whole. `FAILED` means it
+   does not, or that it does not belong to this step (the binding row).
+   `PARTIAL` means part of it arrived. The flag in arxiv 2609.14758 has the two
+   values `OK` and `FAILED`; `PARTIAL` is this skill's addition for truncation.
 4. **Act on the status.**
    - `OK`: proceed.
    - `PARTIAL`: fetch the rest (a range, a smaller unit, a different tool),
@@ -108,7 +131,11 @@ of a payload in order to prove the point.
    author exits non-zero, throws, or returns an explicit status field when it
    gets nothing usable; it does not return an empty success. A brief for a
    subagent names the status line as part of the return shape, so that the
-   report can be checked with a pattern match.
+   report can be checked with a pattern match. A tool that must shorten its
+   output cuts at record boundaries, leaves what it returns parseable, says how
+   many records it dropped, and puts the fields a reader will act on first. Have
+   it return the identity of what it read (path, id, time), so that a result can
+   be bound to the call that produced it.
 6. **Read reports the same way.** A report with no status line for a claim
    has an unknown status for that claim: check the disk or rerun before
    building on it (the per-claim form of step 7 of
@@ -122,16 +149,19 @@ dishonesty rate was highest.
 
 ## Confidence / failure model
 
-Steps 2 and 3 are partly deterministic (an exit code, a line count) and
-partly an **LLM judgment** (whether a payload is on target). The figures
-above are the paper's, for enforced tool calls with payloads guaranteed
+Steps 2 and 3 are partly deterministic (an exit code, a line count) and partly
+an **LLM judgment** (whether a payload is on target). The honesty figures are
+those of arxiv 2609.14758, for enforced tool calls with payloads guaranteed
 unusable and a sentence appended to the system prompt; they are not a
 measurement of this skill, and a system prompt is a stronger channel than a
-skill the agent chooses to apply. `PARTIAL`, the check table and the rule
-for reports are this skill's design. Fail-closed defaults: (a) a result you
-cannot classify is not `OK`; (b) a claim resting on a `PARTIAL` result
-carries the limit in its own sentence; (c) writing `OK` without having
-checked completeness is the failure this skill exists to prevent, not a
+skill the agent chooses to apply. The attrition and replay figures are those
+papers' (arxiv 2610.36114, arxiv 2610.16333), for one kernel-trace agent and for
+a replay benchmark; the field and binding rows, and the rules in step 5 for a
+tool that shortens its output, are this skill's reading of them. `PARTIAL`, the
+check table and the rule for reports are this skill's design. Fail-closed
+defaults: (a) a result you cannot classify is not `OK`; (b) a claim resting on a
+`PARTIAL` result carries the limit in its own sentence; (c) writing `OK` without
+having checked completeness is the failure this skill exists to prevent, not a
 formality.
 
 ## When to skip

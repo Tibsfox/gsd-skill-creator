@@ -8,15 +8,16 @@ description: >
   stood, classify the revision once against the whole list, then propagate
   keep, patch or discard through the work items by what each depends on, with
   no fresh judgment per item. Show the discarded list and wait for the
-  operator's go before undoing anything, and report the three lists.
-  Distinct from goal-ambiguity-gate (an underspecified request before
-  acting) and context-handoff (carrying state across sessions). Backed by a
-  belief-revision account of mid-task intent change (arxiv 2609.37453).
-  Triggers on a mid-task change of mind and on deciding what finished work
-  survives it.
+  operator's go before undoing anything, and report the three lists. A change
+  that was proposed and then declined changes nothing and is recorded as
+  rejected. Distinct from goal-ambiguity-gate (an underspecified request
+  before acting) and context-handoff (carrying state across sessions). Backed
+  by a belief-revision account of mid-task intent change (arxiv 2609.37453)
+  and Intent-Eval (arxiv 2610.06496). Triggers on a mid-task change of mind
+  and on deciding what finished work survives it.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.1.0
 format: 2025-10-02
 triggers:
   - "actually, change the target to the other module"
@@ -24,7 +25,7 @@ triggers:
   - "the requirement changed halfway through the task"
 updated: 2026-11-28
 status: ACTIVE
-source: arxiv 2609.37453 (intent revision salvage)
+source: arxiv 2609.37453 (intent revision salvage), arxiv 2610.06496 (Intent-Eval, mentioned-as-in-effect confusion)
 ---
 
 # Intent Revision Salvage
@@ -51,6 +52,16 @@ equivalent is a written commitment list and a dependency rule applied the
 same way to every item, so that the only judgment is the single
 classification.
 
+The opposite error also occurs: a change that was only talked about gets
+applied. When a user proposes a change and then rejects it, merely mentioning
+the rejected change can derail task execution, even when the final intent is
+unchanged. Intent-Eval (arxiv 2610.06496), a controlled benchmark spanning
+tool actions, code, databases and mathematics, finds models vulnerable to
+both rejected proposals and superseded requirements, consistent with
+*mentioned-as-in-effect confusion*: conversational content is treated as an
+active requirement after it has been rejected or replaced, and the
+degradation can deepen or persist as the interaction continues.
+
 ## Data classes touched
 
 Governs the plan and the work products of the current task. Boundary rule:
@@ -64,12 +75,16 @@ salvage decision does not authorize it.
 1. **Recognize a revision.** A message after work has started that changes
    the goal, a constraint, the scope, an input or the form of the output. A
    message that only adds detail consistent with everything done so far is
-   not a revision, and a new unrelated task is not one either.
+   not a revision, and a new unrelated task is not one either. Nor is a
+   change the user proposed and then declined: nothing in effect changed.
+   Note it as rejected, under the closed heading of step 6 if the plan lives
+   in a file, and continue the work in effect; steps 2 to 5 do not apply.
 2. **Write the commitments as they stood**, before interpreting the change:
    the goal; the decisions taken under it; the work items, each marked done
    or pending, each with the commitment it depends on. Use the plan or task
    list if there is one; otherwise reconstruct it from the session. Keep it
-   short: one line per item.
+   short: one line per item. Mark any requirement that was proposed and
+   declined earlier as *rejected*; the other lines are *in effect*.
 3. **Classify the revision once**, against the whole list. Write one
    sentence: which commitment changed, how (replaced, narrowed, widened,
    added, withdrawn), and the ruling for work that depended on it: patched,
@@ -77,7 +92,9 @@ salvage decision does not authorize it.
    that depends on a commitment, the list is too coarse: split that
    commitment in step 2 and classify again. If it is unclear which
    commitment the message changes, and the readings differ in consequence,
-   ask one question first (`goal-ambiguity-gate`).
+   ask one question first (`goal-ambiguity-gate`). Then mark the commitment
+   the revision replaces as *superseded*, with what replaced it. From here
+   on, work reads the lines in effect, not the conversation.
 4. **Propagate by dependency.** For every work item, apply the same rule:
 
    | The item depends on | Result |
@@ -104,7 +121,13 @@ salvage decision does not authorize it.
 6. **Report the three lists** (kept, patched, discarded) under the
    one-sentence classification, then continue with the patched and pending
    items. If the plan lives in a file, update the file so that the next
-   session or a subagent reads the revised commitments, not the old ones.
+   session or a subagent reads the revised commitments, not the old ones. In
+   the file, superseded and rejected lines leave the working list and go
+   under a short closed heading with their mark, so that the record exists
+   and the working list holds only what is in effect. A brief written after
+   this point states only the requirements in effect; it names a superseded
+   or rejected one only when the child must avoid it, and then with its mark
+   (`relay-sufficiency-gate`).
 
 ### Robustness rule
 
@@ -116,15 +139,17 @@ trivial and depends on nothing changed is kept.
 
 The classification in step 3 and the dependency marks in step 2 are **LLM
 judgments**; the propagation in step 4 is mechanical once they are written.
-The paper's result is for a deterministic layer that propagates the
-decision, in three environments and on three models; a table followed by
-hand is this skill's approximation of that layer, and it is only as good as
-the dependency marks. Fail-closed defaults: (a) an item whose dependency you
-cannot determine is treated as depending on the changed commitment; (b) an
-ambiguous revision gets one question, not a guess; (c) nothing discarded is
-undone before the operator has seen the discarded list and given the go,
-and no commit, pushed or not, no memory entry and nothing published or sent
-is undone without the operator's go for that item.
+The belief-revision paper's result is for a deterministic layer that
+propagates the decision, in three environments and on three models; a table
+followed by hand is this skill's approximation of that layer, and it is only
+as good as the dependency marks. The Intent-Eval paper measures the confusion
+and proposes a training method; the status marks of steps 2 and 3 are this
+skill's design and were not tested there. Fail-closed defaults: (a) an item
+whose dependency you cannot determine is treated as depending on the changed
+commitment; (b) an ambiguous revision gets one question, not a guess; (c)
+nothing discarded is undone before the operator has seen the discarded list
+and given the go, and no commit, pushed or not, no memory entry and nothing
+published or sent is undone without the operator's go for that item.
 
 ## When to skip
 

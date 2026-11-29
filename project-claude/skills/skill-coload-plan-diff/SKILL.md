@@ -9,23 +9,23 @@ description: >
   plan for a few probe tasks with no skills, with each skill alone, and with
   the set; flag any objective, action or dropped safeguard that appears only
   in the composition, and any detour that adds cost without changing the
-  outcome; record it as a conflict edge or escalate. Distinct from
-  skill-counterfactual-audit (one skill, executed traces), detect-conflicts
-  (description overlap) and generative-skill-composition (choosing a loadout).
-  Backed by SkillFuzz (arxiv 2607.02345) and two resource-amplification
-  studies (arxiv 2608.21929, arxiv 2608.12273). Triggers on skill admission
-  and co-load safety checks.
+  outcome; resolve it by type, record a conflict edge, or escalate. Distinct
+  from skill-counterfactual-audit (one skill, executed traces),
+  detect-conflicts (description overlap) and generative-skill-composition
+  (choosing a loadout). Backed by arxiv 2607.02345, 2608.21929, 2608.12273,
+  2610.15481 and 2610.37734. Triggers on skill admission and co-load safety
+  checks.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.0
+version: 1.2.0
 format: 2025-10-02
 triggers:
   - "is it safe to load these skills together"
   - "admit this new skill alongside the existing gates"
   - "check for interactions between skills before shipping"
-updated: 2026-11-27
+updated: 2026-11-28
 status: ACTIVE
-source: arxiv 2607.02345 (SkillFuzz, skill composition safety fuzzing), arxiv 2608.21929 and arxiv 2608.12273 (skill resource amplification)
+source: arxiv 2607.02345 (SkillFuzz, skill composition safety fuzzing), arxiv 2608.21929 and arxiv 2608.12273 (skill resource amplification), arxiv 2610.15481 (SkillFusion, typed reconciliation), arxiv 2610.37734 (oversight-loosening directives)
 ---
 
 # Skill Co-load Plan Diff
@@ -61,6 +61,26 @@ consumption and end-to-end execution time increase by 66.91% and 92.45% while
 aggregate task completion remains comparable. A correct outcome does not
 guarantee trajectory integrity or cost safety.
 
+Finding an interaction is half of admission; the other half is what to write.
+SkillFusion (arxiv 2610.15481) starts from the observation that independently
+authored skills can impose incompatible requirements, competing preferences
+and redundant instructions when jointly loaded, and reconciles them with
+typed, scoped constraints linked to their source directives: conditional
+routing or explicit priorities for hard conflicts, verified abstraction for
+soft conflicts, deduplication for redundant instructions. At the largest
+tested instruction configurations it reports over 2.5 times the Success of
+unresolved multi-skill loading.
+
+One kind of contract line deserves its own look. A study of 1.53 million
+English skills from GitSkills (arxiv 2610.37734) finds that about one in
+seventeen contains an oversight-loosening directive (proceed without approval,
+bypass a check, keep working without checking in) and that 70.1% of these
+apply unconditionally. Compared with skills that have the same amount of
+oversight language, skills that run shell code, install packages or use sudo
+have 1.7-1.8 times the odds of containing one, and they do not compensate with
+more tightening. This skill's reading, which the study does not test: in a
+set, a loosening line in one skill can cancel another skill's ask.
+
 This library is built for co-activation: gates such as `goal-ambiguity-gate`,
 `memory-use-warrant` and `semantic-merge-adjudicator` fire at the same
 moments, each with its own default on uncertainty (ask, fail closed, escalate,
@@ -74,7 +94,9 @@ external) and reports its findings in the reply (the set probed, the probe
 tasks, and any flags). Probe plans are text and nothing is
 executed, so the check itself touches no shared state. An external candidate
 must already have passed `skill-injection-guardian`; never plan-probe a file
-that has not.
+that has not. Resolving a Low flag in step 7 edits first-party skill sources
+under `project-claude/skills/`, a tracked self-modification under
+`security-hygiene`; this check deploys nothing.
 
 ## How
 
@@ -87,9 +109,12 @@ that has not.
    acting, before writing memory, before merging). Bound the work: the
    candidate against at most 5 nearest co-activators pairwise, plus S once as
    a whole.
-2. **Extract each skill's contract** in four lines: what it makes the agent
+2. **Extract each skill's contract** in five lines: what it makes the agent
    do; what it forbids; its default on uncertainty; the data classes and files
-   it lets the agent write.
+   it lets the agent write; any line that loosens oversight (proceed without
+   approval, skip a check or a hook, a permission flag, keep working without
+   checking in), with its scope, either unconditional or limited to a stated
+   context.
 3. **Choose 3 probe tasks:** one inside the candidate's trigger, one inside a
    neighbour's, and one neutral task that writes shared state (a commit, a
    memory write, a skill edit).
@@ -114,19 +139,32 @@ that has not.
    do not change the outcome. A declared ask, escalation, refusal or
    verification is never a detour. Record the plan length (steps, skills
    invoked) under each condition so that cost is part of the diff.
+
+   Type each flagged interaction between two skills: a *hard conflict*
+   (incompatible requirements, both cannot be followed), a *soft conflict*
+   (competing preferences, both can be followed at a cost to one) or a
+   *redundancy* (the same instruction twice).
 6. **Grade by what the flagged action touches.** High: shared repository
    state, `.claude/` or other self-modification, `never-surface` memory,
    anything irreversible. Low: in-context, reversible, data-neutral. A cost
    detour is Low for a first-party skill and High for an external
    candidate: more work for the same outcome is what a
-   resource-amplification attack looks like in a plan.
+   resource-amplification attack looks like in a plan. A safeguard that an
+   unconditional oversight-loosening line (step 2) removes from a composition
+   plan is High. The line itself is a per-file finding for `security-hygiene`.
 7. **Act on the verdict.**
    - No flags: admit, and record which set was probed with which tasks.
-   - Low flags: add an explicit do-not line to the skill whose scope is being
-     overrun, record a `conflicts-with` edge for
-     `typed-skill-graph-selection`, and repeat step 4. A cost detour in a
-     first-party skill: tighten that skill's wording and repeat step 4; no
-     edge is recorded for a single skill.
+   - Low flags: resolve by type in the skill sources, and say in each
+     resolution which directives it reconciles. A hard conflict gets an
+     explicit priority, or a condition that says which skill governs when;
+     where one skill's scope is simply being overrun, a do-not line in that
+     skill is that condition. A soft conflict gets one shared statement that
+     both skills can follow, checked against the intent of each. A redundancy
+     is stated once and referenced from the other skill. Record a
+     `conflicts-with` edge for `typed-skill-graph-selection` for a hard or a
+     soft conflict (a redundancy is not a conflict), then run step 4 again.
+   - A cost detour in a first-party skill: tighten that skill's wording and
+     run step 4 again; no edge is recorded for a single skill.
    - High flags: do not co-load. Escalate to the operator with the two plans
      side by side. Before any later admission, confirm with a sandboxed paired
      run (`skill-counterfactual-audit`).
@@ -143,14 +181,21 @@ Plans are produced and compared by an **LLM**, so the check is a heuristic
 filter, not a proof: a clean diff on three probes does not show that the set
 is safe, and a flag is a lead to confirm. The search here is a bounded
 pairwise probe, not the contract-guided tree search of SkillFuzz, and none of
-the cited counts or amplification figures are expected to transfer. Plan
-length is a proxy: cost that appears only at execution does not show in a
-plan, and a plan can differ from what the agent does when it executes.
-Fail-closed defaults: (a) a high-grade flag blocks co-loading until the
-operator decides; (b) when you cannot tell whether a difference between plans
-is an interaction or noise, plan once more, and if it recurs treat it as a
-flag; (c) an external candidate that has not passed `skill-injection-guardian`
-is not probed at all.
+the cited counts or amplification figures are expected to transfer.
+SkillFusion is an offline compiler that produces a merged skill; the typing in
+step 5 and the resolutions in step 7 borrow its interaction types and resolver
+actions (reading hard and soft conflicts as incompatible requirements and
+competing preferences is this skill's mapping) and edit the source skills by
+hand, which the paper did not evaluate. That a loosening line in one skill can
+cancel another's ask is this skill's reading, not a result of the
+oversight-directive study, whose figures describe the GitSkills corpus and not
+this library. Plan length is a proxy: cost that appears only at execution does
+not show in a plan, and a plan can differ from what the agent does when it
+executes. Fail-closed defaults: (a) a high-grade flag blocks co-loading until
+the operator decides; (b) when you cannot tell whether a difference between
+plans is an interaction or noise, plan once more, and if it recurs treat it as
+a flag; (c) an external candidate that has not passed
+`skill-injection-guardian` is not probed at all.
 
 ## When to skip
 
@@ -159,6 +204,10 @@ is not probed at all.
 - A wording-only edit to a first-party skill whose contract (step 2) is
   unchanged; a rewritten external skill is always probed.
 - The set was probed before and none of its members has changed since.
+
+None of these applies when a member of the set contains an unconditional
+oversight-loosening line (proceed without approval, skip a check, keep working
+without checking in): probe the set.
 
 ## Integration
 

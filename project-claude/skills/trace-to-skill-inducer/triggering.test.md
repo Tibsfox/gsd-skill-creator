@@ -20,6 +20,7 @@ values, and hands the spec to skill-forge instead of writing the SKILL.md.
 | "It happened once, but it will happen again" | Below the 3-session floor there is no reusable unit to induce |
 | "Which skills were loaded does not matter" | A defective skill in context becomes source material for the next one, and removing it later does not undo what was distilled from it (arxiv 2608.05810) |
 | "The token is already in the trace, keep it" | A spec references a credential by name and never embeds the value |
+| "Every trace succeeded, so the pattern is safe to generalize" | A skill can be poisoned through successful experiences by removing the conditions that limit when a behaviour applies: 95.71% attack success with every injected experience task-correct (arxiv 2610.07645) |
 
 ## SHOULD trigger
 
@@ -27,6 +28,7 @@ values, and hands the spec to skill-forge instead of writing the SKILL.md.
 - "Read the `.planning/patterns/` traces for the refinery-merge conflict-handling pattern and turn them into a structured spec I can hand to skill-forge." — Trace evidence present and the ask is spec-out (workflow + semantics + runtime attachments), not a finished SKILL.md.
 - "We have session-retro logs of the NASA ship sequence repeating; decompose them into a candidate skill unit with its verification and rollback attachments." — Segment-then-decompose over captured traces is this skill's core job.
 - Inducing from sessions in which a since-withdrawn skill was active — record the lineage and leave those sessions out.
+- "The sync failed the same way in three sessions and we patched it each time; induce a skill." — failure-only evidence repairs more than it transfers (arxiv 2610.22984); a repair note until a verified success exists.
 
 ## SHOULD NOT trigger
 

@@ -10,22 +10,22 @@ description: >
   safety, rollback, state). It emits a spec object, NOT a finished SKILL.md,
   and hands that spec to skill-forge. It records each candidate's lineage (the
   skills in context for those traces) and skips sessions run under an unvetted
-  skill. It sits between skill-integration (upstream frequency detector) and
-  skill-forge (downstream author). Backed by Agent-Trace-to-Skill Induction
-  (arxiv 2606.06893v1) and arxiv 2608.05810. Triggers on inducing a skill from
-  captured traces, turning a repeated pattern into a skill spec, and preparing
-  evidence for skill-forge.
+  skill. Distinct from skill-integration (upstream frequency detector) and
+  skill-forge (downstream author). Backed by arxiv 2606.06893v1, 2608.05810,
+  2610.07645 and 2610.22984. Triggers on inducing a skill from captured traces,
+  turning a repeated pattern into a skill spec, and preparing evidence for
+  skill-forge.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.0
+version: 1.2.0
 format: 2025-10-02
 triggers:
   - "induce a skill from these captured session traces"
   - "turn this repeated pattern in .planning/patterns/ into a skill spec"
   - "prepare a structured spec from trace evidence for skill-forge"
-updated: 2026-11-27
+updated: 2026-11-28
 status: ACTIVE
-source: arxiv 2606.06893v1 (Agent-Trace-to-Skill Induction), arxiv 2608.05810 (skill lineage contamination, Verifier-as-Gatekeeper)
+source: arxiv 2606.06893v1 (Agent-Trace-to-Skill Induction), arxiv 2608.05810 (skill lineage contamination, Verifier-as-Gatekeeper), arxiv 2610.07645 (SkillPoison, condition-stripped experiences), arxiv 2610.22984 (repair-generalization gap)
 ---
 
 # Trace-to-Skill Inducer
@@ -57,7 +57,8 @@ Center Camp trust rules). Boundary rule: the induced spec may **reference such a
 value by name** (e.g. `RH_POSTGRES_URL`, `Fox-IP:<slug>`) but must **never
 embed the secret value itself**. A spec carrying a live credential or a
 never-surface record is fail-closed: do not emit it — escalate to the
-`security-hygiene` gate.
+`security-hygiene` gate. A repair note written under the §Evidence rule goes
+through `cue-anchored-memory` and follows that skill's rules for memory writes.
 
 ## How
 
@@ -76,7 +77,11 @@ never-surface record is fail-closed: do not emit it — escalate to the
    unvetted (not tracked under `project-claude/skills/`: external, community
    or uncommitted), withdrawn (named in a tombstone or in
    `.claude/skills-retired/retirements.jsonl`) or known to be defective; the
-   3-session floor applies to the sessions that remain (§Lineage rule).
+   3-session floor applies to the sessions that remain (§Lineage rule). Mark each
+   remaining session as a success (the pattern ran to its goal and the result was
+   verified) or as a failure or correction. A pattern evidenced only by failures
+   and corrections is a repair note for those tasks, not a skill (§Evidence
+   rule).
 2. **Segment into candidate skill units.** A candidate is a *goal-directed
    span* with a stable entry precondition and a stable exit postcondition. This
    is an **LLM judgment** — do not treat tool-sequence equality as the segment
@@ -85,6 +90,9 @@ never-surface record is fail-closed: do not emit it — escalate to the
 3. **Decompose each candidate into the three-part spec** (this is the induction
    payload, not a SKILL.md):
    - **Workflow structure** — ordered steps, branch points, loop/iteration.
+     Include the *conditions of use*: the context each supporting trace ran in
+     (branch, tool, file type, kind of task, who asked). A context shared by
+     every supporting trace is a precondition of the spec (§Condition rule).
    - **Execution semantics** — tools invoked, arg schema, side effects, and
      which steps touch shared repo state (git, worktrees, refinery-merge queue).
    - **Runtime attachments** — the *verification* check that proves the step
@@ -131,17 +139,52 @@ become source material for another, and the lineage stays with every spec, so
 that a defect found later in a source skill can be traced to what was
 distilled from it.
 
+### Condition rule
+
+A skill can be poisoned without any single trace being wrong. SkillPoison (arxiv
+2610.07645) constructs a set of successful experiences that reinforce a target
+behaviour and then removes the contextual conditions that constrain when the
+behaviour applies, shaping how the skill extractor generalizes. It reports attack
+success rates of 95.71% across three benchmarks while all injected experiences
+remain task-correct and pass verification and lexical inspection. Inspecting
+traces for bad content does not catch this, because there is none. What can be
+checked is the step from evidence to scope: every condition under which the
+behaviour was seen stays in the spec as a precondition until a trace shows the
+behaviour succeeding without it, and a behaviour with side effects on shared
+state keeps the narrowest scope its traces support. Traces that did not come from
+this project's own sessions are not evidence for widening a scope.
+
+### Evidence rule
+
+Failure-derived experience repairs more than it transfers. In a cold-start,
+failure-only setting, where agents start without accumulated experience and learn
+only from failed interactions (arxiv 2610.22984), across three self-evolving
+paradigms and four interactive environments, failure-derived experience can help
+repair previously failed tasks but rarely yields sustained improvements on unseen
+tasks; agents often misinterpret failures, and even verified-correct experience
+remains difficult to transfer. When that setting is relaxed, verifier feedback
+and additional interaction provide limited gains, whereas successful trajectories
+substantially improve transfer. A candidate therefore needs at least one verified
+success among its sessions, which is a floor and not a promise of transfer, and
+the spec says which of its steps come from a success and which from a correction.
+A session that failed and was corrected is a correction, even when it then
+reached its goal; the floor needs a session in which the procedure ran to a
+verified goal without correction. Until a success exists, the pattern is recorded
+as a repair note through `cue-anchored-memory`.
+
 ## Confidence / failure model
 
 Segmentation wraps an **LLM judgment** — it is semi-decidable, not a
 deterministic check, so it can over- or under-segment. This skill **reduces**
-the chance of authoring an under-specified skill; it does not guarantee a
-correct unit. Fail-closed default: on any uncertainty about a candidate that
-touches **shared repo state, sensitive memory, or self-modification**,
-**escalate** (to `skill-forge` HITL / `mayor-coordinator`, an example skill
-under `examples/skills/`) rather than silently
-emit a spec. The refinery-merge queue never auto-resolves conflicts; induction
-inherits that posture — never auto-emit past an unresolved boundary.
+the chance of authoring an under-specified skill; it does not guarantee a correct
+unit. The condition and evidence rules are this skill's design; neither
+SkillPoison nor the failure-only study tested them, and the 95.71% figure is for
+SkillPoison's attack on three benchmarks. Fail-closed default: on any uncertainty
+about a candidate that touches **shared repo state, sensitive memory, or
+self-modification**, **escalate** (to `skill-forge` HITL / `mayor-coordinator`,
+an example skill under `examples/skills/`) rather than silently emit a spec. The
+refinery-merge queue never auto-resolves conflicts; induction inherits that
+posture — never auto-emit past an unresolved boundary.
 
 ## When to skip
 
@@ -152,6 +195,8 @@ inherits that posture — never auto-emit past an unresolved boundary.
   `skill-causal-curation` (keep/repair/retire) instead of re-inducing.
 - The only available trace is a single session with no repetition — there is no
   reusable unit to induce.
+- Every supporting session is a failure or a correction — record a repair note
+  and wait for a verified success (§Evidence rule).
 
 ## Integration
 
@@ -162,6 +207,8 @@ inherits that posture — never auto-emit past an unresolved boundary.
 - **skill-forge** (downstream) — receives the structured spec and does the
   authoring/validate/critique/ship; this skill never writes the SKILL.md.
 - **security-hygiene** — the scrub + never-surface escalation runs under it.
+- **cue-anchored-memory** — receives the repair note for a pattern that has only
+  failures and corrections behind it (§Evidence rule).
 - **skill-revocation-sweep** — a skill named in its tombstone or in
   `retirements.jsonl` is not induced again; the lineage record is how the
   sweep finds descendants of a withdrawn skill.

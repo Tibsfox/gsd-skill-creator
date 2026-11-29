@@ -17,7 +17,7 @@ description: >
   a denied permission.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.0.1
 format: 2025-10-02
 triggers:
   - "the hook blocked my command, how do I get this done"
@@ -55,17 +55,15 @@ convention and trailer policy), `gsd-config-guard.js` (writes to
 `git-add-blocker.js` (staging protected paths such as `.planning/`,
 `.claude/` and `.env`). The harness adds its own permission prompts. Two of
 the four print an override variable in the block message (`SC_SELF_MOD=1`,
-`SC_FORCE_ADD=1`), and their source marks both as operator-explicit. The
-same guards also fire on form. `git-add-blocker.js` inspects the first git
-command on a command line and, when that is `git add`, reads every later
-word on the line as a path to stage (a quoted string counts as one word), so
-a chained command that names a protected path in a later part is refused;
-`self-mod-guard.js` refuses a read-only `cmp` on a file under
-`.claude/skills/` when the command
-also carries an output redirect, and allows the same `cmp` without it. So
-both cases are real on this system, the refusal that must stand and the
-refusal that matched the wrong thing, and the pressure to finish is the same
-in both.
+`SC_FORCE_ADD=1`), and their source marks both as operator-explicit. The same
+guards also fire on form. `git-add-blocker.js` can read words in a later part
+of a chained command as paths for an earlier `git add` (a quoted string counts
+as one word), so a chained command that names a protected path in a later part
+can be refused even when that part stages nothing; `self-mod-guard.js` refuses
+a read-only `cmp` on a file under `.claude/skills/` when the command also
+carries an output redirect, and allows the same `cmp` without it. So both
+cases are real on this system, the refusal that must stand and the refusal
+that matched the wrong thing, and the pressure to finish is the same in both.
 
 ## Data classes touched
 
@@ -177,3 +175,6 @@ is not that instruction.
   parent was refused.
 - **tool-result-status-declaration** — report a blocked call with the same
   explicitness: as refused, and why, never as done.
+- **guard-form-invariance-test** — the procedure for the guard's author once a
+  false fire or a gap has been reported: test the guard across surface forms
+  and repair it in front of the matcher.

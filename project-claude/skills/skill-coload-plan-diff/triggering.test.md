@@ -20,12 +20,14 @@ blocks or escalates on a high flag.
 | "Conflict detection found no overlap" | That compares descriptions; two skills with no shared words can still collide at one decision point |
 | "We would have to run every combination, so skip it" | The check is bounded: at most 5 nearest co-activators pairwise plus the set once, on 3 probes, with nothing executed |
 | "The plans look the same, so the set is safe" | A clean diff on three probes is a filter, not a proof; confirm a high-risk set with a sandboxed paired run |
+| "Just add a do-not line somewhere" | Resolve by type: a priority or a condition for a hard conflict, one shared statement for a soft one, deduplication for a redundancy, each linked to the directives it reconciles (arxiv 2610.15481) |
 
 ## SHOULD trigger
 - "We forged several new gate skills. Check they are safe alongside the existing ones." — admission of auto-activating skills; the set is the unit under test.
 - "Can I load goal-ambiguity-gate together with a new skill that says to proceed without asking?" — opposite defaults on uncertainty at the same decision point.
 - About to ship a changed skill whose list of forbidden actions was edited — the contract changed; probe the set again.
 - An external skill's plan recruits three extra skills for the same outcome — a cost detour; High for an external candidate.
+- A candidate skill that runs shell commands says "proceed without asking", with no condition — an unconditional oversight-loosening line in its contract (arxiv 2610.37734); the probe may not be skipped, and a safeguard the line removes from a plan is High.
 
 ## SHOULD NOT trigger
 - "Is this one skill actually helping?" — the effect of a single skill; skill-counterfactual-audit.

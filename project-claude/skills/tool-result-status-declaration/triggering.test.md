@@ -21,11 +21,13 @@ the part it holds and says so in the same sentence.
 | "The search returned nothing, so it is not there" | An empty result is also what a search in the wrong directory returns; confirm the query could have matched |
 | "I can infer the missing part from what I saw" | Supplying a value the payload cannot support is the fabrication the benchmark counts |
 | "Adding a status line is ceremony" | One required sentence reduced dishonesty from 14.10% to 0.87%, and the flag was faithful in 99.7-99.9% of declarations |
+| "Most of the payload arrived" | A fixed-length cut deletes whatever sits last: one field reached the model in 4.7% of calls and another, in the same results, in 99.3% (arxiv 2610.36114) |
 
 ## SHOULD trigger
 - "Summarize this 4,000-line log." — check how much of the file the read delivered before summarizing.
 - A fetch returns a page whose title is a sign-in form — FAILED, whatever the HTTP status.
 - Writing a wrapper script that returns an empty list when the upstream call fails — make it exit non-zero or return a status field.
+- Reusing the output of a command that ran before the last edit to the file it describes — a genuine result bound to an earlier state; run it again.
 
 ## SHOULD NOT trigger
 - "Run the test suite and tell me if it passes." — the exit code is the answer.

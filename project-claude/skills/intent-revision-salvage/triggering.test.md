@@ -27,11 +27,13 @@ with the kept and patched sections meanwhile, and reports kept, patched and disc
 | "I will check each section and see if it still fits" | No policy observing only a node's local view can be both safe and cost optimal; classify once and propagate |
 | "That section took the longest, keep it" | Decide by dependency on the changed commitment, not by cost |
 | "The change is small, just carry on" | Continuing unchanged answers the old question |
+| "They mentioned it, so they probably want it" | Mentioned is not in effect: models were vulnerable to both rejected proposals and superseded requirements, and the degradation can deepen or persist as the interaction continues (arxiv 2610.06496) |
 
 ## SHOULD trigger
 - "Switch the migration to the other database after all." — list what was built against the first one and propagate.
 - "Same analysis, but exclude the 2025 data." — an input changed; items that read that input are patched or discarded, the rest kept.
 - A subagent is still running under a requirement the user has just withdrawn — stop it or re-brief it.
+- "Maybe switch it to the other database. No, forget that, keep it as it is." — not a revision; record the proposal as rejected and continue on the commitments in effect.
 
 ## SHOULD NOT trigger
 - "Add a section on risks as well." — a pure addition; append it.
