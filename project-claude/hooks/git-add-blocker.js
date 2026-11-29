@@ -540,8 +540,15 @@ function commandIndex(words) {
       while (j < words.length && (/^-/.test(words[j]) || /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[j]))) {
         const a = words[j];
         if (a === '--') { j += 1; break; }
-        if (w === 'sudo' && (a === '--edit' || /^-[A-Za-z]*e/.test(a) && !/^--/.test(a))) edits = true;
-        if (a.startsWith('--')) { j += !a.includes('=') && withValue.has(a) ? 2 : 1; continue; }
+        if (w === 'sudo' && /^-[A-Za-z]*e/.test(a) && !/^--/.test(a)) edits = true;
+        if (a.startsWith('--')) {
+          // an option sudo is not known to have, or --edit: stay at sudo,
+          // which is then judged on every word it is given
+          const kind = w === 'sudo' ? longOptionKind(a, withValue, SUDO_LONG_FLAGS) : 'unknown';
+          if (kind === 'unknown' || (a.length > 3 && '--edit'.startsWith(a))) { edits = true; break; }
+          j += kind === 'value' ? 2 : 1;
+          continue;
+        }
         if (!a.startsWith('-')) { j += 1; continue; }
         let step = 1;
         for (let p = 1; p < a.length; p++) if (letters.includes(a[p])) { if (p === a.length - 1) step = 2; break; }
@@ -1971,24 +1978,47 @@ const IGNORE_FILE_RE = /(?:^|\/)(?:\.gitignore|info\/exclude)$/;
 const IGNORE_REMOVERS = new Set(['rm', 'unlink', 'shred', 'truncate', 'mv', 'ed', 'ex']);
 const IGNORE_COPIERS = new Set(['cp', 'ln', 'install', 'rsync']);
 const SUDO_OPTIONS_WITH_VALUE = new Set(['--user', '--group', '--close-from', '--chdir', '--host', '--prompt', '--role', '--type', '--other-user', '--command-timeout', '--chroot']);
+const SUDO_LONG_FLAGS = new Set(['--askpass', '--background', '--bell', '--edit', '--help', '--login', '--list', '--non-interactive', '--preserve-env', '--preserve-groups', '--remove-timestamp', '--reset-timestamp', '--set-home', '--shell', '--stdin', '--validate', '--version']);
 const DOAS_OPTIONS_WITH_VALUE = new Set([]);
 // Commands that xargs may run on operands from its input without changing a
 // file; xargs with any other command may rewrite whatever the input names.
-const XARGS_READ_ONLY = new Set(['cat', 'grep', 'egrep', 'fgrep', 'rg', 'head', 'tail', 'wc', 'ls', 'stat', 'file', 'echo', 'printf', 'basename', 'dirname', 'realpath', 'readlink', 'du', 'md5sum', 'sha1sum', 'sha224sum', 'sha256sum', 'sha384sum', 'sha512sum', 'b2sum', 'cksum', 'diff', 'cmp', 'test', '[', 'true', 'false']);
+const XARGS_READ_ONLY = new Set(['cat', 'grep', 'egrep', 'fgrep', 'head', 'tail', 'wc', 'ls', 'stat', 'file', 'echo', 'printf', 'basename', 'dirname', 'realpath', 'readlink', 'du', 'md5sum', 'sha1sum', 'sha224sum', 'sha256sum', 'sha384sum', 'sha512sum', 'b2sum', 'cksum', 'diff', 'cmp', 'test', '[', 'true', 'false']);
 const GIT_XARGS_READ_ONLY = new Set(['add', 'stage', 'commit', 'diff', 'log', 'show', 'status', 'ls-files', 'ls-tree', 'blame', 'annotate', 'grep', 'check-ignore', 'check-attr', 'cat-file', 'rev-parse', 'shortlog', 'describe', 'name-rev']);
-// xargs options that take the next word as their value when given apart
+// xargs options that take the next word as their value when given apart,
+// and those that never do (an optional value must be attached with =)
 const XARGS_LONG_WITH_VALUE = new Set(['--arg-file', '--delimiter', '--max-args', '--max-procs', '--max-chars', '--process-slot-var']);
+const XARGS_LONG_FLAGS = new Set(['--null', '--no-run-if-empty', '--verbose', '--interactive', '--exit', '--show-limits', '--open-tty', '--help', '--version', '--replace', '--eof', '--max-lines']);
+
+// A long option as getopt reads it: an unambiguous prefix stands for the
+// whole name. 'value' when it takes the next word, 'flag' when it does not,
+// 'unknown' when it names no option in either list.
+function longOptionKind(a, withValue, flags) {
+  if (a.includes('=')) return 'flag';
+  if (withValue.has(a)) return 'value';
+  if (flags.has(a)) return 'flag';
+  if (a.length > 3) {
+    for (const o of withValue) if (o.startsWith(a)) return 'value';
+    for (const o of flags) if (o.startsWith(a)) return 'flag';
+  }
+  return 'unknown';
+}
 
 // The command xargs runs: the words after its options. A short option that
 // takes a value (-I -d -E -L -n -P -s -a) takes the rest of its word or, at
 // the end of a cluster, the next word; -e, -l and -i take only an attached value.
+// null when an option is not one xargs is known to have.
 function xargsCommand(args) {
   let k = 0;
   while (k < args.length) {
     const a = args[k];
     if (a === '--') { k += 1; break; }
     if (!a.startsWith('-') || a === '-') break;
-    if (a.startsWith('--')) { k += !a.includes('=') && XARGS_LONG_WITH_VALUE.has(a) ? 2 : 1; continue; }
+    if (a.startsWith('--')) {
+      const kind = longOptionKind(a, XARGS_LONG_WITH_VALUE, XARGS_LONG_FLAGS);
+      if (kind === 'unknown') return null;
+      k += kind === 'value' ? 2 : 1;
+      continue;
+    }
     let step = 1;
     for (let p = 1; p < a.length; p++) {
       if ('IdELnPsa'.includes(a[p])) { if (p === a.length - 1) step = 2; break; }
@@ -2366,8 +2396,10 @@ function ignoreChangeBy(c, run) {
     while (j < w.length && w[j].startsWith('-')) j += GIT_OPTIONS_WITH_VALUE.has(w[j]) ? 2 : 1;
     if (GIT_IGNORE_EDITORS.has(w[j]) && namesOne()) return 'change';
   }
-  // commandIndex stops at sudo only for "sudo -e", which edits its operands
-  if (base === 'sudo' && namesOne()) return 'change';
+  // commandIndex stops at sudo for "sudo -e", which edits its operands, and
+  // for an option it does not know; sudo or doas then changes the rules if it
+  // is given an ignore file at all
+  if ((base === 'sudo' || base === 'doas') && namesOne()) return 'change';
   if (base === 'find' && findMayChangeIgnoreFile(args, isIgnoreFile)) return 'change';
   // parallel runs commands built from its input in too many forms to read
   if (base === 'parallel') return 'change';
@@ -2377,15 +2409,21 @@ function ignoreChangeBy(c, run) {
     // whatever the line names, so any command not known to be read-only
     // counts as a change (a wrapper, a shell, git rm, an unknown tool)
     const inner = xargsCommand(args);
+    if (inner === null) return 'change';
     const ii = commandIndex(inner);
     if (ii < inner.length) {
       const ib = baseName(inner[ii]);
       let readOnly = XARGS_READ_ONLY.has(ib);
       if (isGitWord(inner[ii])) {
-        let j = ii + 1;
-        while (j < inner.length && inner[j].startsWith('-')) j += GIT_OPTIONS_WITH_VALUE.has(inner[j]) ? 2 : 1;
-        readOnly = j < inner.length && GIT_XARGS_READ_ONLY.has(inner[j]);
+        // git with no option before its subcommand, and no option that
+        // writes a file or runs a command (--output, -O, a pager or tool)
+        const j = ii + 1;
+        readOnly = j < inner.length && GIT_XARGS_READ_ONLY.has(inner[j]) &&
+          !inner.slice(j + 1).some(x => /^(?:--output|-O|--open-files-in-pager|--ext-diff|--textconv|--exec|-x$|--run)/.test(x));
       }
+      // an assignment before the command (GIT_PAGER=…, GIT_EXTERNAL_DIFF=…)
+      // can make a reader run another program
+      if (inner.slice(0, ii).some(x => /^[A-Za-z_][A-Za-z0-9_]*=/.test(x))) readOnly = false;
       if (!readOnly) return 'change';
     }
   }

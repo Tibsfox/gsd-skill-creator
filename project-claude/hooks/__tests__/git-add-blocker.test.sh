@@ -1291,6 +1291,30 @@ expect_block "FI-R9-A01: an array element set to an ignore file" \
 expect_allow "FI-R9-A02: an array element that names no ignore file" \
   '{"tool_name":"Bash","tool_input":{"command":"G[1]=x; echo \"${G[1]}\"; git add -A"}}' \
   env
+expect_block "FI-R9-L01: an abbreviated xargs option that takes a value" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls | xargs --process-s echo rm; git add -A"}}' \
+  env
+expect_block "FI-R9-L02: an abbreviated sudo option that takes a value" \
+  '{"tool_name":"Bash","tool_input":{"command":"sudo --us root rm .gitignore; git add -A"}}' \
+  env
+expect_block "FI-R9-L03: an xargs option it is not known to have" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls | xargs --bogus cat; git add -A"}}' \
+  env
+expect_block "FI-R9-R01: a git reader given --output under xargs" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls | xargs git diff --output=.gitignore; git add -A"}}' \
+  env
+expect_block "FI-R9-R02: rg runs its --pre command on what it searches" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls | xargs rg --pre rm x; git add -A"}}' \
+  env
+expect_block "FI-R9-R03: an assignment before a git reader under xargs" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls | xargs GIT_PAGER=rm git log; git add -A"}}' \
+  env
+expect_allow "FI-R9-R04: a plain git reader under xargs" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls | xargs git log --oneline; git add -A"}}' \
+  env
+expect_allow "FI-R9-R05: sudo with a long option and a command that names no ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"sudo --login apt update; git add -A"}}' \
+  env
 
 # The hook lets an unforced add whose pathspec is filled in at run time pass,
 # because git refuses an untracked ignored path unless it is forced. That
