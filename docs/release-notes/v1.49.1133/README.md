@@ -217,8 +217,8 @@ Four concepts rest on two papers each:
 department gains a cohort test that pins the exact ids of the concepts it
 covers.
 
-Counted from the files, the 64 concepts carry 230 relationships (127
-cross-reference, 59 analogy, 44 dependency), 3 or 4 each.
+Counted from the files, the 64 concepts carry 230 relationships (128
+cross-reference, 59 analogy, 43 dependency), 3 or 4 each.
 
 Three concepts cite an arXiv id whose prefix is not `2610`:
 `agent-observation-requirement-decision-fusion` (2611.00628),
@@ -375,20 +375,24 @@ of the corpus and probe sets; `5c315083e` changes only the header line.
 - Fuzzing on six seeds found no line that stages a protected path and
   passes.
 - Independent reviewers worked on it in rounds. The last round's 26 bypasses
-  all block; of its 26 false refusals, 24 are now allowed and two are
-  documented refusals.
+  all block; of its 26 false refusals, 24 were allowed and two are
+  documented refusals (23 and three after the ship-review fix, below).
 - A review of an earlier version, rerun on the installed hook: every one of its
   60 staging lines blocks, and 64 of its 65 false refusals are allowed.
 - The eleven-payload probe of `guard-form-invariance-test`, which in the
   campaign showed two decisions moving with the arrangement of the line, gives
   the decision the effect calls for on all eleven (the old hook: nine).
 - `npm run test:hooks`: 390 passed, 0 failed.
-- The ship-review fix (`e26c034fe`) was rerun on the same material. On the
-  9,373 lines of the labelled set, the corpus and the probe sets, and on the
-  six fuzz seeds, it decides every line as the build before it did. The only
-  decisions it changes are four self-test lines on which an `xargs` remove or
-  edit precedes a whole-tree add; they are now refused. `npm run test:hooks`:
-  395 passed, 0 failed.
+- The ship-review fix (`e26c034fe`) was rerun against the build before it on
+  5,503 distinct lines (the labelled set, the corpus, the probe sets, the
+  lines of every review round, and 4,269 commands taken from session
+  transcripts) and on the six fuzz seeds. It changes nine decisions, all from
+  allow to refuse, and none on the labelled set or the transcript commands. On
+  each of the nine an `xargs` remove or edit precedes a whole-tree add or an
+  add of paths filled in at run time; four are self-test lines, now recorded
+  as refusals, and one is among the last round's 26 false refusals. All 14
+  `xargs` lines of the review's report are refused. `npm run test:hooks`: 395
+  passed, 0 failed.
 
 **What it refuses that stages nothing protected.** A command that could
 rewrite a file and names `.gitignore` counts as a change to the ignore rules
@@ -407,8 +411,7 @@ forced add of a path held in a variable, a forced add after any `popd`, and
 
 **What it still misses.** The rewrite records gaps by class: a command applied
 to the ignore file through a `find` action, flags, paths or file names
-assembled by the shell at run time (an ignore-file name split across
-variables among them), encoded or generated scripts, git aliases, hooks and
+assembled by the shell at run time, encoded or generated scripts, git aliases, hooks and
 configuration on disk, a work tree redirected into a protected directory, and
 work split across tool calls. Also outside it: staging through other git
 subcommands (`apply --cached`, `mv`), project scripts such as `package.json`
