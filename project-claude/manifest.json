@@ -141,7 +141,7 @@
       {
         "source": "hooks/git-add-blocker.js",
         "target": ".claude/hooks/git-add-blocker.js",
-        "description": "PreToolUse: BLOCK git add of .planning|.claude|.archive|artifacts/ unless SC_FORCE_ADD=1 (v1.49.585 C02)"
+        "description": "PreToolUse: BLOCK any Bash line that would stage .planning|.claude|.archive|artifacts/|.env|.gsd|.chipset paths, or git commit -a, judged per simple command after shell parsing (forced adds judged strictly, as git skips ignored paths unless forced), with the previous matcher kept as a floor on lines it cannot vouch for and a watchdog on slow judgements; unless SC_FORCE_ADD=1 (v1.49.585 C02; per-command rewrite 2026-11-29)"
       },
       {
         "source": "hooks/__tests__/self-mod-guard.test.sh",
@@ -151,7 +151,7 @@
       {
         "source": "hooks/__tests__/git-add-blocker.test.sh",
         "target": ".claude/hooks/__tests__/git-add-blocker.test.sh",
-        "description": "Self-test for git-add-blocker hook (10 cases; sterile via env -i, v1.49.586 T2.2)"
+        "description": "Self-test for git-add-blocker hook (373 cases plus two checks that the paths it protects stay ignored; sterile via env -i, v1.49.586 T2.2)"
       },
       {
         "source": "hooks/gsd-inject-snapshot.js",
