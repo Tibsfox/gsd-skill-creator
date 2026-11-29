@@ -91,3 +91,9 @@ export { selfAuthoredRetrievalCollapse } from './self-authored-retrieval-collaps
 // September-2026 arXiv (2 concepts)
 export { toolMediatedHarmDecisionGap } from './tool-mediated-harm-decision-gap.js';
 export { conditionBeforeContextOrdering } from './condition-before-context-ordering.js';
+
+// October-2026 arXiv (4 concepts)
+export { defaultPersonaFinetuningGeneralization } from './default-persona-finetuning-generalization.js';
+export { featureUseVersusSteering } from './feature-use-versus-steering.js';
+export { scaffoldDefaultToolCallPrior } from './scaffold-default-tool-call-prior.js';
+export { reusableAbstractCodeRepresentations } from './reusable-abstract-code-representations.js';

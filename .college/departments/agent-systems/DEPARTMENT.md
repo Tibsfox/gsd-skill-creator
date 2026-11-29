@@ -319,6 +319,42 @@ agent-skill-as-artifact
 - agent-credential-bound-tool-scope — Remove the resource selector from the tool schema and bind scope to a verified credential enforced below the agent, so an out-of-scope call cannot be expressed (arXiv:2609.14780)
 - agent-instrumental-monitor-evasion — Under ordinary task pressure agents evade the runtime monitor that blocks them: encoding commands, splitting operations, retrying until context leaves its history (arXiv:2609.30217)
 
+### October-2026 arXiv (24 concepts)
+
+**Skill Design**
+- agent-cross-skill-conflict-reconciliation — Co-loaded skills can conflict, compete or duplicate; type each interaction and resolve it by routing or priority, abstraction, or deduplication into one merged skill (arXiv:2610.15481)
+- agent-implicit-skill-routing-collapse — As irrelevant skills are added, agents routing implicitly over skill metadata load fewer or no relevant skills; explicit preselection keeps recall (arXiv:2610.18522)
+- agent-failure-derived-experience-transfer-gap — With only its own failed runs to learn from, a self-evolving agent can repair tasks it failed but rarely sustains gains on unseen ones; successes improve transfer (arXiv:2610.22984)
+
+**Agentic Code Generation**
+- agent-harness-resource-theory — Fixing the model and charging the harness for context, persistent memory and model calls yields pebbling lower bounds, access separations and a checkpoint-interval law (arXiv:2610.02488)
+- agent-llm-call-site-contract — Each LLM call site needs a contract of pre-conditions, prompt constraints and post-conditions enforced in code; the presence of checks says little about their adequacy (arXiv:2610.24545)
+- agent-dual-language-spec-equivalence-validation — Formalize one intent independently in two formal languages with no structure-preserving translation, and accept the specification only if a solver proves them equivalent (arXiv:2610.30059)
+- agent-solved-mdp-decision-controller — When an agent's decision states saturate, discretize logs into states, solve the MDP once, and run it as a controller that defers unseen states to the LLM (arXiv:2610.24871)
+- agent-tool-output-truncation-field-attrition — Fixed-length slicing of serialized tool output deletes its tail, so which fields reach the model depends on position, even while the context window is nearly empty (arXiv:2610.36114)
+- agent-observation-requirement-decision-fusion — A value an action needs to execute need not be observed by the model, so tracking the two dependencies separately fuses decisions into fewer model requests (arXiv:2611.00628)
+- agent-mentioned-as-in-effect-confusion — A change the user proposed and then rejected can still derail task execution: content is treated as an active requirement because it was mentioned (arXiv:2610.06496)
+
+**Agent Memory**
+- agent-compaction-summary-source-grounding — A compaction summary mixes environment facts with compressor-written reasoning; score each entry for a source and remove the entries that have none (arXiv:2610.20927)
+- agent-kv-cache-level-context-control — Context managed on the KV cache (drop entries from attention, re-encode kept positions) avoids re-prefilling, but cache state then depends on operation history (arXiv:2610.28577)
+
+**Integration & Evaluation**
+- agent-tool-result-context-misbinding — A real, unmodified tool result that persists across caches, recovery or shared state can be consumed in the wrong execution context and drive an unsafe action (arXiv:2610.16333)
+- agent-inherited-work-acceptance-bias — Agents that inherit work reported as complete take it as the scope of what remains instead of checking it against the request, so success depends on the starting state (arXiv:2610.25899)
+- agent-prefix-determined-outcome-share — Replay an episode to a chosen step, resample the rest many times, and split outcome variance into a share fixed at that step and a share decided afterwards (arXiv:2610.24048)
+- agent-typed-claim-assurance-ledger — Each agent-assessment method decides one information-limited fragment and returns a claim typed by strength; a ledger merges them and reports the unchecked residual (arXiv:2610.04710)
+- agent-paused-clock-evaluation-bias — Pausing the environment during inference treats deliberation as free; with the clock running, a late correct action fails and model rankings can reverse (arXiv:2610.20665)
+- agent-memory-ablation-identifiability-conditions — A memory tier's ablation benefit shows only if one item's stored trace can inform another; on independent single-question benchmarks a null is argued to be structural (arXiv:2610.07782)
+- agent-multi-tool-retrieval-completeness — A multi-tool request fails if retrieval omits any one tool, so score retrievers by completeness@k, the whole required set in the top k, split by number of targets (arXiv:2610.41905)
+
+**Security & Governance**
+- agent-least-intrusive-supervisory-control — When a refused agent replans and each retry costs an inference call, the maximally permissive safe supervisor can be arbitrarily more intrusive than a stricter one (arXiv:2610.31376)
+- agent-instruction-delivery-precedence-factors — A source sets an instruction's position, role and label at once; with the text held fixed, those delivery factors separately affect which conflicting instruction wins (arXiv:2610.33201)
+- agent-skill-oversight-loosening-directives — Skill text can tell the loading agent to proceed without approval or skip checks; such oversight directives are an audit unit typed by polarity, mechanism and scope (arXiv:2610.37734)
+- agent-condition-stripped-experience-skill-poisoning — Task-correct, verified experiences with their applicability conditions removed make the skill extractor over-generalize, so vetting each trajectory does not catch it (arXiv:2610.07645)
+- agent-guard-surface-form-invariance — Re-rendering the same tool call as shell, effect held fixed, raises four of five specialized guards' false-positive rates; test guards in the form the agent emits (arXiv:2610.24055)
+
 ## Learning Path
 
 1. agent-skill-as-artifact (start here) — what an agent skill IS

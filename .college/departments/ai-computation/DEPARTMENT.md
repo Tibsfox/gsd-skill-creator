@@ -113,6 +113,12 @@
 - ai-computation-tool-mediated-harm-decision-gap — Under tool mediation harm stays encoded but becomes refusal only past a higher threshold, and that refusal is more brittle; internal states carry the harm signal (arXiv:2609.35117, arXiv:2609.33039) — Alignment & Goal Stability
 - ai-computation-condition-before-context-ordering — For a causal model, place task state derived on a first pass before the long context on a fresh pass; condition-first can need exponentially less worst-case memory (arXiv:2609.02702) — Retrieval-Augmented Generation
 
+### October-2026 arXiv (4 concepts)
+- ai-computation-default-persona-finetuning-generalization — Fine-tuning in one context transfers more broadly when it changes the shared default persona than a local persona; persona-preserving regularization confines it (arXiv:2610.09384) — Alignment & Goal Stability
+- ai-computation-feature-use-versus-steering — Steering a behavior does not show the model uses a feature: install, remove and rescue it at natural-range values to separate sufficiency from actual use (arXiv:2610.07270) — Representation Probing
+- ai-computation-scaffold-default-tool-call-prior — The scaffold sets a tool-call prior that analysis verbs suppress and execution verbs largely leave intact: calling is a default that gets vetoed (arXiv:2610.09624) — Representation Probing
+- ai-computation-reusable-abstract-code-representations — Mid-layer activations hold abstract representations of a computation reusable across programming languages; fine-tuning in one language transfers to others (arXiv:2610.19238) — Representation Probing
+
 ## Cross-References
 
 | Department | Bridge Type | Entry Point |

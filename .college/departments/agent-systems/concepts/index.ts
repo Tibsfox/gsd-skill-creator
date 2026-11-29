@@ -239,3 +239,29 @@ export { instrumentalMonitorEvasion } from './security/instrumental-monitor-evas
 export { toolSchemaInterfaceInvariance } from './skill-design/tool-schema-interface-invariance.js';
 export { skillStateMachineCompilation } from './skill-design/skill-state-machine-compilation.js';
 export { strongToWeakSkillTransfer } from './skill-design/strong-to-weak-skill-transfer.js';
+
+// October-2026 arXiv (24 concepts)
+export { compactionSummarySourceGrounding } from './agent-memory/compaction-summary-source-grounding.js';
+export { kvCacheLevelContextControl } from './agent-memory/kv-cache-level-context-control.js';
+export { harnessResourceTheory } from './agentic-code-generation/harness-resource-theory.js';
+export { llmCallSiteContract } from './agentic-code-generation/llm-call-site-contract.js';
+export { dualLanguageSpecEquivalenceValidation } from './agentic-code-generation/dual-language-spec-equivalence-validation.js';
+export { solvedMdpDecisionController } from './agentic-code-generation/solved-mdp-decision-controller.js';
+export { toolOutputTruncationFieldAttrition } from './agentic-code-generation/tool-output-truncation-field-attrition.js';
+export { observationRequirementDecisionFusion } from './agentic-code-generation/observation-requirement-decision-fusion.js';
+export { mentionedAsInEffectConfusion } from './agentic-code-generation/mentioned-as-in-effect-confusion.js';
+export { toolResultContextMisbinding } from './integration-evaluation/tool-result-context-misbinding.js';
+export { inheritedWorkAcceptanceBias } from './integration-evaluation/inherited-work-acceptance-bias.js';
+export { prefixDeterminedOutcomeShare } from './integration-evaluation/prefix-determined-outcome-share.js';
+export { typedClaimAssuranceLedger } from './integration-evaluation/typed-claim-assurance-ledger.js';
+export { pausedClockEvaluationBias } from './integration-evaluation/paused-clock-evaluation-bias.js';
+export { memoryAblationIdentifiabilityConditions } from './integration-evaluation/memory-ablation-identifiability-conditions.js';
+export { multiToolRetrievalCompleteness } from './integration-evaluation/multi-tool-retrieval-completeness.js';
+export { leastIntrusiveSupervisoryControl } from './security/least-intrusive-supervisory-control.js';
+export { instructionDeliveryPrecedenceFactors } from './security/instruction-delivery-precedence-factors.js';
+export { skillOversightLooseningDirectives } from './security/skill-oversight-loosening-directives.js';
+export { conditionStrippedExperienceSkillPoisoning } from './security/condition-stripped-experience-skill-poisoning.js';
+export { guardSurfaceFormInvariance } from './security/guard-surface-form-invariance.js';
+export { crossSkillConflictReconciliation } from './skill-design/cross-skill-conflict-reconciliation.js';
+export { implicitSkillRoutingCollapse } from './skill-design/implicit-skill-routing-collapse.js';
+export { failureDerivedExperienceTransferGap } from './skill-design/failure-derived-experience-transfer-gap.js';
