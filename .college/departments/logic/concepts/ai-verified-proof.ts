@@ -64,6 +64,11 @@ export const aiVerifiedProof: RosettaConcept = {
       targetId: 'math-complex-numbers',
       description: 'Many of the AI-verified proofs involve complex-analytic methods (prime-counting, analytic number theory)',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'math-computer-assisted-proof-newton-kantorovich',
+      description: 'AI-verified proof is the pattern of AI-proposed, formally verified, human-audited mathematics, whereas in a Newton-Kantorovich computer-assisted proof interval arithmetic makes the bounds rigorous, so the computation is part of an existence proof obtained from a numerical approximation.',
+    },
   ],
   complexPlanePosition: {
     real,

@@ -36,6 +36,11 @@ export const intentRevisionSalvage: RosettaConcept = {
       targetId: "agent-cost-aware-speculation",
       description: "Both weigh the cost of redoing work already paid for: speculation prices each speculative call against its latency savings, weighted by a misprediction probability, with a wrong speculation rolled back by re-execution, while salvage decides which cached sub-results remain valid after the user revises intent.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-mentioned-as-in-effect-confusion",
+      description: "Intent revision salvage has the model classify a user's mid-task change of mind once while a deterministic layer propagates the decision, whereas mentioned-as-in-effect confusion is the failure where a change the user proposed and then rejected can derail execution.",
+    },
   ],
   complexPlanePosition: {
     real,

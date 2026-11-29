@@ -57,6 +57,11 @@ import { mappedBasisApproximation } from './mapped-basis-approximation.js';
 import { marchenkoPasturLaw } from './marchenko-pastur-law.js';
 import { thermodynamicFormalismBirkhoffSpectrum } from './thermodynamic-formalism-birkhoff-spectrum.js';
 import { trickleDownSpectralGap } from './trickle-down-spectral-gap.js';
+import { kurdykaLojasiewiczConvergenceAnalysis } from './kurdyka-lojasiewicz-convergence-analysis.js';
+import { markovChainTreeTheorem } from './markov-chain-tree-theorem.js';
+import { resolventMoreauAlgorithmDuality } from './resolvent-moreau-algorithm-duality.js';
+import { shrinkingTargetRecurrenceDimension } from './shrinking-target-recurrence-dimension.js';
+import { stoneDualityRelationalExtension } from './stone-duality-relational-extension.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 // ─── All 12 Concepts ───────────────────────────────────────────────────────
@@ -244,7 +249,7 @@ describe('Phase 679 — new concept assertions', () => {
   describe('D-09: Dept-local targetId resolution', () => {
     const deptPrefix = 'math-';
     // July-2026 back-link target outside the original 12 (resolution only).
-    const localIds = new Set([...allConcepts, ultradiscretisationCellularAutomata, complexStepHarmonicReconstruction, discreteConvexAnalysis, equivariantHopfWaveSelection, gromovWassersteinSubmetryChain, sylvesterProductSpectrumReduction, chordalDistanceMatrixCompletion, deloneSetBoundedDisplacementEquivalence, finslerDirectedDataEmbedding, kemenyConstant, mappedBasisApproximation, marchenkoPasturLaw, thermodynamicFormalismBirkhoffSpectrum, trickleDownSpectralGap].map((c) => c.id));
+    const localIds = new Set([...allConcepts, ultradiscretisationCellularAutomata, complexStepHarmonicReconstruction, discreteConvexAnalysis, equivariantHopfWaveSelection, gromovWassersteinSubmetryChain, sylvesterProductSpectrumReduction, chordalDistanceMatrixCompletion, deloneSetBoundedDisplacementEquivalence, finslerDirectedDataEmbedding, kemenyConstant, mappedBasisApproximation, marchenkoPasturLaw, thermodynamicFormalismBirkhoffSpectrum, trickleDownSpectralGap, kurdykaLojasiewiczConvergenceAnalysis, markovChainTreeTheorem, resolventMoreauAlgorithmDuality, shrinkingTargetRecurrenceDimension, stoneDualityRelationalExtension].map((c) => c.id));
 
     it.each(newConcepts.map((c, i) => [newConceptNames[i], c] as const))(
       '%s dept-local targetIds resolve within the dept',
@@ -320,6 +325,11 @@ const allDeptConcepts: RosettaConcept[] = [
   marchenkoPasturLaw,
   thermodynamicFormalismBirkhoffSpectrum,
   trickleDownSpectralGap,
+  kurdykaLojasiewiczConvergenceAnalysis,
+  markovChainTreeTheorem,
+  resolventMoreauAlgorithmDuality,
+  shrinkingTargetRecurrenceDimension,
+  stoneDualityRelationalExtension,
 ];
 
 describe('June-2026 arXiv pass — new concept assertions', () => {

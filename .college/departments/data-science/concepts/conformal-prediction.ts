@@ -84,6 +84,11 @@ export const conformalPrediction: RosettaConcept = {
       targetId: "data-science-monte-carlo-test-validity",
       description: "Both rest on the rank of one score among exchangeable scores being uniform; conformal prediction turns that into coverage, and Monte Carlo test validity asks what survives of the p-value guarantee when joint exchangeability fails.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-instrumental-variable-predictive-inference-limits',
+      description: 'Conformal prediction guarantees coverage for distribution-free prediction intervals by calibration; instrumental variable predictive inference limits treat it as valid when outcomes are missing completely at random and ask what an instrumental variable allows when they are missing not at random.',
+    },
   ],
   complexPlanePosition: {
     real,

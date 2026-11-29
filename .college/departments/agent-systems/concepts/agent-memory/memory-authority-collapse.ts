@@ -36,6 +36,11 @@ export const memoryAuthorityCollapse: RosettaConcept = {
       targetId: "agent-memory-use-warrant",
       description: "The use warrant is a read-side check on whether a retrieved memory should be surfaced; authority preservation is the write-side counterpart, recording what kind of use the source ever permitted.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-compaction-summary-source-grounding",
+      description: "Memory authority collapse is countered by persisting an authority label with every consolidated memory, preserving the authority under which a surviving claim may be reused, whereas compaction summary source grounding scores each summary entry for a source and removes the entries without one.",
+    },
   ],
   complexPlanePosition: {
     real,

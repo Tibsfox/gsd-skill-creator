@@ -37,6 +37,9 @@ import { taintTriggeredCapabilityConfinement } from './security/taint-triggered-
 import { credentialBoundToolScope } from './security/credential-bound-tool-scope.js';
 import { partialOrderRecoveryAdmission } from './security/partial-order-recovery-admission.js';
 import { realizedAuthorityStructureMeasurement } from './security/realized-authority-structure-measurement.js';
+import { compactionSummarySourceGrounding } from './agent-memory/compaction-summary-source-grounding.js';
+import { leastIntrusiveSupervisoryControl } from './security/least-intrusive-supervisory-control.js';
+import { skillOversightLooseningDirectives } from './security/skill-oversight-loosening-directives.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const securityConcepts: RosettaConcept[] = [
@@ -80,6 +83,9 @@ const allDeptConcepts: RosettaConcept[] = [
   credentialBoundToolScope,
   partialOrderRecoveryAdmission,
   realizedAuthorityStructureMeasurement,
+  compactionSummarySourceGrounding,
+  leastIntrusiveSupervisoryControl,
+  skillOversightLooseningDirectives,
 ];
 
 describe('Agent Systems Department -- Security & Governance wing concepts', () => {

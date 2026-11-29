@@ -54,6 +54,11 @@ export const piecewiseDeterministicMarkovSamplers: RosettaConcept = {
       targetId: "math-perron-frobenius-flow-semigroup",
       description: "Between events the sampler is a deterministic flow, so its density is carried by that flow as a transfer operator describes; adding the random velocity changes gives the evolution whose stationary density is the target.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-relative-entropy-sampler-iteration-length",
+      description: "Piecewise deterministic Markov samplers estimate posterior expectations as time averages along a continuous path, with no Metropolis accept-reject step; relative entropy sampler iteration length takes a fixed-proposal Metropolis-Hastings sampler and asks what run length makes its running mean accurate.",
+    },
   ],
   complexPlanePosition: {
     real,

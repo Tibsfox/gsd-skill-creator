@@ -54,6 +54,11 @@ export const causalEstimandsUnstructuredData: RosettaConcept = {
       targetId: "math-riemannian-active-subspaces",
       description: "An active subspace keeps the few directions along which a function changes most on average; the maximally contrasting feature keeps the one scalar score along which treatment changes the outcome most.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-target-trial-estimand-specification",
+      description: "Where causal estimands for unstructured data assume an assignment mechanism as in a randomized study and define the effect through a scalar feature score, target trial estimand specification fixes the estimand through a randomized trial's protocol, before any estimator is chosen.",
+    },
   ],
   complexPlanePosition: {
     real,

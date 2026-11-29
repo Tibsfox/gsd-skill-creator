@@ -45,6 +45,11 @@ export const clockGatingDynamicPower: RosettaConcept = {
       targetId: "elec-energy-recovery-reversible-logic",
       description: "Clock gating lowers the activity factor in P = alpha*C*V^2*f but leaves each remaining transition fully dissipative; energy-recovery logic instead shrinks the energy lost per transition, so the two savings multiply.",
     },
+    {
+      type: 'analogy',
+      targetId: 'elec-race-to-sleep-energy-budget',
+      description: 'Clock gating holds an idle block\'s clock static so its flip-flops stop toggling, without altering function, much as a race-to-sleep energy budget shortens a node\'s awake time and follows it with deep sleep to keep the idle term small.',
+    },
   ],
   complexPlanePosition: {
     real,

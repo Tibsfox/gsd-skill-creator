@@ -35,6 +35,11 @@ export const contextRemovability: RosettaConcept = {
       targetId: 'ai-computation-experience-compression-spectrum',
       description: 'On-policy distillation compresses privileged context into weights much as experience is compressed into reusable capability; context-induced degradation is a cautionary failure mode of that compression when the source signal is later re-presented.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'ai-computation-default-persona-finetuning-generalization',
+      description: 'Context removability adds a consistency regularizer against the accuracy loss a distilled student shows when its privileged context is reintroduced; default persona finetuning generalization explains a fine-tuned behavior\'s spread to unseen contexts and confines it with a persona-preserving regularizer.',
+    },
   ],
   complexPlanePosition: {
     real,

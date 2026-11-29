@@ -54,6 +54,11 @@ export const weakNormalizationOfProofs: RosettaConcept = {
       targetId: "logic-ai-verified-proof",
       description: "The paper discusses a formalization of its entire normalization proof in Lean, the kind of formal verification that the AI-verified proof pattern places between a proposed argument and its human audit.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-decreasing-diagrams-confluence",
+      description: "Weak normalization of proofs guarantees a normal proof by some sequence of contractions and notes that the choice of step matters, while decreasing diagrams confluence addresses whether computations diverging from a common object can be continued to a common object.",
+    },
   ],
   complexPlanePosition: {
     real,

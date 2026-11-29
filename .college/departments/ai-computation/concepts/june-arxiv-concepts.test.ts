@@ -31,6 +31,8 @@ import { isotropicEmbedding } from './isotropic-embedding.js';
 import { matchedEvidenceUtilization } from './matched-evidence-utilization.js';
 import { taskSpecificKnowledgeLocalization } from './task-specific-knowledge-localization.js';
 import { unlearningSuppressionReversal } from './unlearning-suppression-reversal.js';
+import { featureUseVersusSteering } from './feature-use-versus-steering.js';
+import { reusableAbstractCodeRepresentations } from './reusable-abstract-code-representations.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -69,6 +71,8 @@ const allDeptConcepts: RosettaConcept[] = [
   attentionReadoutGap,
   taskSpecificKnowledgeLocalization,
   unlearningSuppressionReversal,
+  featureUseVersusSteering,
+  reusableAbstractCodeRepresentations,
 ];
 
 describe('AI Computation Department -- June-2026 arXiv concepts', () => {

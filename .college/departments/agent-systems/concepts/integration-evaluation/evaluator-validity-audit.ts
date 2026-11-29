@@ -43,6 +43,16 @@ export const evaluatorValidityAudit: RosettaConcept = {
       targetId: "agent-version-dependent-judge-error",
       description: "The evaluator validity audit lists LLM-judge rubric drift among a scorer's recurring failures and says to certify the scorer before acting on its scores; version-dependent judge error warns that calibration transported from an old agent version raises comparison error.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-memory-ablation-identifiability-conditions",
+      description: "The evaluator validity audit warns that every keep/retire decision inherits the validity of its evaluator; memory ablation identifiability conditions name a separate hazard, a null that may be structural because the workload gives recall nothing informative to retrieve.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "agent-prefix-determined-outcome-share",
+      description: "The evaluator validity audit prescribes decomposing a single score into separate tool-invocation, task-completion and outcome-verification metrics; the prefix-determined outcome share splits outcome variance, replaying an episode to a chosen step and resampling the rest to see what that step fixed.",
+    },
   ],
   complexPlanePosition: {
     real,

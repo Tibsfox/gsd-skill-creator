@@ -24,6 +24,11 @@ export const samplingBias: RosettaConcept = {
       targetId: 'psych-cognitive-biases',
       description: 'Confirmation bias (a cognitive bias) leads researchers to design sampling methods that confirm their expectations',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-record-linkage-causal-bias-tradeoff',
+      description: 'Sampling bias lists selection, survivorship and non-response bias as ways a sample becomes systematically different from the population; the record linkage causal bias tradeoff adds the linkage step, where more stringent linkage shifts covariates between baseline and linked samples.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

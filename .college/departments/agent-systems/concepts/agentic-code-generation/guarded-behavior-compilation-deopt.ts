@@ -36,6 +36,16 @@ export const guardedBehaviorCompilationDeopt: RosettaConcept = {
       targetId: "agent-conformal-cascade-deferral",
       description: "Both let a cheap tier answer only when a calibrated conformal signal permits and otherwise fall back; the cascade defers to another model tier, while this concept deopts to the reference agent.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-observation-requirement-decision-fusion",
+      description: "Guarded behavior compilation extracts the deterministic parts of recorded agent behavior into verified programs or distilled specialists and deopts to the reference agent when a guard trips, whereas observation requirement decision fusion combines compatible duties into fewer model requests.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "agent-solved-mdp-decision-controller",
+      description: "Guarded behavior compilation holds that guard calibration and reference fidelity, not model capability, decide whether cheap stays correct, whereas the solved MDP decision controller reads agent runs into discrete states until no new ones appear and returns unseen states to the LLM.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -36,6 +36,11 @@ export const toolSchemaInterfaceInvariance: RosettaConcept = {
       targetId: "agent-operator-vocabulary-thesis",
       description: "The operator-vocabulary thesis attributes graph-reasoning failures to the tools exposed, not model weakness; schema invariance shows the exposed interface still decides success when the underlying executable actions are identical.",
     },
+    {
+      type: "analogy",
+      targetId: "agent-guard-surface-form-invariance",
+      description: "Tool schema interface invariance concludes that tool-set shape should be tested on target queries, because agent success can turn solely on the schema; guard surface-form invariance concludes likewise that a guard should be tested in the action form the deployed agent emits.",
+    },
   ],
   complexPlanePosition: {
     real,

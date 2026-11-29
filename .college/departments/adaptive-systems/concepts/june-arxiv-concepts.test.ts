@@ -13,13 +13,15 @@ import {
 } from './index.js';
 import { recurrentLyapunovFunctions } from './recurrent-lyapunov-functions.js';
 import { turnpikePropertyStrictDissipativity } from './turnpike-property-strict-dissipativity.js';
+import { nonlinearFilterStabilityDuality } from './nonlinear-filter-stability-duality.js';
+import { optimizationAlgorithmsAsFeedbackSystems } from './optimization-algorithms-as-feedback-systems.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [lyapunovGradientStability];
 const juneConceptNames = ['lyapunovGradientStability'];
 
 // Resolution target set for adaptive-systems- targetIds (math-* refs are external per D-13).
-const allDeptConcepts: RosettaConcept[] = [...juneConcepts, lorenzPredictabilityLimit, recurrentLyapunovFunctions, turnpikePropertyStrictDissipativity];
+const allDeptConcepts: RosettaConcept[] = [...juneConcepts, lorenzPredictabilityLimit, recurrentLyapunovFunctions, turnpikePropertyStrictDissipativity, nonlinearFilterStabilityDuality, optimizationAlgorithmsAsFeedbackSystems];
 
 describe('Adaptive Systems Department -- June-2026 arXiv concepts', () => {
 

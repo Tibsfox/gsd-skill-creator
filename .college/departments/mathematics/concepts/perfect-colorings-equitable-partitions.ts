@@ -54,6 +54,11 @@ export const perfectColoringsEquitablePartitions: RosettaConcept = {
       targetId: "math-kemeny-constant",
       description: "Kemeny's constant is bounded by compressing a walk matrix along a vertex partition and interlacing eigenvalues; an equitable partition is the case where the compressed matrix's eigenvalues are exact eigenvalues of the full matrix.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-generalized-spectrum-graph-determination",
+      description: "In a perfect coloring every eigenvalue of the quotient matrix is an eigenvalue of the adjacency matrix; generalized spectrum graph determination takes a graph's adjacency spectrum with its complement's spectrum and asks whether every graph sharing both is isomorphic to it.",
+    },
   ],
   complexPlanePosition: {
     real,

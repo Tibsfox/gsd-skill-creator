@@ -64,6 +64,11 @@ export const justificationLogic: RosettaConcept = {
       targetId: "logic-dynamic-epistemic-logic",
       description: "Justification logic can say which proof establishes a formula, by terms whose operations mirror reasoning steps, while dynamic epistemic logic gives each agent a knowledge operator and lets public announcements delete the worlds where the announced formula is false.",
     },
+    {
+      type: "analogy",
+      targetId: "logic-quantum-logic-lambda-calculus",
+      description: "Justification logic, in its lambda-calculus variant, takes typed lambda-terms as proof terms, much as the quantum logic lambda calculus ties a typed lambda calculus to a natural deduction system for quantum logic, where ordinary currying is not available in general.",
+    },
   ],
   complexPlanePosition: {
     real,

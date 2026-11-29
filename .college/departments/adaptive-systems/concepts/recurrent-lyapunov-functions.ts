@@ -59,6 +59,16 @@ export const recurrentLyapunovFunctions: RosettaConcept = {
       targetId: "adaptive-systems-turnpike-property-strict-dissipativity",
       description: "A recurrent Lyapunov function tolerates a trajectory leaving a sub-level set provided it returns within a finite time, much as the turnpike property, certified by strict dissipativity, requires optimal solutions to stay near a reference optimal solution only for most of a long horizon.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-nonlinear-filter-stability-duality",
+      description: "Recurrent Lyapunov functions ease the search for a stability certificate by letting trajectories leave a sub-level set and return within a finite time; nonlinear filter stability duality instead takes its Lyapunov function from the value function of a dual optimal control problem.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-optimization-algorithms-as-feedback-systems",
+      description: "Recurrent Lyapunov functions certify stability of a dynamical system from trajectory data alone, whereas the view of optimization algorithms as feedback systems treats the update rule of a first-order method as the dynamical system and computes a robust-stability certificate by semidefinite programming.",
+    },
   ],
   complexPlanePosition: {
     real,

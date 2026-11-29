@@ -80,6 +80,11 @@ export const localLinearitySteering: RosettaConcept = {
         'at inference time, not trained into the model weights, so no weight update ' +
         'occurs and the bounded-learning caps do not apply to the steering step.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'ai-computation-feature-use-versus-steering',
+      description: 'Local linearity steering solves analytically for the residual-stream perturbation that moves a model toward a target activation direction; feature use versus steering treats steering as evidence of control and tests use separately, at feature values observed on natural inputs.',
+    },
   ],
   complexPlanePosition: {
     real,

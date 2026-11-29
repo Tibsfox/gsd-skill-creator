@@ -33,6 +33,11 @@ export const skillPermissionDualPlane: RosettaConcept = {
       targetId: "skill-injection-guardian",
       description: "The shipped static-inspection defense covers the file plane at ingest; the dual-plane permission model adds runtime governance of contextual influence and side effects.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-skill-oversight-loosening-directives",
+      description: "The skill permission dual-plane model tells builders to govern what a skill may influence, not only what it may do; skill oversight-loosening directives are a case in point, lines of skill text that can remove a checkpoint from every agent that loads them.",
+    },
   ],
   complexPlanePosition: {
     real,

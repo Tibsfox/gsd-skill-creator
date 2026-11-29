@@ -40,6 +40,11 @@ export const lqrKalmanDuality: RosettaConcept = {
       targetId: "elec-feedback-linearization",
       description: "The Kalman observer reconstructs the state estimate that feedback linearization's synthetic-input control law requires, since exact cancellation presumes access to the full state. Reciprocating the link closes the loop between state estimation (duality) and the nonlinear-cancellation controller that consumes those states.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-disturbance-observer-based-control',
+      description: 'LQR-Kalman duality has its Kalman filter find the state trajectory that best fits noisy measurements by minimizing process and measurement disturbances, whereas disturbance-observer-based control treats model error and external disturbances as one unknown input, which it estimates and cancels.',
+    },
   ],
   complexPlanePosition: {
     real,

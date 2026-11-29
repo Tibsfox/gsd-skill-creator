@@ -38,6 +38,11 @@ export const llmAsCode: RosettaConcept = {
       targetId: "agent-intent-revision-salvage",
       description: "LLM-as-code argues that unreliable completion follows from assigning deterministic looping to a probabilistic system and cannot be fixed by a stronger model; intent revision salvage likewise treats deciding which cached sub-results to keep, patch or discard as role design, not model capability.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-llm-call-site-contract",
+      description: "LLM-as-code makes the model a callable subroutine that can never alter the execution path, whereas the LLM call-site contract study finds 48% of LLM outputs in open-source agentic systems reaching control flow or execution.",
+    },
   ],
   complexPlanePosition: {
     real,

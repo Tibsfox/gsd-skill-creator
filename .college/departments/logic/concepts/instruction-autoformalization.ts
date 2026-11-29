@@ -46,6 +46,11 @@ export const instructionAutoformalization: RosettaConcept = {
       targetId: "agent-compliance-trace-check",
       description: "Both derive machine-checkable predicates from natural-language manuals: autoformalization emits Cedar policy-as-code, while compliance-trace-check emits SMT-validatable predicates — two targets for the same informal-to-formal compilation.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-dual-language-spec-equivalence-validation",
+      description: "Instruction autoformalization has a critic reject each generated candidate policy until it covers the source clauses, whereas dual-language spec equivalence validation formalizes the intent independently in two formal languages, accepting a specification only if a solver proves the two formalizations equivalent.",
+    },
   ],
   complexPlanePosition: {
     real,

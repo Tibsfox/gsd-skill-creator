@@ -41,6 +41,11 @@ export const geometricHorizonReliabilityDecay: RosettaConcept = {
       targetId: "agent-test-time-scaling-inflection-point",
       description: "Geometric horizon reliability decay describes task success with one per-step reliability parameter, to be budgeted for the target step count, whereas the test-time scaling inflection point sets a per-session token budget where marginal Elo gains match an independent-sampling reference.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-harness-resource-theory",
+      description: "Geometric horizon reliability decay is a single-parameter law measured in a controlled study, used to budget per-step reliability for a target step count; harness resource theory derives bounds from a formal machine model and budgets context capacity, persistent memory and verification interval.",
+    },
   ],
   complexPlanePosition: {
     real,

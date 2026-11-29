@@ -36,6 +36,11 @@ export const bodeFanoMatchingBound: RosettaConcept = {
       targetId: "elec-breakdown-voltage-cutoff-frequency-limit",
       description: "Both are product limits fixed by something the designer cannot change: there a material constant caps breakdown voltage times cutoff frequency, here the load R*C caps bandwidth times the log of inverse reflection.",
     },
+    {
+      type: "analogy",
+      targetId: "elec-bode-sensitivity-integral-conservation",
+      description: "Under the Bode-Fano bound, whose budget is fixed by the load alone, a lower reflection can be held only over a narrower band, much as, under Bode sensitivity integral conservation, feedback that attenuates disturbances in one band amplifies them in another.",
+    },
   ],
   complexPlanePosition: {
     real,

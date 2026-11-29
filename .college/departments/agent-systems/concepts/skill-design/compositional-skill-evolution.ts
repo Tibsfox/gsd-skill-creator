@@ -43,6 +43,11 @@ export const compositionalSkillEvolution: RosettaConcept = {
       targetId: "agent-multimodal-skill-distillation",
       description: "Multimodal skill distillation is a second feeder for the create operator: distilled human-media skills become new artifacts entering the compositional evolution loop, alongside trace-to-skill induction, which is currently the only create source referenced here.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-cross-skill-conflict-reconciliation",
+      description: "Compositional skill evolution uses its merge operator against duplication drift, the near-duplicate skills that dilute selection; cross-skill conflict reconciliation also yields a merged skill but reserves deduplication for redundant instructions and applies other resolutions to hard and soft conflicts.",
+    },
   ],
   complexPlanePosition: {
     real,

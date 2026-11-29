@@ -43,6 +43,11 @@ export const experienceInternalizationCollapse: RosettaConcept = {
       targetId: "agent-memory-depth",
       description: "Supplies the admission rule for write-side depth: this concept's finding that only principle-level experience survives internalization is exactly what Memory Depth's surprise/valence write-gate should enforce — consolidate abstracted, goal-relevant strategy into the parametric store, not instance-level episodic detail.",
     },
+    {
+      type: "analogy",
+      targetId: "agent-failure-derived-experience-transfer-gap",
+      description: "Experience internalization collapse finds high-quality teacher trajectories a more stable training signal than on-policy distillation limited to local corrections on flawed states, much as the failure-derived experience transfer gap finds successful trajectories improve transfer where failure-only experience rarely does.",
+    },
   ],
   complexPlanePosition: {
     real,

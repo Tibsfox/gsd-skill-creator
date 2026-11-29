@@ -38,6 +38,11 @@ export const intentionGraphToolDiscovery: RosettaConcept = {
       targetId: "agent-causal-tool-frontier",
       description: "A sibling open-world tool-discovery approach that scopes which tools are reachable from the current state; complementary to matching tools against an evolving intention graph, since both narrow a large inventory to a task-relevant working set.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-multi-tool-retrieval-completeness",
+      description: "Intention graph tool discovery matches candidate tools against a continuously updated graph of user intentions, tool capabilities and collaboration patterns, whereas multi-tool retrieval completeness scores a retriever by the share of queries whose entire required tool set appears in the top k.",
+    },
   ],
   complexPlanePosition: {
     real,

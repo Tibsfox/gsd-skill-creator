@@ -156,6 +156,11 @@ export const sarAdcMultiOrbitCalibrationDrift: RosettaConcept = {
       targetId: 'elec-port-extension-de-embedding',
       description: 'Here a calibration loop, not tighter parts, closes the drift budget by fitting gain and offset and applying them retroactively; port extension de-embedding likewise corrects by calculation, modelling an adapter as a matched, lossless delay line and correcting phase only.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-time-interleaved-adc-timing-skew',
+      description: 'SAR calibration drift compensation fits gain and offset from a per-orbit reference-strip pickup and applies them retroactively to correct V_REF drift, whereas time-interleaved ADC timing skew is a sampling-instant mismatch between parallel channels, estimated from the signal\'s own statistics.',
+    },
   ],
   metadata: {
     elcDegree: '1.55',

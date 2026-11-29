@@ -38,6 +38,11 @@ export const skillCoverageMetric: RosettaConcept = {
       targetId: "logic-code-coverage",
       description: "Maps statement/branch code coverage onto skills: skill clauses are the coverable units and a trajectory is the test run, so an unexercised clause is dead-until-tested rather than known-correct.",
     },
+    {
+      type: "analogy",
+      targetId: "agent-typed-claim-assurance-ledger",
+      description: "The skill-coverage metric sorts a skill's clauses into exercised-and-followed, exercised-but-violated and never-exercised; the typed claim assurance ledger likewise classifies every obligation as established, addressed but not established, or unaddressed, merging claims from heterogeneous checking methods.",
+    },
   ],
   complexPlanePosition: {
     real,

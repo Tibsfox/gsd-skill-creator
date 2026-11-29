@@ -54,6 +54,11 @@ export const proximalCausalInferenceBridgeFunctions: RosettaConcept = {
       targetId: "data-science-dynamic-treatment-regime-sharp-bounds",
       description: "Sharp bounds accept that unmeasured confounding leaves only an interval for the effect; proximal inference adds two proxy sets and completeness conditions to restore a single identified value.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-extreme-value-causal-identification",
+      description: "Proximal causal inference handles an unmeasured confounder with two proxy sets and bridge functions that solve integral equations in observed variables; extreme-value causal identification handles one by selecting extreme treatment observations whose safeguards stay non-extreme, which makes confounding asymptotically negligible.",
+    },
   ],
   complexPlanePosition: {
     real,

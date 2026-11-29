@@ -30,6 +30,16 @@ export const powerSupplyDesign: RosettaConcept = {
       targetId: 'elec-crowbar-latchup-protection',
       description: 'Power supply design covers linear and switching regulators and the thermal resistance that determines junction temperature, whereas crowbar latchup protection removes power and keeps it off once a fault threshold is crossed, and because latchup damage is thermal, what counts is energy delivered first.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-cycle-averaged-conversion-efficiency',
+      description: 'Power supply design caps linear regulator efficiency at V_out/V_in and credits switching regulators with 85-95%, whereas cycle-averaged conversion efficiency treats efficiency as a curve over load and, under a swinging load, counts energy delivered over energy drawn across one load cycle.',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-interface-impedance-interaction-stability',
+      description: 'Power supply design covers linear regulators, switching regulators and buck and boost converters, while interface impedance interaction stability warns that two individually stable subsystems can become unstable when joined at a port, because the connection closes a loop neither design contains.',
+    },
   ],
   complexPlanePosition: {
     real: 0.62,

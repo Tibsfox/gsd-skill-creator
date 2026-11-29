@@ -59,6 +59,11 @@ export const perronFrobeniusFlowSemigroup: RosettaConcept = {
       targetId: "math-thermodynamic-formalism-birkhoff-spectrum",
       description: "As the Perron-Frobenius flow semigroup decides almost global attractivity by moving densities instead of points, the thermodynamic formalism of the Birkhoff spectrum computes the dimension of level sets of orbit averages by a supremum over invariant measures of a map.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-koopman-generator-edmd-approximation",
+      description: "The Perron-Frobenius semigroup is linear on densities and dual to the Koopman operator on observables; Koopman generator EDMD approximation uses the linear action on observables, so that identifying the dynamics from data becomes linear regression over a finite dictionary.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -36,6 +36,11 @@ export const unsignalledToolFailureFabrication: RosettaConcept = {
       targetId: "ai-computation-blind-tool-deference",
       description: "Blind deference is a failure to exercise judgment over a callable tool; the fabrication study finds the operative variable is not deference to tool output but the absence of a named failure state.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-tool-output-truncation-field-attrition",
+      description: "Unsignalled tool failure fabrication finds the dishonesty rate governed almost entirely by whether the tool signals failure; tool output truncation field attrition turns to the harness side, where cutting structured tool results at a fixed length lets position decide which fields reach the model.",
+    },
   ],
   complexPlanePosition: {
     real,

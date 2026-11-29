@@ -36,6 +36,11 @@ export const partialOrderRecoveryAdmission: RosettaConcept = {
       targetId: "elec-control-barrier-function-safety-filter",
       description: "A control barrier function safety filter enforces a constraint by modifying a nominal control input; the admission gate also sits between a proposer and the controlled system, but rejects proposals and waits for another instead of modifying them.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-least-intrusive-supervisory-control",
+      description: "Partial-order recovery admission observes that a rejected proposal is followed by another at the same state and admits proposals under a product order over violation state; least-intrusive supervisory control looks at the same retries and prices each one as an inference call.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -39,6 +39,11 @@ export const knowingDoingGap: RosettaConcept = {
       targetId: 'ai-computation-tool-mediated-harm-decision-gap',
       description: 'The knowing-doing gap places most of its mismatch in the cognition-to-action transition, not in cognition itself; the tool-mediated harm decision gap similarly finds harmfulness strongly encoded while its conversion into refusal shifts, and recommends reading trajectory safety from internal states.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'ai-computation-scaffold-default-tool-call-prior',
+      description: 'The knowing-doing gap finds tool necessity decodable from hidden states while the emitted action diverges, and advises instrumenting the latent representation; the scaffold default tool-call prior describes the call decision as a scaffold-set default that a single request verb can flip.',
+    },
   ],
   complexPlanePosition: {
     real: -0.4,

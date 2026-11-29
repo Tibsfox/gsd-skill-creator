@@ -35,6 +35,11 @@ export const taskSpecificKnowledgeLocalization: RosettaConcept = {
       targetId: 'ai-computation-unlearning-suppression-reversal',
       description: 'Unlearning and suppression assume that editing the locus of a fact removes it; task-specific storage predicts that suppressing a fact as queried by one task can leave the same fact intact under another task\'s parameter subset, so cross-task fragmentation is a concrete mechanism by which apparent unlearning fails to generalize across framings.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'ai-computation-reusable-abstract-code-representations',
+      description: 'Task-specific knowledge localization reports that a fact acquired while training on one task frequently fails to co-emerge on other tasks querying it, whereas in reusable abstract code representations fine-tuning on arbitrarily defined functions in one programming language transfers to other languages.',
+    },
   ],
   complexPlanePosition: {
     real,

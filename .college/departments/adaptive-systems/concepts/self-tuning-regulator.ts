@@ -54,6 +54,11 @@ export const selfTuningRegulator: RosettaConcept = {
       targetId: "adaptive-systems-functional-identifiability",
       description: "Identifiability asks which unknowns the observations can distinguish at all; the self-tuning regulator shows a graded version, where closed-loop data inform the coefficient ratios quickly and the input gain only slowly.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-internal-model-principle-observers",
+      description: "A self-tuning regulator tracks a bounded reference by applying the control that would be optimal were its least-squares estimate exact; internal model principle observers instead state a structural requirement, that a system tracking a signal contain a copy of the dynamics generating it.",
+    },
   ],
   complexPlanePosition: {
     real,

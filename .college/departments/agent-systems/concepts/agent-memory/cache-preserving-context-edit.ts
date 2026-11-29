@@ -43,6 +43,11 @@ export const cachePreservingContextEdit: RosettaConcept = {
       targetId: "agent-load-bearing-eviction",
       description: "Load-bearing-eviction names the failure mode this technique defends against — removing a block other content silently depends on. Cache-preserving context edits are the mitigation: they mutate context without invalidating the cached prefix, so eviction never becomes load-bearing damage.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-kv-cache-level-context-control",
+      description: "Cache-preserving context edit stabilizes prompt prefixes because a mutation before the cache's divergence point invalidates every cached token downstream, whereas KV-cache-level context control leaves the trajectory unmodified and excludes selected cache from future attention, making prefix matching insufficient for cache reuse.",
+    },
   ],
   complexPlanePosition: {
     real,

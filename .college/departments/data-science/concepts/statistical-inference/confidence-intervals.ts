@@ -23,6 +23,11 @@ export const confidenceIntervals: RosettaConcept = {
       targetId: 'data-sampling-methods',
       description: 'CI width depends on sample size -- the statistical justification for larger samples',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-sub-gaussian-confidence-interval-limits',
+      description: 'Confidence intervals narrow as sample size grows and widen with variability; sub-Gaussian confidence interval limits find that, with variance unknown, a parameter characterizing effective sample size interpolates between cases where sub-Gaussian intervals exist and cases where none can be constructed.',
+    },
   ],
   complexPlanePosition: {
     real: 0.3,

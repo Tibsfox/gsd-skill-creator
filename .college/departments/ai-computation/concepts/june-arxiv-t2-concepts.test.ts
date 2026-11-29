@@ -60,6 +60,8 @@ import { taskSpecificKnowledgeLocalization } from './task-specific-knowledge-loc
 import { unlearningSuppressionReversal } from './unlearning-suppression-reversal.js';
 import { retrievalCrowdingCollapse } from './retrieval-crowding-collapse.js';
 import { narrativeFramingPriors } from './narrative-framing-priors.js';
+import { featureUseVersusSteering } from './feature-use-versus-steering.js';
+import { reusableAbstractCodeRepresentations } from './reusable-abstract-code-representations.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -129,6 +131,8 @@ const allDeptConcepts: RosettaConcept[] = [
   knowledgeConflictSteering,
   retrievalCrowdingCollapse,
   narrativeFramingPriors,
+  featureUseVersusSteering,
+  reusableAbstractCodeRepresentations,
 ];
 
 describe('AI Computation Department -- June-2026 arXiv T2 concepts', () => {

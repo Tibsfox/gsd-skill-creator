@@ -30,6 +30,11 @@ export const predicateLogic: RosettaConcept = {
       targetId: 'logic-decidable-first-order-fragments',
       description: 'Where predicate logic covers quantifier scope and binding and Gödel\'s completeness and incompleteness results, decidable first-order fragments ask which syntactic restrictions on first-order formulas let an algorithm tell, for every sentence, whether some structure makes it true.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-compactness-theorem-ultraproducts',
+      description: 'Predicate logic states Gödel\'s completeness theorem, that every valid first-order sentence has a proof, while the compactness theorem, with its ultraproduct proof, says that a set of first-order sentences has a model whenever each of its finite subsets has one.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

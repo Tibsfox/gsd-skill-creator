@@ -54,6 +54,11 @@ export const kemenyConstant: RosettaConcept = {
       targetId: "math-discrete-nodal-domains",
       description: "Both turn a vertex partition into spectral information: nodal domains split vertices by an eigenvector's signs to bound its eigenvalue, while here any chosen partition compresses the matrix and interlacing bounds a hitting-time invariant.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-markov-chain-tree-theorem",
+      description: "Kemeny's constant combines a Markov chain's stationary distribution with its expected hitting times and has a spectral formula in the transition matrix's eigenvalues; the Markov chain tree theorem writes both ingredients as sums over weighted spanning trees and forests.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -33,6 +33,11 @@ export const skillCollisionRouting: RosettaConcept = {
       targetId: "agent-label-free-skill-refinement",
       description: "Both improve a skill's metadata automatically from execution feedback instead of hand-labeling — collision routing rewrites descriptions from false-positive and false-negative routing cases, mirroring label-free refinement of skill behavior from unlabeled outcomes.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-implicit-skill-routing-collapse",
+      description: "Skill collision routing repairs misroutes between overlapping descriptions by rewriting them from observed false-positive and false-negative cases, whereas implicit skill routing collapse, in which agents load fewer or no skills as irrelevant ones are added, calls for an explicit preselection step.",
+    },
   ],
   complexPlanePosition: {
     real,

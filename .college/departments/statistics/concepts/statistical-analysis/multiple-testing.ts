@@ -32,6 +32,11 @@ export const multipleTesting: RosettaConcept = {
       targetId: 'data-science-local-false-discovery-rate',
       description: 'Multiple testing bounds the expected proportion of false positives among rejections by ranking p-values, whereas the local false discovery rate gives each test a posterior null probability whose average over the rejected set, kept at most alpha, controls the Bayesian FDR.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-multiple-testing-coherence',
+      description: 'Multiple testing\'s family-wise error control bounds the probability of any false positive; multiple testing coherence asks whether a procedure is also logically consistent, and a method controlling that error rate without being coherent can be made coherent without increasing it.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

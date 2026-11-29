@@ -54,6 +54,11 @@ export const godelModalEmbeddingIntuitionisticLogic: RosettaConcept = {
       targetId: "logic-dynamic-epistemic-logic",
       description: "Dynamic epistemic logic reads the box of S5 models as what an agent knows, while the Gödel embedding reads the box of S4 as what is provable: one modal language under two readings.",
     },
+    {
+      type: "analogy",
+      targetId: "logic-semantical-embedding-universal-metalogic",
+      description: "The Gödel modal embedding interprets intuitionistic logic inside the modal logic S4 by translating each formula, much as a semantical embedding into a universal metalogic represents a logic inside classical higher-order logic, where each connective becomes a definition.",
+    },
   ],
   complexPlanePosition: {
     real,

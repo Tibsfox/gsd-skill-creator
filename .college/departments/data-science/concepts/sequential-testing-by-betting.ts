@@ -77,6 +77,11 @@ export const sequentialTestingByBetting: RosettaConcept = {
       targetId: 'data-science-conformal-prediction',
       description: 'e-values and conformal p-values share the exchangeability / martingale machinery that underlies their common anytime-valid guarantees',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-anytime-valid-distribution-function-bands',
+      description: 'Sequential testing by betting bounds, through Ville\'s inequality, the chance a test martingale ever crosses its rejection threshold under the null, so monitoring may stop at any time; anytime-valid distribution function bands give that stop-at-will validity to curves containing a whole distribution function.',
+    },
   ],
   complexPlanePosition: {
     real,

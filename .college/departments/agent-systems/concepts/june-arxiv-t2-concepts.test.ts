@@ -129,6 +129,18 @@ import { testTimeScalingInflectionPoint } from './integration-evaluation/test-ti
 import { toolSchemaInterfaceInvariance } from './skill-design/tool-schema-interface-invariance.js';
 import { unsignalledToolFailureFabrication } from './integration-evaluation/unsignalled-tool-failure-fabrication.js';
 import { versionDependentJudgeError } from './integration-evaluation/version-dependent-judge-error.js';
+import { conditionStrippedExperienceSkillPoisoning } from './security/condition-stripped-experience-skill-poisoning.js';
+import { crossSkillConflictReconciliation } from './skill-design/cross-skill-conflict-reconciliation.js';
+import { failureDerivedExperienceTransferGap } from './skill-design/failure-derived-experience-transfer-gap.js';
+import { guardSurfaceFormInvariance } from './security/guard-surface-form-invariance.js';
+import { harnessResourceTheory } from './agentic-code-generation/harness-resource-theory.js';
+import { llmCallSiteContract } from './agentic-code-generation/llm-call-site-contract.js';
+import { memoryAblationIdentifiabilityConditions } from './integration-evaluation/memory-ablation-identifiability-conditions.js';
+import { mentionedAsInEffectConfusion } from './agentic-code-generation/mentioned-as-in-effect-confusion.js';
+import { multiToolRetrievalCompleteness } from './integration-evaluation/multi-tool-retrieval-completeness.js';
+import { prefixDeterminedOutcomeShare } from './integration-evaluation/prefix-determined-outcome-share.js';
+import { toolOutputTruncationFieldAttrition } from './agentic-code-generation/tool-output-truncation-field-attrition.js';
+import { typedClaimAssuranceLedger } from './integration-evaluation/typed-claim-assurance-ledger.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -297,6 +309,18 @@ const allDeptConcepts: RosettaConcept[] = [
   toolSchemaInterfaceInvariance,
   unsignalledToolFailureFabrication,
   versionDependentJudgeError,
+  conditionStrippedExperienceSkillPoisoning,
+  crossSkillConflictReconciliation,
+  failureDerivedExperienceTransferGap,
+  guardSurfaceFormInvariance,
+  harnessResourceTheory,
+  llmCallSiteContract,
+  memoryAblationIdentifiabilityConditions,
+  mentionedAsInEffectConfusion,
+  multiToolRetrievalCompleteness,
+  prefixDeterminedOutcomeShare,
+  toolOutputTruncationFieldAttrition,
+  typedClaimAssuranceLedger,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv T2 concepts', () => {

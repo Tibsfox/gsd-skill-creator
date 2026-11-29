@@ -55,6 +55,11 @@ export const formalProofSystems: RosettaConcept = {
       targetId: 'logic-weak-normalization-of-proofs',
       description: 'Formal proof systems present natural deduction through introduction and elimination rules for each connective, and weak normalization of proofs shows that detours, where an introduction is at once followed by the matching elimination, can be contracted away from every proof.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-base-extension-semantics',
+      description: 'Formal proof systems define soundness and completeness by comparing what is provable with what is logically valid, whereas base-extension semantics explains logical consequence by derivability, calling a formula valid when every atomic base, a set of rules mentioning only atoms, supports it.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

@@ -36,6 +36,11 @@ export const modelHandoffTax: RosettaConcept = {
       targetId: "agent-conformal-cascade-deferral",
       description: "Conformal cascade deferral decides when a cheaper tier should defer to a stronger one; the handoff tax adds what the receiving model loses by continuing a trajectory it did not produce.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-inherited-work-acceptance-bias",
+      description: "The model handoff tax advises on the history a receiving model inherits, trimmed when escalating from the weaker model and kept when downshifting from the stronger one; inherited work acceptance bias advises verifying inherited work against the original request on resume or handoff.",
+    },
   ],
   complexPlanePosition: {
     real,

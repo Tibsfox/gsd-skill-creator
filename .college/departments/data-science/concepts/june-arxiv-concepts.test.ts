@@ -34,6 +34,9 @@ import { debiasedInferenceMultipleMeasurements } from './debiased-inference-mult
 import { plasmodeBenchmarkValidityLimits } from './plasmode-benchmark-validity-limits.js';
 import { empiricalBayesFGModeling } from './empirical-bayes-f-g-modeling.js';
 import { markovBoundaryCausalDiscovery } from './markov-boundary-causal-discovery.js';
+import { anytimeValidDistributionFunctionBands } from './anytime-valid-distribution-function-bands.js';
+import { instrumentalVariablePredictiveInferenceLimits } from './instrumental-variable-predictive-inference-limits.js';
+import { targetTrialEstimandSpecification } from './target-trial-estimand-specification.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -74,6 +77,9 @@ const allDeptConcepts: RosettaConcept[] = [
   plasmodeBenchmarkValidityLimits,
   empiricalBayesFGModeling,
   markovBoundaryCausalDiscovery,
+  anytimeValidDistributionFunctionBands,
+  instrumentalVariablePredictiveInferenceLimits,
+  targetTrialEstimandSpecification,
 ];
 
 describe('Data-Science Department -- June-2026 arXiv concepts', () => {

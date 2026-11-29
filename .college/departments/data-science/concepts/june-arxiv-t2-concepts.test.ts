@@ -37,6 +37,10 @@ import { dynamicTreatmentRegimeSharpBounds } from './dynamic-treatment-regime-sh
 import { markovBoundaryCausalDiscovery } from './markov-boundary-causal-discovery.js';
 import { parallelTrendsSensitivityAnalysis } from './parallel-trends-sensitivity-analysis.js';
 import { proximalCausalInferenceBridgeFunctions } from './proximal-causal-inference-bridge-functions.js';
+import { anytimeValidDistributionFunctionBands } from './anytime-valid-distribution-function-bands.js';
+import { extremeValueCausalIdentification } from './extreme-value-causal-identification.js';
+import { instrumentalVariablePredictiveInferenceLimits } from './instrumental-variable-predictive-inference-limits.js';
+import { targetTrialEstimandSpecification } from './target-trial-estimand-specification.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -73,6 +77,10 @@ const allDeptConcepts: RosettaConcept[] = [
   markovBoundaryCausalDiscovery,
   parallelTrendsSensitivityAnalysis,
   proximalCausalInferenceBridgeFunctions,
+  anytimeValidDistributionFunctionBands,
+  extremeValueCausalIdentification,
+  instrumentalVariablePredictiveInferenceLimits,
+  targetTrialEstimandSpecification,
 ];
 
 describe('data-science Department -- June-2026 arXiv T2 concepts', () => {

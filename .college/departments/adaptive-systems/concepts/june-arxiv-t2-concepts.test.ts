@@ -26,6 +26,10 @@ import { controllerIdentifiabilityRegret } from './controller-identifiability-re
 import { riskSensitiveControlRenyiDivergence } from './risk-sensitive-control-renyi-divergence.js';
 import { selfTuningRegulator } from './self-tuning-regulator.js';
 import { turnpikePropertyStrictDissipativity } from './turnpike-property-strict-dissipativity.js';
+import { internalModelPrincipleObservers } from './internal-model-principle-observers.js';
+import { nonlinearFilterStabilityDuality } from './nonlinear-filter-stability-duality.js';
+import { optimizationAlgorithmsAsFeedbackSystems } from './optimization-algorithms-as-feedback-systems.js';
+import { stochasticControllabilityKalmanRankTest } from './stochastic-controllability-kalman-rank-test.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -50,6 +54,10 @@ const allDeptConcepts: RosettaConcept[] = [
   riskSensitiveControlRenyiDivergence,
   selfTuningRegulator,
   turnpikePropertyStrictDissipativity,
+  internalModelPrincipleObservers,
+  nonlinearFilterStabilityDuality,
+  optimizationAlgorithmsAsFeedbackSystems,
+  stochasticControllabilityKalmanRankTest,
 ];
 
 describe('adaptive-systems Department -- June-2026 arXiv T2 concepts', () => {

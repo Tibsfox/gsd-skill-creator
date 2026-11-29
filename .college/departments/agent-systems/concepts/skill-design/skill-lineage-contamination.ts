@@ -41,6 +41,11 @@ export const skillLineageContamination: RosettaConcept = {
       targetId: "ai-computation-self-authored-retrieval-collapse",
       description: "In both, a system's own earlier output re-enters its context as reference material and degrades what it produces next, here through skill distillation and there through retrieval of self-authored documents.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-condition-stripped-experience-skill-poisoning",
+      description: "Skill lineage contamination argues for vetting a skill before it can become source material for another; condition-stripped experience skill poisoning says what such vetting must include, a check that the conditions of use of a learned skill are evidenced by its source experiences.",
+    },
   ],
   complexPlanePosition: {
     real,

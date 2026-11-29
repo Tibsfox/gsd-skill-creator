@@ -56,6 +56,11 @@ export const wassersteinGradientFlowLangevin: RosettaConcept = {
       targetId: "data-science-piecewise-deterministic-markov-samplers",
       description: "Mean-field Langevin dynamics drives interacting particles by a stochastic differential equation whose stationary law is a self-consistent Gibbs measure, whereas for piecewise deterministic Markov samplers the target is the invariant distribution, with no Metropolis accept-reject step and no reversibility.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-hamiltonian-large-deviations-quasipotential",
+      description: "The Langevin Wasserstein gradient flow is steepest descent on an entropy-regularized risk, with a Gibbs stationary law, whereas the Hamiltonian large deviations quasipotential is the least action over paths leaving a stable state, its barrier height setting the exponential scale of escape times.",
+    },
   ],
   complexPlanePosition: {
     real,

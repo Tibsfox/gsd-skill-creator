@@ -65,6 +65,14 @@ import { mappedBasisApproximation } from './mapped-basis-approximation.js';
 import { marchenkoPasturLaw } from './marchenko-pastur-law.js';
 import { perfectColoringsEquitablePartitions } from './perfect-colorings-equitable-partitions.js';
 import { trickleDownSpectralGap } from './trickle-down-spectral-gap.js';
+import { frechetBarycentersCatKappaSpaces } from './frechet-barycenters-cat-kappa-spaces.js';
+import { generalizedSpectrumGraphDetermination } from './generalized-spectrum-graph-determination.js';
+import { hamiltonianLargeDeviationsQuasipotential } from './hamiltonian-large-deviations-quasipotential.js';
+import { kurdykaLojasiewiczConvergenceAnalysis } from './kurdyka-lojasiewicz-convergence-analysis.js';
+import { markovChainTreeTheorem } from './markov-chain-tree-theorem.js';
+import { quantitativeGammaConvergence } from './quantitative-gamma-convergence.js';
+import { resolventMoreauAlgorithmDuality } from './resolvent-moreau-algorithm-duality.js';
+import { stoneDualityRelationalExtension } from './stone-duality-relational-extension.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -137,6 +145,14 @@ const allDeptConcepts: RosettaConcept[] = [
   marchenkoPasturLaw,
   perfectColoringsEquitablePartitions,
   trickleDownSpectralGap,
+  frechetBarycentersCatKappaSpaces,
+  generalizedSpectrumGraphDetermination,
+  hamiltonianLargeDeviationsQuasipotential,
+  kurdykaLojasiewiczConvergenceAnalysis,
+  markovChainTreeTheorem,
+  quantitativeGammaConvergence,
+  resolventMoreauAlgorithmDuality,
+  stoneDualityRelationalExtension,
 ];
 
 describe('mathematics Department -- June-2026 arXiv T2 concepts', () => {

@@ -83,6 +83,17 @@ import { teamScalingCoverageConversion } from './multi-agent-orchestration/team-
 import { testTimeScalingInflectionPoint } from './integration-evaluation/test-time-scaling-inflection-point.js';
 import { unsignalledToolFailureFabrication } from './integration-evaluation/unsignalled-tool-failure-fabrication.js';
 import { versionDependentJudgeError } from './integration-evaluation/version-dependent-judge-error.js';
+import { conditionStrippedExperienceSkillPoisoning } from './security/condition-stripped-experience-skill-poisoning.js';
+import { crossSkillConflictReconciliation } from './skill-design/cross-skill-conflict-reconciliation.js';
+import { harnessResourceTheory } from './agentic-code-generation/harness-resource-theory.js';
+import { llmCallSiteContract } from './agentic-code-generation/llm-call-site-contract.js';
+import { memoryAblationIdentifiabilityConditions } from './integration-evaluation/memory-ablation-identifiability-conditions.js';
+import { mentionedAsInEffectConfusion } from './agentic-code-generation/mentioned-as-in-effect-confusion.js';
+import { observationRequirementDecisionFusion } from './agentic-code-generation/observation-requirement-decision-fusion.js';
+import { prefixDeterminedOutcomeShare } from './integration-evaluation/prefix-determined-outcome-share.js';
+import { solvedMdpDecisionController } from './agentic-code-generation/solved-mdp-decision-controller.js';
+import { toolOutputTruncationFieldAttrition } from './agentic-code-generation/tool-output-truncation-field-attrition.js';
+import { typedClaimAssuranceLedger } from './integration-evaluation/typed-claim-assurance-ledger.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -193,6 +204,17 @@ const allDeptConcepts: RosettaConcept[] = [
   testTimeScalingInflectionPoint,
   unsignalledToolFailureFabrication,
   versionDependentJudgeError,
+  conditionStrippedExperienceSkillPoisoning,
+  crossSkillConflictReconciliation,
+  harnessResourceTheory,
+  llmCallSiteContract,
+  memoryAblationIdentifiabilityConditions,
+  mentionedAsInEffectConfusion,
+  observationRequirementDecisionFusion,
+  prefixDeterminedOutcomeShare,
+  solvedMdpDecisionController,
+  toolOutputTruncationFieldAttrition,
+  typedClaimAssuranceLedger,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv concepts', () => {

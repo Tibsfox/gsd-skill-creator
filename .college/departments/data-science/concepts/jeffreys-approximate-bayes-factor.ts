@@ -59,6 +59,11 @@ export const jeffreysApproximateBayesFactor: RosettaConcept = {
       targetId: "data-science-birnbaum-likelihood-principle",
       description: "The Jeffreys approximate Bayes factor estimates how much better one hypothesis predicted the data than the other; the Birnbaum likelihood principle instead states what counts as evidence, holding that observations with proportional likelihood functions are evidentially equal.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-improper-prior-proper-approximation",
+      description: "The Jeffreys approximate Bayes factor assumes a unit-information prior, about as informative as one observation; improper prior proper approximation studies a prior of infinite total mass and tests whether its posterior is a limit of posteriors from proper priors.",
+    },
   ],
   complexPlanePosition: {
     real,

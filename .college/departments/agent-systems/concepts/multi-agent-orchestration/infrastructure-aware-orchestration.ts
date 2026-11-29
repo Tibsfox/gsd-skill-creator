@@ -33,6 +33,11 @@ export const infrastructureAwareOrchestration: RosettaConcept = {
       targetId: "agent-cost-aware-speculation",
       description: "Both spend a variable compute budget against a latency target — cost-aware-speculation gambles extra decoding, this framework gambles a richer graph and deeper reasoning only when the infrastructure is idle.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-paused-clock-evaluation-bias",
+      description: "Infrastructure-aware orchestration picks how deeply to reason per step from queue depths and latencies, trading accuracy against latency, whereas paused clock evaluation bias warns that an evaluation pausing the environment during inference treats deliberation as free.",
+    },
   ],
   complexPlanePosition: {
     real,

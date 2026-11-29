@@ -71,6 +71,11 @@ export const coherentFunctor: RosettaConcept = {
       targetId: 'mathematics-euler-formula',
       description: 'Coherent-functor presentations on the unit circle reduce to Euler-rotation composition rules; the Rosetta Core Complex Plane mapping depends on this reduction',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'math-stone-duality-relational-extension',
+      description: 'A coherent functor commutes with filtered colimits, and its presentation makes composition and naturality checks algebraic, whereas the relational extension of Stone duality treats a dual equivalence between Boolean algebras and Stone spaces, extended from functional to relational morphisms.',
+    },
   ],
   complexPlanePosition: {
     real,

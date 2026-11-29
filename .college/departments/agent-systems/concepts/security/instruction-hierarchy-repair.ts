@@ -40,6 +40,11 @@ export const instructionHierarchyRepair: RosettaConcept = {
       targetId: 'agent-harness-instruction-privilege-escalation',
       description: 'Hierarchy repair localizes a violation to instruction identification, conflict resolution or response realization inside the model\'s own reasoning, whereas harness instruction privilege escalation places the failure upstream, where an attacker induces an agent to elevate low-level malicious content during context construction.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-instruction-delivery-precedence-factors',
+      description: 'Instruction-hierarchy repair observes that models can often detect a conflict when explicitly asked and so adds training-free self-monitors, while the study of instruction delivery precedence factors finds that replies seldom flag or hedge a conflict and advises expecting silent conflict resolution.',
+    },
   ],
   complexPlanePosition: {
     real,

@@ -45,6 +45,11 @@ export const entityBindingFailure: RosettaConcept = {
       targetId: 'agent-goal-state-inference',
       description: 'The clarification-under-ambiguity mitigation is goal-state inference applied at the referent level: rather than acting on an assumed binding, the agent resolves which entity the natural-language reference denotes before committing an irreversible action.',
     },
+    {
+      type: 'analogy',
+      targetId: 'agent-tool-result-context-misbinding',
+      description: 'Entity binding failure calls for an entity-resolution and confidence-gate step interposed between reference and action; tool result context misbinding has a parallel remedy, binding each tool result to its producing context and checking that binding at runtime before acting.',
+    },
   ],
   complexPlanePosition: {
     real,

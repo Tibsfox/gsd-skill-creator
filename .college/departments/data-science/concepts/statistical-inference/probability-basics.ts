@@ -30,6 +30,11 @@ export const probabilityBasics: RosettaConcept = {
       targetId: "data-science-robust-bayes-contamination-inference",
       description: "The Bayes-theorem update here multiplies a prior by a likelihood; the generalised posterior of robust Bayes contamination inference keeps the prior and the multiplication but swaps the log-likelihood for a divergence-based loss, making this update the base case.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-disintegration-measure-zero-conditioning',
+      description: 'Probability basics introduces conditional probability, the probability of an event given another occurred, and Bayes\' theorem for updating beliefs with evidence; disintegration measure-zero conditioning covers an observation of probability zero, defining the conditional as a family of probability measures.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

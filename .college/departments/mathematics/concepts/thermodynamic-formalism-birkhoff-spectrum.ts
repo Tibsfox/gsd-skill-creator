@@ -54,6 +54,11 @@ export const thermodynamicFormalismBirkhoffSpectrum: RosettaConcept = {
       targetId: "math-information-geometry",
       description: "The equilibrium measures of the potentials q*phi behave like an exponential family with pressure as log-partition function: its derivative in q is the mean of phi, and P(q) - q*P'(q) is the entropy of the equilibrium measure.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-shrinking-target-recurrence-dimension",
+      description: "The Birkhoff spectrum sends each orbit-average value to the Hausdorff dimension of its level set; shrinking target and recurrence dimension theory finds that dimension for sets of orbits that enter a shrinking ball or return near their start infinitely often.",
+    },
   ],
   complexPlanePosition: {
     real,

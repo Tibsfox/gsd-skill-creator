@@ -56,6 +56,16 @@ export const measureQuantization: RosettaConcept = {
       targetId: "math-combinatorial-discrepancy",
       description: "Quantization summarises one probability measure by n points with small average distortion, while combinatorial discrepancy splits a universe so that every set in a family is balanced at once, a worst-case rather than average criterion.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-frechet-barycenters-cat-kappa-spaces",
+      description: "Measure quantization picks the n points of R^d minimising the average cost of snapping each sample to its nearest representative, whereas a Frechet barycenter minimises mean squared distance in a CAT(kappa) space, a geodesic metric space with an upper curvature bound.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "math-quantitative-gamma-convergence",
+      description: "Zador's theorem pins the rate at which measure quantization's distortion decays with the number of points n; quantitative Gamma-convergence supplies a dynamic penalty method that yields explicit rates of convergence for minimizers of an arbitrary family of functionals.",
+    },
   ],
   complexPlanePosition: {
     real,

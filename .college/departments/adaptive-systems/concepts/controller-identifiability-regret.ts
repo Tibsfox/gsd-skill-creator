@@ -54,6 +54,11 @@ export const controllerIdentifiabilityRegret: RosettaConcept = {
       targetId: "adaptive-systems-extremum-seeking-control",
       description: "Extremum seeking optimizes a measured performance without a model of how it depends on the input, so it must probe; controller identifiability tells when hidden parameter directions make an adaptive regulator's closed-loop data insufficient.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-stochastic-controllability-kalman-rank-test",
+      description: "Controller identifiability asks whether parameter directions invisible in closed-loop data change the optimal gain for a noisy linear system; the stochastic controllability Kalman rank test asks instead whether admissible controls can steer the state of such a system, answering with finite rank tests.",
+    },
   ],
   complexPlanePosition: {
     real,
