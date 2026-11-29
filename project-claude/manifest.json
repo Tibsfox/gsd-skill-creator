@@ -151,7 +151,7 @@
       {
         "source": "hooks/__tests__/git-add-blocker.test.sh",
         "target": ".claude/hooks/__tests__/git-add-blocker.test.sh",
-        "description": "Self-test for git-add-blocker hook (414 cases plus two checks that the paths it protects stay ignored; sterile via env -i, v1.49.586 T2.2)"
+        "description": "Self-test for git-add-blocker hook (438 cases plus two checks that the paths it protects stay ignored; sterile via env -i, v1.49.586 T2.2)"
       },
       {
         "source": "hooks/gsd-inject-snapshot.js",

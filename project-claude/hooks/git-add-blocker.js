@@ -516,7 +516,14 @@ function nameIndex(words) {
 const WRAPPER_SPECS = {
   nohup: {sv: '', sf: '', lv: [], lf: ['--help', '--version'], pos: 0},
   setsid: {sv: '', sf: 'cfw', lv: [], lf: ['--ctty', '--fork', '--wait', '--help', '--version'], pos: 0},
-  time: {sv: 'fo', sf: 'apqvV', lv: ['--format', '--output'], lf: ['--append', '--portability', '--quiet', '--verbose', '--help', '--version'], pos: 0},
+  time: {sv: 'fo', sf: 'apqvV', lv: ['--format', '--output'], lf: ['--append', '--portability', '--quiet', '--verbose', '--help', '--version'], pos: 0, out: ['o', '--output']},
+  // GNU and uutils env: -S puts the command inside its value, and
+  // --ignore-signal takes a value in one and only an attached one in the other
+  env: {sv: 'uCSaf', sf: 'i0vhV', lv: ['--unset', '--chdir', '--split-string', '--argv0', '--file'], lf: ['--ignore-environment', '--null', '--debug', '--list-signal-handling', '--default-signal', '--block-signal', '--help', '--version'], pos: 0, gs: 'S', lg: ['--split-string', '--ignore-signal']},
+  exec: {sv: 'a', sf: 'cl', lv: [], lf: [], pos: 0},
+  command: {sv: '', sf: 'pvV', lv: [], lf: [], pos: 0},
+  builtin: {sv: '', sf: '', lv: [], lf: [], pos: 0},
+  busybox: {sv: '', sf: '', lv: [], lf: ['--list', '--list-full', '--install', '--help'], pos: 0},
   nice: {sv: 'n', sf: '', lv: ['--adjustment'], lf: ['--help', '--version'], pos: 0, num: true},
   ionice: {sv: 'cnpPu', sf: 't', lv: ['--class', '--classdata', '--pid', '--pgid', '--uid'], lf: ['--ignore', '--help', '--version'], pos: 0},
   stdbuf: {sv: 'ioe', sf: '', lv: ['--input', '--output', '--error'], lf: ['--help', '--version'], pos: 0},
@@ -524,31 +531,45 @@ const WRAPPER_SPECS = {
   taskset: {sv: '', sf: 'acphV', lv: [], lf: ['--all-tasks', '--cpu-list', '--pid', '--help', '--version'], pos: 1},
   timeout: {sv: 'ks', sf: 'fpv', lv: ['--kill-after', '--signal'], lf: ['--foreground', '--preserve-status', '--verbose', '--help', '--version'], pos: 1},
 };
-for (const sp of Object.values(WRAPPER_SPECS)) { sp.lv = new Set(sp.lv); sp.lf = new Set(sp.lf); }
+for (const sp of Object.values(WRAPPER_SPECS)) { sp.lv = new Set([...sp.lv, ...(sp.lg || [])]); sp.lf = new Set(sp.lf); sp.lg = new Set(sp.lg || []); sp.out = new Set(sp.out || []); }
 
 // Past the options of the wrapper at words[i] (and its priority, mask or
-// duration): the index of its command, and whether an option was one the
-// spec does not list.
+// duration): the index of its command, whether an option was one the spec
+// does not list or one that leaves the command unknown, and the files its
+// output options name (time -o).
 function wrapperSkip(words, i, spec) {
   let j = i + 1, guessed = false;
+  const outputs = [];
   while (j < words.length && /^-./.test(words[j])) {
     const a = words[j];
     if (a === '--') { j += 1; break; }
     if (spec.num && /^--?\d+$/.test(a)) { j += 1; continue; }   // nice -10
     if (a.startsWith('--')) {
       const kind = longOptionKind(a, spec.lv, spec.lf);
+      const name = a.split('=')[0];
+      const is = (set) => [...set].some(o => o === name || (name.length > 3 && o.startsWith(name)));
+      if (is(spec.out)) outputs.push(a.includes('=') ? a.slice(a.indexOf('=') + 1) : (words[j + 1] || ''));
+      // env -S puts the command in its value, and --ignore-signal takes a
+      // value in one env and not in another: step over the option alone, so
+      // the word after it is still read as a possible command
+      if (is(spec.lg)) { guessed = true; j += 1; continue; }
       if (kind === 'unknown') guessed = true;
       j += kind === 'value' ? 2 : 1;
       continue;
     }
     let step = 1;
     for (let p = 1; p < a.length; p++) {
-      if (spec.sv.includes(a[p])) { if (p === a.length - 1) step = 2; break; }
+      if (spec.gs && spec.gs.includes(a[p])) { guessed = true; break; }
+      if (spec.sv.includes(a[p])) {
+        if (spec.out.has(a[p])) outputs.push(p === a.length - 1 ? (words[j + 1] || '') : a.slice(p + 1));
+        if (p === a.length - 1) step = 2;
+        break;
+      }
       if (!spec.sf.includes(a[p])) guessed = true;
     }
     j += step;
   }
-  return {j: j + spec.pos, guessed};
+  return {j: j + spec.pos, guessed, outputs};
 }
 
 // The same, past "command" and "builtin", which run the command after them,
@@ -561,26 +582,21 @@ function commandIndex(words) {
 // know, so that the command found is a guess.
 function commandScan(words) {
   let i = nameIndex(words), guessed = false;
+  const outputs = [];
   for (let guard = 0; guard < 64 && i < words.length; guard++) {
     const w = baseName(words[i]);
     const start = i;
-    if (w === 'command' || w === 'builtin') {
-      i += 1;
-      while (i < words.length && /^-[pvV]+$/.test(words[i])) i += 1;
-    } else if (Object.prototype.hasOwnProperty.call(WRAPPER_SPECS, w) || (i > 0 && words[i - 1] === 'time' && /^-./.test(words[i]))) {
+    if (Object.prototype.hasOwnProperty.call(WRAPPER_SPECS, w) || (i > 0 && words[i - 1] === 'time' && /^-./.test(words[i]))) {
       // "time -p" after the keyword time, which nameIndex has passed
       const at = Object.prototype.hasOwnProperty.call(WRAPPER_SPECS, w) ? i : i - 1;
       const r = wrapperSkip(words, at, WRAPPER_SPECS[baseName(words[at])]);
       if (r.guessed) guessed = true;
+      outputs.push(...r.outputs);
       i = r.j;
-    } else if (w === 'exec') {
-      i += 1;
-      while (i < words.length && /^-/.test(words[i])) i += words[i] === '-a' ? 2 : 1;
-    } else if (w === 'env') {
-      // env runs the command after its options and assignments
-      i += 1;
-      while (i < words.length && (/^-/.test(words[i]) || /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i]))) {
-        i += /^(?:-u|-C|--unset|--chdir)$/.test(words[i]) ? 2 : 1;
+      // env: "-" (an empty environment) and the assignments before the command
+      if (baseName(words[at]) === 'env') {
+        if (words[i] === '-') i += 1;
+        while (i < words.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i])) i += 1;
       }
     } else if (w === 'sudo' || w === 'doas') {
       // the command after the options and assignments; "sudo -e" edits its
@@ -609,12 +625,10 @@ function commandScan(words) {
         j += step;
       }
       if (!edits) i = j;
-    } else if (w === 'busybox') {
-      i += 1;
     }
     if (i === start) break;
   }
-  return {i: Math.min(i, words.length), guessed};
+  return {i: Math.min(i, words.length), guessed, outputs};
 }
 
 function isGitCommand(cmd) {
@@ -2417,6 +2431,101 @@ function assignedValues(run) {
 
 const IGNORE_EDITOR_APPS = new Set(['vi', 'vim', 'nvim', 'nano', 'emacs', 'code', 'micro', 'kak', 'hx', 'patch', 'sponge', 'sudoedit']);
 
+// What a git command can do to an ignore file through its own words and the
+// line's assignments. It counts as a change when:
+//   - the command or the line assigns a name that changes what git runs or
+//     where it writes (DANGEROUS_ASSIGNMENT_RE: a pager, an external diff,
+//     git's own variables), unless the value runs nothing (a pager of cat,
+//     less or more, an editor of true) or, for a trace variable, names no
+//     ignore file;
+//   - -c sets a key that is not on a short list of keys that run and write
+//     nothing, or --config-env sets one from the environment;
+//   - an option's value is an ignore file (--output=.gitignore, -o
+//     .gitignore, --output .gitignore), on any subcommand;
+//   - an option or a subcommand runs a program it is given (grep -O, rebase
+//     --exec, difftool --extcmd, bisect run, submodule foreach, …).
+const GIT_SAFE_CONFIG_RE = /^(?:color\..+|core\.(?:quotepath|autocrlf|safecrlf|filemode|longpaths|pager|fsmonitor)|pager\.[^.]+|user\.(?:name|email)|advice\..+|(?:commit|tag)\.gpgsign|init\.defaultbranch|safe\.directory|log\.(?:showsignature|decorate|date)|diff\.(?:noprefix|renames|mnemonicprefix)|column\.ui|i18n\..+|gc\.auto|maintenance\.auto|fetch\.prune|pull\.rebase|merge\.conflictstyle|rebase\.autostash)$/i;
+const GIT_PAGER_KEY_RE = /^(?:core\.pager|pager\.[^.]+)$/i;
+const SAFE_PAGER_RE = /^(?:cat|less|more|true|false|)(?:\s+-[A-Za-z]+)*$/;
+const SAFE_EDITOR_RE = /^(?:true|:)$/;
+const GIT_PROGRAM_OPTIONS = {
+  grep: ['-O', '--open-files-in-pager'],
+  difftool: ['-x', '--extcmd'],
+  rebase: ['-x', '--exec'],
+  archive: ['--exec'],
+  clone: ['-u', '--upload-pack'],
+  fetch: ['--upload-pack'],
+  pull: ['--upload-pack'],
+  'ls-remote': ['--upload-pack'],
+  push: ['--receive-pack', '--exec'],
+  'send-email': ['--smtp-server', '--to-cmd', '--cc-cmd', '--header-cmd', '--sendmail-cmd'],
+};
+// subcommands that run a command they are given (after the word named here)
+const GIT_PROGRAM_SUBCOMMANDS = new Map([['bisect', 'run'], ['submodule', 'foreach'], ['filter-branch', '']]);
+const ASSIGN_WORD_RE = /^([A-Za-z_][A-Za-z0-9_]*)(?:\[[^\]]*\])?\+?=([\s\S]*)$/;
+
+// The names that stay set for later commands: assignments alone and
+// declare-family arguments, anywhere on the line.
+function lineSetNames(run) {
+  if (run.setNames && run.setNames.n === run.parses.length) return run.setNames.list;
+  const list = [];
+  for (const P of run.parses) {
+    for (const c of P.cmds) {
+      tick(run);
+      const cw = c.words;
+      const cn = commandIndex(cw);
+      const from = cn >= cw.length ? cw : DECLARATIONS.has(baseName(cw[cn])) ? cw.slice(cn + 1) : [];
+      for (const x of from) { const m = ASSIGN_WORD_RE.exec(x); if (m) list.push([m[1], m[2]]); }
+    }
+  }
+  run.setNames = {n: run.parses.length, list};
+  return list;
+}
+
+function gitMayChangeIgnoreFile(w, ni, j, run, isIgnoreFile) {
+  const sets = lineSetNames(run).slice();
+  for (let k = 0; k < ni; k++) { const m = ASSIGN_WORD_RE.exec(w[k]); if (m) sets.push([m[1], m[2]]); }
+  for (const [name, val] of sets) {
+    if (!DANGEROUS_ASSIGNMENT_RE.test(name + '=')) continue;
+    if (/^GIT_TRACE/.test(name)) { if (isIgnoreFile(val)) return true; continue; }
+    if (/PAGER$/.test(name) && SAFE_PAGER_RE.test(val)) continue;
+    if (/EDITOR$|^VISUAL$/.test(name) && SAFE_EDITOR_RE.test(val)) continue;
+    return true;
+  }
+  for (let k = ni + 1; k < j; k++) {
+    const fromEnv = w[k] === '--config-env' || w[k].startsWith('--config-env=');
+    if (w[k] !== '-c' && !fromEnv) continue;
+    const kv = w[k].startsWith('--config-env=') ? w[k].slice(13) : (w[k + 1] || '');
+    const key = kv.split('=')[0];
+    const val = kv.includes('=') ? kv.slice(key.length + 1) : '';
+    if (!GIT_SAFE_CONFIG_RE.test(key)) return true;
+    const limited = GIT_PAGER_KEY_RE.test(key) || /^core\.fsmonitor$/i.test(key);
+    if (limited && (fromEnv || !(GIT_PAGER_KEY_RE.test(key) ? SAFE_PAGER_RE.test(val) : /^(?:false|0|)$/i.test(val)))) return true;
+  }
+  const sub = w[j];
+  if (sub === undefined) return false;
+  const opts = w.slice(j + 1);
+  for (let k = 0; k < opts.length; k++) {
+    const x = opts[k];
+    if (x === '--') break;
+    if (x.startsWith('--')) {
+      const val = x.includes('=') ? x.slice(x.indexOf('=') + 1) : opts[k + 1];
+      if (val !== undefined && isIgnoreFile(val)) return true;
+    } else if (/^-o/.test(x) && sub !== 'ls-files' && sub !== 'grep') {
+      if (isIgnoreFile(x.length > 2 ? x.slice(2) : (opts[k + 1] || ''))) return true;
+    }
+  }
+  const prog = GIT_PROGRAM_OPTIONS[sub];
+  if (prog && opts.some(x => prog.some(o => o.startsWith('--')
+    ? (x.split('=')[0].length >= 4 && o.startsWith(x.split('=')[0]))
+    : new RegExp('^-[A-Za-z]*' + o[1]).test(x)))) return true;
+  if (GIT_PROGRAM_SUBCOMMANDS.has(sub)) {
+    const after = GIT_PROGRAM_SUBCOMMANDS.get(sub);
+    if (!after || opts.includes(after)) return true;
+  }
+  return false;
+}
+
 // What one command does to the ignore rules: 'change', 'append' (adds
 // lines to an ignore file, which matters only for a "!" negation), or null.
 // Round 6's rule decides first; the rest only adds cases (globs, brace lists,
@@ -2432,6 +2541,8 @@ function ignoreChangeBy(c, run) {
   let res = c.redirs.some(isIgnoreFile) ? (appendsVisibleText(c) ? 'append' : 'change') : null;
   if (w.some(x => /^GIT_CONFIG_(?:KEY_\d+|PARAMETERS)=[\s\S]*excludesfile/i.test(x))) return 'change';
   const scan = commandScan(w);
+  // a wrapper's output file (time -o) that is an ignore file
+  if (scan.outputs.some(isIgnoreFile)) return 'change';
   // a wrapper option the hook does not know: the command after it is a guess
   if (scan.guessed) return 'change';
   const ni = scan.i;
@@ -2448,7 +2559,11 @@ function ignoreChangeBy(c, run) {
     let j = ni + 1;
     while (j < w.length && w[j].startsWith('-')) j += GIT_OPTIONS_WITH_VALUE.has(w[j]) ? 2 : 1;
     if (GIT_IGNORE_EDITORS.has(w[j]) && namesOne()) return 'change';
+    if (gitMayChangeIgnoreFile(w, ni, j, run, isIgnoreFile)) return 'change';
   }
+  // rg runs the program given to --pre on every file it searches, and the one
+  // given to --hostname-bin
+  if (base === 'rg' && args.some(x => /^--(?:pre|hostname-bin)(?:=|$)/.test(x))) return 'change';
   // commandIndex stops at sudo for "sudo -e", which edits its operands, and
   // at sudo or doas for an option it does not know: the command is then not
   // known, so the line counts as a change; sudo -e changes the rules when an
@@ -2468,7 +2583,7 @@ function ignoreChangeBy(c, run) {
     const inner = xargsCommand(args);
     if (inner === null) return 'change';
     const innerScan = commandScan(inner);
-    if (innerScan.guessed) return 'change';
+    if (innerScan.guessed || innerScan.outputs.some(isIgnoreFile)) return 'change';
     const ii = innerScan.i;
     if (ii < inner.length) {
       const ib = baseName(inner[ii]);

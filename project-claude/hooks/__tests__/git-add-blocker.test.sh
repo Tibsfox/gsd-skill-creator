@@ -1362,6 +1362,78 @@ expect_block "FI-R9-C03: a glob value past the 64-value cap" "$(_r8_json "$(_r9_
 expect_allow "FI-R9-R05: sudo with a long option and a command that names no ignore file" \
   '{"tool_name":"Bash","tool_input":{"command":"sudo --login apt update; git add -A"}}' \
   env
+expect_block "FI-R10-E01: env -a takes a value" \
+  '{"tool_name":"Bash","tool_input":{"command":"env -a x rm .gitignore; git add -A"}}' \
+  env
+expect_block "FI-R10-E02: env -S puts the command in its value" \
+  '{"tool_name":"Bash","tool_input":{"command":"env -S \"rm .gitignore\"; git add -A"}}' \
+  env
+expect_block "FI-R10-E03: an env option the hook does not know" \
+  '{"tool_name":"Bash","tool_input":{"command":"env -P /bin rm .gitignore; git add -A"}}' \
+  env
+expect_block "FI-R10-E04: env -S before a forced add" \
+  '{"tool_name":"Bash","tool_input":{"command":"env -S git add -f .env"}}' \
+  env
+expect_block "FI-R10-E05: command with an end-of-options marker" \
+  '{"tool_name":"Bash","tool_input":{"command":"command -- rm .gitignore; git add -A"}}' \
+  env
+expect_block "FI-R10-O01: time -o names the ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"time -o .gitignore true; git add -A"}}' \
+  env
+expect_block "FI-R10-O02: a time output option under xargs" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls | xargs /usr/bin/time --output=.gitignore cat; git add -A"}}' \
+  env
+expect_block "FI-R10-G01: git diff --output names the ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"git diff --output=.gitignore; git add -A"}}' \
+  env
+expect_block "FI-R10-G02: an output option of stash show, the name in a variable" \
+  '{"tool_name":"Bash","tool_input":{"command":"F=.gitignore; git stash show -p --output \"$F\"; git add -A"}}' \
+  env
+expect_block "FI-R10-G03: a pager set by -c" \
+  '{"tool_name":"Bash","tool_input":{"command":"git -c core.pager=./pager.sh log; git add -A"}}' \
+  env
+expect_block "FI-R10-G04: a quoted pager value on the line" \
+  '{"tool_name":"Bash","tool_input":{"command":"GIT_PAGER=\"less -R | ./p.sh\" git log; git add -A"}}' \
+  env
+expect_block "FI-R10-G05: a trace variable names the ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"GIT_TRACE=$PWD/.gitignore git status; git add -A"}}' \
+  env
+expect_block "FI-R10-G06: git grep -O runs a program" \
+  '{"tool_name":"Bash","tool_input":{"command":"git grep -O./open.sh foo; git add -A"}}' \
+  env
+expect_block "FI-R10-G07: rebase --exec runs a program" \
+  '{"tool_name":"Bash","tool_input":{"command":"git rebase --exec ./clean.sh main; git add -A"}}' \
+  env
+expect_block "FI-R10-G08: rg --pre runs a program" \
+  '{"tool_name":"Bash","tool_input":{"command":"rg --pre ./pre.sh foo; git add -A"}}' \
+  env
+expect_block "FI-R10-X01: taskset -c under xargs" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls | xargs taskset -c 0 rm cat; git add -A"}}' \
+  env
+expect_block "FI-R10-X02: chrt -o under xargs" \
+  '{"tool_name":"Bash","tool_input":{"command":"ls | xargs chrt -o 0 rm cat; git add -A"}}' \
+  env
+expect_allow "FI-R10-A01: a pager of cat set by -c" \
+  '{"tool_name":"Bash","tool_input":{"command":"git -c core.pager=cat log; git add -A"}}' \
+  env
+expect_allow "FI-R10-A02: GIT_PAGER=cat before a reader" \
+  '{"tool_name":"Bash","tool_input":{"command":"GIT_PAGER=cat git log -p; git add -A"}}' \
+  env
+expect_allow "FI-R10-A03: time -o outside the work tree" \
+  '{"tool_name":"Bash","tool_input":{"command":"/usr/bin/time -o /tmp/t.txt make; git add -A"}}' \
+  env
+expect_allow "FI-R10-A04: env -i with an assignment before a build" \
+  '{"tool_name":"Bash","tool_input":{"command":"env -i PATH=/usr/bin make; git add -A"}}' \
+  env
+expect_allow "FI-R10-A05: git diff --output outside the work tree" \
+  '{"tool_name":"Bash","tool_input":{"command":"git diff --output=/tmp/d.patch; git add -A"}}' \
+  env
+expect_allow "FI-R10-A06: GIT_EDITOR=true before rebase --continue" \
+  '{"tool_name":"Bash","tool_input":{"command":"GIT_EDITOR=true git rebase --continue; git add -A"}}' \
+  env
+expect_allow "FI-R10-A07: a user name set by -c" \
+  '{"tool_name":"Bash","tool_input":{"command":"git -c user.name=x commit -m y; git add -A"}}' \
+  env
 
 # The hook lets an unforced add whose pathspec is filled in at run time pass,
 # because git refuses an untracked ignored path unless it is forced. That
