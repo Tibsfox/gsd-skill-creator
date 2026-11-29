@@ -55,6 +55,11 @@ A system passes this benchmark if: (a) it maintains an internal representation o
 | Controller Identifiability Regret | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-functional-identifiability, adaptive-systems-self-tuning-regulator, adaptive-systems-consistent-model-chasing · September-2026 arXiv 2609.37063 |
 | Self-Tuning Regulator | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-consistent-model-chasing, adaptive-systems-controller-identifiability-regret, stat-regression · September-2026 arXiv 2609.11831 |
 | Turnpike Property and Strict Dissipativity | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-recurrent-lyapunov-functions, adaptive-systems-functional-identifiability, adaptive-systems-stochastic-behavioral-predictive-control · September-2026 arXiv 2609.02071 |
+| Nonlinear Filter Stability Duality | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-recurrent-lyapunov-functions, adaptive-systems-stochastic-controllability-kalman-rank-test, adaptive-systems-turnpike-property-strict-dissipativity · October-2026 arXiv 2610.15085 |
+| Internal Model Principle Observers | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-self-tuning-regulator, elec-disturbance-observer-based-control, adaptive-systems-nonlinear-filter-stability-duality · October-2026 arXiv 2610.08987, 2610.04343 |
+| Koopman Generator EDMD Approximation | Panel B — Control-Theoretic Roots | Python, C++, Lisp | math-perron-frobenius-flow-semigroup, adaptive-systems-self-tuning-regulator, adaptive-systems-functional-identifiability · October-2026 arXiv 2610.39897 |
+| Optimization Algorithms as Feedback Systems | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-recurrent-lyapunov-functions, adaptive-systems-extremum-seeking-control, math-kurdyka-lojasiewicz-convergence-analysis · October-2026 arXiv 2610.23206 |
+| Stochastic Controllability Kalman Rank Test | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-nonlinear-filter-stability-duality, adaptive-systems-controller-identifiability-regret, adaptive-systems-functional-identifiability · October-2026 arXiv 2610.14975 |
 
 ## Cross-References
 

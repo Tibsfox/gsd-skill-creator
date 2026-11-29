@@ -35,3 +35,10 @@ export { riskSensitiveControlRenyiDivergence } from './risk-sensitive-control-re
 export { controllerIdentifiabilityRegret } from './controller-identifiability-regret.js';
 export { selfTuningRegulator } from './self-tuning-regulator.js';
 export { turnpikePropertyStrictDissipativity } from './turnpike-property-strict-dissipativity.js';
+
+// October-2026 arXiv (5 concepts)
+export { nonlinearFilterStabilityDuality } from './nonlinear-filter-stability-duality.js';
+export { internalModelPrincipleObservers } from './internal-model-principle-observers.js';
+export { koopmanGeneratorEdmdApproximation } from './koopman-generator-edmd-approximation.js';
+export { optimizationAlgorithmsAsFeedbackSystems } from './optimization-algorithms-as-feedback-systems.js';
+export { stochasticControllabilityKalmanRankTest } from './stochastic-controllability-kalman-rank-test.js';

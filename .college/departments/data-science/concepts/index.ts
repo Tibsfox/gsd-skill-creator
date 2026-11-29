@@ -53,3 +53,15 @@ export { bayesianOptimalExperimentalDesign } from './bayesian-optimal-experiment
 export { birnbaumLikelihoodPrinciple } from './birnbaum-likelihood-principle.js';
 export { dynamicTreatmentRegimeSharpBounds } from './dynamic-treatment-regime-sharp-bounds.js';
 export { markovBoundaryCausalDiscovery } from './markov-boundary-causal-discovery.js';
+
+// October-2026 arXiv (10 concepts)
+export { disintegrationMeasureZeroConditioning } from './disintegration-measure-zero-conditioning.js';
+export { subGaussianConfidenceIntervalLimits } from './sub-gaussian-confidence-interval-limits.js';
+export { extremeValueCausalIdentification } from './extreme-value-causal-identification.js';
+export { relativeEntropySamplerIterationLength } from './relative-entropy-sampler-iteration-length.js';
+export { improperPriorProperApproximation } from './improper-prior-proper-approximation.js';
+export { targetTrialEstimandSpecification } from './target-trial-estimand-specification.js';
+export { multipleTestingCoherence } from './multiple-testing-coherence.js';
+export { instrumentalVariablePredictiveInferenceLimits } from './instrumental-variable-predictive-inference-limits.js';
+export { anytimeValidDistributionFunctionBands } from './anytime-valid-distribution-function-bands.js';
+export { recordLinkageCausalBiasTradeoff } from './record-linkage-causal-bias-tradeoff.js';

@@ -2,7 +2,7 @@
 
 **Domain:** mathematics
 **Source:** "The Space Between" mathematical foundations
-**Status:** Active -- 60 concepts across 4 wings
+**Status:** Active -- 70 concepts across 4 wings
 
 ## Wings
 
@@ -75,6 +75,16 @@
 | Trickle-Down Spectral Gap | Geometry | Python, C++, Lisp | math-bakry-emery-curvature-dimension, mathematics-ollivier-ricci-curvature, math-discrete-convex-analysis · September-2026 arXiv 2609.19514 |
 | Frieze-Kannan Spectral Regularity | Algebra | Python, C++, Lisp | math-combinatorial-discrepancy, math-perron-frobenius-centrality, math-cayley-graph-fourier-embedding · September-2026 arXiv 2609.37912 |
 | Mapped Basis Approximation | Algebra | Python, C++, Lisp | math-dual-space-interpolation, math-trig-functions, math-bernstein-functions-hausdorff-sequences · September-2026 arXiv 2609.07743 |
+| Resolvent Moreau Algorithm Duality | Calculus | Python, C++, Lisp | math-bregman-projection, math-discrete-convex-analysis, math-optimal-transport · October-2026 arXiv 2610.29548 |
+| Hamiltonian Large Deviations Quasipotential | Calculus | Python, C++, Lisp | math-wasserstein-gradient-flow-langevin, math-thermodynamic-formalism-birkhoff-spectrum, math-perron-frobenius-flow-semigroup · October-2026 arXiv 2610.27179 |
+| Quantitative Gamma Convergence | Calculus | Python, C++, Lisp | math-measure-quantization, math-dual-space-interpolation, math-optimal-transport · October-2026 arXiv 2610.06645 |
+| Markov Chain Tree Theorem | Algebra | Python, C++, Lisp | math-kemeny-constant, math-effective-resistance-laplacian, math-chip-firing-graph-riemann-roch · October-2026 arXiv 2610.13505 |
+| Kurdyka-Lojasiewicz Convergence Analysis | Calculus | Python, C++, Lisp | math-resolvent-moreau-algorithm-duality, math-bregman-projection, math-wasserstein-gradient-flow-langevin · October-2026 arXiv 2610.26263 |
+| Shrinking Target Recurrence Dimension | Complex Analysis | Python, C++, Lisp | math-thermodynamic-formalism-birkhoff-spectrum, math-fractal-geometry, math-perron-frobenius-flow-semigroup · October-2026 arXiv 2610.19546 |
+| Stone Duality Relational Extension | Algebra | Python, C++, Lisp | mathematics-coherent-functor, math-functorial-dynamics-semantics, math-dual-space-interpolation · October-2026 arXiv 2610.07695 |
+| Frechet Barycenters CAT Kappa Spaces | Geometry | Python, C++, Lisp | math-measure-quantization, math-bakry-emery-curvature-dimension, math-optimal-transport · October-2026 arXiv 2610.17909 |
+| Computer-Assisted Proof Newton-Kantorovich | Calculus | Python, C++, Lisp | logic-ai-verified-proof, math-trig-functions, math-equivariant-hopf-wave-selection · October-2026 arXiv 2610.36216 |
+| Generalized Spectrum Graph Determination | Algebra | Python, C++, Lisp | math-perfect-colorings-equitable-partitions, math-polynomial-spectral-projectors, math-marchenko-pastur-law · October-2026 arXiv 2610.11047 |
 
 > **ID-prefix note (intentional):** most concept IDs use the `math-` prefix, but the Phase-744 additions (Coherent Functor, Ollivier-Ricci Curvature, Hourglass Persistence, Tonnetz Lattice) and Cramér-Wold Slicing carry `mathematics-` IDs. Cross-reference resolution treats both prefixes as dept-local — the split is expected, not a defect.
 

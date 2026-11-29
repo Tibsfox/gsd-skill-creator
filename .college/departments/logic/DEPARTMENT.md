@@ -94,6 +94,13 @@ log-classification-principles
 - logic-godel-modal-embedding-intuitionistic-logic -- The Gödel embedding translates intuitionistic logic into the modal logic S4 so that a formula is intuitionistically provable exactly when its image is provable in S4 (arXiv:2609.24673)
 - logic-weak-normalization-of-proofs -- A propositional proof with cuts can be rewritten to a normal proof if each step is chosen well; explicit local rules for the choice give a deterministic algorithm (arXiv:2609.14314)
 
+### October-2026 arXiv (5 concepts)
+- logic-quantum-logic-lambda-calculus -- Quantum logic over orthomodular lattices with the Sasaki hook as implication, and a Curry-Howard lambda calculus whose abstraction admits only one assumption (arXiv:2610.34266)
+- logic-base-extension-semantics -- Logical consequence defined by support across extensions of atomic bases, sets of rules over atoms, not by truth in models; connective clauses follow inference rules (arXiv:2610.23822, arXiv:2611.00030)
+- logic-semantical-embedding-universal-metalogic -- Encoding object logics in classical higher-order logic by defining their semantics there, so one proof assistant can prove, refute and compare many logics (arXiv:2610.08214)
+- logic-decreasing-diagrams-confluence -- Confluence means diverging computations can always be rejoined; a locally decreasing labeling of steps proves it, and every confluent system has one with three labels (arXiv:2610.06368)
+- logic-compactness-theorem-ultraproducts -- A set of first-order sentences has a model if every finite subset does; ultraproducts and Łoś's theorem prove it, and the proof carries over to enriched logic (arXiv:2610.23278)
+
 ## Calibration Models
 
 None currently -- future phases will add argument quality assessment models.

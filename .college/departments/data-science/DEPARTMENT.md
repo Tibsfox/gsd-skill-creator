@@ -102,6 +102,18 @@ data-data-sources
 - data-science-dynamic-treatment-regime-sharp-bounds -- Sets of transition probabilities compatible with confounded data, combined by backward induction, give sharp bounds on a treatment regime's value and a maximin rule (arXiv:2609.06397)
 - data-science-markov-boundary-causal-discovery -- The Markov boundary is the minimal set shielding a target from all other variables; boundaries found by reweighting assemble into a causal graph's equivalence class (arXiv:2609.23535)
 
+### October-2026 arXiv (10 concepts)
+- data-science-disintegration-measure-zero-conditioning -- Conditioning on a probability-zero observation is defined by disintegrating the joint measure along an observation map; limit shortcuts can give other posteriors (arXiv:2610.10792)
+- data-science-sub-gaussian-confidence-interval-limits -- With heavy tails a mean can be estimated at sub-Gaussian accuracy, yet a data-dependent interval certifying that accuracy exists only up to a characterizable limit (arXiv:2610.15799)
+- data-science-extreme-value-causal-identification -- Under heavy tails, extreme treatments with non-extreme safeguard variables make confounding asymptotically negligible; the extremal ray's slope is the causal effect (arXiv:2610.34002)
+- data-science-relative-entropy-sampler-iteration-length -- The relative entropy between target and proposal sets how long a proposal-corrected sampler must run; output-based diagnostics can validate an inaccurate simulation (arXiv:2610.34531)
+- data-science-improper-prior-proper-approximation -- Tests an improper prior by whether proper-prior posteriors converge to its posterior; strong inconsistency blocks expected KL and expected total variation convergence (arXiv:2610.26422)
+- data-science-target-trial-estimand-specification -- Define a causal estimand by writing the protocol of the randomized trial that would answer the question; a compact framework such as PICO leaves it under-specified (arXiv:2610.28983)
+- data-science-multiple-testing-coherence -- A coherent multiple testing procedure rejects every hypothesis that implies a rejected one; bounds on false discovery proportions can call for a stricter standard (arXiv:2610.18205)
+- data-science-instrumental-variable-predictive-inference-limits -- When outcomes are missing not at random, an instrument permits informative distribution-free prediction sets only past a threshold; short of it none is informative (arXiv:2610.35605)
+- data-science-anytime-valid-distribution-function-bands -- Confidence bands for a distribution function that hold at all times and all points under arbitrary dependence, by targeting the time-averaged conditional CDF (arXiv:2610.36149)
+- data-science-record-linkage-causal-bias-tradeoff -- Linkage errors threaten causal consistency and attenuate effects, while stricter linkage keeps distinctive profiles and shifts covariates: stringency trades two biases (arXiv:2611.00760)
+
 ## Calibration Models
 
 - Statistical models -- quantitative domains require precision calibration

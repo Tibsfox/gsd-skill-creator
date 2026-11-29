@@ -79,3 +79,15 @@ export { thermodynamicFormalismBirkhoffSpectrum } from './thermodynamic-formalis
 export { trickleDownSpectralGap } from './trickle-down-spectral-gap.js';
 export { friezeKannanSpectralRegularity } from './frieze-kannan-spectral-regularity.js';
 export { mappedBasisApproximation } from './mapped-basis-approximation.js';
+
+// October-2026 arXiv (10 concepts)
+export { resolventMoreauAlgorithmDuality } from './resolvent-moreau-algorithm-duality.js';
+export { hamiltonianLargeDeviationsQuasipotential } from './hamiltonian-large-deviations-quasipotential.js';
+export { quantitativeGammaConvergence } from './quantitative-gamma-convergence.js';
+export { markovChainTreeTheorem } from './markov-chain-tree-theorem.js';
+export { kurdykaLojasiewiczConvergenceAnalysis } from './kurdyka-lojasiewicz-convergence-analysis.js';
+export { shrinkingTargetRecurrenceDimension } from './shrinking-target-recurrence-dimension.js';
+export { stoneDualityRelationalExtension } from './stone-duality-relational-extension.js';
+export { frechetBarycentersCatKappaSpaces } from './frechet-barycenters-cat-kappa-spaces.js';
+export { computerAssistedProofNewtonKantorovich } from './computer-assisted-proof-newton-kantorovich.js';
+export { generalizedSpectrumGraphDetermination } from './generalized-spectrum-graph-determination.js';

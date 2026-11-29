@@ -46,3 +46,10 @@ export { gaifmanLocalityNormalForm } from './gaifman-locality-normal-form.js';
 export { guardedRecursion } from './guarded-recursion.js';
 export { godelModalEmbeddingIntuitionisticLogic } from './godel-modal-embedding-intuitionistic-logic.js';
 export { weakNormalizationOfProofs } from './weak-normalization-of-proofs.js';
+
+// October-2026 arXiv (5 concepts)
+export { quantumLogicLambdaCalculus } from './quantum-logic-lambda-calculus.js';
+export { baseExtensionSemantics } from './base-extension-semantics.js';
+export { semanticalEmbeddingUniversalMetalogic } from './semantical-embedding-universal-metalogic.js';
+export { decreasingDiagramsConfluence } from './decreasing-diagrams-confluence.js';
+export { compactnessTheoremUltraproducts } from './compactness-theorem-ultraproducts.js';
