@@ -1,0 +1,175 @@
+---
+name: completion-claim-ledger
+description: >
+  Use when you are about to say that work is done, verified, fixed or passing,
+  and when you pick up work that someone else (a prior session, a subagent, a
+  handoff, a branch) reported as complete. Different checks support claims of
+  different strength, and what none of them covered is the residual. List the
+  obligations from the request, give each the check that was run and the type
+  of claim it supports (exact, on a named suite, a bound, descriptive), class
+  it as established, addressed or unaddressed, and state the residual beside
+  the word done. On inherited work, derive the obligations from the original
+  request before reading what the predecessor did, and treat its report as
+  descriptive until re-checked. Distinct from tool-result-status-declaration
+  (whether one retrieval worked), relay-sufficiency-gate (sizing a brief and a
+  report) and session-awareness (where the project stands). Backed by arxiv
+  2610.04710 and SWE-Residual (arxiv 2610.25899). Triggers on reporting
+  completion and on continuing inherited work.
+description-frequency: on-demand
+user-invocable: true
+version: 1.0.0
+format: 2025-10-02
+triggers:
+  - "is it done, can we call this verified"
+  - "the previous session finished most of this, pick it up from there"
+  - "write the completion summary for this task"
+updated: 2026-11-28
+status: ACTIVE
+source: arxiv 2610.04710 (typed claims and the assurance ledger), arxiv 2610.25899 (SWE-Residual, acceptance bias on inherited work)
+---
+
+# Completion Claim Ledger
+
+A short table written at two moments: before you say "done", and before you
+build on someone else's "done". Each obligation gets the check that was run
+and the strength of claim that check supports. What is left over is said out
+loud.
+
+## Why
+
+Methods for assessing an agent's work each observe a different part of a run
+and make a claim of a different strength, and no common account says how these
+claims combine or what they leave unchecked. An assurance-ledger account
+(arxiv 2610.04710) gives one: each checking method decides one fragment of the
+requirements and returns a typed claim (exact, on a named test suite, a risk
+bound, or descriptive), and a ledger merges the evidence and classifies every
+obligation as established, addressed but not established, or unaddressed. On
+456 released tau2-bench telecom trajectories the benchmark oracle flags 231
+runs; adding a rule checker, a support stand-in and a prefix-monitor baseline
+raises the union to 391, 401 and 407, each contributing flags the others miss.
+The 49 unflagged runs and the unmet or unaddressed obligations form the
+residual.
+
+The second moment is inheriting. Coding agents often continue work that a
+developer or another agent has already done and reported as complete, with no
+indication of what remains incorrect or missing. SWE-Residual (arxiv
+2610.25899) starts five frontier agents from 198 states drawn from 111 tasks,
+each the state a predecessor agent left behind after submitting its work as
+complete although the hidden tests still fail. Success drops by 20.6-53.5
+percentage points on DeepSWE and 20.6-34.9 points on Terminal-Bench relative
+to a clean start. Failed continuations show *acceptance bias*: agents treat
+the inherited work as the definition of what remains to be done instead of
+checking it against the request. On DeepSWE, in 58.9-88.2% of failed runs they
+submit with exactly the same tests failing, although they pass most of these
+tests from a clean start.
+
+Both moments occur in most sessions here: a gate log, a subagent report, a
+handoff, a session resumed from a compaction summary, a memory line that says
+a step shipped. A sentence such as "all tests pass, verified" joins a claim on
+a named suite to a word that reads as exact. In this project's October-2026
+arXiv campaign a draft commit message said that worked examples "were
+recomputed" by reviewers when the evidence in hand was that the reviewers had
+been asked to rework them; the sentence was corrected before the commit was
+kept.
+
+## Data classes touched
+
+Governs how completion is reported and how inherited reports are read. It
+writes nothing but the ledger, in the reply or in a handoff. Boundary rule: a
+ledger line names the check and its outcome (a command, an exit code, a count)
+and does not copy credentials or `never-surface` content out of an output to
+prove the point.
+
+## How
+
+1. **List the obligations from the request.** Read the request, its acceptance
+   criteria and the standing rules that apply to it (a gate that must pass, a
+   path that must not be staged), and write one line per obligation. Take them
+   from what was asked, not from what was built: an obligation the work never
+   touched belongs on the list.
+2. **Give each obligation its check and its claim type.** Name the check that
+   was actually run in this session and the type of claim it supports.
+
+   | Claim type | The check supports | Example |
+   |---|---|---|
+   | exact | the obligation holds on every case, by a check that covers them all | a type-check over the whole program; an exhaustive enumeration; a gate that every route to the action passes through |
+   | on a named suite | it holds on the cases that were run | `npx vitest run .college`, 188 files, exit 0 |
+   | bound | a stated risk bound on the cases that were not run | a random 60 of 600 records checked by a script, none defective, so the defect rate is at most about 5% at 95% confidence |
+   | descriptive | someone looked, or says so; no check was run | "the diff looks right"; a report that names no check |
+
+   A sample checked with no bound computed is a claim on a named suite, the
+   cases checked. A check you did not run, or ran before the last change to
+   what it covers, supports at most a descriptive claim.
+3. **Class each obligation.** *Established*: a check strong enough for what
+   the obligation says was run and passed. *Addressed but not established*: a
+   check was run and it is weaker than the obligation (a suite for a claim
+   about every case, a sample). *Unaddressed*: no check was run, whether or
+   not work was done. A reading alone leaves an obligation unaddressed.
+4. **Say the residual with the claim.** The completion message carries, in the
+   same place as "done": what is established and by which check; what is
+   addressed and how far its check goes; what is unaddressed. Use the claim's
+   own type in the sentence ("passes `npx vitest run .college`", not
+   "verified"). If the residual is empty, say which checks make it empty.
+5. **On inherited work, rebuild the list before reading the work.** When the
+   starting state contains earlier work on the task that was reported as
+   complete (a previous session, a subagent, a handoff, a branch, a memory
+   line), do step 1 from the original request first. Only then read what the
+   predecessor did, and place its claims in the table: a report with no
+   evidence you can re-run is descriptive. Re-run the acceptance check on the
+   state as you found it before adding to it. What the predecessor left undone
+   is not thereby out of scope.
+6. **Merge evidence, do not average it.** When several checks or reviewers
+   cover the same obligation, record each with its type; the obligation takes
+   the strongest claim that actually covers it. Something no check flagged is
+   unflagged, not established. Checkers that share a model, a brief and the
+   same evidence count once (`redundancy-independence-check`).
+
+### Robustness rule
+
+Type a claim by the check that was run, not by the confidence of the sentence
+or the standing of whoever reports it. "Verified" with no check named is
+descriptive.
+
+## Confidence / failure model
+
+Listing obligations, and judging whether a check is strong enough for one, are
+**LLM judgments**; an obligation left off the list is invisible to every later
+step. The four claim types and the three classes are the paper's (arxiv
+2610.04710). Its counts are for its trajectories and checkers, and its
+two-tier logic and information fragments are not reproduced here. SWE-Residual
+measures the acceptance-bias failure and its abstract reports no remedy: step
+5 is this skill's design, as are the wording rule of step 4 and the merge rule
+of step 6, and none of the figures is a measurement of this skill. Fail-closed
+defaults: (a) an obligation with no named check is unaddressed; (b) an
+inherited "complete" with no evidence you can re-run is descriptive; (c) when
+the original request cannot be recovered, say so and ask, instead of taking
+the inherited work as the request; (d) "done" with a residual is written as
+done except for the residual, which is named.
+
+## When to skip
+
+- The outcome is a deterministic gate whose exit code is the whole answer:
+  report the command and the code.
+- A one-step change whose result is visible in the reply and on which nothing
+  will be built.
+- Conversation and explanation, where nothing is being claimed as completed.
+
+## Integration
+
+- **tool-result-status-declaration** — the status of one retrieval; this skill
+  is the per-obligation layer above it. A `PARTIAL` retrieval cannot support
+  an exact claim.
+- **relay-sufficiency-gate** — its step 4 specifies a report's return shape;
+  ask a subagent for the ledger (obligation, check, claim type) and read its
+  report with step 5 here.
+- **redundancy-independence-check** — how many independent votes a set of
+  checkers is worth.
+- **test-oracle-independence** — a suite written with the code in view
+  supports a weaker claim than its pass count suggests; say so in the claim.
+- **context-handoff** — a handoff carries the ledger, residual included, so
+  that the next session inherits obligations and not only a status.
+- **memory-authority-label** — a remembered "shipped" is an observation at a
+  time; re-check before building on it.
+- **session-awareness** — read `STATE.md` and `ROADMAP.md` to locate the
+  request and the plan, then rebuild the obligations from the request before
+  reading any completion notes, including those in `STATE.md`.
