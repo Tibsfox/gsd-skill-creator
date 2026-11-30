@@ -1,13 +1,14 @@
 # Release History
 
-1175 milestones shipped across the v1.0 → v1.49.1132 arc. The table below lists every shipped release, newest first.
+1176 milestones shipped across the v1.0 → v1.49.1133 arc. The table below lists every shipped release, newest first.
 
 Each version links to a detailed release notes directory with full feature descriptions. `Commits` is the count of commits between this tag and the previous tag (from git; falls back to first-parent + date-bounded counting when long-divergent parallel branches inflate the default count). `Phases` and `Plans` come from structured GSD metadata in the release README. `Chapters` links each available chapter file: `[s]` 00-summary, `[r]` 03-retrospective, `[l]` 04-lessons, `[c]` 99-context. `Lessons` counts extracted lessons, formatted `applied/total` when any are known closed. `Quality` grades each README+chapters corpus against [`TEMPLATE.md`](TEMPLATE.md); [`v1.49.165`](release-notes/v1.49.165/) is the canonical gold standard.
 
-**Snapshot:** 1175 releases · 1174 with retrospectives · 904 with extracted lessons · quality A:794 B:98 C:62 D:16 F:205 (avg 84) · source of truth: Postgres `release_history` schema, regenerated via `tools/release-history/refresh.mjs`.
+**Snapshot:** 1176 releases · 1175 with retrospectives · 905 with extracted lessons · quality A:794 B:98 C:63 D:16 F:205 (avg 84) · source of truth: Postgres `release_history` schema, regenerated via `tools/release-history/refresh.mjs`.
 
 | Version | Name | Shipped | Commits | Phases | Plans | Chapters | Lessons | Quality | Notes |
 |---------|------|---------|---------|--------|-------|----------|---------|---------|-------|
+| [v1.49.1133](release-notes/v1.49.1133) | The October-2026 arXiv College Campaign | 2026-11-29 | 31 | — | — | [s](release-notes/v1.49.1133/chapter/00-summary.md) [r](release-notes/v1.49.1133/chapter/03-retrospective.md) [l](release-notes/v1.49.1133/chapter/04-lessons.md) [c](release-notes/v1.49.1133/chapter/99-context.md) | 4 | C 74 |  |
 | [v1.49.1132](release-notes/v1.49.1132) | The September-2026 arXiv College Campaign | 2026-11-28 | 17 | — | — | [s](release-notes/v1.49.1132/chapter/00-summary.md) [r](release-notes/v1.49.1132/chapter/03-retrospective.md) [l](release-notes/v1.49.1132/chapter/04-lessons.md) [c](release-notes/v1.49.1132/chapter/99-context.md) | 3 | D 68 |  |
 | [v1.49.1131](release-notes/v1.49.1131) | The August-2026 arXiv College Campaign | 2026-11-27 | 13 | — | — | [s](release-notes/v1.49.1131/chapter/00-summary.md) [r](release-notes/v1.49.1131/chapter/03-retrospective.md) [l](release-notes/v1.49.1131/chapter/04-lessons.md) [c](release-notes/v1.49.1131/chapter/99-context.md) | 3 | D 68 |  |
 | [v1.49.1130](release-notes/v1.49.1130) | The July-2026 arXiv College Campaign | 2026-11-27 | 19 | — | — | [s](release-notes/v1.49.1130/chapter/00-summary.md) [r](release-notes/v1.49.1130/chapter/03-retrospective.md) [l](release-notes/v1.49.1130/chapter/04-lessons.md) [c](release-notes/v1.49.1130/chapter/99-context.md) | 4 | D 68 |  |
