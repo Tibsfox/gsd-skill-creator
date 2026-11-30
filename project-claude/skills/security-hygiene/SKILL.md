@@ -11,11 +11,11 @@ description: >
   project-claude configuration. Also activates for discussions about
   skill-creator security, trust models, or content hygiene.
 user-invocable: true
-version: 1.1.0
+version: 1.1.1
 format: 2025-10-02
 triggers:
   - "for discussions about skill-creator security, trust models, or content hygiene"
-updated: 2026-11-28
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2610.37734 (oversight-loosening directives in agent skills)
 ---
@@ -127,9 +127,9 @@ the regex source and never paste the private value.
 
 This pairs the loud surface (the leak-scan gate) with the authoring discipline that
 keeps it from firing on its own documentation. See
-[`docs/failure-mode-contracts.md`](../../../docs/failure-mode-contracts.md) (#10427
+[`docs/failure-mode-contracts.md`](https://github.com/Tibsfox/gsd-skill-creator/blob/main/docs/failure-mode-contracts.md) (#10427
 silent-vs-loud surfaces) and
-[`docs/known-unwired-ledger-discipline.md`](../../../docs/known-unwired-ledger-discipline.md)
+[`docs/known-unwired-ledger-discipline.md`](https://github.com/Tibsfox/gsd-skill-creator/blob/main/docs/known-unwired-ledger-discipline.md)
 (#10461 gate-enforce-every-runnable-surface + drift-guard).
 
 ## The Staging Layer Principle
