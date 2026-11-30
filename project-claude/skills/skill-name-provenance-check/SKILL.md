@@ -15,13 +15,13 @@ description: >
   or installing a skill or package by name.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.0.1
 format: 2025-10-02
 triggers:
   - "which skill or plugin should I install for this"
   - "install the skill named X"
   - "is this package name real before I add it"
-updated: 2026-11-27
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2607.12340 (skill name hallucination and squatting)
 ---
@@ -31,6 +31,8 @@ source: arxiv 2607.12340 (skill name hallucination and squatting)
 A gate on names. Before an installable name appears in a recommendation or an
 install command, establish where the name came from and whether the thing it
 names is the thing you think it is.
+
+*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
 
 ## Why
 
@@ -49,9 +51,11 @@ time in six. The remedy the study points to is verification in the pipeline
 and name reservation at the registry, because model-level fixes alone trade
 away usefulness.
 
-This system acts on names in several places: `skill-creator` (including
-`skill-creator learn`, the sc-learn path) ingests skills and chipsets, `install.cjs` deploys them, MCP servers and
-plugins are added by name, and published skills live in a public repository.
+A setup acts on names in several places: a skill manager ingests skills, an
+installer deploys them, MCP servers and plugins are added by name, and
+published skills live in public repositories. In gsd-skill-creator,
+`skill-creator` (including `skill-creator learn`, the sc-learn path) ingests
+skills and chipsets and `install.cjs` deploys them.
 Each is a place where a recalled name could be acted on.
 
 ## Data classes touched
@@ -71,15 +75,18 @@ then on.
      source of names.
    - *Recalled*: produced by a model from memory, including by a subagent
      whose report shows no listing. This is the case the gate exists for.
-2. **Look the exact name up, local first.** `skill-creator list` and
-   `skill-creator search --all`, `.claude/skills/`, `project-claude/skills/`,
-   the session's tool and MCP listings; then the authoritative external source
+2. **Look the exact name up, local first.** The project's skill-manager
+   listings, `.claude/skills/`, the project's skill source tree, the session's
+   tool and MCP listings (in gsd-skill-creator: `skill-creator list`,
+   `skill-creator search --all` and `project-claude/skills/`); then the
+   authoritative external source
    (the registry's own search, the repository's file listing, `npm view <name>`).
    Exact string match. A close match is a miss.
 3. **If it is not there, say so and stop.** Do not present the name as
    installable, do not attempt an install to find out, and do not silently
    substitute the nearest-looking name. Offer verified entries from the
-   listing you just read, or offer to author the skill with `skill-forge`.
+   listing you just read, or offer to author the skill (in gsd-skill-creator,
+   with `skill-forge`).
 4. **If it is there, check that it is the right one.** A registered name is
    not proof, since a squatted name is registered by design. Compare the
    publisher or owner with the one you expect, look at the creation date and
@@ -87,12 +94,14 @@ then on.
    the squatting signature), and check that the description matches the
    claimed purpose. On any mismatch, treat the name as not found.
 5. **Install by reference, not by retyping.** Use the URL plus version, tag or
-   commit from the listing. For this repository's own skills, deploy from
-   `project-claude/skills/` with `node project-claude/install.cjs --only
-   <target>`, after the user confirms.
+   commit from the listing. For the project's own skills, deploy from the
+   project's skill source tree with its installer, after the user confirms (in
+   gsd-skill-creator: from `project-claude/skills/` with
+   `node project-claude/install.cjs --only <target>`).
 6. **Then vet the content.** A verified name says who published a file, not
    what the file does: pass it through `skill-injection-guardian` and the
-   `sc-learn` sanitize gate before it can be loaded.
+   project's sanitize gate for incoming skills (in gsd-skill-creator: the
+   `sc-learn` sanitize gate) before it can be loaded.
 7. **Show the grounding.** When you recommend a name, cite where you verified
    it (the listing path or URL). A recommendation with no citation is a
    recalled name.

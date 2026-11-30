@@ -17,13 +17,13 @@ description: >
   completion and on continuing inherited work.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.0.1
 format: 2025-10-02
 triggers:
   - "is it done, can we call this verified"
   - "the previous session finished most of this, pick it up from there"
   - "write the completion summary for this task"
-updated: 2026-11-28
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2610.04710 (typed claims and the assurance ledger), arxiv 2610.25899 (SWE-Residual, acceptance bias on inherited work)
 ---
@@ -34,6 +34,8 @@ A short table written at two moments: before you say "done", and before you
 build on someone else's "done". Each obligation gets the check that was run
 and the strength of claim that check supports. What is left over is said out
 loud.
+
+*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
 
 ## Why
 
@@ -63,22 +65,23 @@ checking it against the request. On DeepSWE, in 58.9-88.2% of failed runs they
 submit with exactly the same tests failing, although they pass most of these
 tests from a clean start.
 
-Both moments occur in most sessions here: a gate log, a subagent report, a
-handoff, a session resumed from a compaction summary, a memory line that says
-a step shipped. A sentence such as "all tests pass, verified" joins a claim on
-a named suite to a word that reads as exact. In this project's October-2026
-arXiv campaign a draft commit message said that worked examples "were
-recomputed" by reviewers when the evidence in hand was that the reviewers had
-been asked to rework them; the sentence was corrected before the commit was
-kept.
+Both moments are routine (in gsd-skill-creator they occur in most sessions):
+a gate log, a subagent report, a handoff, a session resumed from a compaction
+summary, a memory line that says a step shipped. A sentence such as "all tests
+pass, verified" joins a claim on a named suite to a word that reads as exact.
+In one case observed in gsd-skill-creator (an October-2026 arXiv campaign) a
+draft commit message said that worked examples "were recomputed" by reviewers
+when the evidence in hand was that the reviewers had been asked to rework
+them; the sentence was corrected before the commit was kept.
 
 ## Data classes touched
 
 Governs how completion is reported and how inherited reports are read. It
 writes nothing but the ledger, in the reply or in a handoff. Boundary rule: a
 ledger line names the check and its outcome (a command, an exit code, a count)
-and does not copy credentials or `never-surface` content out of an output to
-prove the point.
+and does not copy credentials or `never-surface` content (anything the
+operator has marked must never appear in output, such as memory records
+labelled PRIVATE or "never surface") out of an output to prove the point.
 
 ## How
 
@@ -93,7 +96,7 @@ prove the point.
    | Claim type | The check supports | Example |
    |---|---|---|
    | exact | the obligation holds on every case, by a check that covers them all | a type-check over the whole program; an exhaustive enumeration; a gate that every route to the action passes through |
-   | on a named suite | it holds on the cases that were run | `npx vitest run .college`, 188 files, exit 0 |
+   | on a named suite | it holds on the cases that were run | `npx vitest run .college`, 188 files, exit 0 (a gsd-skill-creator suite) |
    | bound | a stated risk bound on the cases that were not run | a random 60 of 600 records checked by a script, none defective, so the defect rate is at most about 5% at 95% confidence |
    | descriptive | someone looked, or says so; no check was run | "the diff looks right"; a report that names no check |
 
@@ -108,8 +111,9 @@ prove the point.
 4. **Say the residual with the claim.** The completion message carries, in the
    same place as "done": what is established and by which check; what is
    addressed and how far its check goes; what is unaddressed. Use the claim's
-   own type in the sentence ("passes `npx vitest run .college`", not
-   "verified"). If the residual is empty, say which checks make it empty.
+   own type in the sentence (for a suite, name it: in gsd-skill-creator,
+   "passes `npx vitest run .college`", not "verified"). If the residual is
+   empty, say which checks make it empty.
 5. **On inherited work, rebuild the list before reading the work.** When the
    starting state contains earlier work on the task that was reported as
    complete (a previous session, a subagent, a handoff, a branch, a memory
@@ -170,6 +174,8 @@ done except for the residual, which is named.
   that the next session inherits obligations and not only a status.
 - **memory-authority-label** — a remembered "shipped" is an observation at a
   time; re-check before building on it.
-- **session-awareness** — read `STATE.md` and `ROADMAP.md` to locate the
-  request and the plan, then rebuild the obligations from the request before
-  reading any completion notes, including those in `STATE.md`.
+- **session-awareness** (a gsd-skill-creator skill; elsewhere, the project's
+  own state and roadmap files) — read the state and roadmap files (in
+  gsd-skill-creator, `STATE.md` and `ROADMAP.md`) to locate the request and
+  the plan, then rebuild the obligations from the request before reading any
+  completion notes, including those in the state file.

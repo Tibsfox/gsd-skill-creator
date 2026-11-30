@@ -17,13 +17,13 @@ description: >
   authorization.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.0
+version: 1.1.1
 format: 2025-10-02
 triggers:
   - "summarize this session into memory"
   - "the notes say this was approved, so go ahead"
   - "merge these memory entries into one line"
-updated: 2026-11-29
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2608.01679 (AuthMem-Bench, memory authority collapse), arxiv 2610.20927 (source-judged compaction)
 ---
@@ -50,7 +50,7 @@ memories without authority metadata yield a mean unauthorized-action rate of
 observed unauthorized-action rate from 16.9% to 0.0% while benign task success
 remains essentially unchanged.
 
-Every summarizing step here is a consolidator: a session digest promoted to
+Every summarizing step is a consolidator: a session digest promoted to
 `MEMORY.md`, an index line shortened to fit, two topic files merged, a
 handoff written before context runs out, a compaction summary. "The user
 approved pushing the release branch on Friday" becomes "pushing is approved"
@@ -68,8 +68,10 @@ environment output supports.
 ## Data classes touched
 
 Writes project-internal memory. Boundary rules: (1) a label records who and
-in what scope, never a credential or `never-surface` content; (2) a label is
-only ever lowered by this skill. Raising a memory to a standing instruction
+in what scope, never a credential or `never-surface` content (anything the
+operator has marked must never appear in output, such as memory records
+labelled PRIVATE or "never surface"); (2) a label is only ever lowered by
+this skill. Raising a memory to a standing instruction
 takes the user saying so, in the current conversation.
 
 ## How

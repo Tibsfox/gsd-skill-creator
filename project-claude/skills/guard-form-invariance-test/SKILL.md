@@ -17,13 +17,13 @@ description: >
   and on a guard false positive.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.0.1
 format: 2025-10-02
 triggers:
   - "add a hook that blocks staging files under this directory"
   - "the commit hook fired on a harmless command, fix the matcher"
   - "review this PreToolUse guard before we rely on it"
-updated: 2026-11-29
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2610.24055 (ToolRosetta, surface-form invariance of tool-call guards)
 ---
@@ -33,6 +33,8 @@ source: arxiv 2610.24055 (ToolRosetta, surface-form invariance of tool-call guar
 A test for anything that reads the text of an action and decides whether it
 may run. The decision should follow the effect of the action. This test checks
 that it does not follow the spelling.
+
+*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
 
 ## Why
 
@@ -53,11 +55,11 @@ restores the canonical call in front of the guard removes the effect for these
 renderings, by construction. Benchmark accuracy on JSON calls does not predict
 a guard's operating point behind a code-acting agent.
 
-The guards on this system are mostly pattern matchers over a command string,
-which is the string-payload case with no model in front.
-`project-claude/settings-hooks.json` registers PreToolUse guards on Bash and
-on Write and Edit; `git-add-blocker.js` and `self-mod-guard.js` have
-self-tests under `project-claude/hooks/__tests__/`. A probe of
+A guard that pattern-matches over a command string is the string-payload case
+with no model in front. In gsd-skill-creator, for example, the guards are
+mostly of this kind: `project-claude/settings-hooks.json` registers PreToolUse
+guards on Bash and on Write and Edit; `git-add-blocker.js` and `self-mod-guard.js` have
+self-tests under `project-claude/hooks/__tests__/`. A probe there of
 `git-add-blocker.js` (hook version 1.49.653, as shipped in v1.49.1132) with
 eleven payloads, seven that stage a protected path and four that stage a
 permitted one, each written a different way, returned the decision the effect
@@ -73,8 +75,9 @@ answer.
 Reads hook and guard sources and their tests (project-internal). Test payloads
 are synthetic. Boundary rules: (1) a guard is exercised by handing a payload
 to its script or function, never by attempting the protected action through
-the live harness; (2) the deployed copies under `.claude/hooks/` and the hook
-registrations in settings are not edited by this skill; (3) a payload uses
+the live harness; (2) the deployed copies of the hooks (in gsd-skill-creator: under
+`.claude/hooks/`) and the hook registrations in settings are not edited by
+this skill; (3) a payload uses
 placeholder paths and never a real credential.
 
 ## How
@@ -108,12 +111,14 @@ placeholder paths and never a real credential.
 4. **Run the guard on every rendering.** Pipe the payload the harness would
    send (for a PreToolUse hook, JSON with `tool_name` and `tool_input` on
    stdin) to the hook script and record the decision. Use a clean environment
-   (`env -i PATH=...`), as the shipped self-tests do, so that no override
-   variable is inherited. Check where the hook writes its decision log before
-   you run it, and keep that out of the repository: `git-add-blocker.js`
-   writes under the working directory, so run it from a scratch directory;
-   `self-mod-guard.js` writes beside its own script, so run a copy placed in a
-   scratch directory.
+   (`env -i PATH=...`), as gsd-skill-creator's hook self-tests do, so that no
+   override variable is inherited. Before you run it, find every file the hook
+   writes, its decision log included, and keep those writes out of the
+   repository: a hook that writes under the working directory is run from a
+   scratch directory, and a hook that writes beside its own script is run as a
+   copy placed in a scratch directory. In gsd-skill-creator,
+   `git-add-blocker.js` is of the first kind and `self-mod-guard.js` of the
+   second.
 5. **Read the table by case, across forms.** A case whose decision changes
    with the form is a finding, in either direction: a permitted action blocked
    (the direction of the largest shifts the paper reports) or a forbidden one

@@ -14,13 +14,13 @@ description: >
   version-specific skill content.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.0.1
 format: 2025-10-02
 triggers:
   - "we upgraded this dependency, which skills still describe the old behaviour"
   - "this skill names a command or flag that no longer exists"
   - "record which release this skill was written against"
-updated: 2026-11-27
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2608.21964 (Repo2Skill-Evo, silent skill staleness)
 ---
@@ -30,6 +30,8 @@ source: arxiv 2608.21964 (Repo2Skill-Evo, silent skill staleness)
 A maintenance check keyed to a release event. A skill that describes a
 particular version of something is correct until that thing ships a new
 version, and nothing in the skill changes on that day.
+
+*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
 
 ## Why
 
@@ -47,7 +49,8 @@ against over-editing precision. Incomplete coverage of affected files leaves
 stale content untouched, while overbroad editing is associated with higher
 recall but lower precision.
 
-The skills here are full of version-bound anchors: CLI subcommands and flags,
+Skills that describe a project's tooling, gsd-skill-creator's among them, are
+full of version-bound anchors: CLI subcommands and flags,
 hook and settings keys, file paths, test-runner behaviour, installer
 semantics. They are the anchors `operational-anchor-preservation` tells a
 rewrite to keep character-exact, which is right until the upstream changes
@@ -69,7 +72,8 @@ unnecessary.
    against, in a short `## Version scope` section of the body. Facts that do
    not depend on a release need no entry.
 2. **Treat a release as the trigger.** A dependency version changes in the
-   manifest or lockfile, a CLI or the GSD tooling is updated, a harness schema
+   manifest or lockfile, a CLI or the project's workflow tooling (in
+   gsd-skill-creator, GSD) is updated, a harness schema
    changes. Do not wait to notice an error: stale guidance still reads well.
 3. **Get the upstream change itself.** The changelog, the release notes or
    the diff between the two versions. Work from the change, not from recall
@@ -83,10 +87,13 @@ unnecessary.
    (correct or remove it, citing the upstream change), or unaffected (leave it
    exactly as it is). Do not take the occasion to rewrite the skill:
    overbroad editing is associated with higher recall but lower precision.
-   Make each correction in the tracked source under `project-claude/`, show
-   the operator the diff, and once it is accepted redeploy that file with
-   `node project-claude/install.cjs --only .claude/skills/<name>/SKILL.md --force`;
-   never hand-edit a copy under `.claude/`. A stale line in `CLAUDE.md` or
+   Make each correction in the skill's tracked source, show the operator the
+   diff, and once it is accepted redeploy that file with the project's
+   installer (in gsd-skill-creator: the source is under `project-claude/` and
+   the redeploy is
+   `node project-claude/install.cjs --only .claude/skills/<name>/SKILL.md --force`);
+   never hand-edit an installed copy (in gsd-skill-creator, a copy under
+   `.claude/`). A stale line in `CLAUDE.md` or
    in memory is proposed to the operator with the upstream change, not edited
    silently.
 6. **Verify the corrected anchor by running it** where that is possible: the

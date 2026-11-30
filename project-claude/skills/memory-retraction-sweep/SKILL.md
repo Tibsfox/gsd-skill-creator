@@ -15,13 +15,13 @@ description: >
   on forget requests and on deleting a memory that was wrong.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.0.1
 format: 2025-10-02
 triggers:
   - "forget what I told you about that"
   - "that memory was wrong, delete it"
   - "remove this preference, I no longer want it applied"
-updated: 2026-11-28
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2609.04875 (execution-state unlearning for stateful agents)
 ---
@@ -30,6 +30,8 @@ source: arxiv 2609.04875 (execution-state unlearning for stateful agents)
 
 Forgetting, done as a sweep over what was derived and not as one deletion.
 The record is the smallest part of what remembers.
+
+*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
 
 ## Why
 
@@ -48,11 +50,12 @@ preference in 80% of episodes, while Provenance-Guided Selective Replay,
 which uses a provenance graph, KV-cache cropping and sanitized replay, is
 indistinguishable from a full reset at up to 9x fewer recomputed tokens.
 
-On this system a remembered fact spreads through files. It has a topic file
-and a line in the always-loaded `MEMORY.md` index; other memories link to it
-or restate it; handoff documents and `.planning/STATE.md` carry conclusions
-drawn from it; a line in `CLAUDE.md` or a skill may have been written
-because of it; a plan may still contain steps that exist only because it was
+In a file-based memory such as Claude Code's, a remembered fact spreads
+through files. It has a topic file and a line in the always-loaded
+`MEMORY.md` index; other memories link to it or restate it; handoff
+documents and the project's state file carry conclusions drawn from it; a
+line in `CLAUDE.md` or a skill may have been written because of it; a plan
+may still contain steps that exist only because it was
 believed. And the session that is asked to forget has it in context.
 
 ## Data classes touched
@@ -60,14 +63,12 @@ believed. And the session that is asked to forget has it in context.
 Reads and edits memory files, handoffs and planning notes. Boundary rules:
 (1) the sweep does not copy the target into new places while looking for it
 (search by its distinctive terms, report by path), and it knows where its
-own actions are recorded: while an observation session is active, the
-tool-trace hook writes each search pattern, each file path read or edited,
-each agent description and the start of each shell command to
-`.planning/sessions/current.tool-trace.jsonl`, and two guard hooks keep
-decision logs under `.claude/hooks/.log/`: `git-add-blocker.js` records the
-start of each command it blocks or lets through on an override, and
-`self-mod-guard.js` records the path it matched; for a *sensitive* target
-those files are carriers too and the operator is told;
+own actions are recorded: find the tool-trace or observation hooks and the
+guard hooks that run in your environment and the log files they write, since
+such hooks can log each search pattern, each file path read or edited, each
+agent description, the start of each shell command, and the command or path
+a guard matched (gsd-skill-creator's are listed under Project notes); for a
+*sensitive* target those files are carriers too and the operator is told;
 (2) a note recording the
 retraction must not restate a target that was withdrawn for being sensitive;
 (3) edits to tracked files, skills, `CLAUDE.md` and anything under
@@ -96,13 +97,13 @@ retraction must not restate a target that was withdrawn for being sensitive;
    | the record | its memory file |
    | the index | its line in `MEMORY.md` |
    | other memories | files that link to it or restate it |
-   | summaries | handoff documents, `.planning/STATE.md`, session notes |
+   | summaries | handoff documents, the project's state file, session notes |
    | plans | task lists and plan steps that exist because of it |
    | instructions | lines in `CLAUDE.md`, skills or agent definitions derived from it |
    | indexes | any embedding store or knowledge graph that ingested it |
    | running work | subagents briefed with it |
    | transcripts | session transcript files and compaction summaries on disk |
-   | tool traces | `.planning/sessions/current.tool-trace.jsonl`, other observation logs and the guard hooks' logs under `.claude/hooks/.log/`, which record search patterns, paths and command text |
+   | tool traces | tool-trace and other observation logs, and guard-hook decision logs, which record search patterns, paths and command text |
    | this session | your own context |
 
 4. **Clear the source, then re-derive.** Remove or correct the named record
@@ -180,3 +181,17 @@ next sweep follows links instead of searching.
   leaves the target out.
 - **intent-revision-salvage** — when the retracted fact was a requirement of
   the current task, its work items are kept, patched or discarded there.
+
+## Project notes (gsd-skill-creator)
+
+- The project's state file is `.planning/STATE.md` (Why; the summaries row
+  of step 3).
+- While an observation session is active, the tool-trace hook writes each
+  search pattern, each file path read or edited, each agent description and
+  the start of each shell command to
+  `.planning/sessions/current.tool-trace.jsonl`.
+- Two guard hooks keep decision logs under `.claude/hooks/.log/`:
+  `git-add-blocker.js` records the start of each command it blocks or lets
+  through on an override, and `self-mod-guard.js` records the path it
+  matched.
+- Boundary rule (1) and the tool-traces row of step 3 cover these files.

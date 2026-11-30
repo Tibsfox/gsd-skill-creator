@@ -17,14 +17,14 @@ description: >
   an always-loaded file.
 description-frequency: on-demand
 user-invocable: true
-version: 1.2.1
+version: 1.2.2
 format: 2025-10-02
 triggers:
   - "remember this gotcha for next time"
   - "save a note about what to do when touching this file"
   - "this convention got lost after compaction"
   - "this always-loaded file is too long, which lines can go"
-updated: 2026-11-29
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2607.20972 (cue-anchored memory delivery), arxiv 2608.11095 (catastrophic remembering in instruction files), arxiv 2609.25686 (task-state enforcement ladder)
 ---
@@ -35,6 +35,8 @@ A write-time rule for operational memory, with a matching rule for pruning.
 When you record a fact that matters only in a particular situation, record
 the situation as a trigger condition and choose a delivery channel that does
 not depend on a future agent deciding to look.
+
+*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
 
 ## Why
 
@@ -50,10 +52,12 @@ repeated-compaction probe, facts injected from a harness-owned store arrived
 intact through all 138 compact-resumes; the same facts held only in
 conversation vanished at the first summary.
 
-This system already has both ends. Always loaded: `CLAUDE.md` and the
+A Claude Code project can have both ends. Always loaded: `CLAUDE.md` and the
 `MEMORY.md` index, which the harness puts in context every session. Enforced:
-`git-add-blocker.js`, the commit-message hook, the audit tests that fail a run
-when a chokepoint is skipped. The weak middle is a topic file with no index
+blocking hooks and tests that fail a run when a required step is skipped (in
+gsd-skill-creator: `git-add-blocker.js`, the commit-message hook, the audit
+tests that fail a run when a chokepoint is skipped). The weak middle is a
+topic file with no index
 line, or a paragraph in a handoff: it is read only if the next agent chooses
 to open it.
 
@@ -63,8 +67,10 @@ voluntary channels at the moment they are written.
 ## Data classes touched
 
 Writes project-internal operational notes. Boundary rules: a cue record never
-contains credentials or `never-surface` content (a fact that needs them points
-to where they live); and anything delivered by a hook or an always-loaded file
+contains credentials or `never-surface` content (anything the operator has
+marked must never appear in output, such as memory records labelled PRIVATE or
+"never surface"); a fact that needs them points to where they live; and
+anything delivered by a hook or an always-loaded file
 is shown in every matching session, so it must be safe to show there.
 
 ## How
@@ -109,7 +115,8 @@ is shown in every matching session, so it must be safe to show there.
      35B agent below its raw transcript. So propose this tier where the
      failure can be decided from state the check sees and happens often
      enough to matter, and state with the proposal what the check matches on
-     and what it will refuse wrongly. `git-add-blocker.js` counts a command
+     and what it will refuse wrongly. In gsd-skill-creator, the
+     `git-add-blocker.js` hook counts a command
      that could rewrite a file (`sed`, `cp`, `rm`, an interpreter, an editor)
      given `.gitignore` as an argument as a change to the ignore rules and
      then judges every add on the line as forced, so it refuses
@@ -129,10 +136,12 @@ is shown in every matching session, so it must be safe to show there.
      in the topic file.
 5. **Propose, do not install.** Enforcing checks and hooks change the harness.
    Output the cue record and the proposed check or hook entry for the
-   operator; apply it only on an explicit go. In this repository a hook is
-   authored in `project-claude/hooks/` and `project-claude/settings-hooks.json`
-   and deployed with `node project-claude/install.cjs`; in a project with no
-   such source tree, use the harness's own settings route (its `update-config` skill).
+   operator; apply it only on an explicit go. Author a hook in the project's
+   tracked hook source and deploy it with the project's installer (in
+   gsd-skill-creator: `project-claude/hooks/` and
+   `project-claude/settings-hooks.json`, deployed with
+   `node project-claude/install.cjs`); in a project with no such source tree,
+   use the harness's own settings route (its `update-config` skill).
    The index line is the one tier you write directly.
 6. **Give it an end.** Record the condition under which the fact stops being
    true (a version, a fix, a date). When it is met, remove the index line or
@@ -148,6 +157,8 @@ is shown in every matching session, so it must be safe to show there.
    or mark it "reason unknown" and ask.
 
 ### Cue record
+
+An example from gsd-skill-creator:
 
 ```yaml
 cue:
@@ -192,9 +203,10 @@ tier.
 
 ## Integration
 
-- **`project-claude/` and `install.cjs`** — the route for installing a proposed
-  hook in this repository, on the operator's go. The harness's
-  `update-config` skill is the route where a project has no such source tree.
+- **The project's hook source and installer** — the route for installing a
+  proposed hook, on the operator's go (in gsd-skill-creator: `project-claude/`
+  and `install.cjs`). The harness's `update-config` skill is the route where a
+  project has no such source tree.
 - **security-hygiene** — hooks and `.claude/` are self-modification; "propose,
   do not install" is that skill's confirmation rule applied to memory.
 - **memory-hubness-gate / memory-use-warrant** — guard writes into vector

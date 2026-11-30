@@ -17,13 +17,13 @@ description: >
   skill-forge.
 description-frequency: on-demand
 user-invocable: true
-version: 1.2.0
+version: 1.2.1
 format: 2025-10-02
 triggers:
   - "induce a skill from these captured session traces"
   - "turn this repeated pattern in .planning/patterns/ into a skill spec"
   - "prepare a structured spec from trace evidence for skill-forge"
-updated: 2026-11-28
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2606.06893v1 (Agent-Trace-to-Skill Induction), arxiv 2608.05810 (skill lineage contamination, Verifier-as-Gatekeeper), arxiv 2610.07645 (SkillPoison, condition-stripped experiences), arxiv 2610.22984 (repair-generalization gap)
 ---
@@ -34,8 +34,10 @@ Turn captured interaction traces into a **structured skill spec** the
 skill-forge loop can author from. Segment the traces into candidate skill
 units, decompose each candidate into workflow structure + execution semantics +
 runtime attachments, scrub sensitive data, and hand the spec downstream. This
-is the induction step of the skill lifecycle on this system: it converts raw
+is the induction step of the skill lifecycle: it converts raw
 session evidence into a design contract, and stops there.
+
+*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
 
 ## Why
 
@@ -50,32 +52,40 @@ authoring — spec out, not skill out.
 
 ## Data classes touched
 
-Session traces from `.planning/patterns/` are **project-internal**. A trace can
-incidentally capture a **credential value** (a token echoed into a tool arg) or
-**Fox Companies IP** / a MEMORY.md "never surface" record (private origins,
-Center Camp trust rules). Boundary rule: the induced spec may **reference such a
-value by name** (e.g. `RH_POSTGRES_URL`, `Fox-IP:<slug>`) but must **never
-embed the secret value itself**. A spec carrying a live credential or a
+Captured session traces (in gsd-skill-creator: `.planning/patterns/`) are
+**project-internal**. A trace can incidentally capture a **credential value** (a
+token echoed into a tool arg) or **operator-private business IP** /
+`never-surface` content (anything the operator has marked must never appear in
+output, such as memory records labelled PRIVATE or "never surface"), for example
+private origins or local trust rules. Boundary rule: the induced spec may **reference
+such a value by name** (e.g. an environment variable name such as
+`RH_POSTGRES_URL` in gsd-skill-creator, or a `private-ip:<slug>` reference) but
+must **never embed the secret value itself**. A spec carrying a live credential or a
 never-surface record is fail-closed: do not emit it — escalate to the
 `security-hygiene` gate. A repair note written under the §Evidence rule goes
 through `cue-anchored-memory` and follows that skill's rules for memory writes.
 
 ## How
 
-1. **Gather evidence.** Read the trace set for the target pattern from
-   `.planning/patterns/` (session-retro / session-observatory-live JSONL). Only
+1. **Gather evidence.** Read the trace set for the target pattern from the
+   project's captured traces (in gsd-skill-creator: `.planning/patterns/`,
+   session-retro / session-observatory-live JSONL). Only
    proceed on a pattern `skill-integration` already flagged, or one you can
    confirm recurs in **≥ 3 distinct sessions**. Fewer than 3 → skip (§When to
-   skip). Record the **lineage** of the evidence: the `activeSkills` field of
+   skip). Record the **lineage** of the evidence: the skills that were in
+   context in each session, as its session record lists them. In
+   gsd-skill-creator that is the `activeSkills` field of
    each session record in `.planning/patterns/sessions.jsonl`. It is filled
    at session end when `observation.mine_active_skills` is on. That is the
    default, but a config written while the key was opt-in can carry an
    explicit `false` (`skill-creator integration migrate` reports it).
    Session-retro logs carry no skill field. A missing field, or an empty
-   one from a session where mining was off, means the lineage is unknown,
+   one from a session where skill recording was off, means the lineage is unknown,
    not clean. Leave out any session whose lineage includes a skill that is
-   unvetted (not tracked under `project-claude/skills/`: external, community
-   or uncommitted), withdrawn (named in a tombstone or in
+   unvetted (external, community or uncommitted: not tracked in the project's
+   own skill sources, which in gsd-skill-creator are under
+   `project-claude/skills/`), withdrawn (named in a tombstone or in the
+   project's retirement log; in gsd-skill-creator:
    `.claude/skills-retired/retirements.jsonl`) or known to be defective; the
    3-session floor applies to the sessions that remain (§Lineage rule). Mark each
    remaining session as a success (the pattern ran to its goal without correction
@@ -94,11 +104,14 @@ through `cue-anchored-memory` and follows that skill's rules for memory writes.
      (branch, tool, file type, kind of task, who asked). A context shared by
      every supporting trace is a precondition of the spec (§Condition rule).
    - **Execution semantics** — tools invoked, arg schema, side effects, and
-     which steps touch shared repo state (git, worktrees, refinery-merge queue).
+     which steps touch shared repo state (git, worktrees, a merge queue such as
+     gsd-skill-creator's refinery-merge queue).
    - **Runtime attachments** — the *verification* check that proves the step
-     worked, the *safety* gate (ProcessContext/LoaderContext chokepoints,
-     PreToolUse commit hook), the *rollback* action, and any *state* the skill
-     must persist (Grove content-addressed store / MEMORY.md).
+     worked, the *safety* gate (runtime permission checks, a
+     PreToolUse commit hook; in gsd-skill-creator: the
+     ProcessContext/LoaderContext chokepoints), the *rollback* action, and any
+     *state* the skill must persist (a project store or MEMORY.md; in
+     gsd-skill-creator: the Grove content-addressed store).
 4. **Scrub.** Apply the §Data-classes boundary rule — replace any credential or
    never-surface value with a named reference before the spec leaves this skill.
 5. **Emit the spec, hand to skill-forge.** Output the structured spec object and
@@ -181,8 +194,9 @@ unit. The condition and evidence rules are this skill's design; neither
 SkillPoison nor the failure-only study tested them, and the 95.71% figure is for
 SkillPoison's attack on three benchmarks. Fail-closed default: on any uncertainty
 about a candidate that touches **shared repo state, sensitive memory, or
-self-modification**, **escalate** (to `skill-forge` HITL / `mayor-coordinator`,
-an example skill under `examples/skills/`) rather than silently emit a spec. The
+self-modification**, **escalate** (to `skill-forge` HITL / a coordinator agent;
+in gsd-skill-creator: `mayor-coordinator`, an example skill under
+`examples/skills/`) rather than silently emit a spec. In gsd-skill-creator the
 refinery-merge queue never auto-resolves conflicts; induction inherits that
 posture — never auto-emit past an unresolved boundary.
 
@@ -202,13 +216,15 @@ posture — never auto-emit past an unresolved boundary.
 
 - **skill-integration** (upstream) — its frequency detection is the trigger; this
   skill consumes what it flags.
-- **`tools/session-retro/` and the session-observatory-live skill** (evidence
-  source) — write the `.planning/patterns/` traces this skill segments.
+- **Trace capture** (evidence source; in gsd-skill-creator:
+  `tools/session-retro/` and the session-observatory-live skill) — writes the
+  traces this skill segments (there, under `.planning/patterns/`).
 - **skill-forge** (downstream) — receives the structured spec and does the
   authoring/validate/critique/ship; this skill never writes the SKILL.md.
 - **security-hygiene** — the scrub + never-surface escalation runs under it.
 - **cue-anchored-memory** — receives the repair note for a pattern that has only
   failures and corrections behind it (§Evidence rule).
 - **skill-revocation-sweep** — a skill named in its tombstone or in
-  `retirements.jsonl` is not induced again; the lineage record is how the
+  the retirement log (gsd-skill-creator's `retirements.jsonl`) is not induced
+  again; the lineage record is how the
   sweep finds descendants of a withdrawn skill.

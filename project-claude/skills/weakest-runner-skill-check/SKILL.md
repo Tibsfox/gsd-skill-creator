@@ -16,13 +16,13 @@ description: >
   on a skill that works in the main session and fails in a subagent.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.0.1
 format: 2025-10-02
 triggers:
   - "this skill works for me but the subagent skips steps"
   - "write the brief for a cheaper model"
   - "which model runs this agent definition"
-updated: 2026-11-28
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2611.18624 (strong-to-weak skill transfer), arxiv 2609.30123 (HEXIS, skill state machine compilation)
 ---
@@ -31,6 +31,8 @@ source: arxiv 2611.18624 (strong-to-weak skill transfer), arxiv 2609.30123 (HEXI
 
 A skill is tested on the model that runs it, not on the model that wrote it.
 This check finds the steps the author never had to be told.
+
+*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
 
 ## Why
 
@@ -56,33 +58,37 @@ improves over Skill + ReAct by 16.2 percentage points on average, and an
 update is accepted only after static checks and a replay of the current and
 all previously accepted traces.
 
-Here the gap is built in. Skills and briefs are written in a top-tier
-session, and they are run by agents whose definitions under
-`project-claude/agents/` pin a `model:` (`gsd-executor`, `gsd-planner` and
-`gsd-verifier` run on `sonnet`; `lab-director` and `flight-ops` on
-`opus`), or by a dispatch that names a cheaper model for one call. In this
-project's September-2026 arXiv campaign, triage agents on a smaller tier cut
-abstracts to their first 300-500 characters in their own scripts, and a
-transcript check flagged all ten agents of a rerun that carried an explicit
-reading rule. The change adopted
-afterwards was structural, the batch placed inside the prompt; it was not
-re-measured on that tier.
+The gap is often built in. Skills and briefs are written in a top-tier
+session, and they are run by agents whose definitions pin a `model:`, or by
+a dispatch that names a cheaper model for one call. (In gsd-skill-creator,
+among the definitions under `project-claude/agents/`, `gsd-executor`,
+`gsd-planner` and `gsd-verifier` run on `sonnet`; `lab-director` and
+`flight-ops` on `opus`.) In an arXiv campaign observed in gsd-skill-creator
+(September 2026), triage agents on a smaller tier cut abstracts to their
+first 300-500 characters in their own scripts, and a transcript check
+flagged all ten agents of a rerun that carried an explicit reading rule. The
+change adopted afterwards was structural, the batch placed inside the
+prompt; it was not re-measured on that tier.
 
 ## Data classes touched
 
 Governs how skills, agent definitions and briefs are written and tested.
 Boundary rule: a validation run on a cheaper tier gets the same data limits
-as the real run: it is not handed `never-surface` content, and it runs on a
-task whose writes the operator would accept anyway, or in a worktree.
+as the real run: it is not handed `never-surface` content (anything the
+operator has marked must never appear in output, such as memory records
+labelled PRIVATE or "never surface"), and it runs on a task whose writes the
+operator would accept anyway, or in a worktree.
 
 ## How
 
 1. **Name the runners.** List every tier that will execute the text: the
    `model:` line of each agent definition that loads or receives it, the
    model named in a dispatch, the session default. An agent definition with
-   no `model:` line runs on the session model, and the weakest pin under
-   `project-claude/agents/` is `haiku` (`watchdog`, for one). The weakest
-   runner is the validation target. Write it down.
+   no `model:` line runs on the session model. To find the weakest pin in
+   the project, read the `model:` line of each of its agent definitions (in
+   gsd-skill-creator the weakest pin under `project-claude/agents/` is
+   `haiku`; `watchdog`, for one). The weakest runner is the validation
+   target. Write it down.
 2. **Write in the implicit steps.** Read the text as that runner. For each
    step, ask what you would do without being told, and say it: read the whole
    file and not its head; check the exit code and not only the output;

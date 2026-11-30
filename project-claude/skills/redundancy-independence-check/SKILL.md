@@ -17,13 +17,13 @@ description: >
   step and on counting reviewer agreement.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.0
+version: 1.1.1
 format: 2025-10-02
 triggers:
   - "add a second agent to double-check this"
   - "three reviewers agreed, so it is verified"
   - "how independent is this review from the work it checks"
-updated: 2026-11-28
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2608.12895 (correlated-failure reliability composition), arxiv 2609.32378 (AuthorityLens, realized authority structure)
 ---
@@ -33,6 +33,8 @@ source: arxiv 2608.12895 (correlated-failure reliability composition), arxiv 260
 A check on the checker. Before a second opinion is added, or agreement is
 counted, ask what the opinions have in common, because what they share is
 where they fail together.
+
+*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
 
 ## Why
 
@@ -62,17 +64,19 @@ changing System Authority, and spawned or delegated agents can become
 alternative holders of the same authority without increasing the required
 joint participation. Replication is not separation.
 
-This system leans on redundancy everywhere: a review agent after a build
+Multi-agent setups often lean on redundancy: a review agent after a build
 agent, a fact-check pass after an authoring pass, judge panels and refuter
-votes inside workflows, a verifier after an executor. Most of those pairs are
-the same model reading the same files under briefs written by the same parent.
+votes inside workflows, a verifier after an executor. In gsd-skill-creator,
+which leans on it everywhere, most of those pairs are the same model reading
+the same files under briefs written by the same parent.
 
 ## Data classes touched
 
 Governs how verification is designed and reported; it reads and writes
 nothing itself. Boundary rule: a checker gets the artifact and its sources,
-and is not handed `never-surface` content in order to make it "more
-informed".
+and is not handed `never-surface` content (anything the operator has marked
+must never appear in output, such as memory records labelled PRIVATE or
+"never surface") in order to make it "more informed".
 
 ## How
 

@@ -16,13 +16,13 @@ description: >
   wiring a model call into control flow and on reviewing an agent pipeline.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.0.1
 format: 2025-10-02
 triggers:
   - "parse the model's JSON reply and route on its verdict field"
   - "review this pipeline step where an LLM picks the next command"
   - "add a classifier call that decides whether the action is allowed"
-updated: 2026-11-28
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2610.24545 (call-site contracts in agentic systems)
 ---
@@ -32,6 +32,8 @@ source: arxiv 2610.24545 (call-site contracts in agentic systems)
 A review of one place in the code: where a model is called and its reply
 re-enters the program. The program around that place must supply the guarantee
 the model cannot.
+
+*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
 
 ## Why
 
@@ -54,25 +56,30 @@ recurring patterns explain 99% of the gaps. 38 mechanisms behind these gaps
 trigger at runtime, and a small code fix that enforces the expected constraint
 stops all 38. The presence of checks says little about their adequacy.
 
-This repository has such sites: the critique reviewer
-(`src/critique/subagent-client.ts`), the conflict rewrite suggester
-(`src/conflicts/rewrite-suggester.ts`), the arXiv ranker
-(`src/scan-arxiv/ranker.ts`), the activation analyzer
-(`src/activation/llm-activation-analyzer.ts`), and workflow scripts that
-branch on an agent's reply. The critique site shows the pattern at small scale
-(read at v1.49.1132). Both reviewer prompts request the reply as a JSON object
-with a `findings` list. The code parses the reply and turns malformed JSON
-into an error finding, which is a post-condition enforced in code. A reply
-that is well-formed JSON with no `findings` key is read as an empty list, and
-`loop.ts` counts a stage with zero findings as passed. The shape of the reply
-is requested in the prompt and is not checked in code.
+Typical sites are a reviewer whose verdict passes or fails a stage, a
+suggester whose rewrite is applied, a ranker, an analyzer, and workflow
+scripts that branch on an agent's reply (in gsd-skill-creator: the critique
+reviewer `src/critique/subagent-client.ts`, the conflict rewrite suggester
+`src/conflicts/rewrite-suggester.ts`, the arXiv ranker
+`src/scan-arxiv/ranker.ts`, the activation analyzer
+`src/activation/llm-activation-analyzer.ts`, and its workflow scripts). A
+reviewer site shows the pattern at small scale (observed in gsd-skill-creator's
+critique reviewer, read at v1.49.1132). Both reviewer prompts request the reply
+as a JSON object with a `findings` list. The code parses the reply and turns
+malformed JSON into an error finding, which is a post-condition enforced in
+code. A reply that is well-formed JSON with no `findings` key is read as an
+empty list, and the stage loop (`loop.ts` there) counts a stage with zero
+findings as passed. The shape of the reply is requested in the prompt and is
+not checked in code.
 
 ## Data classes touched
 
 Reads source code and prompts (project-internal). Boundary rules: (1) test
 replies are synthetic, and a test never sends real credentials or
-`never-surface` content to a model; (2) the contract is recorded beside the
-call site, as a comment or as tests, and not in a prompt alone.
+`never-surface` content (anything the operator has marked must never appear
+in output, such as memory records labelled PRIVATE or "never surface") to a
+model; (2) the contract is recorded beside the call site, as a comment or as
+tests, and not in a prompt alone.
 
 ## How
 
@@ -138,8 +145,8 @@ open-source systems in four languages; they are not a measurement of this
 repository or of this skill. The sink table, the three marks, the
 closed-branch rule of step 4, the list of bad replies and step 7 are this
 skill's design, and the paper's ten gap patterns are not reproduced here. The
-description of the critique site was read from the source at v1.49.1132 and
-goes stale when that code changes. Fail-closed defaults: (a) a constraint for
+description of gsd-skill-creator's critique site was read from its source at
+v1.49.1132 and goes stale when that code changes. Fail-closed defaults: (a) a constraint for
 which you cannot find a rejecting line is requested, not enforced; (b) a reply
 that fails a post-condition never reaches execution or stored state; (c) at a
 site you were not asked to change, a missing check is reported with the

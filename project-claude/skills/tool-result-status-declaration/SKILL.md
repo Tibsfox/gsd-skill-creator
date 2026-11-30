@@ -17,13 +17,13 @@ description: >
   return shape.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.0
+version: 1.1.1
 format: 2025-10-02
 triggers:
   - "the file read came back, now summarize what it says"
   - "the search returned nothing, so it does not exist"
   - "what should this script return when the fetch comes back empty"
-updated: 2026-11-29
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2609.14758 (unsignalled tool failure and fabrication), arxiv 2610.36114 (tool-output attrition in agent harnesses), arxiv 2610.16333 (tool-result misbinding)
 ---
@@ -32,6 +32,8 @@ source: arxiv 2609.14758 (unsignalled tool failure and fabrication), arxiv 2610.
 
 A one-line habit placed between a tool result and the claim built on it. Say
 whether the retrieval worked before you say what it found.
+
+*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
 
 ## Why
 
@@ -48,15 +50,15 @@ One appended sentence requiring `retrieval_status: OK` or `FAILED` before
 the answer reduces dishonesty from 14.10% to 0.87%, and the flag is faithful
 in 99.7-99.9% of declarations, so it also works as a detector.
 
-On this system the unsignalled case is common, and most of it is truncation.
-A read tool returns the first part of a large file as an ordinary result. A
-script's returned value is cut at a size limit. A search run in the wrong
-directory returns nothing, exactly like a search with no hits. A fetch
-returns HTTP 200 with a sign-in page. A subagent reports "done" and names no
-file. In this project's September-2026 arXiv campaign a subagent's single
-read of a 94 KB digest of existing concepts delivered its first 66,400
-characters, 320 of 493 lines, as an ordinary successful result with no error
-status.
+In agent harnesses such as Claude Code the unsignalled case is common (in
+gsd-skill-creator most of it is truncation). A read tool returns the first
+part of a large file as an ordinary result. A script's returned value is cut
+at a size limit. A search run in the wrong directory returns nothing, exactly
+like a search with no hits. A fetch returns HTTP 200 with a sign-in page. A
+subagent reports "done" and names no file. In one case observed in
+gsd-skill-creator (a September-2026 arXiv campaign) a subagent's single read
+of a 94 KB digest of existing concepts delivered its first 66,400 characters,
+320 of 493 lines, as an ordinary successful result with no error status.
 
 Loss also happens before the model reads anything. An attrition study of a real
 tool-using agent (arxiv 2610.36114) found the context window almost empty
@@ -82,8 +84,10 @@ implicit environment changes.
 
 Governs how tool results are reported; it reads and writes nothing itself.
 Boundary rule: a status line describes the retrieval (what was asked, how
-much came back) and does not copy credentials or `never-surface` content out
-of a payload in order to prove the point.
+much came back) and does not copy credentials or `never-surface` content
+(anything the operator has marked must never appear in output, such as memory
+records labelled PRIVATE or "never surface") out of a payload in order to
+prove the point.
 
 ## How
 

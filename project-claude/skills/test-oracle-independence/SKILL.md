@@ -16,13 +16,13 @@ description: >
   after the implementation and on reviewing agent-written tests.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.0.1
 format: 2025-10-02
 triggers:
   - "add tests for code that is already written"
   - "the implementation is in context while I write its tests"
   - "where did this expected value come from"
-updated: 2026-11-27
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2607.05139, arxiv 2607.22883 (generated-test oracle independence)
 ---
@@ -33,6 +33,8 @@ A provenance check on expected values. It runs when tests are written *after*
 the code they check. It asks one question of every assertion — where did the
 expected value come from? — and accepts only answers that do not pass through
 the implementation under test.
+
+*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
 
 ## Why
 
@@ -45,21 +47,21 @@ prompt increased the tests that assert the incorrect behaviour and suppressed
 the bug-finding ones; replacing the code in the prompt with a specification
 docstring reduced the misguided tests and increased the effective ones.
 
-In this repository the house pattern is TDD RED-GREEN, where the test exists
-before the code and independence comes for free. The exposure is everything
-that runs the other way round: `gsd:add-tests` on a completed phase,
-`gsd-nyquist-auditor` filling validation gaps, a fixer that adds a regression
-test beside its own patch, or a plain "add tests for this function". In each of
-those the body is in context when the assertions are written.
+Where the house pattern is TDD RED-GREEN, the test exists before the code and
+independence comes for free. The exposure is everything that runs the other
+way round: a command that adds tests to a completed phase, an agent that fills
+validation gaps after the fact, a fixer that adds a regression test beside its
+own patch, or a plain "add tests for this function". In each of those the body
+is in context when the assertions are written.
 
 ## Data classes touched
 
 Reads project-internal source, plans and requirements; writes test files. No
-sensitive class is read or surfaced. One boundary rule: in gate-enforced test
-files (`.college/tests/safety-critical.test.ts`, hook tests under
-`.claude/hooks/`, the audit tests that guard `src/` chokepoints) an existing
-assertion is never weakened or re-derived from current behaviour without the
-user's say.
+sensitive class is read or surfaced. One boundary rule: in gate-enforced or
+safety-critical test files (files the project's gate or policy protects, such
+as safety tests, hook tests and the audit tests that guard code chokepoints;
+gsd-skill-creator's are listed in the project notes) an existing assertion is
+never weakened or re-derived from current behaviour without the user's say.
 
 ## How
 
@@ -67,7 +69,7 @@ user's say.
    first) are independent by construction: go to step 6. Tests written after
    it: continue.
 2. **Name the specification source** for the unit, in this order of preference:
-   acceptance criteria in the phase `PLAN.md`, `REQUIREMENTS.md` or UAT list;
+   acceptance criteria in the project's plan, requirements or UAT documents;
    the issue or user request; a public contract (type signature plus docstring)
    written before the body or by someone else; a domain invariant (a
    mathematical identity, a protocol or file-format specification, a round-trip
@@ -114,7 +116,8 @@ and a specification can itself be wrong. Fail-closed defaults: (a) an expected
 value whose provenance you cannot name is treated as characterization and
 labelled; (b) a conflict between a specification-derived test and the code is
 escalated, never settled by rewriting the assertion; (c) in the gate-enforced
-files listed above, nothing is weakened without the user.
+or safety-critical test files named under Data classes touched, nothing is
+weakened without the user.
 
 ## When to skip
 
@@ -131,9 +134,21 @@ files listed above, nothing is weakened without the user.
 - **execution-grounded-selection** — runs candidates and clusters them by
   behaviour. Inputs may be generated from the candidates; expected outputs may
   not, for the reason above.
-- **gsd:add-tests / gsd-nyquist-auditor** — after-the-fact test generation;
-  apply steps 2 to 5 to each generated test.
+- **After-the-fact test generation** (a command or agent that adds tests to
+  finished work or fills validation gaps) — apply steps 2 to 5 to each
+  generated test.
 - **code-review** — one extra review question for agent-written tests: "which
   source does this expected value come from?"
 - **goal-ambiguity-gate** — if the specification in step 2 admits two readings,
   resolve that first; a test cannot be independent of an ambiguity.
+
+## Project notes (gsd-skill-creator)
+
+- The house pattern is TDD RED-GREEN. The after-the-fact exposure is
+  `gsd:add-tests` on a completed phase and `gsd-nyquist-auditor` filling
+  validation gaps; apply steps 2 to 5 to each test they generate.
+- The first specification source in step 2 is the acceptance criteria in the
+  phase `PLAN.md`, `REQUIREMENTS.md` or UAT list.
+- The gate-enforced test files of the boundary rule and fail-closed default
+  (c) are `.college/tests/safety-critical.test.ts`, the hook tests under
+  `.claude/hooks/`, and the audit tests that guard `src/` chokepoints.
