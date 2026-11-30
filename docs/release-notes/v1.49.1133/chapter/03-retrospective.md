@@ -21,9 +21,11 @@
 - **Independent review at each step.** The fact-check, the back-link review,
   two rounds of skill review on a different model, and repeated rounds of hook
   review were each done by a reader who had not written the text.
-- **Every hook change waited for the operator.** The rewrite, its install, the
-  tightening after approval and the version stamp were each the operator's
-  choice; the timeout setting was left alone.
+- **Hook changes waited for the operator, with one exception.** The rewrite,
+  its install, the tightening after approval, the version stamp and the
+  review fixes were the operator's choices. The fifth review fix
+  (`66e299053`) was made without a fresh decision, and the operator kept it
+  afterwards. The timeout setting was left alone.
 - **A whole-file read after the last skill review** found two ambiguous
   step-1 sentences, which were fixed.
 - **Every commit was gated,** with files staged by name, no planning files and
@@ -39,6 +41,7 @@
 - **The skills did not pass their full gate.** The LLM critique was
   rate-limited, and the skills are not published.
 - **The hook's tests run only locally,** and a timed-out hook does not block.
-- **The hook has known gaps,** recorded by class and never used. The ship
-  review found two more, both fixed before the push.
+- **The hook has known gaps,** recorded by class and never used. Six of
+  eight review rounds found a way past it before the push; each was fixed,
+  and rounds six and eight found no blocker.
 - **Paper claims rest on abstracts.** The paper bodies were not read.

@@ -33,3 +33,17 @@ process observations from the campaign and the hook rewrite.
   ship sequence described a block that neither hook version made.
 - **Keep CPU-heavy commands away from the whole suite,** and send the suite's
   output to a log with its own exit status.
+- **Prefer a rule that fails closed to a longer table.** Option tables for
+  `xargs`, `sudo` and the wrappers were extended twice and passed twice by a
+  spelling they did not list; counting an unknown option as a change held.
+- **A comparison that gives no answer must fail loudly.** A probe harness
+  returned no decision for hook copies kept under the planning tree, and one
+  comparison counted that as "allowed" before it was caught.
+- **Write a review's blocker definition in the operator's terms.** Round
+  eight's brief called any refused-then-allowed line a blocker; a reading that
+  every program on the machine agrees with met it, and checking each flip
+  against the real program settled the question for the operator.
+- **Probe beside a fix before handing it to review.** Probing the forms next to
+  those a fix claims found three it missed, and a generated comparison of
+  wrapper forms found a regression the corpus did not contain.
+- **Comparison runs that share a scratch file must run one at a time.**

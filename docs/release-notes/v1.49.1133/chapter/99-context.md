@@ -36,7 +36,8 @@ to v1.49.1132 renumbered the slot before it.
 
 ## Files changed
 
-- **211 files, +11,763 / −201**, outside the release notes.
+- **211 files, +11,763 / −201**, outside the release notes, before the ship
+  review; **+12,438 / −255** with its thirteen fix commits.
 - **187** under `.college/departments/`: 64 concepts, 30 try-sessions, 7 cohort
   tests, 10 barrels and 7 `DEPARTMENT.md` files, and the 58 existing concept
   files and 11 test registries touched by the back-links.

@@ -33,7 +33,9 @@ v1.49.1133 is a dev-line ship: 12 commits ahead of the v1.49.1132 tag
 those files under `.college/departments/`. One of the 12 commits is the tail of
 the previous release (its release-history refresh), seven are the campaign,
 three are the hook rewrite and its follow-ups, and one corrects the ship
-sequence document.
+sequence document. The ship review added thirteen fix commits (ten to the
+hook, two to skills, one to the College); with them the same 211 files show
++12,438 / −255.
 
 Its main content is the October-2026 arXiv College campaign, run on 2026-11-29
 UTC with the pipeline of v1.49.1130 to v1.49.1132 and three changes. The month
@@ -61,7 +63,9 @@ During this release the operator asked for the hook to be fixed. It now parses
 the line into simple commands and judges each `git add` and `git commit` by what
 it would stage. The guard skills that describe it were reworded to match, and
 `docs/T14-SHIP-SEQUENCE.md` no longer claims that the hook blocks a standalone
-`git commit`.
+`git commit`. Eight review rounds read the hook before the push. Six of them
+(rounds one to five and seven) found a way past it, and each was fixed in a
+new commit; rounds six and eight found none (see Ship review).
 
 No source code under `src/` changes in this release. Every changed file is
 College content, a College test, a skill file, the staging hook with its
@@ -329,8 +333,8 @@ critique loop spent all five of its iterations on that reply before stopping.
 
 `git-add-blocker.js` is the PreToolUse hook that keeps protected paths (the
 planning tree, environment files, the installed `.claude/` tree, the `.gsd/`
-and `.chipset/` state trees, archives, build artifacts and the hook logs) out of commits. The
-September ship review found that it inspected only the first git command on a
+and `.chipset/` state trees, archives, build artifacts and the hook logs) out
+of commits. The September ship review found that it inspected only the first git command on a
 command line and read every later word on the line as a path. A forced add
 placed after another git command on the same line therefore passed, and words
 of unrelated commands were taken for paths.
@@ -351,10 +355,11 @@ The operator asked for the hook to be fixed. The rewrite (`dc6c7afc2`):
 
 The rewrite grew the hook from 214 lines to 3,120 and its self-test from 22
 cases to 373, plus two checks that the protected paths stay ignored. (The
-rewrite's commit message gives the old self-test as 10 cases; it had 22.) The
-ship-review fix `e26c034fe` brings them to 3,123 lines and 378 cases. `5c315083e` stamps the
-header as hook version 1.49.1133, since the rewrite had kept the old version
-string.
+rewrite's commit message gives the old self-test as 10 cases; it had 22.)
+`5c315083e` stamps the header as hook version 1.49.1133, since the rewrite had
+kept the old version string. The ten ship-review fixes (`e26c034fe` to
+`3829d3976`; see Ship review) bring the hook to 3,464 lines and its self-test
+to 457 cases.
 
 **How it was checked.** The numbers below were measured on the build the
 operator approved. The build committed in `dc6c7afc2` adds one tightening made
@@ -382,17 +387,35 @@ of the corpus and probe sets; `5c315083e` changes only the header line.
 - The eleven-payload probe of `guard-form-invariance-test`, which in the
   campaign showed two decisions moving with the arrangement of the line, gives
   the decision the effect calls for on all eleven (the old hook: nine).
-- `npm run test:hooks`: 390 passed, 0 failed.
-- The ship-review fix (`e26c034fe`) was rerun against the build before it on
-  5,503 distinct lines (the labelled set, the corpus, the probe sets, the
-  lines of every review round, and 4,269 commands taken from session
-  transcripts) and on the six fuzz seeds. It changes nine decisions, all from
-  allow to refuse, and none on the labelled set or the transcript commands. On
-  each of the nine an `xargs` remove or edit precedes a whole-tree add or an
-  add of paths filled in at run time; four are self-test lines, now recorded
-  as refusals, and one is among the last round's 26 false refusals. All 14
-  `xargs` lines of the review's report are refused. `npm run test:hooks`: 395
-  passed, 0 failed.
+- `npm run test:hooks`: 474 passed, 0 failed (the hook's self-test 459, its
+  457 cases and two ignore checks; the other hook suite 15).
+- The ship-review fixes were rerun together against the build before
+  them (`5c315083e`) on 5,503 distinct lines (the labelled set, the corpus,
+  the probe sets, the lines of every pre-ship review round, and 4,269 commands
+  taken from session transcripts). They change thirteen decisions, all from
+  allow to refuse, none on the labelled set or the transcript commands. On
+  twelve an `xargs` remove, edit, `chmod` or formatter precedes a whole-tree
+  add, an add of a directory or an add of paths filled in at run time; two are
+  self-test lines, now recorded as refusals, and one is among the last
+  pre-ship round's 26 false refusals. The thirteenth runs `env -C` in an
+  option cluster on a protected directory before a forced add. (These notes
+  first gave eleven for the first five fixes. Rerun with the same tool,
+  `66e299053` against `5c315083e` gives twelve; the extra line is an
+  `xargs sed` before an add of a directory. Why the first count differed was
+  not found.)
+- Against `66e299053`, the last build a round passed with no blocker, the
+  final build allows no line that it refused: on those 5,503 lines, on 7,446
+  generated wrapper lines, on the 15,320 lines of rounds seven and eight, and
+  on 1,010 probe lines written for the last fixes.
+- Fuzzing on six seeds after the last fix: no line that stages a protected
+  path passes. The fuzz oracle reports one miss on one seed, the same on
+  `66e299053`; run alone, that line calls only `git status`, so the staging it
+  saw came from a background job of the line before.
+- On the 329 lines of review rounds two to five, the final build refuses every
+  line that `6afee0dde` or `66e299053` refused, and every line that
+  `f7330eb68` refused but one, which runs no command (`sudo --no-update -l`
+  before a whole-tree add). On the 539 lines of round six it refuses every
+  line `66e299053` refused.
 
 **What it refuses that stages nothing protected.** A command that could
 rewrite a file and names `.gitignore` counts as a change to the ignore rules
@@ -400,23 +423,77 @@ even when it only reads the file, and then judges every add on the line as
 forced. So `sed -n '1,20p' .gitignore && git add -A` is refused, and the
 message names the add ("a forced add of the whole tree"), not the `sed`; the
 same `sed` before `git add docs/x.md` passes. `cat`, `grep`, `echo` and
-`git diff` naming the file are allowed. Since the ship review, an `xargs` that
-feeds a remove, move, copy or edit command counts as a change to the ignore
-rules whatever its input, since its operands come from that input: an `xargs rm`
-of build output before a whole-tree add is refused, and the same `xargs rm`
-before an add of a named source file passes. It also
+`git diff` naming the file are allowed.
+
+Since the ship review, `xargs` counts as a change to the ignore rules whatever
+its input, since its operands come from that input, unless the command it runs
+(after its options and any wrappers) is on a short list that cannot write a
+file: readers such as `cat`, `grep`, `head`, `wc` and `ls`, and the git
+subcommands `status`, `ls-files`, `check-ignore`, `check-attr`, `rev-parse`,
+`add` and `stage`. `parallel` always counts. `sudo`, `doas` and `busybox` are
+looked through, and `sudo -e` and `sudoedit` are judged as editors. The
+operator chose to refuse `xargs`-fed removes, moves, copies and edits; the
+short list, and the rule that an option of `sudo`, `doas` or a wrapper that
+the hook does not know makes the line count as a change, are the fixes' own
+design. So before a whole-tree add an `xargs rm` of build output is refused,
+and so is an `xargs` running `git log`, `diff`, `show`, `grep` or `blame`,
+`awk`, `sort`, `jq`, `node`, a formatter or `chmod`, as is a wrapper given an
+option missing from its table; the same lines before an add of a named source
+file pass.
+
+After the sixth round the operator chose to close three more classes before
+the push, and after the seventh narrowed the git rules to its own wording
+(`6e96874f6`, `098cb0102`, `18d3fbd6c`, `679a14ceb`, `3829d3976`). The
+options of `env`, `exec`, `command`, `builtin` and `busybox` are read from
+the same table as the other wrappers; `env -S` and `--ignore-signal` count as
+a change, and the values of `env -C` and `-S` are read in an option cluster,
+abbreviated to two letters or more, and after another option's value. A
+wrapper's output option (`time -o`, any prefix of `--output`) that names an
+ignore file counts as a change, and so does a chain of more than 64 wrappers,
+since the command after it is unknown. On git, an option word, a `-c` or
+`--config-env` value, or the value of a name that changes how commands run (a
+pager, an external diff, git's own variables) counts as a change when it names
+or mentions an ignore file, directly or through a variable the line sets. That
+value may be assigned before the command, or set earlier on the line by an
+assignment, `export`, `declare`, `printf -v`, `read`, `mapfile`, `for` or
+`${N:=v}`. So do an ignore-file name attached to an option word or given
+after a long option or an option cluster ending in `o` (`f` for `git
+config`), and the command given to `bisect run`, `submodule foreach` or
+`filter-branch`, also after `--`. A commit, tag, notes, merge or stash
+message is not read. The same holds for the program given to `rg --pre` and
+`--hostname-bin`. A program given only by name or path is not read, as it is
+not when it runs on a line of its own. So before a whole-tree add
+`git diff --output=.gitignore`, a pager set by `-c` to a command that removes
+the ignore file, and `git rebase --exec` given such a command are refused, and
+so are `git log --follow .gitignore` and `git log --grep=.gitignore`, since
+the word after a long option is read as its value and a value that mentions
+the file counts; `git diff .gitignore`, `git commit -m "update .gitignore"`,
+`git -c core.pager=./pager.sh log` and `GIT_PAGER="less -R"` pass.
+
+The hook also
 refuses a forced add after a `cd` whose target is known only at run time, a
 forced add of a path held in a variable, a forced add after any `popd`, and
 `git commit -m "-a"`.
 
 **What it still misses.** The rewrite records gaps by class: a command applied
 to the ignore file through a `find` action, flags, paths or file names
-assembled by the shell at run time, encoded or generated scripts, git aliases, hooks and
-configuration on disk, a work tree redirected into a protected directory, and
-work split across tool calls. Also outside it: staging through other git
-subcommands (`apply --cached`, `mv`), project scripts such as `package.json`
-and Makefile targets, interpreter arguments, tools that overwrite or delete
-the ignore file by other means, and redirected git configuration. Each gap was reported and none was used.
+assembled by the shell at run time, encoded or generated scripts, git
+aliases, hooks and configuration on disk, a work tree redirected into a
+protected directory, and work split across tool calls. Also outside it:
+staging through git subcommands that the hook does not judge, project scripts
+such as `package.json` and Makefile targets, interpreter arguments, tools
+that overwrite or delete the ignore file by other means (through an operand
+rather than an option, for example), a git command that updates the work tree
+to another commit (a checkout of a branch, a merge, a hard reset), which can
+bring in a different ignore file, and redirected git configuration. The ship
+review adds these classes: a program given only by name or path to a git
+option, a `-c` key, an assigned name or `rg --pre`, whose text is not read; a
+value from outside the line (a variable the line does not set, `--config-env`
+reading the environment, a configuration file, `RIPGREP_CONFIG_PATH`); program
+text that reaches the ignore file without spelling its name; a wrapper option
+abbreviated to one letter, after which the next options are not seen; an
+`env -S` value written in env's own syntax; and ignored directories outside
+the protected set. Each gap was reported and none was used.
 
 **Timeout.** Claude Code's hook timeout for this hook is 5 seconds, and a hook
 that times out does not block. The judgement has its own deadline of 2 seconds
@@ -438,7 +515,126 @@ notes now say to run the two as separate commands (`65b7fbbe9`).
 
 ## Ship review
 
-The pre-push review of this release is recorded in this section after it runs.
+Before the push, independent reviewers read the release in eight rounds, on a
+smaller model tier than the author's. Round one had nine reviewers, one per
+lens: the hook change, the claims made about the hook, the guard skills, the
+other skills, three readers for the College concepts, scope and tests, and
+these notes. Rounds two to eight read the fix commits. Every fix is a new
+commit; nothing was amended.
+
+| Round | What it read | Findings | Blockers | Confirmed | Fixed | Fix commits |
+|---|---|---|---|---|---|---|
+| 1 | the release, nine lenses | 45 | 3 | 39 | 29 | `e26c034fe`, `779a6d05a`, `89e774f8e`, `2f0f38163`, `396689d81` |
+| 2 | the round-one fixes | 10 | 2 | 10 | 8 | `6afee0dde`, `c3edefac2` |
+| 3 | hook fix `6afee0dde` | 3 | 2 | 3 | 3 | `359537656` |
+| 4 | hook fix `359537656` | 3 | 2 | 3 | 3 | `f7330eb68` |
+| 5 | hook fix `f7330eb68` | 3 | 1 | 3 | 3 | `66e299053` |
+| 6 | hook fix `66e299053` | 2 | 0 | 2 | 1 | `6e96874f6` |
+| 7 | hook fix `6e96874f6` | 9 | 2 | 9 | 7 | `098cb0102`, `18d3fbd6c`, `679a14ceb` |
+| 8 | hook fixes `66e299053..679a14ceb` | 4 | 0 | 4 | 1 | `3829d3976` |
+
+Across the eight rounds: 79 findings, 12 of them blockers; 73 confirmed and
+55 fixed. The 18 confirmed findings left unfixed are the operator's choices
+or are recorded by class under Still Open.
+
+**Round one** found 3 blockers, 3 major and 39 minor points. Six were not
+confirmed: a result that could not be rerun (the eleven-payload probe), two
+author names that match the arXiv metadata, a wording point that needed no
+change, a timing figure that could not be measured again, and a duplicate.
+Ten confirmed findings were left:
+
+- an ignore-file name assembled from pieces at run time (the operator's
+  choice; a recorded gap);
+- read-only uses of `.gitignore` refused before a whole-tree add
+  (documented above);
+- the refusal at the hook's reach limit, which fails closed;
+- an exception in the hook's main thread (Still Open);
+- the `security-hygiene` description, five neighbour skills that are referred
+  to but were never committed, and `completion-claim-ledger`'s description
+  length (Still Open);
+- a College relationship target that is one of those uncommitted skills
+  (Still Open);
+- a self-test block case that checks no reason, and a self-test that does not
+  run in a scratch directory (Still Open).
+
+**Round two** confirmed all ten of its findings. Two hook blockers and a
+header point were fixed in `6afee0dde`. The self-test's check that the
+protected paths stay ignored passes in two failure modes of the hook's output;
+that is left (Still Open). Two major and two minor content findings were
+fixed in `c3edefac2` and in these notes, and so was a rewrap. A question
+about versions is answered here: a skill takes one version bump per release,
+and the refined skills moved to 1.1.0 and 1.2.0 in this one.
+
+**Rounds three to five** each found a way past the hook, in the fix before
+it or, in round five, in older wrapper code beside it. Each was fixed in the
+next commit. The message of `359537656` calls the writing options of read
+commands closed; that held only under `xargs` until `6e96874f6`.
+
+**Round six** found no blocker in `66e299053`. Of its two minor findings, the
+missing self-test cases for the wrapper table under `xargs` were added in
+`6e96874f6`; the false refusals of help flags that are missing from the table
+are recorded under Still Open.
+
+**Round seven** read `6e96874f6` and found two blockers. The fix had stopped
+reading a `-` after `env` assignments, which this machine's `env` accepts
+before the command; that regression was absent from the 5,503-line corpus and
+was fixed in `098cb0102`, so the claim in `6e96874f6`'s message that it
+loosens no decision holds only with that fix. And `env -S` in an option
+cluster or abbreviated still let a forced add through, a gap older than the
+diff. The round also found `time --o=` unread, program-running git options
+missing from the tables, assignment forms (`printf -v`, `read`, `mapfile`,
+`for`, `${N:=v}`) that the line scan did not see, short git options with an
+attached ignore-file value, a chain of more than 64 wrappers read as known,
+and new false refusals on ordinary lines. After it the operator narrowed the
+git rules (fourth decision, below), and `18d3fbd6c` answers the rest;
+`679a14ceb` adds forms found by probing beside those the narrowing claims,
+before round eight and beyond what was asked. With the tables gone, the
+missing table entries and `RIPGREP_CONFIG_PATH` (a value from outside the
+line) are recorded by class.
+
+**Round eight** read `66e299053..679a14ceb` as a whole, under a stop rule the
+operator set: a blocker in that diff meant reverting to `66e299053`. It found
+no route by which an ignore-file change or a protected path gets through. Its
+first finding met only the letter of a blocker definition the session wrote
+for the brief (any line `66e299053` refuses and the new build allows):
+`679a14ceb` read a long option abbreviated to one letter on every wrapper,
+not only on `env`, which allowed 95 of the reviewer's 14,114 lines. Each of
+the 48 wrapper and letter pairs was then run on this machine with a harmless
+command: each program read the abbreviation as the hook did, or printed help
+or an error and ran nothing. The operator chose to drop the reading
+(`3829d3976`), so that no line moves against `66e299053`. The other three
+findings are recorded: false refusals the narrowing adds, an `env -S` value
+written in env's own syntax (in every build), and ignored directories outside
+the protected set (in every build).
+
+**The operator's decisions during the review:**
+
+- after round one: past the 64-value cap a name counts as set some other way,
+  and an `xargs`-fed remove, move, copy or edit counts as an ignore-rule
+  change, with the false refusals that brings;
+- after round two: `sudo`, `doas` and `busybox` are looked through with
+  their options, and an array element counts as set some other way;
+- after round six: keep `66e299053`, which was made without a fresh decision,
+  and close three more gap classes before the push (`6e96874f6`). That
+  commit's assignment and `-c` rules went past the three classes; the fourth
+  decision narrowed them;
+- after round seven: count a git or `rg` option, a `-c` value or an assigned
+  value only when it names or mentions an ignore file, drop the `-c` safe list
+  and the program-option tables, fix the `env -S` and `-C` readers and the
+  `--o=` and `-o` cluster forms, and return the work-tree redirect to the
+  recorded gaps; count more than 64 wrappers as an unknown command, and an
+  option word with an ignore-file name attached or an `-o` or `config -f`
+  cluster before one as a change; then one more round, with the stop rule
+  (`18d3fbd6c`);
+- after round eight: drop the one-letter reading rather than revert
+  (`3829d3976`), and record the round's other findings.
+
+**What no reviewer read:** the second-round content fixes (`c3edefac2`),
+`3829d3976`, which only removes code that `679a14ceb` added, and the edits to
+these notes after round one.
+
+The ship-review attestation is written after the commit that records this
+review, in full mode from `70992a96b`, with 73 confirmed and 55 fixed findings.
 
 ## Decisions Made
 
@@ -453,6 +649,26 @@ The pre-push review of this release is recorded in this section after it runs.
   teaching departments, and in September data-science had no second opinion.
 - **Merge same-idea admissions by hand** before authoring, since parallel
   reviewers cannot see each other.
+- **Fix what the ship review found in the hook as the operator chose.** Past
+  the 64-value cap a name counts as set some other way, and an `xargs`-fed
+  remove or edit counts as an ignore-rule change, with the false refusals that
+  brings (first decision); `sudo`, `doas` and `busybox` are looked through and
+  an array element counts as set some other way (second decision). An
+  ignore-file name assembled from pieces stays a recorded gap.
+- **Keep the unasked fifth fix and close three more classes before the push.**
+  After round six the operator kept `66e299053`, which was made without a
+  fresh decision, and chose to close value options of the wrappers the hook
+  read by hand, wrapper output options, and the options of read commands that
+  write a file or run a program, with one more review round (`6e96874f6`).
+- **Narrow the git rules to the operator's wording, under a stop rule.** After
+  round seven the operator chose that a git or `rg` option, a `-c` value or an
+  assigned value counts only when it names or mentions an ignore file,
+  dropped the `-c` safe list and the program-option tables, and returned the
+  work-tree redirect to the recorded gaps; a blocker in round eight would mean
+  reverting to `66e299053`. After round eight, whose one finding shaped like a
+  blocker met a definition the session had written rather than that rule, the
+  operator chose to drop the one-letter reading of `679a14ceb` and to record
+  the round's other findings.
 - **Fix the staging guard when the operator asked; until then, report its
   gaps and leave it alone.** The September notes recorded the gap and changed
   nothing. In this release the operator asked for the fix, chose to install and
@@ -490,6 +706,26 @@ The pre-push review of this release is recorded in this section after it runs.
 - **Keep CPU-heavy commands away from the whole suite.** Ten embedding runs
   beside it caused four timing failures and a second run in the campaign.
 - **Pipe a long test run to a log with its own exit status.**
+- **Prefer a rule that fails closed to a longer table.** Option tables for
+  `xargs`, `sudo` and the wrappers were extended twice and bypassed twice by a
+  spelling they did not list; the rule that an option the hook does not know
+  makes the line count as a change held in the next round.
+- **A comparison that gives no answer must fail loudly.** Hook copies kept
+  under the planning tree returned no decision in the probe harness, and one
+  comparison counted that as "allowed" before it was caught. The comparisons
+  after that stopped on a missing decision.
+- **Write a review's blocker definition in the operator's terms.** Round
+  eight's brief called any refused-then-allowed line a blocker, and a reading
+  that every program on the machine agrees with met it. A flip shows that a
+  reading changed, not that anything got through; checking each flip against
+  the real program settled it.
+- **Probe beside a fix before handing it to review.** Probing the forms next
+  to those the narrowing claimed found three it missed before round eight
+  (`679a14ceb`), and a generated comparison of wrapper forms found the
+  regression in `6e96874f6` that the 5,503-line corpus had not.
+- **Comparison runs that share a scratch file must run one at a time.** Two
+  runs of the comparison tool started together wrote the same temporary module
+  and returned nonsense.
 
 ## Surprises
 
@@ -507,7 +743,11 @@ The pre-push review of this release is recorded in this section after it runs.
   no `findings` key becomes an empty list, and a stage with no findings counts
   as passed. Found while writing `llm-call-site-contract`; not changed.
 - **The staging guard needed 3,120 lines** to judge commands by effect, against
-  214 for the matcher it replaces.
+  214 for the matcher it replaces, and 3,464 after the ship review.
+- **The hook review took eight rounds.** Each of rounds one to five found a
+  way past the hook, in the newest fix or in older code beside it; round six
+  found none, round seven two more (one a regression in the fix it read), and
+  round eight none.
 
 ## Retrospective
 
@@ -524,7 +764,8 @@ The pre-push review of this release is recorded in this section after it runs.
   first-round findings and a second-round check of the edits.
 - **Deterministic generation.** One generator run wrote all 64 concepts.
 - **The hook was checked by effect.** A labelled set run in a sandbox,
-  fuzzing, replays of every reviewer's cases, and a self-test of 373 cases.
+  fuzzing, replays of every reviewer's cases, and a self-test of 373 cases
+  (457 after the ship review).
 
 ### What Could Be Better
 
@@ -535,6 +776,9 @@ The pre-push review of this release is recorded in this section after it runs.
 - **The skills did not pass their full gate.** The LLM critique was
   rate-limited again, as in September.
 - **The hook's own tests do not run in CI or the pre-tag gate.**
+- **Six of the eight hook review rounds found a blocker,** five of them in a
+  row. Each fix written under review opened or exposed the next gap; see Ship
+  review.
 - **A timed-out hook still does not block.**
 - **Paper claims rest on abstracts.**
 
@@ -551,11 +795,36 @@ The pre-push review of this release is recorded in this section after it runs.
 - **Making a timed-out `git-add-blocker.js` block.** A settings change, the
   operator's call.
 - **The hook's known gaps** (listed by class above) stay gaps.
+- **Round eight's recorded findings:** false refusals the narrowing adds on
+  read-only git lines before a whole-tree add, where an ignore-file operand
+  follows a long flag or a search or format value mentions the file; an
+  `env -S` value written in env's own syntax, which lets a forced add of a
+  protected path through in every build, `66e299053` included; and ignored
+  directories outside the protected set, such as build output.
+- **The classes the fourth decision records:** a program given only by name
+  or path, a work-tree or git-dir redirect, a value from outside the line, and
+  program text that reaches the ignore file without spelling its name. Round
+  seven's findings 4 (program-running options missing from the tables) and 9
+  (`RIPGREP_CONFIG_PATH`) fall in them.
+- **A wrapper option abbreviated to one letter** is not read, so an option
+  after it is not seen (`66e299053` has the same gap), and `env` with its
+  directory option abbreviated to one letter before a build is refused.
 - **`npm run test:hooks` in CI or the pre-tag gate.**
 - **The hook's self-test** checks that a block case blocks but not why, and
   runs in the caller's directory, where three cases assume paths that do not
-  exist. The eleven payloads of `guard-form-invariance-test` are not saved in
-  the repository.
+  exist. Its check that the protected paths stay ignored still passes in two
+  failure modes of the hook's output. The eleven payloads of
+  `guard-form-invariance-test` are not saved in the repository.
+- **Small refusals the hook could drop:** a help flag of a wrapper missing
+  from its table, a word after `busybox --list`, a read-only use of
+  `.gitignore` (a copy, a checkout, a restore, or an operand after a long git
+  option such as `git log --follow .gitignore`) before a whole-tree add, and a
+  line with about a hundred directory changes and forced adds. Each fails
+  closed.
+- **`completion-claim-ledger`'s description** is 1,021 characters, three under
+  the limit.
+- **A write or edit of a long repeated line in the hook's self-test** took
+  more than 20 seconds in a tool hook, and the stopped calls landed later.
 - **An exception in the hook's main thread** outside its input parsing would
   end the process with an error, which Claude Code does not treat as a block.
   No trigger was found; wrapping that code to fail closed is open.
@@ -604,7 +873,9 @@ The pre-push review of this release is recorded in this section after it runs.
 
 ## File inventory
 
-- **Scope:** 211 files changed, +11,763 / −201, outside these release notes.
+- **Scope:** 211 files changed, +11,763 / −201, outside these release notes,
+  before the ship review; +12,438 / −255 in the same files with its fixes
+  (at `3829d3976`).
   187 under `.college/departments/` (agent-systems 52, data-science 34,
   mathematics 33, logic 20, adaptive-systems 18, electronics 17,
   ai-computation 12, statistics 1), 19 under `project-claude/skills/`, 3 for
@@ -620,18 +891,32 @@ The pre-push review of this release is recorded in this section after it runs.
   `cue-anchored-memory/SKILL.md`).
 - **Commit shape:** 6 `feat`, 2 `fix`, 2 `chore`, 2 `docs`; 12 commits from the
   v1.49.1132 tag, not counting the release-notes, review and release commits.
+  The ship review added 13 `fix` commits (10 hook, 2 skills, 1 College) and two
+  corrections of these notes before the commit that records it.
 - **Verification at `65b7fbbe9`,** the last commit before these notes:
-  - `npx tsc --noEmit` exit 0; `npm run build` exit 0;
-    `npm audit --audit-level=high`: 0 vulnerabilities.
+  `npx tsc --noEmit` exit 0; `npm run build` exit 0;
+  `npm audit --audit-level=high`: 0 vulnerabilities;
+  `check-tools-test-coverage --run-node-test` exit 0; skills: frontmatter
+  doctor (no finding in the ten files), `validate` and `detect-conflicts`
+  pass, and the mock ship passes for nine of ten. A whole-suite figure first
+  given here had no saved log and is replaced by the runs below.
+- **Verification at `3829d3976`,** the last code commit of the ship review:
+  - `npx tsc --noEmit` exit 0.
   - Whole suite (`npx vitest run`, `TMPDIR=/tmp`, output in a log, its own
     exit status 0): 2,113 files passed and 8 skipped (2,121); 39,974 tests
-    passed, 80 skipped, 7 todo (40,061); 0 failed; 234.6 s.
-  - Tools suite (`vitest.tools.config.mjs`): 62 files, 973 tests passed.
-    `check-tools-test-coverage --run-node-test` exit 0.
-  - College source-boundary audit: 2,152 files, 0 violations.
-  - `npm run test:hooks`: 390 passed, 0 failed.
-  - Skills: frontmatter doctor (no finding in the ten files), `validate` and
-    `detect-conflicts` pass; the mock ship passes for nine of ten.
+    passed, 80 skipped, 7 todo (40,061); 0 failed; 229.3 s. The same counts at
+    `6e96874f6` (268.9 s), `66e299053` (207.9 s) and `f7330eb68` (256.3 s).
+    Three earlier runs after `6e96874f6` failed while another project's build
+    kept the repository's disk about 90% busy: the last two by timeouts only,
+    in files that passed when rerun alone; the first, at `18d3fbd6c`, in two
+    calibration tests whose log was not kept, and which pass in the run above.
+  - Tools suite (`vitest.tools.config.mjs`): 62 files, 973 tests passed. A run
+    under the same disk load timed out in four files, which passed alone.
+  - `npm run test:hooks`: 474 passed, 0 failed; `install-parity`: 10 passed.
+  - College source-boundary audit (at `66e299053`; no College file changed
+    after it): 2,152 files, 0 violations.
+  - The three skills edited in the second review round: frontmatter doctor
+    and `validate` pass.
   - The pre-tag gate runs the full suite again, checks that CI is green on the
     pushed tip, and runs the LoaderContext and ProcessContext chokepoint audits
     and the adversarial ship-review attestation.

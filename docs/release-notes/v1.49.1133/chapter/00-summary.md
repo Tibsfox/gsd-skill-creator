@@ -10,7 +10,9 @@ abstract. It also adds 64 reciprocal back-links from existing concepts, forges
 with one that judges each command on a line by what it would stage. 12 commits
 from the v1.49.1132 tag, not counting the release-notes, review and release
 commits; 211 files changed, +11,763 / −201 outside the release notes, 187 of
-them under `.college/departments/`. No source code under `src/` changes.
+them under `.college/departments/`. The ship review added thirteen fix
+commits; with them the same files show +12,438 / −255. No source code under
+`src/` changes.
 
 ## What shipped
 
@@ -38,10 +40,12 @@ them under `.college/departments/`. No source code under `src/` changes.
   judgement. Self-test 22 → 373 cases plus two ignore checks. On a labelled
   set of 273 lines it misses none of 34 forced stagings of a protected path,
   where the old hook missed 21. Three guard skills reworded to match
-  (`c2e860cfc`). The ship review found two ways past it, fixed in `e26c034fe`:
-  an `xargs` remove or edit now counts as an ignore-rule change whatever its
-  input, and a variable given more than 64 values counts as set some other
-  way (self-test 378 cases).
+  (`c2e860cfc`). Eight ship-review rounds read the hook; six found a way
+  past it, and ten fix commits (`e26c034fe` to `3829d3976`) closed them.
+  `xargs`-fed writes, capped and array variables, unknown options of `sudo`,
+  `doas` and the wrappers, wrapper output options naming an ignore file, and
+  git and `rg` options or assigned values that name or mention one now count
+  as ignore-rule changes (self-test 457 cases).
 - **The T14 ship sequence corrected** (`65b7fbbe9`): run `git add` alone and
   `git commit` separately; the claim that the hook blocks a standalone commit
   was false.
@@ -50,11 +54,12 @@ them under `.college/departments/`. No source code under `src/` changes.
 
 - At `65b7fbbe9`: `npx tsc --noEmit` exit 0, `npm run build` exit 0,
   `npm audit --audit-level=high` 0 vulnerabilities.
-- Whole suite (`npx vitest run`), exit status 0: 2,113 files passed, 8
-  skipped; 39,974 tests passed, 80 skipped, 7 todo; 0 failed.
+- Whole suite (`npx vitest run`) at `3829d3976`, the last code commit, exit
+  status 0: 2,113 files passed, 8 skipped; 39,974 tests passed, 80 skipped, 7
+  todo; 0 failed. `npx tsc --noEmit` exit 0 there too.
 - Tools suite 62 files / 973 tests passed; tools coverage check exit 0.
 - College source-boundary audit: 2,152 files, 0 violations.
-- `npm run test:hooks`: 390 passed, 0 failed.
+- `npm run test:hooks`: 474 passed, 0 failed.
 - Skills: frontmatter doctor, `validate` and `detect-conflicts` pass; the LLM
   critique stage of `skill ship` was rate-limited and did not run.
 - Pre-tag gate: full suite, CI green on the pushed tip, LoaderContext and
