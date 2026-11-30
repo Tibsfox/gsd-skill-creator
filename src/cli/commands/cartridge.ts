@@ -446,8 +446,9 @@ async function handleDistill(
     if (wantEnrich) {
       const { EmbeddingService } = await import('../../embeddings/embedding-service.js');
       enricherOptions.embedder = EmbeddingService.createFresh();
-      // LLM concept naming (SC_DISTILL_NAMER_LLM=1 + ANTHROPIC_API_KEY). Absent
-      // either gate, the factory returns null and the heuristic labels stand.
+      // LLM concept naming (SC_DISTILL_NAMER_LLM=1; Messages API with
+      // ANTHROPIC_API_KEY, else claude -p). Without the flag, the factory
+      // returns null and the heuristic labels stand.
       const { createClaudeDistillNamer } = await import('../../cartridge/distill-namer-llm.js');
       const namer = createClaudeDistillNamer();
       if (namer) enricherOptions.namer = namer;

@@ -909,8 +909,9 @@ async function handleGenTrysession(
     }
 
     // Opt-in LLM authoring. --author llm requests it; the gated factory returns
-    // an author only when SC_TRYSESSION_LLM=1 AND ANTHROPIC_API_KEY are set.
-    // Absent either, fall back to the template scaffold (default behavior).
+    // an author only when SC_TRYSESSION_LLM=1 is set (Messages API with
+    // ANTHROPIC_API_KEY, else claude -p on the Claude Code login). Without the
+    // flag, fall back to the template scaffold (default behavior).
     let session;
     if (author === 'llm') {
       const { createClaudeTrySessionAuthor } = await import(
@@ -919,7 +920,7 @@ async function handleGenTrysession(
       const llmAuthor = createClaudeTrySessionAuthor();
       if (!llmAuthor) {
         console.error(
-          'LLM authoring is opt-in: set SC_TRYSESSION_LLM=1 and ANTHROPIC_API_KEY. Using the template scaffold.',
+          'LLM authoring is opt-in: set SC_TRYSESSION_LLM=1 (uses ANTHROPIC_API_KEY if set, else claude -p; SC_LLM_BACKEND=sdk needs the key). Using the template scaffold.',
         );
       }
       session = await generateTrySessionAuthored(

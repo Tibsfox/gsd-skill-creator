@@ -193,8 +193,9 @@ async function handleVerify(parsed: ParsedResearchArgs): Promise<number> {
 
   try {
     // Opt-in LLM claim extraction. --llm requests it; the gated factory returns
-    // a completion only when SC_CLAIM_LLM=1 AND ANTHROPIC_API_KEY are set. Absent
-    // either, fall back to the heuristic extractor (default behavior).
+    // a completion only when SC_CLAIM_LLM=1 is set (Messages API with
+    // ANTHROPIC_API_KEY, else claude -p on the Claude Code login). Without the
+    // flag, fall back to the heuristic extractor (default behavior).
     let llmExtractor: LlmClaimExtractor | undefined;
     if (parsed.llm) {
       const completion = createClaudeClaimCompletion();
@@ -203,7 +204,7 @@ async function handleVerify(parsed: ParsedResearchArgs): Promise<number> {
       } else {
         // Diagnostic to stderr so it never corrupts a --json report on stdout.
         console.error(
-          'LLM claim extraction is opt-in: set SC_CLAIM_LLM=1 and ANTHROPIC_API_KEY. Using the heuristic extractor.',
+          'LLM claim extraction is opt-in: set SC_CLAIM_LLM=1 (uses ANTHROPIC_API_KEY if set, else claude -p; SC_LLM_BACKEND=sdk needs the key). Using the heuristic extractor.',
         );
       }
     }
@@ -286,7 +287,7 @@ function printResearchHelp(): void {
   p.log.message('    --subtopics a,b,c      Candidate subtopics (default: the four mission domains)');
   p.log.message('    --json                 Emit the full report as JSON');
   p.log.message('    --llm                  verify: use the Claude-backed claim extractor');
-  p.log.message('                           (opt-in; needs SC_CLAIM_LLM=1 + ANTHROPIC_API_KEY)');
+  p.log.message('                           (opt-in; needs SC_CLAIM_LLM=1; ANTHROPIC_API_KEY or claude -p)');
   p.log.message('    --citations-db <path>  Override the citation store base path');
   p.log.message('    --seen-ids <path>      Override the arxiv seen-ids ledger path');
   p.log.message('');
