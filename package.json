@@ -1,6 +1,6 @@
 {
   "name": "gsd-skill-creator",
-  "version": "1.49.1132",
+  "version": "1.49.1133",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
