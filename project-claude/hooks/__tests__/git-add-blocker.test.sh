@@ -1467,6 +1467,18 @@ expect_block "FI-R10-G10: an option cluster ending in o before the ignore file" 
 expect_block "FI-R10-W01: more wrappers than the hook follows" \
   '{"tool_name":"Bash","tool_input":{"command":"command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command command rm .gitignore; git add -A"}}' \
   env
+expect_block "FI-R10-E13: env -C as a one-letter long abbreviation" \
+  '{"tool_name":"Bash","tool_input":{"command":"env --c .planning git add -f x"}}' \
+  env
+expect_block "FI-R10-E14: env -S as a one-letter long abbreviation" \
+  '{"tool_name":"Bash","tool_input":{"command":"env --s \"git add -f .env\""}}' \
+  env
+expect_block "FI-R10-G11: stash show -m is a diff option, not a message" \
+  '{"tool_name":"Bash","tool_input":{"command":"git stash show -m --output=.gitignore; git add -A"}}' \
+  env
+expect_block "FI-R10-G12: an operand runner given its command after --" \
+  '{"tool_name":"Bash","tool_input":{"command":"git submodule foreach --recursive -- rm .gitignore; git add -A"}}' \
+  env
 expect_allow "FI-R10-A08: a pager with options set on the line" \
   '{"tool_name":"Bash","tool_input":{"command":"GIT_PAGER=\"less -R\" git log; git add -A"}}' \
   env
@@ -1475,6 +1487,12 @@ expect_allow "FI-R10-A09: a commit message that mentions the ignore file" \
   env
 expect_allow "FI-R10-A10: showing the ignore file at a revision" \
   '{"tool_name":"Bash","tool_input":{"command":"git show HEAD:.gitignore; git add -A"}}' \
+  env
+expect_allow "FI-R10-A11: a stash save message that mentions the ignore file" \
+  '{"tool_name":"Bash","tool_input":{"command":"git stash save \"update .gitignore\"; git add -A"}}' \
+  env
+expect_allow "FI-R10-A12: env -C abbreviated before a build" \
+  '{"tool_name":"Bash","tool_input":{"command":"env --c sub make; git add -A"}}' \
   env
 
 # The hook lets an unforced add whose pathspec is filled in at run time pass,

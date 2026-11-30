@@ -550,13 +550,20 @@ function wrapperSkip(words, i, spec) {
     if (a === '--') { j += 1; break; }
     if (spec.num && /^--?\d+$/.test(a)) { j += 1; continue; }   // nice -10
     if (a.startsWith('--')) {
-      const kind = longOptionKind(a, spec.lv, spec.lf);
+      let kind = longOptionKind(a, spec.lv, spec.lf);
+      // a one-letter abbreviation (--c) is read when one option of the table
+      // starts with it, as env reads it
+      if (kind === 'unknown' && a.length === 3) {
+        const hits = [...spec.lv].filter(o => o.startsWith(a)).map(() => 'value')
+          .concat([...spec.lf].filter(o => o.startsWith(a)).map(() => 'flag'));
+        if (hits.length === 1) kind = hits[0];
+      }
       const name = a.split('=')[0];
-      const is = (set, min = 3) => [...set].some(o => o === name || (name.length > min && o.startsWith(name)));
+      const is = (set, min = 2) => [...set].some(o => o === name || (name.length > min && o.startsWith(name)));
       const val = a.includes('=') ? a.slice(a.indexOf('=') + 1) : words[j + 1];
       // an output option is matched on any prefix: a wrong match costs
       // nothing, since it counts only when its value is an ignore file
-      if (is(spec.out, 2)) outputs.push(val === undefined ? '' : val);
+      if (is(spec.out)) outputs.push(val === undefined ? '' : val);
       if (is(spec.ldir)) dirs.push(val);
       if (is(spec.lsplit)) splits.push({value: val === undefined ? '' : val, next: a.includes('=') ? j + 1 : j + 2});
       // env -S puts the command in its value, and --ignore-signal takes a
@@ -2533,11 +2540,17 @@ function lineSetNames(run) {
 function gitWordsMentionIgnoreFile(opts, sub, run, isIgnoreFile) {
   const mentions = (v) => mentionsIgnoreFile(v, run, isIgnoreFile);
   const revPath = (x) => /^[^\s:]+:[^\s:]*$/.test(x) && isIgnoreFile(x.slice(x.indexOf(':') + 1));
+  // stash takes -m as a message on push (also when push is left out) and
+  // its operands as one on save; on show -m is a diff option
+  const first = opts[0] || '';
+  const messages = GIT_MESSAGE_SUBCOMMANDS.has(sub) || (sub === 'stash' && (first === 'push' || first === 'save' || first.startsWith('-')));
   for (let k = 0; k < opts.length; k++) {
     const x = opts[k];
-    if (x === '--') break;
+    // an operand runner takes the command after --
+    if (x === '--') { if (GIT_OPERAND_RUNNERS.has(sub)) continue; break; }
     const prev = k > 0 ? opts[k - 1] : '';
-    if ((GIT_MESSAGE_SUBCOMMANDS.has(sub) || sub === 'stash') && (/^--message=/.test(x) || prev === '--message' || /^-[A-Za-z]*m$/.test(prev) || /^-[A-Za-z]*m./.test(x))) continue;
+    if (sub === 'stash' && first === 'save' && !x.startsWith('-')) continue;
+    if (messages && (/^--message=/.test(x) || prev === '--message' || /^-[A-Za-z]*m$/.test(prev) || /^-[A-Za-z]*m./.test(x))) continue;
     if (x.startsWith('-')) {
       const body = x.startsWith('--') ? (x.includes('=') ? x.slice(x.indexOf('=') + 1) : '') : x.slice(2);
       if (body && mentions(body)) return true;
