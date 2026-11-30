@@ -62,8 +62,9 @@ commits; with them the same files show +12,438 / −255. No source code under
 - `npm run test:hooks`: 474 passed, 0 failed.
 - Skills: frontmatter doctor, `validate` and `detect-conflicts` pass; the LLM
   critique stage of `skill ship` was rate-limited and did not run.
-- Pre-tag gate: full suite, CI green on the pushed tip, LoaderContext and
-  ProcessContext chokepoint audits, adversarial ship-review attestation.
+- Pre-tag gate: all 22 checks passed at `5df9bb1bc` on the second run (the
+  first failed one performance threshold under machine load, in a file that
+  passed alone), with CI green on the pushed tip.
 
 ## Engine state
 

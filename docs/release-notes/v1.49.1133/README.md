@@ -906,10 +906,12 @@ review, in full mode from `70992a96b`, with 73 confirmed and 55 fixed findings.
     exit status 0): 2,113 files passed and 8 skipped (2,121); 39,974 tests
     passed, 80 skipped, 7 todo (40,061); 0 failed; 229.3 s. The same counts at
     `6e96874f6` (268.9 s), `66e299053` (207.9 s) and `f7330eb68` (256.3 s).
-    Three earlier runs after `6e96874f6` failed while another project's build
-    kept the repository's disk about 90% busy: the last two by timeouts only,
-    in files that passed when rerun alone; the first, at `18d3fbd6c`, in two
-    calibration tests whose log was not kept, and which pass in the run above.
+    Three earlier runs after `6e96874f6` failed while other workloads kept the
+    repository's disk about 90% busy. The first failed in calibration tests,
+    and its log was not kept. The second, at `679a14ceb`, timed out in SQLite
+    and git integration tests and was stopped before it finished. The third,
+    at `3829d3976`, timed out in three files that passed when rerun alone. The
+    run above passed every file.
   - Tools suite (`vitest.tools.config.mjs`): 62 files, 973 tests passed. A run
     under the same disk load timed out in four files, which passed alone.
   - `npm run test:hooks`: 474 passed, 0 failed; `install-parity`: 10 passed.
@@ -917,6 +919,10 @@ review, in full mode from `70992a96b`, with 73 confirmed and 55 fixed findings.
     after it): 2,152 files, 0 violations.
   - The three skills edited in the second review round: frontmatter doctor
     and `validate` pass.
-  - The pre-tag gate runs the full suite again, checks that CI is green on the
-    pushed tip, and runs the LoaderContext and ProcessContext chokepoint audits
-    and the adversarial ship-review attestation.
+  - The pre-tag gate (`bash tools/pre-tag-gate.sh`, no bypass) passed all 22
+    checks at `5df9bb1bc`, with CI green on that pushed tip and the designed
+    pre-bump STORY warning at step 12. Its first run failed one performance
+    threshold in the full suite (334 ms against 300 ms), in a file that passed
+    when run alone. Both runs started at a machine load of 15 to 21, above the
+    ~7.5 the ship sequence suggests, which other workloads held for more than
+    an hour; a slow machine can make the gate fail but not pass.
