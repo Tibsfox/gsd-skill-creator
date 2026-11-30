@@ -1491,9 +1491,6 @@ expect_allow "FI-R10-A10: showing the ignore file at a revision" \
 expect_allow "FI-R10-A11: a stash save message that mentions the ignore file" \
   '{"tool_name":"Bash","tool_input":{"command":"git stash save \"update .gitignore\"; git add -A"}}' \
   env
-expect_allow "FI-R10-A12: env -C abbreviated before a build" \
-  '{"tool_name":"Bash","tool_input":{"command":"env --c sub make; git add -A"}}' \
-  env
 
 # The hook lets an unforced add whose pathspec is filled in at run time pass,
 # because git refuses an untracked ignored path unless it is forced. That

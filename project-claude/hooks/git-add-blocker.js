@@ -550,14 +550,7 @@ function wrapperSkip(words, i, spec) {
     if (a === '--') { j += 1; break; }
     if (spec.num && /^--?\d+$/.test(a)) { j += 1; continue; }   // nice -10
     if (a.startsWith('--')) {
-      let kind = longOptionKind(a, spec.lv, spec.lf);
-      // a one-letter abbreviation (--c) is read when one option of the table
-      // starts with it, as env reads it
-      if (kind === 'unknown' && a.length === 3) {
-        const hits = [...spec.lv].filter(o => o.startsWith(a)).map(() => 'value')
-          .concat([...spec.lf].filter(o => o.startsWith(a)).map(() => 'flag'));
-        if (hits.length === 1) kind = hits[0];
-      }
+      const kind = longOptionKind(a, spec.lv, spec.lf);
       const name = a.split('=')[0];
       const is = (set, min = 2) => [...set].some(o => o === name || (name.length > min && o.startsWith(name)));
       const val = a.includes('=') ? a.slice(a.indexOf('=') + 1) : words[j + 1];
