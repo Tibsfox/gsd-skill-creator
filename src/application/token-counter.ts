@@ -6,6 +6,12 @@ export class TokenCounter {
   private client: Anthropic | null = null;
   private cache = new Map<string, number>();
 
+  /**
+   * @param apiKey Messages API key for exact counts via `countTokens`.
+   *   Without it (including a Claude Code subscription login, whose OAuth
+   *   token the API does not accept, and which has no CLI equivalent of
+   *   `countTokens`), counts are the offline gpt-tokenizer estimate.
+   */
   constructor(apiKey?: string) {
     if (apiKey) {
       this.client = new Anthropic({ apiKey });

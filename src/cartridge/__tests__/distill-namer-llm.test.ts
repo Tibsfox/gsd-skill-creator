@@ -116,11 +116,15 @@ describe('LlmDistillNamer through createSemanticEnricher', () => {
 });
 
 describe('createClaudeDistillNamer — gated factory', () => {
-  it('returns null unless BOTH the opt-in flag and the API key are set', () => {
+  it('returns null without the opt-in flag, whatever the key', () => {
     expect(createClaudeDistillNamer({})).toBeNull();
-    expect(createClaudeDistillNamer({ SC_DISTILL_NAMER_LLM: '1' })).toBeNull();
     expect(createClaudeDistillNamer({ ANTHROPIC_API_KEY: 'sk-test' })).toBeNull();
     expect(createClaudeDistillNamer({ SC_DISTILL_NAMER_LLM: 'off', ANTHROPIC_API_KEY: 'sk-test' })).toBeNull();
+  });
+
+  it('with the flag and no key, returns a claude-cli namer; SC_LLM_BACKEND=sdk with no key returns null', () => {
+    expect(createClaudeDistillNamer({ SC_DISTILL_NAMER_LLM: '1' })).not.toBeNull();
+    expect(createClaudeDistillNamer({ SC_DISTILL_NAMER_LLM: '1', SC_LLM_BACKEND: 'sdk' })).toBeNull();
   });
 
   it('returns a live namer when both gates are set (reading the INJECTED env, not process.env)', () => {

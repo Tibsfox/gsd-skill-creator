@@ -342,4 +342,60 @@ describe('RewriteSuggester', () => {
       }
     });
   });
+
+  describe('opt-in claude-cli mode (llm: true, no API key)', () => {
+    const structured = {
+      suggestions: [
+        { skillName: 'parse-json', suggestedDescription: 'Parse and validate JSON responses', rationale: 'Parsing focus' },
+        { skillName: 'extract-json', suggestedDescription: 'Pull named fields from JSON endpoints', rationale: 'Extraction focus' },
+      ],
+    };
+    const ok = JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: '', structured_output: structured });
+
+    it('stays on heuristics by default without a key (no model call)', async () => {
+      let spawned = 0;
+      const suggester = new RewriteSuggester({ env: {}, runner: async () => { spawned++; return { exitCode: 0, stdout: ok, stderr: '', timedOut: false }; } });
+      expect(suggester.llmBackend()).toBeNull();
+      const suggestions = await suggester.suggest(createConflictPair());
+      expect(suggestions[0].source).toBe('heuristic');
+      expect(spawned).toBe(0);
+    });
+
+    it('returns llm suggestions through claude -p when opted in', async () => {
+      const calls: Array<{ argv: readonly string[]; input: string }> = [];
+      const suggester = new RewriteSuggester({
+        llm: true,
+        env: {},
+        runner: async (_cmd, argv, input) => {
+          calls.push({ argv, input });
+          return { exitCode: 0, stdout: ok, stderr: '', timedOut: false };
+        },
+      });
+      expect(suggester.llmBackend()).toBe('claude-cli');
+      const suggestions = await suggester.suggest(createConflictPair());
+      expect(suggestions).toHaveLength(2);
+      expect(suggestions[0].source).toBe('llm');
+      expect(suggestions[0].originalDescription).toBe('Parse JSON data from the API response');
+      expect(suggestions[1].suggestedDescription).toBe('Pull named fields from JSON endpoints');
+      expect(calls).toHaveLength(1);
+      expect(calls[0]!.argv).toContain('--json-schema');
+      expect(calls[0]!.input).toContain('parse-json');
+    });
+
+    it('falls back to heuristics when the CLI call fails', async () => {
+      const suggester = new RewriteSuggester({
+        llm: true,
+        env: {},
+        runner: async () => ({ exitCode: 1, stdout: 'not json', stderr: 'boom', timedOut: false }),
+      });
+      const suggestions = await suggester.suggest(createConflictPair());
+      expect(suggestions[0].source).toBe('heuristic');
+    });
+
+    it('stays on heuristics when SC_LLM_BACKEND=sdk has no key, and when llm is false', async () => {
+      expect(new RewriteSuggester({ llm: true, env: { SC_LLM_BACKEND: 'sdk' } }).llmBackend()).toBeNull();
+      expect(new RewriteSuggester({ llm: false, env: { ANTHROPIC_API_KEY: 'k' } }).llmBackend()).toBeNull();
+      expect(new RewriteSuggester({ env: { ANTHROPIC_API_KEY: 'k' } }).llmBackend()).toBe('sdk');
+    });
+  });
 });

@@ -13,16 +13,18 @@
  * {@link LlmDistillNamer.name} returns null, and the enricher keeps the
  * heuristic label (never a throw that would abort distillation).
  *
- * The live completion wraps the egress-gated {@link ../chips/anthropic-chip.js
- * AnthropicChip} (no direct network call site) and is produced only through the
- * gated {@link createClaudeDistillNamer} factory (SC_DISTILL_NAMER_LLM +
- * ANTHROPIC_API_KEY). Pure of fs/child_process.
+ * The live completion is the shared {@link ../chips/claude-completion.js
+ * ClaudeCompletion} (the egress-gated AnthropicChip with ANTHROPIC_API_KEY, else
+ * `claude -p` on the Claude Code login) and is produced only through the gated
+ * {@link createClaudeDistillNamer} factory (SC_DISTILL_NAMER_LLM). This module
+ * imports neither fs nor child_process.
  *
  * @module cartridge/distill-namer-llm
  */
 
 import {
   ClaudeCompletion,
+  claudeCompletionOptionsFromEnv,
   type ClaudeCompletionOptions,
 } from '../chips/claude-completion.js';
 import type { DistillNamer } from './distill-enricher-semantic.js';
@@ -156,9 +158,12 @@ export class ClaudeNamerCompletion extends ClaudeCompletion implements NamerComp
 }
 
 /**
- * Gated factory for the live namer. Returns a {@link DistillNamer} only when BOTH
- * `SC_DISTILL_NAMER_LLM` (1/true/on) and `ANTHROPIC_API_KEY` are set — otherwise
- * null, so `cartridge distill --enrich` keeps the heuristic labels by default.
+ * Gated factory for the live namer. Returns a {@link DistillNamer} only when
+ * `SC_DISTILL_NAMER_LLM` (1/true/on) is set — otherwise null, so
+ * `cartridge distill --enrich` keeps the heuristic labels by default. With
+ * `ANTHROPIC_API_KEY` it calls the Messages API; without it, `claude -p` on
+ * the Claude Code login ({@link claudeCompletionOptionsFromEnv};
+ * `SC_LLM_BACKEND=sdk` with no key returns null).
  * `SC_DISTILL_NAMER_LLM_MODEL` optionally overrides the model.
  */
 export function createClaudeDistillNamer(
@@ -166,13 +171,7 @@ export function createClaudeDistillNamer(
 ): DistillNamer | null {
   const enabled = /^(1|true|on)$/i.test((env.SC_DISTILL_NAMER_LLM ?? '').trim());
   if (!enabled) return null;
-  if (!env.ANTHROPIC_API_KEY) return null;
 
-  const model = env.SC_DISTILL_NAMER_LLM_MODEL?.trim();
-  // Forward the key from the injected env so the completion is usable when
-  // env !== process.env (DI/testing); the chip would otherwise read only the
-  // real process.env and drop an injected key.
-  return new LlmDistillNamer(
-    new ClaudeNamerCompletion({ apiKey: env.ANTHROPIC_API_KEY, ...(model ? { model } : {}) }),
-  );
+  const options = claudeCompletionOptionsFromEnv(env, env.SC_DISTILL_NAMER_LLM_MODEL);
+  return options ? new LlmDistillNamer(new ClaudeNamerCompletion(options)) : null;
 }

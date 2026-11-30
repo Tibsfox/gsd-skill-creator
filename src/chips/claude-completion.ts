@@ -7,11 +7,20 @@
  * chip's caller `name` and a default output-token bound; this collapses that
  * duplication into one place.
  *
- * Each instance wraps the egress-gated {@link ./anthropic-chip.js AnthropicChip}
- * rather than opening its own network call site, so the EgressContext chokepoint
- * audit stays clean and every request routes through the chip's
- * `ensureEgressAllowed`. `complete(prompt)` forwards the caller's prompt VERBATIM
- * as a single user message; temperature is pinned to 0 and max_tokens is bounded.
+ * Two backends:
+ * - `sdk` (default): wraps the egress-gated {@link ./anthropic-chip.js AnthropicChip}
+ *   rather than opening its own network call site, so the EgressContext
+ *   chokepoint audit stays clean and every request routes through the chip's
+ *   `ensureEgressAllowed`. Needs ANTHROPIC_API_KEY. Temperature is pinned to 0
+ *   and max_tokens is bounded.
+ * - `claude-cli`: runs `claude -p` on the Claude Code login through
+ *   {@link ./claude-cli-text.js claudeCliText} (isolated, no tools), gated by
+ *   the ProcessContext chokepoint. The CLI takes no temperature or max-token
+ *   setting, so neither applies on this backend.
+ *
+ * `complete(prompt)` forwards the caller's prompt VERBATIM as a single user
+ * message on either backend. {@link claudeCompletionOptionsFromEnv} picks the
+ * backend for the opt-in factories.
  *
  * The `complete(prompt): Promise<string>` shape structurally satisfies the
  * ClaimCompletion / AuthorCompletion / NamerCompletion seams, so subclasses can
@@ -22,12 +31,18 @@
 
 import { AnthropicChip } from './anthropic-chip.js';
 import { NULL_EGRESS_AUDIT_SINK, type EgressContext } from '../security/egress-context.js';
+import type { ProcessContext } from '../security/process-context.js';
+import type { ClaudeCliRunner } from '../critique/claude-cli-client.js';
+import { claudeCliText, resolveLlmBackend, type LlmBackend } from './claude-cli-text.js';
 
 /** The only host these completions are permitted to reach. */
 const ANTHROPIC_ALLOW = 'https://api.anthropic.com/';
 
 /** Cheap, current default model; each wrapper's factory may override per env. */
 const DEFAULT_CLAUDE_MODEL = 'claude-haiku-4-5-20251001';
+
+/** The same tier as {@link DEFAULT_CLAUDE_MODEL}, as a CLI alias. */
+const DEFAULT_CLAUDE_CLI_MODEL = 'haiku';
 
 /** Construction knobs shared by every Claude-backed completion wrapper. */
 export interface ClaudeCompletionOptions {
@@ -40,22 +55,59 @@ export interface ClaudeCompletionOptions {
   /**
    * Egress context. Defaults to an allow-list of only the Anthropic host, so a
    * misconfigured caller cannot reach anywhere else. Pass a denying context to
-   * exercise the chokepoint in tests.
+   * exercise the chokepoint in tests. sdk backend only.
    */
   ctx?: EgressContext;
+  /** 'sdk' (default) or 'claude-cli'. */
+  backend?: LlmBackend;
+  /** claude-cli: ProcessContext chokepoint for the spawn. */
+  processCtx?: ProcessContext;
+  /** claude-cli: executable to run (default 'claude'). */
+  command?: string;
+  /** claude-cli: injected runner (tests). */
+  runner?: ClaudeCliRunner;
+  /** claude-cli: kill timer in milliseconds. */
+  timeoutMs?: number;
 }
 
 /**
- * A minimal completion over the Anthropic Messages API. Any API/HTTP error
- * surfaces as a throw from {@link complete}; each caller's best-effort layer
- * decides how to map it. An `EgressContextDenied` also propagates.
+ * Options for an opt-in factory, or null when the chosen backend cannot run.
+ * The backend comes from {@link resolveLlmBackend}: sdk when ANTHROPIC_API_KEY
+ * is set (or SC_LLM_BACKEND=sdk), else claude-cli. sdk without a key yields
+ * null. `model` is the factory's per-use override (e.g. SC_CLAIM_LLM_MODEL);
+ * SC_CLAUDE_BIN overrides the claude-cli executable.
+ */
+export function claudeCompletionOptionsFromEnv(
+  env: Record<string, string | undefined>,
+  model?: string,
+): ClaudeCompletionOptions | null {
+  const backend = resolveLlmBackend(env);
+  const m = model?.trim();
+  if (backend === 'sdk') {
+    if (!env.ANTHROPIC_API_KEY) return null;
+    // Forward the key from the injected env so the completion is usable when
+    // env !== process.env (DI/testing); the chip would otherwise read only the
+    // real process.env and drop an injected key.
+    return { backend: 'sdk', apiKey: env.ANTHROPIC_API_KEY, ...(m ? { model: m } : {}) };
+  }
+  const command = env.SC_CLAUDE_BIN?.trim();
+  return { backend: 'claude-cli', ...(m ? { model: m } : {}), ...(command ? { command } : {}) };
+}
+
+/**
+ * A minimal Claude completion. Any API/HTTP/CLI error surfaces as a throw from
+ * {@link complete}; each caller's best-effort layer decides how to map it. An
+ * `EgressContextDenied` (sdk) or `ProcessContextDenied` (claude-cli) also
+ * propagates.
  *
  * Abstract: construct a concrete subclass that fixes the chip's caller `name`
  * and a default output-token bound.
  */
 export abstract class ClaudeCompletion {
-  private readonly chip: AnthropicChip;
+  private readonly chip: AnthropicChip | null;
   private readonly maxTokens: number;
+  private readonly name: string;
+  private readonly cli: ClaudeCompletionOptions | null;
 
   /**
    * @param name             chip caller name (identifies the request source)
@@ -67,6 +119,14 @@ export abstract class ClaudeCompletion {
     defaultMaxTokens: number,
     options: ClaudeCompletionOptions = {},
   ) {
+    this.name = name;
+    this.maxTokens = options.maxTokens ?? defaultMaxTokens;
+    if (options.backend === 'claude-cli') {
+      this.chip = null;
+      this.cli = options;
+      return;
+    }
+    this.cli = null;
     const ctx: EgressContext = options.ctx ?? {
       allowList: [ANTHROPIC_ALLOW],
       audit: NULL_EGRESS_AUDIT_SINK,
@@ -80,12 +140,26 @@ export abstract class ClaudeCompletion {
       },
       ctx,
     );
-    this.maxTokens = options.maxTokens ?? defaultMaxTokens;
   }
 
-  /** Forward `prompt` as one user message; temperature 0, bounded max_tokens. */
+  /**
+   * Forward `prompt` as one user message. sdk: temperature 0, bounded
+   * max_tokens. claude-cli: one isolated `claude -p` call.
+   */
   async complete(prompt: string): Promise<string> {
-    const res = await this.chip.chat([{ role: 'user', content: prompt }], {
+    if (this.cli) {
+      return claudeCliText(prompt, {
+        model: this.cli.model ?? DEFAULT_CLAUDE_CLI_MODEL,
+        source: `chips/claude-completion:${this.name}`,
+        ...(this.cli.command ? { command: this.cli.command } : {}),
+        ...(this.cli.runner ? { runner: this.cli.runner } : {}),
+        ...(this.cli.processCtx ? { ctx: this.cli.processCtx } : {}),
+        ...(this.cli.timeoutMs ? { timeoutMs: this.cli.timeoutMs } : {}),
+      });
+    }
+    const chip = this.chip;
+    if (!chip) throw new Error('ClaudeCompletion has no backend');
+    const res = await chip.chat([{ role: 'user', content: prompt }], {
       maxTokens: this.maxTokens,
       temperature: 0,
     });

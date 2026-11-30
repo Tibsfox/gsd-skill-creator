@@ -26,12 +26,8 @@
 
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import * as os from 'node:os';
-import { spawn } from 'node:child_process';
-import {
-  ensureProcessAllowed,
-  type ProcessContext,
-} from '../security/process-context.js';
+import type { ProcessContext } from '../security/process-context.js';
+import { claudeCliText } from '../chips/claude-cli-text.js';
 import type {
   ArxivPaper,
   Ranker,
@@ -226,8 +222,11 @@ function buildSdkJudge(model: string, temperature: number): JudgeFn {
 /**
  * Subprocess-based judge that shells out to the `claude` CLI. Used when no
  * ANTHROPIC_API_KEY is available — leverages the local Claude Code OAuth
- * session instead. Runs from os.tmpdir() so the CLI does not auto-discover
- * the host repo's CLAUDE.md/hooks (which would inflate per-call token cost).
+ * session instead. Runs through the shared isolated print-mode call
+ * ({@link claudeCliText}): no tools, `--safe-mode`, `--strict-mcp-config`,
+ * from os.tmpdir() so the CLI does not auto-discover the host repo's
+ * CLAUDE.md/hooks. The paper abstract is untrusted text, which is why the
+ * judge gets no tools. `--max-budget-usd` caps each call.
  */
 export function buildCliJudge(
   model: string,
@@ -236,56 +235,20 @@ export function buildCliJudge(
 ): JudgeFn {
   return async (paper: ArxivPaper) => {
     const prompt = buildJudgePrompt(paper);
-    const args = [
-      '-p',
-      '--output-format', 'json',
-      '--model', model,
-      '--no-session-persistence',
-      '--exclude-dynamic-system-prompt-sections',
-      '--max-budget-usd', String(maxBudgetUsd),
-    ];
-    // Security: hoisted check outside the Promise — synchronous throw of
-    // ProcessContextDenied propagates through the JudgeFn caller's await
-    // back to rankBatch. Wire v1.49.862 per Lesson #10427.
-    ensureProcessAllowed(ctx, 'scan-arxiv/ranker', 'spawn', 'claude', args);
-    const { stdout, stderr, code } = await new Promise<{
-      stdout: string;
-      stderr: string;
-      code: number | null;
-    }>((resolve, reject) => {
-      const child = spawn('claude', args, {
-        cwd: os.tmpdir(),
-        stdio: ['pipe', 'pipe', 'pipe'],
-        timeout: 180_000,
-      });
-      let out = '';
-      let err = '';
-      child.stdout.on('data', (d: Buffer) => { out += d.toString(); });
-      child.stderr.on('data', (d: Buffer) => { err += d.toString(); });
-      child.on('error', reject);
-      child.on('close', (c) => resolve({ stdout: out, stderr: err, code: c }));
-      child.stdin.write(prompt);
-      child.stdin.end();
+    // Security: claudeCliText runs ensureProcessAllowed before the spawn; a
+    // ProcessContextDenied rejects this JudgeFn and propagates to rankBatch.
+    // Wire v1.49.862 per Lesson #10427.
+    const text = await claudeCliText(prompt, {
+      model,
+      source: 'scan-arxiv/ranker',
+      ctx,
+      timeoutMs: 180_000,
+      extraArgs: [
+        '--exclude-dynamic-system-prompt-sections',
+        '--max-budget-usd', String(maxBudgetUsd),
+      ],
     });
-    if (code !== 0) {
-      throw new Error(
-        `claude CLI exited ${code}: ${stderr.slice(0, 300) || stdout.slice(0, 300)}`,
-      );
-    }
-    let envelope: { result?: unknown; is_error?: unknown };
-    try {
-      envelope = JSON.parse(stdout) as typeof envelope;
-    } catch {
-      throw new Error(`claude CLI returned non-JSON stdout: ${stdout.slice(0, 300)}`);
-    }
-    if (envelope.is_error === true) {
-      const msg = typeof envelope.result === 'string' ? envelope.result : 'unknown error';
-      throw new Error(`claude CLI error: ${msg.slice(0, 300)}`);
-    }
-    if (typeof envelope.result !== 'string') {
-      throw new Error('claude CLI envelope missing result string');
-    }
-    return parseJudgeJson(envelope.result);
+    return parseJudgeJson(text);
   };
 }
 

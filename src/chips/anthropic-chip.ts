@@ -78,6 +78,11 @@ const ANTHROPIC_VERSION = '2023-06-01';
  * endpoint in the Anthropic API).
  *
  * API key priority: config.apiKey > ANTHROPIC_API_KEY env var.
+ *
+ * API-key only: the Messages API does not accept a Claude subscription's
+ * OAuth token for direct calls. On a machine signed in to Claude Code
+ * without a key, use the claude-cli backend of
+ * {@link ./claude-completion.js ClaudeCompletion} (`claude -p`) instead.
  */
 export class AnthropicChip implements ModelChip {
   readonly name: string;

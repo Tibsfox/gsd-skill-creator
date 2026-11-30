@@ -77,11 +77,15 @@ describe('ClaudeClaimCompletion', () => {
 });
 
 describe('createClaudeClaimCompletion (gated factory)', () => {
-  it('returns null unless BOTH SC_CLAIM_LLM and ANTHROPIC_API_KEY are set', () => {
+  it('returns null without SC_CLAIM_LLM, whatever the key', () => {
     expect(createClaudeClaimCompletion({})).toBeNull();
-    expect(createClaudeClaimCompletion({ SC_CLAIM_LLM: '1' })).toBeNull(); // no key
     expect(createClaudeClaimCompletion({ ANTHROPIC_API_KEY: 'k' })).toBeNull(); // no flag
     expect(createClaudeClaimCompletion({ SC_CLAIM_LLM: '0', ANTHROPIC_API_KEY: 'k' })).toBeNull();
+  });
+
+  it('with the flag and no key, returns a claude-cli completion; SC_LLM_BACKEND=sdk with no key returns null', () => {
+    expect(createClaudeClaimCompletion({ SC_CLAIM_LLM: '1' })).toBeInstanceOf(ClaudeClaimCompletion);
+    expect(createClaudeClaimCompletion({ SC_CLAIM_LLM: '1', SC_LLM_BACKEND: 'sdk' })).toBeNull();
   });
 
   it('returns a completion wired with the INJECTED key (usable when env !== process.env)', async () => {

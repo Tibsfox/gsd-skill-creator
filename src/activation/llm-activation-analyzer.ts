@@ -1,12 +1,17 @@
 /**
- * LLM-based activation analysis using Claude API.
+ * LLM-based activation analysis using Claude.
  *
  * Provides deep analysis of skill activation likelihood by asking Claude
- * to simulate its own skill activation reasoning. Returns null when API
- * key is unavailable (caller should use heuristic fallback).
+ * to simulate its own skill activation reasoning. Uses the Messages API with
+ * ANTHROPIC_API_KEY, else `claude -p` on the Claude Code login
+ * (SC_LLM_BACKEND overrides). Returns null when no backend can run or on any
+ * error (caller should use heuristic fallback).
  */
 
 import type { LLMAnalysisResult } from '../types/activation.js';
+import { claudeCliText, resolveLlmBackend, type LlmBackend } from '../chips/claude-cli-text.js';
+import type { ClaudeCliRunner } from '../critique/claude-cli-client.js';
+import type { ProcessContext } from '../security/process-context.js';
 
 /**
  * JSON structure expected from LLM response.
@@ -20,12 +25,41 @@ interface LLMActivationResponse {
   suggestions: string[];
 }
 
+/** The reply shape the claude-cli backend asks the CLI to enforce. */
+const ACTIVATION_JSON_SCHEMA: Readonly<Record<string, unknown>> = Object.freeze({
+  type: 'object',
+  properties: {
+    score: { type: 'integer', minimum: 0, maximum: 100 },
+    confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
+    reasoning: { type: 'string' },
+    strengths: { type: 'array', items: { type: 'string' } },
+    weaknesses: { type: 'array', items: { type: 'string' } },
+    suggestions: { type: 'array', items: { type: 'string' } },
+  },
+  required: ['score', 'confidence', 'reasoning', 'strengths', 'weaknesses', 'suggestions'],
+});
+
+/** Construction options for {@link LLMActivationAnalyzer}. */
+export interface LLMActivationAnalyzerOptions {
+  /** Environment to read (default process.env). */
+  env?: Record<string, string | undefined>;
+  /** claude-cli: model alias or name (default 'sonnet'). */
+  model?: string;
+  /** claude-cli: executable (default SC_CLAUDE_BIN or 'claude'). */
+  command?: string;
+  /** claude-cli: injected runner (tests). */
+  runner?: ClaudeCliRunner;
+  /** claude-cli: ProcessContext chokepoint for the spawn. */
+  ctx?: ProcessContext;
+}
+
 /**
  * Analyzes skill activation likelihood using Claude.
  *
- * When ANTHROPIC_API_KEY is available, asks Claude to reason about
- * how reliably a skill description would trigger activation.
- * Returns null when API key is missing or on any error.
+ * Asks Claude to reason about how reliably a skill description would
+ * trigger activation: through the Messages API when ANTHROPIC_API_KEY is
+ * set, else through `claude -p` on the Claude Code login. Returns null when
+ * SC_LLM_BACKEND=sdk is set without a key, or on any error.
  *
  * @example
  * ```typescript
@@ -40,17 +74,27 @@ interface LLMActivationResponse {
  * ```
  */
 export class LLMActivationAnalyzer {
-  private readonly apiKeyAvailable: boolean;
+  private readonly backend: LlmBackend | null;
+  private readonly options: LLMActivationAnalyzerOptions;
 
-  constructor() {
-    this.apiKeyAvailable = !!process.env.ANTHROPIC_API_KEY;
+  constructor(options: LLMActivationAnalyzerOptions = {}) {
+    this.options = options;
+    const env = options.env ?? process.env;
+    const backend = resolveLlmBackend(env);
+    this.backend = backend === 'sdk' && !env.ANTHROPIC_API_KEY ? null : backend;
   }
 
   /**
-   * Check if LLM analysis is available.
+   * Check if LLM analysis can run: true for claude-cli (the call itself may
+   * still fail, which {@link analyze} reports as null), true for sdk with a key.
    */
   isAvailable(): boolean {
-    return this.apiKeyAvailable;
+    return this.backend !== null;
+  }
+
+  /** The backend analysis runs on, or null when none can run. */
+  llmBackend(): LlmBackend | null {
+    return this.backend;
   }
 
   /**
@@ -60,14 +104,11 @@ export class LLMActivationAnalyzer {
    * @returns Analysis result, or null if unavailable/error
    */
   async analyze(skill: { name: string; description: string }): Promise<LLMAnalysisResult | null> {
-    if (!this.apiKeyAvailable) {
+    if (!this.backend) {
       return null;
     }
 
     try {
-      const { default: Anthropic } = await import('@anthropic-ai/sdk');
-      const client = new Anthropic();
-
       const prompt = `You are simulating Claude Code's skill activation system.
 
 Given this skill:
@@ -90,20 +131,15 @@ Respond in JSON format only, no markdown:
   "suggestions": ["<improvement 1>", "<improvement 2>"]
 }`;
 
-      const response = await client.messages.create({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1024,
-        messages: [{ role: 'user', content: prompt }],
-      });
-
-      // Extract text content
-      const textContent = response.content.find((block) => block.type === 'text');
-      if (!textContent || textContent.type !== 'text') {
+      const text = this.backend === 'claude-cli'
+        ? await this.completeWithCli(prompt)
+        : await this.completeWithSdk(prompt);
+      if (text === null) {
         return null;
       }
 
       // Parse JSON response
-      const parsed = JSON.parse(textContent.text) as LLMActivationResponse;
+      const parsed = JSON.parse(text) as LLMActivationResponse;
 
       // Validate required fields
       if (
@@ -127,5 +163,32 @@ Respond in JSON format only, no markdown:
       // Return null on any error - caller should use heuristic
       return null;
     }
+  }
+
+  /** One Messages API call; null when the reply has no text block. */
+  private async completeWithSdk(prompt: string): Promise<string | null> {
+    const { default: Anthropic } = await import('@anthropic-ai/sdk');
+    const client = new Anthropic();
+    const response = await client.messages.create({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1024,
+      messages: [{ role: 'user', content: prompt }],
+    });
+    const textContent = response.content.find((block) => block.type === 'text');
+    return textContent && textContent.type === 'text' ? textContent.text : null;
+  }
+
+  /** One isolated `claude -p` call with the reply shape enforced by the CLI. */
+  private completeWithCli(prompt: string): Promise<string> {
+    const env = this.options.env ?? process.env;
+    const command = this.options.command ?? (env.SC_CLAUDE_BIN?.trim() || undefined);
+    return claudeCliText(prompt, {
+      model: this.options.model ?? 'sonnet',
+      source: 'activation/llm-activation-analyzer',
+      jsonSchema: ACTIVATION_JSON_SCHEMA,
+      ...(command ? { command } : {}),
+      ...(this.options.runner ? { runner: this.options.runner } : {}),
+      ...(this.options.ctx ? { ctx: this.options.ctx } : {}),
+    });
   }
 }

@@ -9,15 +9,17 @@
  * draft is never re-embedded outside that fence.
  *
  * The completion is produced only through {@link createClaudeClaimCompletion},
- * a gated factory that returns null unless BOTH the `SC_CLAIM_LLM` opt-in flag
- * and `ANTHROPIC_API_KEY` are set — so nothing reaches the network by default
- * (the extractor stays inert with a null completion).
+ * a gated factory that returns null unless the `SC_CLAIM_LLM` opt-in flag is
+ * set — so nothing reaches a model by default (the extractor stays inert with a
+ * null completion). With the flag, it uses ANTHROPIC_API_KEY when set, else
+ * `claude -p` on the Claude Code login.
  *
  * @module citations/verify/claude-claim-completion
  */
 
 import {
   ClaudeCompletion,
+  claudeCompletionOptionsFromEnv,
   type ClaudeCompletionOptions,
 } from '../../chips/claude-completion.js';
 import type { ClaimCompletion } from './llm-claim-extractor.js';
@@ -42,10 +44,13 @@ export class ClaudeClaimCompletion extends ClaudeCompletion implements ClaimComp
 
 /**
  * Gated factory. Returns a live completion ONLY when the operator has explicitly
- * opted in AND supplied a key — otherwise null (the extractor stays inert: no
- * network, no cost, no non-determinism). Both gates are required:
- *   - `SC_CLAIM_LLM` truthy (1/true/on)
- *   - `ANTHROPIC_API_KEY` present
+ * opted in — otherwise null (the extractor stays inert: no network, no cost, no
+ * non-determinism):
+ *   - `SC_CLAIM_LLM` truthy (1/true/on) is required
+ *   - with `ANTHROPIC_API_KEY` the completion calls the Messages API; without
+ *     it, it runs `claude -p` on the Claude Code login
+ *     ({@link claudeCompletionOptionsFromEnv}; `SC_LLM_BACKEND=sdk` with no key
+ *     returns null)
  * `SC_CLAIM_LLM_MODEL` optionally overrides the model.
  */
 export function createClaudeClaimCompletion(
@@ -53,11 +58,7 @@ export function createClaudeClaimCompletion(
 ): ClaimCompletion | null {
   const enabled = /^(1|true|on)$/i.test((env.SC_CLAIM_LLM ?? '').trim());
   if (!enabled) return null;
-  if (!env.ANTHROPIC_API_KEY) return null;
 
-  const model = env.SC_CLAIM_LLM_MODEL?.trim();
-  // Forward the key from the injected env so the completion is actually usable
-  // when env !== process.env (DI/testing); the chip would otherwise read only the
-  // real process.env and drop an injected key.
-  return new ClaudeClaimCompletion({ apiKey: env.ANTHROPIC_API_KEY, ...(model ? { model } : {}) });
+  const options = claudeCompletionOptionsFromEnv(env, env.SC_CLAIM_LLM_MODEL);
+  return options ? new ClaudeClaimCompletion(options) : null;
 }

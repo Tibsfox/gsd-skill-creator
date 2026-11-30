@@ -27,6 +27,12 @@ export interface DetectConflictsOptions {
   quiet?: boolean;
   /** JSON output for scripting */
   json?: boolean;
+  /**
+   * Ask Claude for rewrite suggestions even without ANTHROPIC_API_KEY
+   * (`claude -p` on the Claude Code login). Without it, suggestions come
+   * from a model only when ANTHROPIC_API_KEY is set.
+   */
+  llm?: boolean;
   /** Skills directory path */
   skillsDir?: string;
 }
@@ -192,7 +198,7 @@ export async function detectConflictsCommand(
   let suggestions: Map<string, RewriteSuggestion[]> = new Map();
 
   if (!quiet && !json && result.conflicts.length > 0) {
-    const suggester = new RewriteSuggester();
+    const suggester = new RewriteSuggester(options?.llm ? { llm: true } : {});
 
     let suggestSpinner: ReturnType<typeof p.spinner> | undefined;
     suggestSpinner = p.spinner();
@@ -286,6 +292,10 @@ Options:
   --threshold=N   Similarity threshold (default: 0.85, range: 0.5-0.95)
   --quiet, -q     Minimal output (one line per conflict)
   --json          JSON output for scripting
+  --llm           Ask Claude for rewrite suggestions; without ANTHROPIC_API_KEY
+                  this runs claude -p on the Claude Code login (one call per
+                  conflict). Without --llm, Claude is used only when
+                  ANTHROPIC_API_KEY is set; otherwise suggestions are heuristic.
   --project, -p   Use project-level skills (.claude/skills/)
 
 Exit codes:

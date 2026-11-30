@@ -30,7 +30,7 @@ export interface ScoreActivationOptions {
   json?: boolean;
   /** Skills directory path */
   skillsDir?: string;
-  /** Use LLM for deep analysis (requires ANTHROPIC_API_KEY) */
+  /** Use LLM for deep analysis (Messages API with ANTHROPIC_API_KEY, else claude -p) */
   llm?: boolean;
 }
 
@@ -117,7 +117,7 @@ export async function scoreActivationCommand(
 
         if (!llmAnalyzer.isAvailable()) {
           if (!json && !quiet) {
-            p.log.warn('LLM analysis unavailable (no ANTHROPIC_API_KEY). Using heuristic only.');
+            p.log.warn('LLM analysis unavailable (SC_LLM_BACKEND=sdk without ANTHROPIC_API_KEY). Using heuristic only.');
           }
         } else {
           let llmSpinner: ReturnType<typeof p.spinner> | undefined;
@@ -291,7 +291,7 @@ Options:
   --quiet, -q     Minimal output (skillName,score,label)
   --json          JSON output for scripting
   --project, -p   Use project-level skills (.claude/skills/)
-  --llm           Use Claude API for deep analysis (requires ANTHROPIC_API_KEY)
+  --llm           Use Claude for deep analysis (ANTHROPIC_API_KEY, else claude -p)
 
 Score Labels:
   Reliable (90+)    Very likely to auto-activate correctly
@@ -318,8 +318,9 @@ Scoring Factors:
 The command uses local heuristics - no API calls, instant results.
 
 LLM Analysis:
-  The --llm flag enables deep analysis using Claude API.
-  Requires ANTHROPIC_API_KEY environment variable.
+  The --llm flag enables deep analysis using Claude: the Messages API when
+  ANTHROPIC_API_KEY is set, otherwise claude -p on the Claude Code login
+  (SC_LLM_BACKEND=claude-cli|sdk overrides the choice).
   Only available for single skill analysis (not batch mode).
 `);
 }

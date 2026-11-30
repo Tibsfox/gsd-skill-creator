@@ -96,6 +96,7 @@ const VALID_RESULT_PAYLOAD = JSON.stringify({
 function envelope(opts: { result: string; isError?: boolean }): string {
   return JSON.stringify({
     type: 'result',
+    subtype: 'success',
     is_error: opts.isError ?? false,
     result: opts.result,
     session_id: 'mock-session',
@@ -130,6 +131,11 @@ describe('buildCliJudge — claude CLI subprocess backend', () => {
     expect(call.args).toContain('--exclude-dynamic-system-prompt-sections');
     expect(call.args).toContain('--max-budget-usd');
     expect(call.args).toContain('0.2');
+    // The abstract is untrusted text: the judge runs with no tools and no
+    // local customizations.
+    expect(call.args[call.args.indexOf('--tools') + 1]).toBe('');
+    expect(call.args).toContain('--safe-mode');
+    expect(call.args).toContain('--strict-mcp-config');
   });
 
   it('runs from os.tmpdir() so the repo CLAUDE.md is not auto-discovered', async () => {

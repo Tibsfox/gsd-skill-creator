@@ -424,9 +424,10 @@ export const REGISTRY: readonly CommandEntry[] = [
     const threshold = parseThreshold(ctx.args);
     const quiet = ctx.args.includes('--quiet') || ctx.args.includes('-q');
     const json = ctx.args.includes('--json');
+    const llm = ctx.args.includes('--llm');
     const skillArgs = ctx.args.slice(1).filter((a) => !a.startsWith('-'));
     const skillName = skillArgs[0];
-    return detectConflictsCommand(skillName, { threshold, quiet, json, skillsDir: getSkillsBasePath(scope) });
+    return detectConflictsCommand(skillName, { threshold, quiet, json, llm, skillsDir: getSkillsBasePath(scope) });
   } },
   { aliases: ['score-activation', 'sa', 'score'], handler: async (ctx) => {
     if (ctx.args.includes('--help') || ctx.args.includes('-h')) {

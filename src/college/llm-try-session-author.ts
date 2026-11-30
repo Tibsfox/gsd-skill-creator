@@ -10,16 +10,18 @@
  * error or malformed reply, {@link LlmTrySessionAuthor.authorStep} throws and
  * `generateTrySessionAuthored` falls back to the template scaffold.
  *
- * The live completion wraps the egress-gated {@link ../chips/anthropic-chip.js
- * AnthropicChip} (no direct network call site) and is produced only through the
- * gated {@link createClaudeTrySessionAuthor} factory (SC_TRYSESSION_LLM +
- * ANTHROPIC_API_KEY). Pure of fs/child_process.
+ * The live completion is the shared {@link ../chips/claude-completion.js
+ * ClaudeCompletion} (the egress-gated AnthropicChip with ANTHROPIC_API_KEY, else
+ * `claude -p` on the Claude Code login) and is produced only through the gated
+ * {@link createClaudeTrySessionAuthor} factory (SC_TRYSESSION_LLM). This module
+ * imports neither fs nor child_process.
  *
  * @module college/llm-try-session-author
  */
 
 import {
   ClaudeCompletion,
+  claudeCompletionOptionsFromEnv,
   type ClaudeCompletionOptions,
 } from '../chips/claude-completion.js';
 import type {
@@ -144,8 +146,11 @@ export class ClaudeAuthorCompletion extends ClaudeCompletion implements AuthorCo
 
 /**
  * Gated factory for the live author. Returns a {@link TrySessionAuthor} only when
- * BOTH `SC_TRYSESSION_LLM` (1/true/on) and `ANTHROPIC_API_KEY` are set —
- * otherwise null, so the CLI stays on the template scaffold by default.
+ * `SC_TRYSESSION_LLM` (1/true/on) is set — otherwise null, so the CLI stays on
+ * the template scaffold by default. With `ANTHROPIC_API_KEY` it calls the
+ * Messages API; without it, `claude -p` on the Claude Code login
+ * ({@link claudeCompletionOptionsFromEnv}; `SC_LLM_BACKEND=sdk` with no key
+ * returns null).
  * `SC_TRYSESSION_LLM_MODEL` optionally overrides the model.
  */
 export function createClaudeTrySessionAuthor(
@@ -153,14 +158,7 @@ export function createClaudeTrySessionAuthor(
 ): TrySessionAuthor | null {
   const enabled = /^(1|true|on)$/i.test((env.SC_TRYSESSION_LLM ?? '').trim());
   if (!enabled) return null;
-  if (!env.ANTHROPIC_API_KEY) return null;
 
-  const model = env.SC_TRYSESSION_LLM_MODEL?.trim();
-  // Forward the validated key explicitly (matching createClaudeClaimCompletion /
-  // createClaudeDistillNamer): the ClaudeCompletion base only threads options.apiKey
-  // into the chip when set, else it reads process.env — which drops an injected
-  // key when env !== process.env (DI/testing).
-  return new LlmTrySessionAuthor(
-    new ClaudeAuthorCompletion({ apiKey: env.ANTHROPIC_API_KEY, ...(model ? { model } : {}) }),
-  );
+  const options = claudeCompletionOptionsFromEnv(env, env.SC_TRYSESSION_LLM_MODEL);
+  return options ? new LlmTrySessionAuthor(new ClaudeAuthorCompletion(options)) : null;
 }

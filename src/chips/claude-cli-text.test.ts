@@ -1,0 +1,154 @@
+import { describe, it, expect } from 'vitest';
+import { tmpdir } from 'node:os';
+import {
+  claudeCliText,
+  ClaudeCliTextError,
+  resolveLlmBackend,
+} from './claude-cli-text.js';
+import { ClaudeCompletion, claudeCompletionOptionsFromEnv, type ClaudeCompletionOptions } from './claude-completion.js';
+import type { ClaudeCliRunner, ClaudeCliRunResult } from '../critique/claude-cli-client.js';
+import { CapturingProcessAuditSink, ProcessContextDenied } from '../security/process-context.js';
+
+interface Call { command: string; argv: readonly string[]; input: string; cwd: string; timeoutMs: number }
+
+function fakeRunner(result: Partial<ClaudeCliRunResult>, calls: Call[] = []): ClaudeCliRunner {
+  return async (command, argv, input, { cwd, timeoutMs }) => {
+    calls.push({ command, argv, input, cwd, timeoutMs });
+    return { exitCode: 0, stdout: '', stderr: '', timedOut: false, ...result };
+  };
+}
+
+const ok = (result: string, extra: Record<string, unknown> = {}) =>
+  JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result, ...extra });
+
+describe('resolveLlmBackend', () => {
+  it('uses the key when present, else claude-cli', () => {
+    expect(resolveLlmBackend({})).toBe('claude-cli');
+    expect(resolveLlmBackend({ ANTHROPIC_API_KEY: 'k' })).toBe('sdk');
+  });
+  it('honours SC_LLM_BACKEND and rejects other values', () => {
+    expect(resolveLlmBackend({ SC_LLM_BACKEND: 'sdk' })).toBe('sdk');
+    expect(resolveLlmBackend({ SC_LLM_BACKEND: 'claude-cli', ANTHROPIC_API_KEY: 'k' })).toBe('claude-cli');
+    expect(() => resolveLlmBackend({ SC_LLM_BACKEND: 'api' })).toThrow(/SC_LLM_BACKEND/);
+  });
+});
+
+describe('claudeCliText', () => {
+  it('runs one isolated print-mode call with the prompt on stdin', async () => {
+    const calls: Call[] = [];
+    const text = await claudeCliText('hello prompt', {
+      model: 'haiku',
+      source: 'test',
+      runner: fakeRunner({ stdout: ok('the reply') }, calls),
+      extraArgs: ['--max-budget-usd', '0.1'],
+    });
+    expect(text).toBe('the reply');
+    expect(calls).toHaveLength(1);
+    const { command, argv, input, cwd } = calls[0]!;
+    expect(command).toBe('claude');
+    expect(input).toBe('hello prompt');
+    expect(argv).not.toContain('hello prompt');
+    expect(cwd).toBe(tmpdir());
+    expect(argv.slice(0, 3)).toEqual(['-p', '--output-format', 'json']);
+    expect(argv[argv.indexOf('--model') + 1]).toBe('haiku');
+    expect(argv[argv.indexOf('--tools') + 1]).toBe('');
+    expect(argv).toContain('--safe-mode');
+    expect(argv).toContain('--strict-mcp-config');
+    expect(argv).toContain('--no-session-persistence');
+    expect(argv.slice(-2)).toEqual(['--max-budget-usd', '0.1']);
+  });
+
+  it('returns the structured reply as JSON text when a schema is given', async () => {
+    const calls: Call[] = [];
+    const schema = { type: 'object', properties: { a: { type: 'number' } }, required: ['a'] };
+    const text = await claudeCliText('p', {
+      model: 'sonnet',
+      source: 'test',
+      jsonSchema: schema,
+      runner: fakeRunner({ stdout: ok('', { structured_output: { a: 1 } }) }, calls),
+    });
+    expect(JSON.parse(text)).toEqual({ a: 1 });
+    expect(calls[0]!.argv[calls[0]!.argv.indexOf('--json-schema') + 1]).toBe(JSON.stringify(schema));
+  });
+
+  it('throws when a schema was asked for and no structured output came back', async () => {
+    await expect(claudeCliText('p', {
+      model: 'sonnet', source: 'test', jsonSchema: { type: 'object' },
+      runner: fakeRunner({ stdout: ok('prose instead') }),
+    })).rejects.toThrow(/no structured output/);
+  });
+
+  it.each([
+    ['a start failure', { spawnError: 'ENOENT' }, /could not start/],
+    ['a timeout', { timedOut: true, exitCode: null }, /timed out/],
+    ['non-JSON output', { stdout: 'not json', exitCode: 1 }, /non-JSON stdout \(exited 1\)/],
+    ['an error result', { stdout: JSON.stringify({ subtype: 'success', is_error: true, result: 'Not logged in' }), exitCode: 1 }, /Not logged in/],
+    ['a non-zero exit', { stdout: JSON.stringify({ subtype: 'success', is_error: false, result: 'x' }), exitCode: 2 }, /exited 2/],
+    ['a non-success subtype', { stdout: JSON.stringify({ subtype: 'error_max_budget_usd', is_error: false }) }, /error_max_budget_usd/],
+  ])('fails closed on %s', async (_label, result, pattern) => {
+    const err = await claudeCliText('p', { model: 'haiku', source: 'test', runner: fakeRunner(result) }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ClaudeCliTextError);
+    expect((err as Error).message).toMatch(pattern);
+  });
+
+  it('refuses before spawning when the ProcessContext denies the command', async () => {
+    const calls: Call[] = [];
+    const sink = new CapturingProcessAuditSink();
+    await expect(claudeCliText('p', {
+      model: 'haiku', source: 'unit/source', ctx: { allowList: [], audit: sink },
+      runner: fakeRunner({ stdout: ok('x') }, calls),
+    })).rejects.toBeInstanceOf(ProcessContextDenied);
+    expect(calls).toHaveLength(0);
+    expect(sink.records[0]?.source).toBe('unit/source');
+    expect(sink.records[0]?.allowed).toBe(false);
+  });
+});
+
+class TestCompletion extends ClaudeCompletion {
+  constructor(options: ClaudeCompletionOptions = {}) {
+    super('unit-test', 64, options);
+  }
+}
+
+describe('ClaudeCompletion on the claude-cli backend', () => {
+  it('sends the prompt through claude -p with the haiku alias by default', async () => {
+    const calls: Call[] = [];
+    const c = new TestCompletion({ backend: 'claude-cli', runner: fakeRunner({ stdout: ok('named') }, calls) });
+    await expect(c.complete('name this')).resolves.toBe('named');
+    expect(calls[0]!.input).toBe('name this');
+    expect(calls[0]!.argv[calls[0]!.argv.indexOf('--model') + 1]).toBe('haiku');
+  });
+
+  it('passes a model override and a custom executable through', async () => {
+    const calls: Call[] = [];
+    const c = new TestCompletion({ backend: 'claude-cli', model: 'sonnet', command: '/opt/claude', runner: fakeRunner({ stdout: ok('x') }, calls) });
+    await c.complete('p');
+    expect(calls[0]!.command).toBe('/opt/claude');
+    expect(calls[0]!.argv[calls[0]!.argv.indexOf('--model') + 1]).toBe('sonnet');
+  });
+
+  it('propagates a ProcessContext denial without spawning', async () => {
+    const calls: Call[] = [];
+    const sink = new CapturingProcessAuditSink();
+    const c = new TestCompletion({ backend: 'claude-cli', processCtx: { allowList: [], audit: sink }, runner: fakeRunner({ stdout: ok('x') }, calls) });
+    await expect(c.complete('p')).rejects.toBeInstanceOf(ProcessContextDenied);
+    expect(calls).toHaveLength(0);
+    expect(sink.records[0]?.source).toBe('chips/claude-completion:unit-test');
+  });
+
+  it('surfaces a CLI failure as a throw for the caller to map', async () => {
+    const c = new TestCompletion({ backend: 'claude-cli', runner: fakeRunner({ spawnError: 'ENOENT' }) });
+    await expect(c.complete('p')).rejects.toBeInstanceOf(ClaudeCliTextError);
+  });
+});
+
+describe('claudeCompletionOptionsFromEnv', () => {
+  it('picks claude-cli without a key and sdk with one', () => {
+    expect(claudeCompletionOptionsFromEnv({})).toEqual({ backend: 'claude-cli' });
+    expect(claudeCompletionOptionsFromEnv({ ANTHROPIC_API_KEY: 'k' }, ' m ')).toEqual({ backend: 'sdk', apiKey: 'k', model: 'm' });
+  });
+  it('returns null for sdk without a key, and threads SC_CLAUDE_BIN', () => {
+    expect(claudeCompletionOptionsFromEnv({ SC_LLM_BACKEND: 'sdk' })).toBeNull();
+    expect(claudeCompletionOptionsFromEnv({ SC_CLAUDE_BIN: '/opt/claude' }, 'opus')).toEqual({ backend: 'claude-cli', model: 'opus', command: '/opt/claude' });
+  });
+});

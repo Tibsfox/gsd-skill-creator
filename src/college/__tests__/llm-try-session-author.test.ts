@@ -145,10 +145,13 @@ describe('ClaudeAuthorCompletion', () => {
 });
 
 describe('createClaudeTrySessionAuthor (gated factory)', () => {
-  it('returns null unless BOTH SC_TRYSESSION_LLM and ANTHROPIC_API_KEY are set', () => {
+  it('returns null without SC_TRYSESSION_LLM, whatever the key', () => {
     expect(createClaudeTrySessionAuthor({})).toBeNull();
-    expect(createClaudeTrySessionAuthor({ SC_TRYSESSION_LLM: '1' })).toBeNull();
     expect(createClaudeTrySessionAuthor({ ANTHROPIC_API_KEY: 'k' })).toBeNull();
+  });
+  it('with the flag and no key, returns a claude-cli author; SC_LLM_BACKEND=sdk with no key returns null', () => {
+    expect(createClaudeTrySessionAuthor({ SC_TRYSESSION_LLM: '1' })).not.toBeNull();
+    expect(createClaudeTrySessionAuthor({ SC_TRYSESSION_LLM: '1', SC_LLM_BACKEND: 'sdk' })).toBeNull();
   });
   it('returns an author when both gates are satisfied', () => {
     const author = createClaudeTrySessionAuthor({ SC_TRYSESSION_LLM: '1', ANTHROPIC_API_KEY: 'k' });

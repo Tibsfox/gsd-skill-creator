@@ -3,10 +3,15 @@
  *
  * Provides actionable guidance on how to differentiate conflicting skills
  * by rewriting their descriptions. Uses LLM-generated suggestions when
- * an Anthropic API key is available, falling back to heuristic templates.
+ * an Anthropic API key is available or the caller opts in (`llm: true`,
+ * which runs `claude -p` on the Claude Code login without a key), falling
+ * back to heuristic templates.
  */
 
 import type { ConflictPair } from '../types/conflicts.js';
+import { claudeCliText, resolveLlmBackend, type LlmBackend } from '../chips/claude-cli-text.js';
+import type { ClaudeCliRunner } from '../critique/claude-cli-client.js';
+import type { ProcessContext } from '../security/process-context.js';
 
 /**
  * A suggestion for rewriting a skill description to reduce conflicts.
@@ -39,12 +44,55 @@ interface LLMSuggestionResponse {
   }>;
 }
 
+/** The reply shape the claude-cli backend asks the CLI to enforce. */
+const SUGGESTIONS_JSON_SCHEMA: Readonly<Record<string, unknown>> = Object.freeze({
+  type: 'object',
+  properties: {
+    suggestions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          skillName: { type: 'string' },
+          suggestedDescription: { type: 'string' },
+          rationale: { type: 'string' },
+        },
+        required: ['skillName', 'suggestedDescription', 'rationale'],
+      },
+    },
+  },
+  required: ['suggestions'],
+});
+
+/** Construction options for {@link RewriteSuggester}. */
+export interface RewriteSuggesterOptions {
+  /**
+   * true: always ask a model (Messages API with ANTHROPIC_API_KEY, else
+   * `claude -p`; SC_LLM_BACKEND overrides). false: heuristics only.
+   * Unset (default): ask a model only when ANTHROPIC_API_KEY is set, so a
+   * plain `detect-conflicts` run never starts model calls on its own.
+   */
+  llm?: boolean;
+  /** Environment to read (default process.env). */
+  env?: Record<string, string | undefined>;
+  /** claude-cli: model alias or name (default 'sonnet'). */
+  model?: string;
+  /** claude-cli: executable (default SC_CLAUDE_BIN or 'claude'). */
+  command?: string;
+  /** claude-cli: injected runner (tests). */
+  runner?: ClaudeCliRunner;
+  /** claude-cli: ProcessContext chokepoint for the spawn. */
+  ctx?: ProcessContext;
+}
+
 /**
  * Generates rewrite suggestions for conflicting skill pairs.
  *
- * When an Anthropic API key is available (ANTHROPIC_API_KEY env var),
- * uses Claude to generate intelligent rewrite suggestions. Otherwise,
- * falls back to template-based heuristic suggestions.
+ * When an Anthropic API key is available (ANTHROPIC_API_KEY env var), or the
+ * caller opts in with `llm: true`, uses Claude to generate rewrite
+ * suggestions; without a key the opt-in runs `claude -p` on the Claude Code
+ * login. Otherwise, and on any model failure, falls back to template-based
+ * heuristic suggestions.
  *
  * @example
  * ```typescript
@@ -56,14 +104,28 @@ interface LLMSuggestionResponse {
  * ```
  */
 export class RewriteSuggester {
-  private readonly apiKeyAvailable: boolean;
+  private readonly backend: LlmBackend | null;
+  private readonly options: RewriteSuggesterOptions;
 
   /**
-   * Create a new rewrite suggester.
-   * Automatically detects if Anthropic API key is available.
+   * Create a new rewrite suggester. See {@link RewriteSuggesterOptions.llm}
+   * for when it asks a model.
    */
-  constructor() {
-    this.apiKeyAvailable = !!process.env.ANTHROPIC_API_KEY;
+  constructor(options: RewriteSuggesterOptions = {}) {
+    this.options = options;
+    const env = options.env ?? process.env;
+    const wantLlm = options.llm ?? Boolean(env.ANTHROPIC_API_KEY);
+    if (!wantLlm) {
+      this.backend = null;
+    } else {
+      const backend = resolveLlmBackend(env);
+      this.backend = backend === 'sdk' && !env.ANTHROPIC_API_KEY ? null : backend;
+    }
+  }
+
+  /** The backend suggestions come from, or null for heuristics only. */
+  llmBackend(): LlmBackend | null {
+    return this.backend;
   }
 
   /**
@@ -76,23 +138,18 @@ export class RewriteSuggester {
    * @returns Array of suggestions (typically one per skill)
    */
   async suggest(conflict: ConflictPair): Promise<RewriteSuggestion[]> {
-    if (this.apiKeyAvailable) {
+    if (this.backend) {
       return this.suggestWithLLM(conflict);
     }
     return this.suggestWithHeuristics(conflict);
   }
 
   /**
-   * Generate suggestions using Claude via the Anthropic API.
+   * Generate suggestions using Claude (Messages API or `claude -p`).
    * Falls back to heuristics on any error.
    */
   private async suggestWithLLM(conflict: ConflictPair): Promise<RewriteSuggestion[]> {
     try {
-      // Dynamic import to avoid requiring the SDK when not needed
-      const { default: Anthropic } = await import('@anthropic-ai/sdk');
-
-      const client = new Anthropic();
-
       const similarityPercent = Math.round(conflict.similarity * 100);
 
       const prompt = `Two skills have conflicting descriptions (${similarityPercent}% similar):
@@ -118,25 +175,15 @@ Respond in JSON format only, with no markdown or explanation:
   ]
 }`;
 
-      const response = await client.messages.create({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1024,
-        messages: [
-          {
-            role: 'user',
-            content: prompt,
-          },
-        ],
-      });
-
-      // Extract text content from response
-      const textContent = response.content.find((block) => block.type === 'text');
-      if (!textContent || textContent.type !== 'text') {
+      const text = this.backend === 'claude-cli'
+        ? await this.completeWithCli(prompt)
+        : await this.completeWithSdk(prompt);
+      if (text === null) {
         return this.suggestWithHeuristics(conflict);
       }
 
       // Parse JSON response
-      const parsed = JSON.parse(textContent.text) as LLMSuggestionResponse;
+      const parsed = JSON.parse(text) as LLMSuggestionResponse;
 
       if (!parsed.suggestions || !Array.isArray(parsed.suggestions)) {
         return this.suggestWithHeuristics(conflict);
@@ -155,6 +202,39 @@ Respond in JSON format only, with no markdown or explanation:
       // Fall back to heuristics on any error
       return this.suggestWithHeuristics(conflict);
     }
+  }
+
+  /** One Messages API call; null when the reply has no text block. */
+  private async completeWithSdk(prompt: string): Promise<string | null> {
+    // Dynamic import to avoid requiring the SDK when not needed
+    const { default: Anthropic } = await import('@anthropic-ai/sdk');
+    const client = new Anthropic();
+    const response = await client.messages.create({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1024,
+      messages: [
+        {
+          role: 'user',
+          content: prompt,
+        },
+      ],
+    });
+    const textContent = response.content.find((block) => block.type === 'text');
+    return textContent && textContent.type === 'text' ? textContent.text : null;
+  }
+
+  /** One isolated `claude -p` call with the reply shape enforced by the CLI. */
+  private completeWithCli(prompt: string): Promise<string> {
+    const env = this.options.env ?? process.env;
+    const command = this.options.command ?? (env.SC_CLAUDE_BIN?.trim() || undefined);
+    return claudeCliText(prompt, {
+      model: this.options.model ?? 'sonnet',
+      source: 'conflicts/rewrite-suggester',
+      jsonSchema: SUGGESTIONS_JSON_SCHEMA,
+      ...(command ? { command } : {}),
+      ...(this.options.runner ? { runner: this.options.runner } : {}),
+      ...(this.options.ctx ? { ctx: this.options.ctx } : {}),
+    });
   }
 
   /**
