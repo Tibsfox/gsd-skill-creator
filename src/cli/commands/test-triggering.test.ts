@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mkdtemp, mkdir, writeFile, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { testTriggeringCommand } from './test-triggering.js';
+import { testTriggeringCommand, extractSection, extractExpectedSkill, normalizeRouterAnswer } from './test-triggering.js';
 import type { SubagentClient } from '../../critique/types.js';
 import type { CritiqueFinding } from '../../critique/types.js';
 
@@ -51,7 +51,10 @@ describe('testTriggeringCommand', () => {
     tmp = await mkdtemp(join(tmpdir(), 'tt-'));
     skillsDir = join(tmp, 'skills');
     await mkdir(join(skillsDir, 'foo-skill'), { recursive: true });
-    await writeFile(join(skillsDir, 'foo-skill', 'SKILL.md'), '---\nname: foo-skill\n---\nbody');
+    await writeFile(join(skillsDir, 'foo-skill', 'SKILL.md'), '---\nname: foo-skill\ndescription: Use when foo.\n---\nbody');
+    // A second installed skill, so the router has a real choice to make.
+    await mkdir(join(skillsDir, 'bar-skill'), { recursive: true });
+    await writeFile(join(skillsDir, 'bar-skill', 'SKILL.md'), '---\nname: bar-skill\ndescription: Use when bar.\n---\nbody');
     // Set cwd to tmp so .local/triggering-logs lands inside the temp dir
     process.chdir(tmp);
   });
@@ -91,14 +94,94 @@ describe('testTriggeringCommand', () => {
     expect(code).toBe(1);
   });
 
-  it('returns 0 when scripted response contains expected skill name', async () => {
+  it('returns 0 when the router answers the expected skill name', async () => {
     await writeFile(join(skillsDir, 'foo-skill', 'triggering.test.md'), validTriggering);
     const code = await testTriggeringCommand('foo-skill', {
       skillsDir,
       _store: { exists: async () => true },
-      _client: makeClient('You should use foo-skill for this.'),
+      _client: makeClient('`foo-skill`.'),
     });
     expect(code).toBe(0);
+  });
+
+  it('returns 1 when the answer only mentions the skill inside a sentence', async () => {
+    await writeFile(join(skillsDir, 'foo-skill', 'triggering.test.md'), validTriggering);
+    const code = await testTriggeringCommand('foo-skill', {
+      skillsDir,
+      _store: { exists: async () => true },
+      _client: makeClient('Either bar-skill or foo-skill would do.'),
+    });
+    expect(code).toBe(1);
+  });
+
+  it('returns 1 when the router answers none', async () => {
+    await writeFile(join(skillsDir, 'foo-skill', 'triggering.test.md'), validTriggering);
+    const code = await testTriggeringCommand('foo-skill', {
+      skillsDir,
+      _store: { exists: async () => true },
+      _client: makeClient('none'),
+    });
+    expect(code).toBe(1);
+  });
+
+  it('sends the naive prompt and the catalog of installed skills to the router', async () => {
+    await writeFile(join(skillsDir, 'foo-skill', 'triggering.test.md'), validTriggering);
+    const client = makeClient('foo-skill');
+    await testTriggeringCommand('foo-skill', { skillsDir, _store: { exists: async () => true }, _client: client });
+    const [prompt, content] = (client.review as ReturnType<typeof vi.fn>).mock.calls[0] as [string, string];
+    expect(prompt).toMatch(/or with none if no listed skill applies/);
+    expect(content).toContain('- bar-skill: Use when bar.');
+    expect(content).toContain('- foo-skill: Use when foo.');
+    expect(content).toContain('## User message\nWhat should I do?');
+  });
+
+  it('fails closed with fewer than two installed skills, without calling the router', async () => {
+    await rm(join(skillsDir, 'bar-skill'), { recursive: true, force: true });
+    await writeFile(join(skillsDir, 'foo-skill', 'triggering.test.md'), validTriggering);
+    const client = makeClient('foo-skill');
+    const code = await testTriggeringCommand('foo-skill', { skillsDir, _store: { exists: async () => true }, _client: client });
+    expect(code).toBe(1);
+    expect(client.review).not.toHaveBeenCalled();
+  });
+
+  it('fails closed on an empty naive prompt', async () => {
+    await writeFile(
+      join(skillsDir, 'foo-skill', 'triggering.test.md'),
+      validTriggering.replace('What should I do?', ''),
+    );
+    const client = makeClient('foo-skill');
+    const code = await testTriggeringCommand('foo-skill', { skillsDir, _store: { exists: async () => true }, _client: client });
+    expect(code).toBe(1);
+    expect(client.review).not.toHaveBeenCalled();
+  });
+
+  it('records the reason when the router call fails', async () => {
+    await writeFile(join(skillsDir, 'foo-skill', 'triggering.test.md'), validTriggering);
+    const client: SubagentClient = {
+      review: vi.fn(async () => ({ findings: [{ stage: 'reviewer', severity: 'error' as const, message: 'Reviewer call timed out' }] })),
+    };
+    const code = await testTriggeringCommand('foo-skill', { skillsDir, _store: { exists: async () => true }, _client: client });
+    expect(code).toBe(1);
+    const status = JSON.parse(await readFile(join(skillsDir, 'foo-skill', '.triggering-status.json'), 'utf8')) as Record<string, unknown>;
+    expect(status.actualResponse).toBe('Reviewer call timed out');
+  });
+
+  it('re-runs when SKILL.md changes after a cached pass', async () => {
+    await writeFile(join(skillsDir, 'foo-skill', 'triggering.test.md'), validTriggering);
+    const client = makeClient('foo-skill');
+    await testTriggeringCommand('foo-skill', { skillsDir, _store: { exists: async () => true }, _client: client });
+    await writeFile(join(skillsDir, 'foo-skill', 'SKILL.md'), '---\nname: foo-skill\ndescription: Use when foo, revised.\n---\nbody');
+    await testTriggeringCommand('foo-skill', { skillsDir, _store: { exists: async () => true }, _client: client });
+    expect((client.review as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2);
+  });
+
+  it('re-runs when another installed skill changes after a cached pass', async () => {
+    await writeFile(join(skillsDir, 'foo-skill', 'triggering.test.md'), validTriggering);
+    const client = makeClient('foo-skill');
+    await testTriggeringCommand('foo-skill', { skillsDir, _store: { exists: async () => true }, _client: client });
+    await writeFile(join(skillsDir, 'bar-skill', 'SKILL.md'), '---\nname: bar-skill\ndescription: Use when foo or bar.\n---\nbody');
+    await testTriggeringCommand('foo-skill', { skillsDir, _store: { exists: async () => true }, _client: client });
+    expect((client.review as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2);
   });
 
   it('returns 1 when scripted response does not contain expected skill name', async () => {
@@ -106,7 +189,7 @@ describe('testTriggeringCommand', () => {
     const code = await testTriggeringCommand('foo-skill', {
       skillsDir,
       _store: { exists: async () => true },
-      _client: makeClient('Try bar-skill instead.'),
+      _client: makeClient('bar-skill'),
     });
     expect(code).toBe(1);
   });
@@ -204,5 +287,48 @@ describe('testTriggeringCommand', () => {
     const log = await readFile(logPath, 'utf8');
     expect(log).toContain('foo-skill');
     expect(log).toContain('tests in CI override');
+  });
+});
+
+describe('extractSection', () => {
+  const doc = ['intro', '## Naive Prompt', 'line one', 'line two', '', '### sub', 'kept', '## Next', 'other', '## Last', 'tail'].join('\n');
+
+  it('returns the lines up to the next level-2 heading', () => {
+    expect(extractSection(doc, 'Naive Prompt')).toBe('line one\nline two\n\n### sub\nkept');
+  });
+
+  it('returns the last section up to the end of the file', () => {
+    expect(extractSection(doc, 'Last')).toBe('tail');
+  });
+
+  it('returns an empty string for a missing section', () => {
+    expect(extractSection(doc, 'Absent')).toBe('');
+  });
+
+  it('handles CRLF line endings', () => {
+    expect(extractSection('## A\r\nx\r\n## B\r\ny', 'A')).toBe('x');
+  });
+});
+
+describe('extractExpectedSkill', () => {
+  const names = new Set(['foo-skill', 'bar-skill']);
+
+  it('returns the first catalog skill the section names', () => {
+    expect(extractExpectedSkill('The bar-skill activates, not foo-skill.', 'foo-skill', names)).toBe('bar-skill');
+  });
+
+  it('ignores ordinary words and falls back to the skill under test', () => {
+    expect(extractExpectedSkill('The skill activates because it should.', 'foo-skill', names)).toBe('foo-skill');
+  });
+});
+
+describe('normalizeRouterAnswer', () => {
+  it('strips quotes, backticks, emphasis and a full stop', () => {
+    expect(normalizeRouterAnswer('  **`Foo-Skill`**.  ')).toBe('foo-skill');
+    expect(normalizeRouterAnswer('"foo-skill"')).toBe('foo-skill');
+  });
+
+  it('reads the first non-empty line only', () => {
+    expect(normalizeRouterAnswer('\nfoo-skill\nbecause it fits')).toBe('foo-skill');
   });
 });
