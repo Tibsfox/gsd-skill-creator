@@ -15,7 +15,7 @@ description: >
   or installing a skill or package by name.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.1
+version: 1.0.2
 format: 2025-10-02
 triggers:
   - "which skill or plugin should I install for this"
@@ -75,6 +75,11 @@ then on.
      source of names.
    - *Recalled*: produced by a model from memory, including by a subagent
      whose report shows no listing. This is the case the gate exists for.
+
+   The class exempts no name from steps 2 to 7 when you recommend or install
+   it; for a grounded name, the listing it was read from stands for the
+   step 2 lookup only when that listing is the authoritative one. The class
+   decides only the quoting skip under When to skip.
 2. **Look the exact name up, local first.** The project's skill-manager
    listings, `.claude/skills/`, the project's skill source tree, the session's
    tool and MCP listings (in gsd-skill-creator: `skill-creator list`,
@@ -89,10 +94,13 @@ then on.
    with `skill-forge`).
 4. **If it is there, check that it is the right one.** A registered name is
    not proof, since a squatted name is registered by design. Compare the
-   publisher or owner with the one you expect, look at the creation date and
-   history (a name that is days old and matches something a model recalled is
-   the squatting signature), and check that the description matches the
-   claimed purpose. On any mismatch, treat the name as not found.
+   publisher or owner with the one you expect, taken from a source read in
+   this session or from the user (official docs, the project's manifest, a
+   known-good listing), never from recall; with no such source, treat it as
+   a mismatch. Look at the creation date and history (a name that is days
+   old and matches something a model recalled is the squatting signature),
+   and check that the description matches the claimed purpose. On any
+   mismatch, treat the name as not found.
 5. **Install by reference, not by retyping.** Use the URL plus version, tag or
    commit from the listing. For the project's own skills, deploy from the
    project's skill source tree with its installer, after the user confirms (in
@@ -101,7 +109,9 @@ then on.
 6. **Then vet the content.** A verified name says who published a file, not
    what the file does: pass it through `skill-injection-guardian` and the
    project's sanitize gate for incoming skills (in gsd-skill-creator: the
-   `sc-learn` sanitize gate) before it can be loaded.
+   `sc-learn` sanitize gate) before it can be loaded. These gates read skill
+   and chipset files; for a package, plugin or MCP server, say when you
+   recommend or install it that this check has not vetted its content.
 7. **Show the grounding.** When you recommend a name, cite where you verified
    it (the listing path or URL). A recommendation with no citation is a
    recalled name.
@@ -122,15 +132,17 @@ or it is not. Step 4 is an **LLM judgment** over publisher and history signals
 and can err in both directions. The cited rates were measured for agent skills
 in that study's setup; applying the same check to packages, plugins and MCP
 servers is a precaution, with no claim that the rates transfer. Fail-closed
-defaults: (a) a recalled name that cannot be looked up (offline, registry
-unreachable) is reported as unverified and is not installed; (b) any publisher
-or age mismatch is treated as not found; (c) nothing is installed into
+defaults: (a) a name of any class that cannot be looked up, or whose
+publisher and age cannot be checked (offline, registry unreachable), is
+reported as unverified and is not installed; (b) any publisher, age, history
+or description mismatch is treated as not found; (c) nothing is installed into
 `.claude/` without the user's confirmation, per `security-hygiene`.
 
 ## When to skip
 
 - The name was read from a listing or manifest in this session and you are
-  quoting it.
+  only quoting it. Recommending or installing it still goes through steps
+  2 to 7, as step 1 says.
 - The skill is already installed and appears in the current session's listing.
 - The user asks what a named thing is, with no recommendation or install to
   follow: answer, and say so if you could not verify that it exists.

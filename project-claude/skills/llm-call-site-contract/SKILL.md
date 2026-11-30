@@ -16,7 +16,7 @@ description: >
   wiring a model call into control flow and on reviewing an agent pipeline.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.1
+version: 1.0.2
 format: 2025-10-02
 triggers:
   - "parse the model's JSON reply and route on its verdict field"
@@ -101,19 +101,25 @@ tests, and not in a prompt alone.
    sink: it parses, it has the required keys, its values are inside the
    allowed set, what it references exists). Writing it first keeps the
    existing checks from defining the contract.
-3. **Pair each constraint with code.** For every prompt constraint and
-   post-condition, find the line of code that rejects a reply which violates
-   it. Mark each one *enforced* (code rejects the violation), *requested* (the
-   prompt asks, nothing checks) or *absent*. A check that exists and still
-   passes a violating reply (a cast, a default that fills a missing field, a
-   parse that accepts any object) counts as requested.
+3. **Pair each constraint with code.** For every pre-condition, prompt
+   constraint and post-condition, find the line of code that rejects an input
+   or a reply which violates it. Mark each one *enforced* (code rejects the
+   violation), *requested* (the prompt asks, nothing checks) or *absent*. A
+   check that exists and still passes a violating input or reply (a cast, a
+   default that fills a missing field, a parse that accepts any object)
+   counts as requested.
 4. **Close the failure path.** For each requested or absent constraint whose
    sink is control flow, execution or stored state, add the check: validate
    against a schema, test membership in the allowed set, bound sizes, resolve
-   and confine paths, check that referenced ids exist. On a violation the code
+   and confine paths, check that referenced ids exist. At a site you were not
+   asked to change, including one you are only reviewing, report the gap with
+   the violating input or reply as evidence and propose the check instead (default
+   (c)); the same holds for the tests of step 6. On a violation the code
    takes the closed branch (reject, a bounded retry, or an error a person
    sees), never a permissive default such as an empty list that reads as
-   "nothing found" or a missing verdict that reads as "allowed".
+   "nothing found" or a missing verdict that reads as "allowed". The site
+   chooses among the three; a retry that runs out ends in reject or the
+   error, not in a default.
 5. **Guard the input side.** Content from outside the program that enters the
    prompt is fenced as data and cannot widen what the reply is allowed to do:
    the post-conditions hold whatever the input says
@@ -122,8 +128,14 @@ tests, and not in a prompt alone.
    call an empty reply, prose in place of the format, a well-formed reply with
    a missing key, a value outside the allowed set, and an oversized reply.
    Each must reach the closed branch. Add one more: a well-formed reply whose
-   free-text field carries an instruction. That text must not reach any sink
-   other than display or a log, and the other post-conditions must still hold.
+   free-text field carries an instruction. Unless that field is itself the
+   payload (next sentence), its text must not reach any sink other than
+   display or a log, and the other post-conditions must still hold.
+   Where that field is itself the payload sent to execution or stored state
+   (a rewrite that is applied, code that is run), it reaches no sink but that
+   one, and only through post-conditions on the payload (allowed operations,
+   confined paths, a change limited to its target); the test checks that
+   they hold.
    Take the expected outcomes from the contract of step 2, not from what the
    code currently does (`test-oracle-independence`).
 7. **Record the contract at the site.** A short comment, or the names of the

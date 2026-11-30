@@ -17,7 +17,7 @@ description: >
   completion and on continuing inherited work.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.1
+version: 1.0.2
 format: 2025-10-02
 triggers:
   - "is it done, can we call this verified"
@@ -89,7 +89,9 @@ labelled PRIVATE or "never surface") out of an output to prove the point.
    criteria and the standing rules that apply to it (a gate that must pass, a
    path that must not be staged), and write one line per obligation. Take them
    from what was asked, not from what was built: an obligation the work never
-   touched belongs on the list.
+   touched belongs on the list. If you are picking up work someone reported
+   as complete, write this list before you open the predecessor's report,
+   diff or notes (step 5).
 2. **Give each obligation its check and its claim type.** Name the check that
    was actually run in this session and the type of claim it supports.
 
@@ -107,10 +109,14 @@ labelled PRIVATE or "never surface") out of an output to prove the point.
    the obligation says was run and passed. *Addressed but not established*: a
    check was run and it is weaker than the obligation (a suite for a claim
    about every case, a sample). *Unaddressed*: no check was run, whether or
-   not work was done. A reading alone leaves an obligation unaddressed.
+   not work was done. A reading alone leaves an obligation unaddressed. A
+   check whose latest run failed leaves the obligation addressed but not
+   established, whatever other checks passed: mark it failed, with the check
+   and its outcome.
 4. **Say the residual with the claim.** The completion message carries, in the
-   same place as "done": what is established and by which check; what is
-   addressed and how far its check goes; what is unaddressed. Use the claim's
+   same place as "done": what is established and by which check; what
+   failed, by which check and with what outcome; what is addressed and how
+   far its check goes; what is unaddressed. Use the claim's
    own type in the sentence (for a suite, name it: in gsd-skill-creator,
    "passes `npx vitest run .college`", not "verified"). If the residual is
    empty, say which checks make it empty.
@@ -118,13 +124,16 @@ labelled PRIVATE or "never surface") out of an output to prove the point.
    starting state contains earlier work on the task that was reported as
    complete (a previous session, a subagent, a handoff, a branch, a memory
    line), do step 1 from the original request first. Only then read what the
-   predecessor did, and place its claims in the table: a report with no
-   evidence you can re-run is descriptive. Re-run the acceptance check on the
+   predecessor did, and place its claims in the table: each is descriptive
+   until you re-run its check in this session, whether or not it cites
+   evidence, and a report with no evidence you can re-run stays descriptive.
+   Re-run the acceptance check on the
    state as you found it before adding to it. What the predecessor left undone
    is not thereby out of scope.
 6. **Merge evidence, do not average it.** When several checks or reviewers
    cover the same obligation, record each with its type; the obligation takes
-   the strongest claim that actually covers it. Something no check flagged is
+   the strongest claim that actually covers it, and a check on it that failed
+   is still reported (step 3). Something no check flagged is
    unflagged, not established. Checkers that share a model, a brief and the
    same evidence count once (`redundancy-independence-check`).
 
@@ -145,7 +154,8 @@ measures the acceptance-bias failure and its abstract reports no remedy: step
 5 is this skill's design, as are the wording rule of step 4 and the merge rule
 of step 6, and none of the figures is a measurement of this skill. Fail-closed
 defaults: (a) an obligation with no named check is unaddressed; (b) an
-inherited "complete" with no evidence you can re-run is descriptive; (c) when
+inherited "complete" is descriptive until its check is re-run in this
+session, and with no evidence you can re-run it stays descriptive; (c) when
 the original request cannot be recovered, say so and ask, instead of taking
 the inherited work as the request; (d) "done" with a residual is written as
 done except for the residual, which is named.

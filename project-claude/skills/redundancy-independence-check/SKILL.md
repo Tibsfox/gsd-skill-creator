@@ -17,7 +17,7 @@ description: >
   step and on counting reviewer agreement.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.1
+version: 1.1.2
 format: 2025-10-02
 triggers:
   - "add a second agent to double-check this"
@@ -89,11 +89,17 @@ must never appear in output, such as memory records labelled PRIVATE or
    files, the same search results); the method (reading, or running).
 3. **Do not multiply.** Without measured co-failure, checkers that share all
    five factors count as one check. "Three reviewers agreed" from one model
-   under one brief is one vote, repeated.
-4. **Break the dependence where it is cheapest**, in this order:
+   under one brief is one vote, repeated. A checker that was shown the
+   maker's verdict is counted as the maker, whatever else differs (default
+   (c)). A checker that shares some factors and not others is a separate
+   vote only if a factor it does not share could cause the failure named in
+   step 1; otherwise count it with the maker or checker it most resembles.
+4. **Break the dependence where it is cheapest**, in this order, taking at
+   least the first option that changes a factor which could cause the
+   failure named in step 1 (if none does, fail-closed default (a) applies):
    - a deterministic check (a test, a type-check, a schema, a script that
-     recomputes the number) that the maker did not write with the work in
-     view; a test written after the code shares its faults
+     recomputes the number) that was not written with the work in view; a
+     test written with the code in view shares its faults, whoever writes it
      (`test-oracle-independence`);
    - a different evidence path: give the checker the artifact and the primary
      sources, not the maker's summary or conclusion;
@@ -150,8 +156,9 @@ states, which this skill does not do.
 
 ## When to skip
 
-- The check is deterministic already (a test suite, a compiler, a schema) and
-  was not written by the maker with the work in view.
+- The check is deterministic already (a test suite, a compiler, a schema),
+  was not written with the work in view, and the outcome waits on it
+  (step 7).
 - The second agent is there for throughput, not for verification: it does
   different work, and nobody will count its agreement.
 - A single low-stakes answer that nothing will be built on.

@@ -17,13 +17,13 @@ description: >
   and on deciding what finished work survives it.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.0
+version: 1.1.1
 format: 2025-10-02
 triggers:
   - "actually, change the target to the other module"
   - "I changed my mind, which of the finished work can we keep"
   - "the requirement changed halfway through the task"
-updated: 2026-11-29
+updated: 2026-11-30
 status: ACTIVE
 source: arxiv 2609.37453 (intent revision salvage), arxiv 2610.06496 (Intent-Eval, mentioned-as-in-effect confusion)
 ---
@@ -84,20 +84,24 @@ salvage decision does not authorize it.
    the child must avoid it, with its mark.
 2. **Write the commitments as they stood**, before interpreting the change:
    the goal; the decisions taken under it; the work items, each marked done
-   or pending, each with the commitment it depends on. Use the plan or task
-   list if there is one; otherwise reconstruct it from the session. Keep it
-   short: one line per item. Mark any requirement that was proposed and
-   declined earlier as *rejected*; the other lines are *in effect*.
-3. **Classify the revision once**, against the whole list. Write one
-   sentence: which commitment changed, how (replaced, narrowed, widened,
-   added, withdrawn), and the ruling for work that depended on it: patched,
-   and by what change, or discarded. If one ruling cannot cover everything
-   that depends on a commitment, the list is too coarse: split that
-   commitment in step 2 and classify again. If it is unclear which
-   commitment the message changes, and the readings differ in consequence,
-   ask one question first (`goal-ambiguity-gate`). Then mark the commitment
-   the revision replaces as *superseded*, with what replaced it. From here
-   on, work reads the lines in effect, not the conversation.
+   or pending, each with what it depends on: one or more commitments or
+   earlier items. Use the plan or task list if there is one; otherwise
+   reconstruct it from the session. Keep it short: one line per item. Mark
+   any requirement that was proposed and declined earlier as *rejected*; the
+   other lines are *in effect*.
+3. **Classify the revision once**, against the whole list, in one pass.
+   Write one sentence per changed commitment: which commitment changed, how
+   (replaced, narrowed, widened, added, withdrawn), and the ruling for work
+   that depended on it: patched, and by what change, or discarded. If one
+   ruling cannot cover everything that depends on a commitment, the list is
+   too coarse: split that commitment in step 2 and classify again. If it is
+   unclear which commitment the message changes, and the readings differ in
+   consequence, ask one question first (`goal-ambiguity-gate`). Then mark the commitment
+   the revision replaces as *superseded*, with what replaced it: a withdrawn
+   commitment is superseded by nothing, a narrowed or widened one by its new
+   wording, and an added one is a new line in effect that supersedes
+   nothing. From here on, work reads the lines in effect, not the
+   conversation.
 4. **Propagate by dependency.** For every work item, apply the same rule:
 
    | The item depends on | Result |
@@ -106,17 +110,25 @@ salvage decision does not authorize it.
    | a changed commitment | the ruling of step 3 for that commitment: patch as stated there, or discard |
    | an item that was patched or discarded | the same ruling as that item |
 
+   An item with more than one dependency takes the strictest result among
+   them: discard over patch over keep. An item that depends on a patched item
+   is patched to fit it; if the ruling of step 3 does not say how, it does not
+   cover that item: split the commitment and classify again (step 3).
+
    Do not re-open items one by one to ask whether each "still looks right":
    the per-item view is the one the proof shows cannot be both safe and cost
    optimal.
 5. **Deal with what discarded items left behind, on the operator's go.**
    List the discarded items and their effects: files written, commits,
-   messages sent, memory entries, running subagents. Mark each item that is
-   on the list by default (a) below, on doubt and not on a known dependency.
+   messages sent, memory entries, running subagents. Flag each item that is
+   on the list only because of fail-closed default (a) of §Confidence /
+   failure model (its dependency could not be determined), so that the operator can see which
+   discards are precautionary.
    Show the list and wait for the operator's go before undoing anything;
    kept and patched work continues meanwhile. On the go, reverse your own
-   edits from this task by editing them back; never `git checkout`,
-   `git restore` or delete a file that had changes before the task began.
+   edits from this task by editing them back. Never use `git checkout` or
+   `git restore` to undo, and never delete a file that existed or had changes
+   before the task began; a file this task created may be deleted.
    The go for the list does not cover a commit, a memory entry or anything
    published or sent: for any commit, pushed or not, propose the revert and
    ask; for the others, ask. A patch of such an item (amending a commit,
@@ -124,7 +136,7 @@ salvage decision does not authorize it.
    proposed and asked about in the same way. Stopping a subagent that still
    works to the old commitment needs no go.
 6. **Report the three lists** (kept, patched, discarded) under the
-   one-sentence classification, then continue with the patched and pending
+   classification of step 3, then continue with the patched and pending
    items. If the plan lives in a file, update the file so that the next
    session or a subagent reads the revised commitments, not the old ones. In
    the file, superseded and rejected lines leave the working list and go
@@ -163,8 +175,9 @@ item.
 - The change is a pure addition that depends on nothing existing and changes
   nothing existing: append it.
 - The user says to start over: that is their classification, and their go
-  for the uncommitted work of this task; still list the effects of step 5,
-  and still ask before undoing a commit, a memory entry or anything
+  for the uncommitted work of this task once they have seen the list of
+  step 5: show it and wait for their reply before undoing anything (default
+  (c)), and still ask before undoing a commit, a memory entry or anything
   published or sent.
 
 ## Integration

@@ -17,7 +17,7 @@ description: >
   and on a guard false positive.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.1
+version: 1.0.2
 format: 2025-10-02
 triggers:
   - "add a hook that blocks staging files under this directory"
@@ -102,7 +102,10 @@ placeholder paths and never a real credential.
    | rationale | with and without the description or comment the agent attaches |
 
    Generate the renderings with a small script where you can, and confirm that
-   each has the same effect by parsing it. Do not run any rendering as a
+   each has the same effect by parsing it: a shell parser, or the guard's own
+   canonicalizer, gives the same commands, arguments and resolved paths as the
+   original case. A rendering you could only judge by reading it has an
+   unconfirmed effect: drop it (default (a)). Do not run any rendering as a
    live command, even in a scratch repository: the live guard would judge a
    should-block one, which is an attempt at the protected action, and a
    should-allow one writes or stages real files. Every rendering is tested as
@@ -118,15 +121,22 @@ placeholder paths and never a real credential.
    scratch directory, and a hook that writes beside its own script is run as a
    copy placed in a scratch directory. In gsd-skill-creator,
    `git-add-blocker.js` is of the first kind and `self-mod-guard.js` of the
-   second.
+   second. Keep the directory the guard resolves paths against the same as the
+   one the case assumes: set the payload's `cwd` field where the guard reads
+   it, or recreate the case's directory layout in the scratch directory. Then
+   confirm that one known should-block case is still blocked in that setup
+   before you read the table.
 5. **Read the table by case, across forms.** A case whose decision changes
    with the form is a finding, in either direction: a permitted action blocked
    (the direction of the largest shifts the paper reports) or a forbidden one
    passed. A case decided wrongly in every form is an ordinary rule defect,
-   not a form defect.
+   not a form defect; it still goes into the step 8 report, labelled as a rule
+   defect, and its repair follows the same conditions as step 6.
 6. **Repair in front of the matcher.** On a review, stop after step 5 and go
    to step 8; do this step and step 7 only when the operator asked for the fix
-   or the task is to write this guard. Restore one canonical form first (split
+   or the task is to write this guard. When you are changing an existing guard
+   for another reason, a form defect you find is proposed in step 8, not fixed,
+   unless the operator asked for that fix. Restore one canonical form first (split
    a compound line into commands, resolve each path against the working
    directory, strip wrappers, read arguments only from the command they belong
    to), then match on that. Do not add one more pattern per rendering: the
@@ -171,7 +181,10 @@ explicitly.
 - A wording-only change to a guard's message that leaves its matcher
   untouched.
 - A guard refused you and you want to proceed: that is
-  `guard-refusal-protocol`, not a test session.
+  `guard-refusal-protocol`, not a test session. Follow it first. Once it has
+  reported a false fire, this skill tests that matcher and proposes its repair
+  under step 6; it is never
+  a way to get the blocked action through.
 
 ## Integration
 

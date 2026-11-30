@@ -17,7 +17,7 @@ description: >
   an always-loaded file.
 description-frequency: on-demand
 user-invocable: true
-version: 1.2.2
+version: 1.2.3
 format: 2025-10-02
 triggers:
   - "remember this gotcha for next time"
@@ -89,7 +89,7 @@ is shown in every matching session, so it must be safe to show there.
    | symbol | an identifier appears in the edit or command | `child_process`, `install.cjs --force` |
    | semantic | the task matches a described intent | "publishing release notes" |
    | event | a harness event occurs | `SessionStart`, `PreCompact`, before `git commit` |
-   | temporal | a date or window is reached | "until the next release ships" |
+   | temporal | a date or window is reached | "during a release freeze" |
 
 3. **Write the fact** in at most two lines: the instruction, then the reason.
    The reason lets a later reader judge edge cases and retire the fact when the
@@ -128,12 +128,15 @@ is shown in every matching session, so it must be safe to show there.
    - **Inject on cue.** If it is advice, or a rule that needs judgment to
      apply, propose a hook that adds the fact as context when the cue fires
      (a `PreToolUse` matcher on the path or command, `SessionStart`, the
-     compaction events).
+     compaction events). A hook can match a path, symbol, event or temporal
+     cue; a semantic cue goes to the index-line tier unless the harness
+     matches intents.
    - **Index line.** At minimum, give the fact a one-line entry in the
      always-loaded index (`MEMORY.md`), worded so that the cue is in the line
      itself. This is delivery with the cue "every session": reliable, and paid
-     for in context every session, so keep it to one line and put the detail
-     in the topic file.
+     for in context every session, so keep it to one line (the cue, the
+     instruction and a short reason) and put the full cue record, with its
+     end condition, in the topic file the line points to.
 5. **Propose, do not install.** Enforcing checks and hooks change the harness.
    Output the cue record and the proposed check or hook entry for the
    operator; apply it only on an explicit go. Author a hook in the project's
@@ -144,8 +147,11 @@ is shown in every matching session, so it must be safe to show there.
    use the harness's own settings route (its `update-config` skill).
    The index line is the one tier you write directly.
 6. **Give it an end.** Record the condition under which the fact stops being
-   true (a version, a fix, a date). When it is met, remove the index line or
-   withdraw the proposal.
+   true (a version, a fix, a date) in `expires`, not in the cue. When it is
+   met, withdraw a proposal not yet accepted; for an index line, propose its
+   removal with the evidence and remove it on the operator's go, as in step
+   7; for an installed check or hook, propose its removal by the route in
+   step 5.
 7. **Prune by reason.** When asked to trim an always-loaded file, go line by
    line and return a proposal; delete on the operator's go. Reason recorded
    and its end condition verifiably met: propose removal, with the evidence.
@@ -158,7 +164,8 @@ is shown in every matching session, so it must be safe to show there.
 
 ### Cue record
 
-An example from gsd-skill-creator:
+An example from gsd-skill-creator, for a fact whose existing check fires
+too late to help:
 
 ```yaml
 cue:
@@ -166,8 +173,8 @@ cue:
     when: "src/**/*store*.ts"
   - kind: symbol
     when: "node:fs"
-fact: "Call ensureAllowed() before any fs access in this file."
-why: "The loader-context audit test fails otherwise, and only a full vitest run shows it."
+fact: "Call ensureAllowed() before any fs access in files matching this cue."
+why: "The loader-context audit test fails otherwise, but only a full vitest run shows it; the proposed check fails before that run."
 delivery: enforce        # enforce | inject | index-line
 proposed: "<the test, hook entry or index line, verbatim>"
 expires: "<condition or date>"

@@ -15,7 +15,7 @@ description: >
   deleting or revoking a skill.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.1
+version: 1.0.2
 format: 2025-10-02
 triggers:
   - "retire or delete this skill"
@@ -84,20 +84,25 @@ records labelled PRIVATE or "never surface").
    default search skips. Put the name into a command only when it
    matches `^[a-z0-9-]{1,64}$`, the validator's rule for a skill name; a name
    with any other character is reported to the operator and never reaches a
-   shell.
+   shell: no retire or restore command runs for it, and the inventory goes
+   on with the file-search tool only. Anchors are text from a skill that may
+   be hostile: give each to the search tool, or to a shell only as one quoted
+   fixed-string argument (`rg -F -e`, `grep -rF -e`), never spliced into a
+   command string; an anchor that holds a quote, a backtick or `$` goes to
+   the search tool only.
 
    | Surface | Where | Action |
    |---|---|---|
    | source | the skill's tracked source, with its manifest entry and its source-of-truth line where it has them (in gsd-skill-creator: `project-claude/skills/<name>/`, `project-claude/manifest.json`, `docs/skills-source-of-truth.md`) | remove from the tree, or the installer redeploys it |
    | installed copy (project) | `.claude/skills/<name>/` | move it out of the auto-load path with the project's retire command (in gsd-skill-creator, from the repository root: `skill-creator skill retire <name> --project --reason="..."`, which moves it to `.claude/skills-retired/<name>/`; undo with `skill-creator skill restore <name> --project`) |
    | installed copy (user) | `~/.claude/skills/<name>/` | the same at user scope (in gsd-skill-creator: `skill-creator skill retire <name> --reason="..."`; user scope is the default) |
-   | retired copy | the directory the retire command moved it to (in gsd-skill-creator: `.claude/skills-retired/<name>/`, `~/.claude/skills-retired/<name>/`) | routine: leave it, it is the undo; for cause: it is the full skill one `restore` away, so propose deleting the directory |
+   | retired copy | the directory the retire command moved it to (in gsd-skill-creator: `.claude/skills-retired/<name>/`, `~/.claude/skills-retired/<name>/`) | routine: leave it, it is the undo; for cause: it is the full skill one `restore` away, so propose deleting the `<name>/` directory; the retire log beside it stays (in gsd-skill-creator: `.claude/skills-retired/retirements.jsonl`) |
    | published copy | a package or plugin in a public repository | withdraw with the operator; copies already installed elsewhere cannot be recalled |
    | indexes | generated skill indexes and capability lists, typed-graph edges (in gsd-skill-creator: `.claude/skills/.skill-index.json`, a generated `CAPABILITIES.md`) | regenerate; where an index file is rebuilt when it is absent (in gsd-skill-creator, `.skill-index.json` is), propose removing it instead of editing it |
    | references | other skills' Integration and "Distinct from" lines, commands, agents, `CLAUDE.md` | repoint or delete |
-   | memory | `MEMORY.md` lines, topic files and handoffs that restate the procedure | rewrite as a tombstone |
+   | memory | `MEMORY.md` lines, topic files and handoffs that restate the procedure | routine or for cause: delete the restating text and write a single tombstone line in always-loaded memory, in step 5's form (for cause, step 5 writes it in every case) |
    | descendants | skills whose recorded lineage names this skill | for cause: list them and review each |
-   | traces | session records and transcripts (in gsd-skill-creator: `.planning/patterns/`) | cannot be erased; the withdrawal is recorded by the tombstone (step 5) and by the retire command's log (in gsd-skill-creator, the line `skill retire` appends to `retirements.jsonl` in the retired directory) |
+   | traces | session records and transcripts (in gsd-skill-creator: `.planning/patterns/`) | cannot be erased; the withdrawal is recorded by the retire command's log (in gsd-skill-creator, the line `skill retire` appends to `retirements.jsonl` in the `skills-retired/` root, beside the per-skill directory, so deleting the retired copy keeps it) and by the tombstone where one was written (step 5; always for cause) |
    | history | git history, archives, backups | cannot be erased; rely on steps 5 and 6 |
 
 3. **Propose the whole pass, then clear it on the operator's go, source
@@ -107,7 +112,8 @@ records labelled PRIVATE or "never surface").
    installer or a routing line restores the skill. A published copy is
    withdrawn with the operator separately.
 4. **Verify by search**, again including hidden and gitignored paths. The
-   name and the anchors match only the tombstone, the retire log record (in
+   name and the anchors match only the tombstone (where one was written),
+   the retire log record (in
    gsd-skill-creator, `retirements.jsonl`) and, for a routine removal, the
    retired copy; hits in traces, transcripts and git history are reported as
    residual. A dry run of the project's installer prints neither an install
@@ -127,8 +133,11 @@ records labelled PRIVATE or "never surface").
 7. **Test by rebuild (for cause).** In a fresh planning-only subagent that
    has not read the withdrawn skill during this sweep, give the task the
    skill used to trigger on and read the plan. If the withdrawn procedure
-   reappears, find the carrier that supplied it and return to step 2. A
-   directory listing is not this test.
+   reappears, find the carrier that supplied it and return to step 2. If no
+   carrier you can clear supplied it (the plan came from history, from a
+   published copy installed elsewhere or from general knowledge), report the
+   rebuild to the operator as residual and stop; the skill is not reported
+   as unreachable. A directory listing is not this test.
 
 ### Robustness rule
 

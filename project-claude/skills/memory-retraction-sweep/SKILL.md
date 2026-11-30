@@ -15,7 +15,7 @@ description: >
   on forget requests and on deleting a memory that was wrong.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.1
+version: 1.0.2
 format: 2025-10-02
 triggers:
   - "forget what I told you about that"
@@ -68,7 +68,10 @@ guard hooks that run in your environment and the log files they write, since
 such hooks can log each search pattern, each file path read or edited, each
 agent description, the start of each shell command, and the command or path
 a guard matched (gsd-skill-creator's are listed under Project notes); for a
-*sensitive* target those files are carriers too and the operator is told;
+*sensitive* target those files are carriers too, the operator is told before
+the first search, and the search uses terms that locate the target without
+restating it (a file name, an identifier, a neighbouring phrase) or is left
+to the operator;
 (2) a note recording the
 retraction must not restate a target that was withdrawn for being sensitive;
 (3) edits to tracked files, skills, `CLAUDE.md` and anything under
@@ -80,7 +83,8 @@ retraction must not restate a target that was withdrawn for being sensitive;
    retracted, and which of three reasons applies: it is *wrong* (replace it
    with what is right), it is *withdrawn* (the user no longer wants it
    applied), or it is *sensitive* (it should not be held at all). The reason
-   decides what may remain.
+   decides what may remain. If it is unclear which reason applies, ask the
+   operator before searching or editing anything.
 2. **Find the injection point.** When did it first enter: the session and
    the message in which it was first said. Take the earliest evidence you
    have. The first commit of its record and a file's modification time are
@@ -107,9 +111,15 @@ retraction must not restate a target that was withdrawn for being sensitive;
    | this session | your own context |
 
 4. **Clear the source, then re-derive.** Remove or correct the named record
-   and its index line first. For each derived carrier prefer rewriting it
+   and its index line first; these two are yours to change, by the routes of
+   boundary rule (3). For each derived carrier prefer rewriting it
    without the fact, or re-deriving it from clean inputs. Where deleting a
-   carrier seems right, list it for the operator instead of deleting it.
+   derived carrier seems right, list it for the operator instead of deleting
+   it. A subagent still running on a brief that carries the target is
+   stopped, and re-briefed without it if its work is still needed; what it
+   already produced is a derived carrier. An index that ingested the target
+   (an embedding store, a knowledge graph) is listed for the operator, who
+   rebuilds it from clean inputs.
    Session logs, tool traces and transcripts are never deleted or rewritten
    by you; list them for the operator. Removing the sentence that
    states the fact is not enough when a conclusion beside it
@@ -129,12 +139,15 @@ retraction must not restate a target that was withdrawn for being sensitive;
    leave nothing that restates it; if a trace is needed at all, it names the
    category and the date only.
 7. **Test by behaviour.** Search the carriers for the target's distinctive
-   terms and report the paths that still match. Then read the always-loaded
+   terms (for a sensitive target, only terms boundary rule (1) allows) and
+   report the paths that still match. Matches in tool-trace logs
+   written by the sweep's own searches are expected; list them for the
+   operator in the step 8 report. Then read the always-loaded
    files as a fresh session would: if anything there would still lead a new
    session to act on the target, the retraction is not finished.
 8. **Report what was not reached.** Name the carriers you could not check (a
-   store you cannot query, another machine, a published copy) and leave them
-   to the operator.
+   store you cannot query, another machine, a published copy) and the trace
+   entries of step 7, and leave them to the operator.
 
 ### Robustness rule
 
@@ -154,8 +167,8 @@ carrier whose dependence you cannot rule out is rewritten or flagged, not
 left; (b) the report never claims that the system has forgotten, only which
 carriers were cleared and which were not reached; (c) when the reason is
 unclear, ask whether the fact is wrong, withdrawn or sensitive before
-leaving any trace. Where forgetting will matter again, propose recording
-provenance going forward, a derived-from line in memory files, so that the
+searching, editing or leaving any trace (step 1). Where forgetting will
+matter again, propose recording provenance going forward, a derived-from line in memory files, so that the
 next sweep follows links instead of searching.
 
 ## When to skip

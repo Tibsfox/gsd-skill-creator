@@ -17,7 +17,7 @@ description: >
   skill-forge.
 description-frequency: on-demand
 user-invocable: true
-version: 1.2.1
+version: 1.2.2
 format: 2025-10-02
 triggers:
   - "induce a skill from these captured session traces"
@@ -71,7 +71,9 @@ through `cue-anchored-memory` and follows that skill's rules for memory writes.
    project's captured traces (in gsd-skill-creator: `.planning/patterns/`,
    session-retro / session-observatory-live JSONL). Only
    proceed on a pattern `skill-integration` already flagged, or one you can
-   confirm recurs in **≥ 3 distinct sessions**. Fewer than 3 → skip (§When to
+   confirm recurs yourself; either way it must recur in **≥ 3 distinct
+   sessions** that remain after the lineage filter below (a flag replaces your
+   own check of recurrence, not the floor). Fewer than 3 → skip (§When to
    skip). Record the **lineage** of the evidence: the skills that were in
    context in each session, as its session record lists them. In
    gsd-skill-creator that is the `activeSkills` field of
@@ -81,12 +83,18 @@ through `cue-anchored-memory` and follows that skill's rules for memory writes.
    explicit `false` (`skill-creator integration migrate` reports it).
    Session-retro logs carry no skill field. A missing field, or an empty
    one from a session where skill recording was off, means the lineage is unknown,
-   not clean. Leave out any session whose lineage includes a skill that is
+   not clean. If the config has `observation.mine_active_skills: false`, or you
+   cannot tell whether recording was on when a session was recorded, treat its
+   empty field as unknown. Sessions of unknown lineage stay in and count toward
+   the floor, but a spec that rests on any of them has unknown lineage
+   (step 5). Leave out any session whose lineage includes a skill that is
    unvetted (external, community or uncommitted: not tracked in the project's
    own skill sources, which in gsd-skill-creator are under
    `project-claude/skills/`), withdrawn (named in a tombstone or in the
    project's retirement log; in gsd-skill-creator:
-   `.claude/skills-retired/retirements.jsonl`) or known to be defective; the
+   `.claude/skills-retired/retirements.jsonl`) or known to be defective (for
+   example, under an open repair or retire verdict from `skill-causal-curation`,
+   or reported as defective by the operator); the
    3-session floor applies to the sessions that remain (§Lineage rule). Mark each
    remaining session as a success (the pattern ran to its goal without correction
    and the result was verified) or as a failure or correction. A pattern
@@ -96,7 +104,13 @@ through `cue-anchored-memory` and follows that skill's rules for memory writes.
    span* with a stable entry precondition and a stable exit postcondition. This
    is an **LLM judgment** — do not treat tool-sequence equality as the segment
    boundary; two traces reaching the same goal via different tool order are one
-   candidate (§Robustness rule).
+   candidate (§Robustness rule). If no stable boundary can be drawn, stop here
+   and take the defer path of step 6; steps 3 to 5 do not run. Then check each
+   candidate: at least 3 distinct sessions from step 1 support it, and at least
+   one of them is a verified success (§Evidence rule). A candidate with fewer
+   than 3 is skipped; one backed only by failures and corrections becomes a
+   repair note; one that a finished skill in the project's skill sources
+   already covers goes to `skill-causal-curation` (§When to skip).
 3. **Decompose each candidate into the three-part spec** (this is the induction
    payload, not a SKILL.md):
    - **Workflow structure** — ordered steps, branch points, loop/iteration.
@@ -114,6 +128,9 @@ through `cue-anchored-memory` and follows that skill's rules for memory writes.
      gsd-skill-creator: the Grove content-addressed store).
 4. **Scrub.** Apply the §Data-classes boundary rule — replace any credential or
    never-surface value with a named reference before the spec leaves this skill.
+   Scrub first; if a value cannot be replaced by a named reference, or one is
+   still present after the scrub, do not emit the spec: escalate to
+   `security-hygiene` (§Data classes).
 5. **Emit the spec, hand to skill-forge.** Output the structured spec object and
    route it to `skill-forge`; do not scaffold or write SKILL.md frontmatter here.
    Include the lineage from step 1 and ask `skill-forge` to write it into
@@ -124,7 +141,8 @@ through `cue-anchored-memory` and follows that skill's rules for memory writes.
    and quality gates, not the paper's critics.
 6. **Low-confidence segmentation → defer.** If step 2 cannot draw a stable
    boundary (candidate spans overlap, or entry/exit conditions are unclear),
-   emit **no** spec and hand the raw evidence to `skill-forge`'s HITL / a human,
+   emit **no** spec and hand the raw evidence, scrubbed as in step 4 (and
+   escalated as there if it cannot be), to `skill-forge`'s HITL / a human,
    rather than guessing a unit.
 
 ### Robustness rule

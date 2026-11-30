@@ -14,7 +14,7 @@ description: >
   version-specific skill content.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.1
+version: 1.0.2
 format: 2025-10-02
 triggers:
   - "we upgraded this dependency, which skills still describe the old behaviour"
@@ -77,15 +77,19 @@ unnecessary.
    changes. Do not wait to notice an error: stale guidance still reads well.
 3. **Get the upstream change itself.** The changelog, the release notes or
    the diff between the two versions. Work from the change, not from recall
-   of what the new version is like.
+   of what the new version is like. If it cannot be obtained, do not edit
+   by guess: skip steps 4-6, and in step 7 mark each skill that names the
+   upstream thing that was upgraded "not verified against <new version>".
 4. **Cover every carrier of each changed surface.** For each renamed flag,
    removed command, moved path or changed default, search all skill bodies
    (source and installed), commands, agent definitions, `CLAUDE.md` and
    memory lines. Partial coverage is the failure that leaves stale content in
    place.
 5. **Edit only what the change invalidates.** For each hit decide: invalidated
-   (correct or remove it, citing the upstream change), or unaffected (leave it
-   exactly as it is). Do not take the occasion to rewrite the skill:
+   (correct or remove it, citing the upstream change), unaffected (leave it
+   exactly as it is), or uncertain (verify it against the new version as in
+   step 6; if that is not possible, mark it unverified in the version scope
+   instead of deleting it). Do not take the occasion to rewrite the skill:
    overbroad editing is associated with higher recall but lower precision.
    Make each correction in the skill's tracked source, show the operator the
    diff, and once it is accepted redeploy that file with the project's
@@ -125,8 +129,10 @@ note alone.
 ## When to skip
 
 - The skill states no version-bound fact (a pure method or judgment skill).
-- The release changed nothing the library names: record that the check was
-  run against that version and stop.
+- The release changed no surface that any skill or other step 4 carrier
+  names: record in the `## Version scope` of each skill that names the
+  upstream thing that was upgraded that the check was run against that
+  version, and stop.
 - A frontmatter-only defect: that is `skill-frontmatter-doctor`.
 
 ## Integration

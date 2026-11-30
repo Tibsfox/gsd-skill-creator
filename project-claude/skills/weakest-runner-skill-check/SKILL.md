@@ -16,7 +16,7 @@ description: >
   on a skill that works in the main session and fails in a subagent.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.1
+version: 1.0.2
 format: 2025-10-02
 triggers:
   - "this skill works for me but the subagent skips steps"
@@ -84,11 +84,13 @@ operator would accept anyway, or in a worktree.
 1. **Name the runners.** List every tier that will execute the text: the
    `model:` line of each agent definition that loads or receives it, the
    model named in a dispatch, the session default. An agent definition with
-   no `model:` line runs on the session model. To find the weakest pin in
-   the project, read the `model:` line of each of its agent definitions (in
-   gsd-skill-creator the weakest pin under `project-claude/agents/` is
-   `haiku`; `watchdog`, for one). The weakest runner is the validation
-   target. Write it down.
+   no `model:` line runs on the session model. The weakest runner, the
+   weakest tier among the runners of this text, is the validation target.
+   When you cannot tell which agent definitions will load or receive the
+   text, read the `model:` line of each of the project's agent definitions
+   and take the weakest pin (in gsd-skill-creator the weakest pin under
+   `project-claude/agents/` is `haiku`; `watchdog`, for one). Write the
+   target down.
 2. **Write in the implicit steps.** Read the text as that runner. For each
    step, ask what you would do without being told, and say it: read the whole
    file and not its head; check the exit code and not only the output;
@@ -103,14 +105,27 @@ operator would accept anyway, or in a worktree.
    repeating it more firmly is the weakest fix. Change what the runner is
    given: put the data in the prompt instead of behind a read it may cut
    short; require an output field that can only be filled by doing the step;
-   add a deterministic check on the result.
+   add a deterministic check on the result. Reword at most once, for
+   clarity and not for emphasis; if the runner still skips the step, change
+   the structure (fail-closed default (b)).
 5. **Run it on the weakest tier**, on one real task, and keep the
-   transcript. Compare its sequence of actions with a run on the authoring
-   tier, action by action, not answer by answer. The first place where the
-   two diverge is where the text is implicit. Repair there and run again.
-6. **Keep the accepted runs.** When the text changes later, check the change
-   against them: an update that fixes one case and breaks a previously
-   accepted one is not accepted.
+   transcript. If you cannot run that tier, or no task meets the boundary
+   rule above (writes the operator would accept, or a worktree), go to step
+   7 and record the text as validated on the authoring tier only. Run the
+   same task on the authoring tier too, or reuse a kept transcript of it,
+   and keep that transcript. Compare the weak run's sequence of actions with
+   the authoring-tier run, action by action, not answer by answer. The first
+   place where the two diverge is where the text is implicit. Repair there
+   and run again. The weak run is accepted when it completes the task and no
+   step the authoring-tier run took is missing or cut short in it; then go
+   to step 6. If the same first divergence remains after a structural repair
+   (step 4), stop, record the text as not validated on that tier (step 7)
+   and report the divergence.
+6. **Keep the accepted runs**, those that met step 5's exit, and name where
+   their transcripts are in the record of step 7. When the text changes
+   later, check the change against them by running their tasks again on the
+   weakest tier and comparing with the kept transcripts: an update that
+   fixes one case and breaks a previously accepted one is not accepted.
 7. **Record what was validated.** State in the skill, or in the commit that
    changes it, which tier it was run on. If it was not run on the weakest
    tier, say that it was not.

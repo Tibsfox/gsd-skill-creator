@@ -17,7 +17,7 @@ description: >
   deciding whether to delegate and on writing or reading a subagent handoff.
 description-frequency: on-demand
 user-invocable: true
-version: 1.2.1
+version: 1.2.2
 format: 2025-10-02
 triggers:
   - "should I delegate this to a subagent or do it myself"
@@ -115,10 +115,11 @@ same boundary.
    paper's retry setting.
 3. **Test the brief.** It is *near-sufficient* when every item on the
    needs-list is either stated in the brief or addressed by an absolute path
-   the child can read. One or more items that can be neither stated nor pointed
-   to — tacit judgment built over many turns, a requirement still moving, a
-   decision coupled to work you are doing in parallel — makes the relay
-   *lossy*. Then test the brief against the receiver: could this receiver,
+   the child can read. Any item that is neither stated nor pointed to makes
+   the relay *lossy*. Note whether that item can be written down; some cannot
+   — tacit judgment built over many turns, a requirement still moving, a
+   decision coupled to work you are doing in parallel. Then test the brief
+   against the receiver: could this receiver,
    on its tier and with its tools, take its first action from the brief
    alone? Content that is present in a form the receiver cannot use (a dense
    summary where it needs the rows, a pointer it is not told to follow, a
@@ -129,20 +130,35 @@ same boundary.
    the evidence as paths or command output, what was not checked, and anything
    the child changed. A report is near-sufficient when you can take your next
    decision from it plus the disk, without redoing the child's work.
-5. **Decide.**
+5. **Decide.** On every branch: when the alternative is a top-tier model
+   holding the full context, near-sufficient here means clearly
+   near-sufficient (step 6); and for a child that will write shared state
+   (git, planning files, memory, `.claude/`), a gap still unresolved after
+   any disk write and re-test means the write stays with the parent.
    - Both relays near-sufficient, and the subtask involves context you do not
      need afterwards (wide file reads, log trawls, search fan-out):
      **delegate**.
-   - Relay lossy, but the missing context can be written down: **write it to
+   - Both relays near-sufficient, but the subtask sheds no context you would
+     otherwise carry: **keep the work in one context**.
+   - Brief lossy, but the missing context can be written down: **write it to
      disk first** (a spec, a handoff file, a decisions list), point the brief
-     at it, then delegate.
-   - Relay lossy and the context cannot be written down: **keep the work in
+     at it, re-test it by step 3, then delegate once it passes.
+   - Brief lossy because content is present in a form the receiver cannot
+     use: **reshape the brief** (the rows instead of a summary, an explicit
+     instruction to read a path, the task first), then re-test it by step 3
+     and delegate once it passes.
+   - Brief lossy and the context cannot be written down: **keep the work in
      one context**.
+   - Report not near-sufficient (you cannot write a step 4 return shape you
+     could decide from): tighten the return shape, or **keep the work in one
+     context**.
 6. **Weigh model strength.** Decomposition buys the most when the worker is a
    cheaper tier and the relay is near-sufficient: spend the effort on the
    brief. When the alternative is a top-tier model holding the full context, a
    lossy relay is more likely to cost than to help: require a clearly
-   near-sufficient relay or do not split.
+   near-sufficient relay (one that passes the step 3 test with no item you
+   had to judge borderline, and whose receiver test a trial run on the
+   receiver's tier confirmed) or do not split.
 7. **Read the report as a lossy message.** Verify claims of written files,
    passing tests and commits against the disk and `git`, not against the
    report. List what the report does not tell you before you build on it. A
@@ -167,7 +183,9 @@ thresholds for this system, so the gate uses the structural test in step 3
 instead of a numeric cut-off. The receiver test in step 3 is a prediction
 about another model's behaviour; the reliable form of it is a trial run on
 that tier (`weakest-runner-skill-check`). Fail-closed defaults: (a) if you cannot say
-whether an item is task-relevant, state it or point to it; (b) for a child that
+whether an item is task-relevant, state it or point to it, unless it is
+`never-surface` material: leave that out and keep the work that depends on
+it in the parent; (b) for a child that
 writes shared state, an unresolved gap means the write stays with the parent;
 (c) a report that omits "what was not checked" is treated as having checked
 nothing beyond what the disk confirms.
@@ -193,7 +211,7 @@ nothing beyond what the disk confirms.
 - **trajectory-escalation-router** — chooses the model tier; step 6 says how
   the tier changes the value of splitting.
 - **token-budget** — convoy and agent token limits. A delegation justified by
-  budget holds only when the first condition of step 5 does.
+  budget holds only when the first branch of step 5 does.
 - **weakest-runner-skill-check** — runs the brief once on the tier that will
   execute it; the trial behind the receiver test of step 3.
 - **tool-result-status-declaration** — the per-retrieval status line to ask

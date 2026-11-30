@@ -17,7 +17,7 @@ description: >
   return shape.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.1
+version: 1.1.2
 format: 2025-10-02
 triggers:
   - "the file read came back, now summarize what it says"
@@ -102,7 +102,7 @@ prove the point.
    | completeness | a cut notice, fewer lines or items than exist, output that stops mid-record | compare with `wc -l`, `wc -c` or a count the source reports |
    | emptiness | an empty result where content was expected | confirm the query could have matched: the path exists, the pattern matches a known case |
    | target | the right shape from the wrong place: another file, a sign-in or error page | check the path, id, title or date inside the payload |
-   | scope | a slice, a head or a keyword filter you applied yourself | if you read part, the status is PARTIAL, whatever the tool reported |
+   | scope | a slice, a head or a keyword filter you applied yourself | if you read part, the status is at most PARTIAL, whatever the tool reported |
    | field | most of the payload arrived and the part the claim needs did not: a cut removes what sits last, not a share of everything | look for the specific field, key or last record; if it is missing the status is PARTIAL, however much arrived |
    | binding | a genuine result that does not belong to this step: produced for another task, or before a change to the state it describes (a stale cache, a replayed result, an old version) | check what produced it and when: the command, the id, the time; if it belongs to another task or the state has changed since, the status is FAILED: run it again if repeating it is safe, otherwise ask |
 
@@ -114,14 +114,23 @@ prove the point.
    retrieval_status: FAILED   fetch returned 200 with a sign-in page
    ```
 
-   `OK` means the payload contains what was asked for, whole. `FAILED` means it
-   does not, or that it does not belong to this step (the binding row).
-   `PARTIAL` means part of it arrived. The flag in arxiv 2609.14758 has the two
-   values `OK` and `FAILED`; `PARTIAL` is this skill's addition for truncation.
+   `OK` means the payload contains what was asked for, whole. `PARTIAL` means
+   usable content arrived but not all of it (the completeness, scope and field
+   rows). `FAILED` means nothing usable arrived (an error status, the wrong
+   target), or that what arrived does not belong to this step (the binding
+   row). An empty result is `OK`, a real negative, only when the emptiness
+   check confirmed the query could have matched, and the claim then names the
+   scope searched; a no-match exit code such as grep's 1 belongs to that row,
+   not the exit row. Otherwise an empty result is `FAILED`. When rows
+   disagree, `FAILED` wins over `PARTIAL` and `PARTIAL` over `OK`. The flag in
+   arxiv 2609.14758 has the two values `OK` and `FAILED`; `PARTIAL` is this
+   skill's addition for truncation.
 4. **Act on the status.**
    - `OK`: proceed.
    - `PARTIAL`: fetch the rest (a range, a smaller unit, a different tool),
-     or limit the claim to the part you hold and say so in the claim itself.
+     or, when the part you hold supports a narrower claim, limit the claim to
+     it and say so in the claim itself. When the missing part is the one the
+     claim needs (the field row), act as on `FAILED`.
    - `FAILED`: retry in a way that addresses the cause when repeating the
      action is safe (otherwise ask), or state that the value is not
      available. Do not supply it from memory, from the shape of
@@ -164,10 +173,10 @@ papers' (arxiv 2610.36114, arxiv 2610.16333), for one kernel-trace agent and for
 a replay benchmark; the field and binding rows, and the rules in step 5 for a
 tool that shortens its output, are this skill's reading of them. `PARTIAL`, the
 check table and the rule for reports are this skill's design. Fail-closed
-defaults: (a) a result you cannot classify is not `OK`; (b) a claim resting on a
-`PARTIAL` result carries the limit in its own sentence; (c) writing `OK` without
-having checked completeness is the failure this skill exists to prevent, not a
-formality.
+defaults: (a) a result you cannot classify is not `OK`: declare it `FAILED`;
+(b) a claim resting on a `PARTIAL` result carries the limit in its own
+sentence; (c) writing `OK` without having checked completeness is the failure
+this skill exists to prevent, not a formality.
 
 ## When to skip
 

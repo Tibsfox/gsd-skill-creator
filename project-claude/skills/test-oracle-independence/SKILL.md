@@ -16,7 +16,7 @@ description: >
   after the implementation and on reviewing agent-written tests.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.1
+version: 1.0.2
 format: 2025-10-02
 triggers:
   - "add tests for code that is already written"
@@ -89,7 +89,10 @@ never weakened or re-derived from current behaviour without the user's say.
 5. **Label what is not independent.** A test whose expected value came from
    running the code is a *characterization test*. It is legitimate as a
    refactoring guard. Name it so (`describe('characterization: …')`) and never
-   count it as evidence that the behaviour is correct.
+   count it as evidence that the behaviour is correct. Write one on purpose
+   only when the user asked for behaviour to be pinned (see When to skip);
+   otherwise the label is for a value whose source you could not name
+   (default (a)), and it never stands in for steps 3 and 4.
 6. **See each test fail once.** A test never seen red has not shown it can find
    a bug. Run it against a stub, against the pre-fix commit, or against a
    one-line mutant. When mutating, copy the file to a scratch directory first
@@ -97,7 +100,8 @@ never weakened or re-derived from current behaviour without the user's say.
    uncommitted work.
 7. **On disagreement, do not edit the test toward the code.** A
    specification-derived test that fails is a finding: the code is wrong, or
-   the specification is. Take it to whoever owns the specification. Code and
+   the specification is. Take it to whoever owns the specification; for one
+   you wrote in step 3, that is the user. Code and
    tests agreeing after you changed the test is not a resolution.
 
 ### Robustness rule
@@ -121,7 +125,8 @@ weakened without the user.
 
 ## When to skip
 
-- RED-first TDD, where the test predates the implementation.
+- RED-first TDD, where the test predates the implementation: skip steps 2
+  to 5 only; steps 6 and 7 still apply (step 1).
 - The user asked for golden or snapshot tests to pin behaviour before a
   refactor: write them, and label them characterization.
 - Throwaway tests in a spike that will be deleted with it.
@@ -135,10 +140,15 @@ weakened without the user.
   behaviour. Inputs may be generated from the candidates; expected outputs may
   not, for the reason above.
 - **After-the-fact test generation** (a command or agent that adds tests to
-  finished work or fills validation gaps) — apply steps 2 to 5 to each
+  finished work or fills validation gaps) — apply steps 2 to 7 to each
   generated test.
 - **code-review** — one extra review question for agent-written tests: "which
-  source does this expected value come from?"
+  source does this expected value come from?" Ask it of each assertion, as
+  in the robustness rule. A value with no source but the body is
+  characterization (default (a)): label it so, or re-derive it under steps 2
+  to 7. Ask for the step 6 evidence that the test was seen red. In the
+  gate-enforced files under Data classes touched, report and change nothing
+  without the user.
 - **goal-ambiguity-gate** — if the specification in step 2 admits two readings,
   resolve that first; a test cannot be independent of an ambiguity.
 
@@ -146,7 +156,7 @@ weakened without the user.
 
 - The house pattern is TDD RED-GREEN. The after-the-fact exposure is
   `gsd:add-tests` on a completed phase and `gsd-nyquist-auditor` filling
-  validation gaps; apply steps 2 to 5 to each test they generate.
+  validation gaps; apply steps 2 to 7 to each test they generate.
 - The first specification source in step 2 is the acceptance criteria in the
   phase `PLAN.md`, `REQUIREMENTS.md` or UAT list.
 - The gate-enforced test files of the boundary rule and fail-closed default
