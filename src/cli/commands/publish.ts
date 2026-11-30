@@ -111,10 +111,11 @@ async function enforceGate(
     return `Malformed .critique-status.json for "${skillName}" — re-run critique`;
   }
 
-  // Check converged
-  if (status.status !== 'converged') {
+  // Check the verdict. 'passed' is written by the single-pass review;
+  // 'converged' by the earlier revise loop. The hash check below still applies.
+  if (status.status !== 'passed' && status.status !== 'converged') {
     return (
-      `Skill "${skillName}" critique has not converged (status: ${status.status}).\n` +
+      `Skill "${skillName}" critique has not passed (status: ${status.status}).\n` +
       `  Run: skill-creator critique ${skillName}`
     );
   }
@@ -366,7 +367,7 @@ Options:
 The published package uses portable format (extension fields stripped).
 
 Critique gate:
-  Skills with "requires-critique: true" must pass the critique loop before publishing.
+  Skills with "requires-critique: true" must pass critique before publishing.
   Run: skill-creator critique <skill-name>
 `);
 }

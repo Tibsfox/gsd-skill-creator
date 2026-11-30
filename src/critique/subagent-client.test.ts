@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { MockSubagentClient, RealSubagentClient } from './subagent-client.js';
+import { MockSubagentClient, RealSubagentClient, normalizeSeverity, parseReviewerText } from './subagent-client.js';
 import type { CritiqueFinding } from './types.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -109,5 +109,70 @@ describe('RealSubagentClient', () => {
         (line.includes('ANTHROPIC_API_KEY') || line.includes('apiKey')),
     );
     expect(badLines).toHaveLength(0);
+  });
+});
+
+// ============================================================================
+// parseReviewerText (shared by every model-backed client)
+// ============================================================================
+
+describe('parseReviewerText', () => {
+  it('a JSON object without a findings array is an error, not a pass', () => {
+    const r = parseReviewerText('{"verdict": "fine"}');
+    expect(r.findings).toHaveLength(1);
+    expect(r.findings[0]?.severity).toBe('error');
+    expect(r.findings[0]?.message).toMatch(/no findings array/);
+  });
+
+  it('a JSON array or scalar is an error, not a pass', () => {
+    expect(parseReviewerText('[]').findings[0]?.severity).toBe('error');
+    expect(parseReviewerText('null').findings[0]?.severity).toBe('error');
+  });
+
+  it('an empty findings array is a pass', () => {
+    expect(parseReviewerText('{"findings": []}').findings).toEqual([]);
+  });
+
+  it('accepts one fenced json block', () => {
+    const r = parseReviewerText('```json\n{"findings": [{"severity": "info", "message": "m"}]}\n```');
+    expect(r.findings).toHaveLength(1);
+    expect(r.findings[0]?.message).toBe('m');
+  });
+
+  it('keeps the raw text', () => {
+    expect(parseReviewerText('not json').rawResponse).toBe('not json');
+  });
+
+  it('reads a missing or unknown severity as error, never as a pass', () => {
+    const r = parseReviewerText(JSON.stringify({ findings: [
+      { message: 'no severity' },
+      { severity: 'critical', message: 'unknown label' },
+      { severity: 'Warning', message: 'case differs' },
+      { severity: 'info', message: 'fine' },
+    ] }));
+    expect(r.findings.map((f) => f.severity)).toEqual(['error', 'error', 'warning', 'info']);
+  });
+});
+
+describe('normalizeSeverity', () => {
+  it('keeps the three known values, case-insensitively', () => {
+    expect(normalizeSeverity('error')).toBe('error');
+    expect(normalizeSeverity(' WARNING ')).toBe('warning');
+    expect(normalizeSeverity('Info')).toBe('info');
+  });
+
+  it('maps everything else to error', () => {
+    for (const v of [undefined, null, '', 'high', 'blocker', 3, {}]) {
+      expect(normalizeSeverity(v)).toBe('error');
+    }
+  });
+});
+
+describe('RealSubagentClient fails closed', () => {
+  it('a reply without findings is one error finding', async () => {
+    const mockSdk = { messages: { create: vi.fn(async () => ({ content: [{ type: 'text', text: '{}' }] })) } };
+    const r = await new RealSubagentClient(mockSdk as never, 'm').review('p', 'c');
+    expect(r.findings).toHaveLength(1);
+    expect(r.findings[0]?.severity).toBe('error');
   });
 });

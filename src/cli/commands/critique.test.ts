@@ -65,8 +65,8 @@ describe('critiqueCommand', () => {
     vi.clearAllMocks();
   });
 
-  it('returns 0 when --mock flag drives convergence (immediate convergence)', async () => {
-    // --mock uses MockSubagentClient with empty queue → all stages return [] → converges
+  it('returns 0 with --mock when no stage reports an error', async () => {
+    // --mock uses MockSubagentClient with an empty queue → the model stages return []
     const code = await critiqueCommand('test-skill', {
       skillsDir: '/tmp/fake-skills',
       mock: true,
@@ -75,18 +75,42 @@ describe('critiqueCommand', () => {
     expect(code).toBe(0);
   });
 
-  it('returns 1 on max-iterations', async () => {
-    // Override mock client with a persistent finding to force max-iterations
+  it('returns 1 when a stage reports an error-severity finding', async () => {
     const code = await critiqueCommand('test-skill', {
       skillsDir: '/tmp/fake-skills',
       mock: true,
-      maxIter: 2,
       _mockFindingsOverride: [
         { stage: 'spec-compliance', severity: 'error' as const, message: 'issue' },
       ],
     });
-    // With a persistent finding and maxIter=2, status will be max-iterations or stalled
     expect(code).toBe(1);
+  });
+
+  it('returns 0 when the stages report only warnings', async () => {
+    const code = await critiqueCommand('test-skill', {
+      skillsDir: '/tmp/fake-skills',
+      mock: true,
+      _mockFindingsOverride: [
+        { stage: 'spec-compliance', severity: 'warning' as const, message: 'could be clearer' },
+      ],
+    });
+    expect(code).toBe(0);
+  });
+
+  it('writes status "failed" with the error count when an error is found', async () => {
+    const { writeFile } = await import('node:fs/promises');
+    await critiqueCommand('test-skill', {
+      skillsDir: '/tmp/fake-skills',
+      mock: true,
+      _mockFindingsOverride: [
+        { stage: 'spec-compliance', severity: 'error' as const, message: 'issue' },
+      ],
+    });
+    const calls = (writeFile as ReturnType<typeof vi.fn>).mock.calls;
+    const statusCall = calls.find((c: unknown[]) => typeof c[0] === 'string' && c[0].endsWith('.critique-status.json'));
+    const content = JSON.parse(statusCall![1] as string) as Record<string, unknown>;
+    expect(content['status']).toBe('failed');
+    expect(content['errors']).toBeGreaterThanOrEqual(1);
   });
 
   it('writes .critique-status.json with sha256 hash', async () => {
@@ -108,6 +132,7 @@ describe('critiqueCommand', () => {
     const content = JSON.parse(statusCall![1] as string) as Record<string, unknown>;
     expect(typeof content['skillHash']).toBe('string');
     expect((content['skillHash'] as string).length).toBe(64); // sha256 hex = 64 chars
+    expect(content['status']).toBe('passed');
   });
 
   it('writes a log file under .local/critique-logs/', async () => {

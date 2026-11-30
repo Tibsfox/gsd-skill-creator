@@ -1,15 +1,16 @@
 /**
  * critique.ts — CLI handler for `gsd skill critique <name>`
  *
- * Runs: draft → [spec-compliance, code-quality, link-check] stages → revise loop
+ * Runs: draft → [spec-compliance, code-quality, link-check, cso-description,
+ * triggering-structure] once, on SKILL.md as it is on disk. Nothing is rewritten.
  * Writes: .critique-status.json (sidecar), .local/critique-logs/<skill>-<ts>.json
- * Exit: 0 on converged, 1 on max-iterations / stalled / error
+ * Exit: 0 when no stage reports an error-severity finding, 1 otherwise
  *
  * Flags:
  *   --user              Use user scope (~/.claude/skills) instead of project scope
- *   --max-iter <N>      Override max iterations (default 5)
  *   --check-external    Enable external HEAD checks in link-check stage
- *   --mock              Use MockSubagentClient (all stages return []) — immediate convergence
+ *   --mock              Use MockSubagentClient (all stages return [])
+ *   --max-iter <N>      Accepted and ignored (the revise loop was removed)
  */
 
 import * as p from '@clack/prompts';
@@ -18,16 +19,15 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { loadDraft } from '../../critique/draft.js';
-import { runCritiqueLoop } from '../../critique/loop.js';
-import { RealSubagentClient, MockSubagentClient } from '../../critique/subagent-client.js';
+import { runCritiqueReview } from '../../critique/review.js';
+import { MockSubagentClient } from '../../critique/subagent-client.js';
+import { createSubagentClient, describeCritiqueBackend } from '../../critique/client-factory.js';
 import { specComplianceStage } from '../../critique/stages/spec-compliance.js';
 import { codeQualityStage } from '../../critique/stages/code-quality.js';
 import { linkCheckStage } from '../../critique/stages/link-check.js';
 import { csoDescriptionStage } from '../../critique/stages/cso-description.js';
 import { triggeringStructureStage } from '../../critique/stages/triggering-structure.js';
-import { reviseDraft } from '../../critique/revise.js';
-import type { CritiqueFinding, CritiqueConfig, SkillDraft } from '../../critique/types.js';
-import Anthropic from '@anthropic-ai/sdk';
+import type { CritiqueFinding, SkillDraft, SubagentClient } from '../../critique/types.js';
 
 // ============================================================================
 // Public interface
@@ -35,7 +35,7 @@ import Anthropic from '@anthropic-ai/sdk';
 
 export interface CritiqueOptions {
   skillsDir?: string;
-  /** Override max iterations */
+  /** Ignored: critique reviews the skill once. Kept so old invocations still parse. */
   maxIter?: number;
   /** Enable external HEAD checks */
   checkExternal?: boolean;
@@ -51,7 +51,7 @@ export interface CritiqueOptions {
 
 function showCritiqueHelp(): void {
   console.log(`
-skill-creator critique - Run iterative critique loop on a skill
+skill-creator critique - Review a skill once against the skill-authoring rules
 
 Usage:
   skill-creator critique <skill-name> [options]
@@ -59,20 +59,28 @@ Usage:
 
 Options:
   --user                Read from user scope (~/.claude/skills/)
-  --max-iter <N>        Override max iterations (default: 5)
   --check-external      Enable external HEAD checks in link-check stage
-  --mock                Use mock subagent client (immediate convergence, CI-safe)
+  --mock                Use mock subagent client (no model calls, CI-safe)
   --help, -h            Show this help message
 
-The critique loop runs three stages per iteration:
-  1. spec-compliance  — reviews skill body against spec requirements
-  2. code-quality     — reviews clarity, structure, and maintainability
-  3. link-check       — verifies all links in the skill body
+Reviewer backend (environment):
+  SC_CRITIQUE_BACKEND   claude-cli | sdk (default: sdk when ANTHROPIC_API_KEY is
+                        set, else claude-cli, which runs \`claude -p\` on the
+                        Claude Code login)
+  SC_CRITIQUE_MODEL     reviewer model (claude-cli default: opus)
+  SC_CLAUDE_BIN         claude executable for the claude-cli backend
 
-Loop terminates on:
-  - convergence: all stages pass for convergenceWindow consecutive iterations (exit 0)
-  - max-iterations: cap reached without convergence (exit 1)
-  - stalled: identical findings in consecutive iterations (exit 1)
+Each run reviews SKILL.md as it is on disk, once, in five stages:
+  1. spec-compliance       model review against the skill-authoring rules
+  2. code-quality          model review for clarity and internal consistency
+  3. link-check            verifies links in the skill directory
+  4. cso-description       flags capability verbs in the description
+  5. triggering-structure  checks triggering.test.md structure
+
+Nothing is rewritten. The run passes (exit 0) when no stage reports an
+error-severity finding; warnings and info are printed and logged but do not
+fail. A reviewer call that fails, times out or replies without a findings list
+counts as an error.
 
 Outputs:
   .critique-status.json     Sidecar file in the skill directory (read by publish gate)
@@ -89,7 +97,7 @@ Outputs:
  *
  * @param skillName - Skill name to critique
  * @param options - Command options
- * @returns Exit code (0 = converged, 1 = not converged / error)
+ * @returns Exit code (0 = passed, 1 = an error-severity finding, or a failure)
  */
 export async function critiqueCommand(
   skillName: string | undefined,
@@ -101,13 +109,15 @@ export async function critiqueCommand(
   }
 
   const skillsDir = options.skillsDir ?? '.claude/skills';
-  const maxIterations = options.maxIter ?? 5;
   const checkExternal = options.checkExternal ?? false;
   const useMock = options.mock ?? false;
 
   const skillDir = join(skillsDir, skillName);
 
   p.intro(pc.bgCyan(pc.black(` Critiquing skill: ${skillName} `)));
+  if (options.maxIter !== undefined) {
+    p.log.warn('--max-iter is ignored: critique reviews the skill once, with no revise loop');
+  }
 
   // --- Load draft ---
   let draft: SkillDraft;
@@ -135,7 +145,7 @@ export async function critiqueCommand(
   }
 
   // --- Build subagent client ---
-  let client: RealSubagentClient | MockSubagentClient;
+  let client: SubagentClient;
   if (useMock) {
     const scriptedFindings = options._mockFindingsOverride
       ? [options._mockFindingsOverride, options._mockFindingsOverride, options._mockFindingsOverride]
@@ -143,10 +153,10 @@ export async function critiqueCommand(
     client = new MockSubagentClient(scriptedFindings);
   } else {
     try {
-      const anthropic = new Anthropic();
-      client = new RealSubagentClient(anthropic);
+      client = createSubagentClient(process.env, { structuredFindings: true });
+      p.log.message(pc.dim(`Reviewer backend: ${describeCritiqueBackend()}`));
     } catch (err) {
-      p.log.error(`Failed to initialize Anthropic client: ${err instanceof Error ? err.message : String(err)}`);
+      p.log.error(`Failed to initialize reviewer client: ${err instanceof Error ? err.message : String(err)}`);
       return 1;
     }
   }
@@ -179,43 +189,35 @@ export async function critiqueCommand(
     triggeringStructureStage(),      // Phase B — pure
   ];
 
-  // --- Build config ---
-  const config: CritiqueConfig = {
-    maxIterations,
-    convergenceWindow: 2,
-    stallDetection: true,
-    logDir: '.local/critique-logs',
-  };
-
-  // --- Run loop ---
-  p.log.message(pc.dim(`Running critique loop (max ${maxIterations} iterations)...`));
+  // --- Run the review ---
+  p.log.message(pc.dim(`Reviewing ${stages.length} stages...`));
 
   let result;
   try {
-    result = await runCritiqueLoop(draft, stages, config, {
-      revise: (d: SkillDraft, findings: CritiqueFinding[]) =>
-        reviseDraft(d, findings, {
-          reviser: client,
-          revisePrompt: 'Please revise the following skill to address these issues:\n\n{{findings}}',
-        }),
+    result = await runCritiqueReview(draft, stages, {
       hashBody: (body: string) => createHash('sha256').update(body).digest('hex'),
     });
   } catch (err) {
-    p.log.error(`Critique loop failed: ${err instanceof Error ? err.message : String(err)}`);
+    p.log.error(`Critique failed: ${err instanceof Error ? err.message : String(err)}`);
     return 1;
   }
 
   // --- Render result ---
-  if (result.status === 'converged') {
-    p.log.success(`Converged after ${result.iterations} iteration(s) — 0 findings`);
-  } else if (result.status === 'max-iterations') {
-    p.log.warn(`Max iterations (${maxIterations}) reached — ${result.finalFindings.length} finding(s) remain`);
-  } else {
-    p.log.warn(`Stalled after ${result.iterations} iterations — findings unchanged`);
+  const count = (sev: CritiqueFinding['severity']): number =>
+    result.finalFindings.filter((f) => f.severity === sev).length;
+  const errors = result.finalFindings.length - count('warning') - count('info');
+  for (const f of result.finalFindings) {
+    const line = `[${f.stage}] ${f.message}${f.fixHint ? pc.dim(` — ${f.fixHint}`) : ''}`;
+    if (f.severity === 'warning') p.log.warn(line);
+    else if (f.severity === 'info') p.log.info(pc.dim(line));
+    else p.log.error(line);
   }
+  const summary = `${errors} error(s), ${count('warning')} warning(s), ${count('info')} info`;
+  if (result.status === 'passed') p.log.success(`Passed — ${summary}`);
+  else p.log.warn(`Failed — ${summary}`);
 
   // --- Write log ---
-  const logDir = config.logDir ?? '.local/critique-logs';
+  const logDir = '.local/critique-logs';
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
   const logPath = join(logDir, `${skillName}-${timestamp}.json`);
 
@@ -227,6 +229,7 @@ export async function critiqueCommand(
       status: result.status,
       iterations: result.iterations,
       finalFindingCount: result.finalFindings.length,
+      errors,
       skillHash: result.skillHash,
       log: result.log,
       ranAt: new Date().toISOString(),
@@ -244,15 +247,16 @@ export async function critiqueCommand(
       skillHash: result.skillHash,
       status: result.status,
       findings: result.finalFindings.length,
+      errors,
     }, null, 2));
     p.log.message(pc.dim(`Status: ${statusPath}`));
   } catch (err) {
     p.log.warn(`Could not write status file: ${err instanceof Error ? err.message : String(err)}`);
   }
 
-  p.outro(result.status === 'converged'
+  p.outro(result.status === 'passed'
     ? pc.green(`Skill "${skillName}" critique passed`)
-    : pc.yellow(`Skill "${skillName}" critique incomplete — rerun to continue`));
+    : pc.yellow(`Skill "${skillName}" critique failed — fix the error findings and re-run`));
 
-  return result.status === 'converged' ? 0 : 1;
+  return result.status === 'passed' ? 0 : 1;
 }

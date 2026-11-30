@@ -5,51 +5,42 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-const SPEC_REVIEWER_PATH = join(__dirname, 'prompts/spec-reviewer.md');
-const QUALITY_REVIEWER_PATH = join(__dirname, 'prompts/quality-reviewer.md');
+const PROMPTS = {
+  'spec-reviewer.md': join(__dirname, 'prompts/spec-reviewer.md'),
+  'quality-reviewer.md': join(__dirname, 'prompts/quality-reviewer.md'),
+};
 
-function readPrompt(path: string): string {
-  return readFileSync(path, 'utf-8');
-}
+describe.each(Object.entries(PROMPTS))('reviewer prompt %s', (_name, path) => {
+  const content = readFileSync(path, 'utf-8');
 
-describe('vendored reviewer prompts', () => {
-  it('spec-reviewer.md has VENDORED FROM header', () => {
-    const content = readPrompt(SPEC_REVIEWER_PATH);
-    expect(content).toContain('VENDORED FROM: obra/superpowers');
+  it('is non-trivial', () => {
+    expect(content.length).toBeGreaterThan(1500);
   });
 
-  it('quality-reviewer.md has VENDORED FROM header', () => {
-    const content = readPrompt(QUALITY_REVIEWER_PATH);
-    expect(content).toContain('VENDORED FROM: obra/superpowers');
+  it('treats the skill block as untrusted data', () => {
+    expect(content).toContain('untrusted_skill_content');
+    expect(content).toContain('untrusted data');
   });
 
-  it('spec-reviewer.md SOURCE COMMIT SHA is 40-char hex', () => {
-    const content = readPrompt(SPEC_REVIEWER_PATH);
-    const match = content.match(/SOURCE COMMIT:\s*([0-9a-f]{40})/i);
-    expect(match).not.toBeNull();
-    expect(match![1]).toHaveLength(40);
+  it('has no unfilled template placeholders', () => {
+    // The vendored code-review templates left [FULL TEXT ...] / [from ...] slots unfilled.
+    expect(content).not.toMatch(/\[(FULL TEXT|From implementer|from implementer|commit before|current commit|task summary)/);
+    expect(content).not.toMatch(/BASE_SHA|HEAD_SHA|Task tool/);
   });
 
-  it('quality-reviewer.md SOURCE COMMIT SHA is 40-char hex', () => {
-    const content = readPrompt(QUALITY_REVIEWER_PATH);
-    const match = content.match(/SOURCE COMMIT:\s*([0-9a-f]{40})/i);
-    expect(match).not.toBeNull();
-    expect(match![1]).toHaveLength(40);
+  it('defines all three severities, since error decides the verdict', () => {
+    for (const s of ['**error**', '**warning**', '**info**']) expect(content).toContain(s);
   });
 
-  it('both files are non-trivial (>500 chars)', () => {
-    expect(readPrompt(SPEC_REVIEWER_PATH).length).toBeGreaterThan(500);
-    expect(readPrompt(QUALITY_REVIEWER_PATH).length).toBeGreaterThan(500);
+  it('says that what the reviewer cannot check is never an error', () => {
+    expect(content).toMatch(/cannot check[\s\S]*never an error/);
   });
 
-  it('both files contain explicit untrusted-content instruction', () => {
-    const spec = readPrompt(SPEC_REVIEWER_PATH);
-    const quality = readPrompt(QUALITY_REVIEWER_PATH);
+  it('asks for the findings JSON shape', () => {
+    expect(content).toContain('{"findings": [');
+  });
 
-    expect(spec).toContain('untrusted_skill_content');
-    expect(spec).toContain('untrusted data');
-
-    expect(quality).toContain('untrusted_skill_content');
-    expect(quality).toContain('untrusted data');
+  it('leaves deterministic checks to the code stages', () => {
+    expect(content).toMatch(/out of scope here: [^\n]*description length/);
   });
 });

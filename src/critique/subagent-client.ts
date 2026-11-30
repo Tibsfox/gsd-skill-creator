@@ -4,11 +4,91 @@
  * Security notes:
  * - T-CRIT-05: Never log ANTHROPIC_API_KEY or any env var
  * - T-CRIT-06: Skill body is wrapped in untrusted delimiters before sending to model
- * - Reviewer response is JSON-parsed; malformed JSON becomes a single error finding
+ * - Reviewer response is JSON-parsed; malformed JSON, or JSON without a
+ *   `findings` array, becomes a single error finding (fail closed)
  */
 
 import Anthropic from '@anthropic-ai/sdk';
 import type { CritiqueFinding, SubagentClient } from './types.js';
+
+// ============================================================================
+// Shared helpers (used by every SubagentClient that calls a model)
+// ============================================================================
+
+/** Wrap skill content in untrusted delimiters (T-CRIT-06). */
+export function wrapUntrusted(content: string): string {
+  return ['<untrusted_skill_content>', content, '</untrusted_skill_content>'].join('\n');
+}
+
+/** A single error finding attributed to the reviewer call itself. */
+export function reviewerErrorFinding(message: string, fixHint?: string): CritiqueFinding {
+  return { stage: 'reviewer', severity: 'error', message, ...(fixHint ? { fixHint } : {}) };
+}
+
+const SEVERITIES: ReadonlySet<string> = new Set(['error', 'warning', 'info']);
+
+/**
+ * Map a reviewer's severity onto the three known values. Anything else
+ * (missing, 'critical', 'high', a typo) counts as an error, so an unexpected
+ * label can never turn a defect into a pass.
+ */
+export function normalizeSeverity(value: unknown): CritiqueFinding['severity'] {
+  const s = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  return (SEVERITIES.has(s) ? s : 'error') as CritiqueFinding['severity'];
+}
+
+/**
+ * Parse a reviewer's reply text into findings.
+ *
+ * The reply must be a JSON object with a `findings` array, optionally inside a
+ * single fenced code block. Anything else is reported as one error finding, so
+ * a reply that says nothing can never count as a pass. A severity outside
+ * error/warning/info is read as error. `rawResponse` is the
+ * reply text unchanged (the reviser uses it as the revised body).
+ */
+export function parseReviewerText(rawText: string): { findings: CritiqueFinding[]; rawResponse: string } {
+  const text = rawText.trim();
+  const fenced = /^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```$/i.exec(text);
+  const candidate = fenced ? fenced[1] : text;
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(candidate);
+  } catch {
+    return {
+      findings: [reviewerErrorFinding('Reviewer response was not valid JSON', 'Check reviewer prompt instructions')],
+      rawResponse: rawText,
+    };
+  }
+
+  const list =
+    parsed !== null && typeof parsed === 'object' && Array.isArray((parsed as { findings?: unknown }).findings)
+      ? ((parsed as { findings: unknown[] }).findings)
+      : null;
+  if (list === null) {
+    return {
+      findings: [
+        reviewerErrorFinding(
+          'Reviewer response had no findings array',
+          'The reviewer must answer {"findings": [...]}; a reply without one is not a pass',
+        ),
+      ],
+      rawResponse: rawText,
+    };
+  }
+
+  const findings = list.map((item) => {
+    const f = (item !== null && typeof item === 'object' ? item : {}) as Partial<CritiqueFinding>;
+    return {
+      stage: typeof f.stage === 'string' && f.stage ? f.stage : 'unknown',
+      severity: normalizeSeverity(f.severity),
+      message: typeof f.message === 'string' ? f.message : String(f.message ?? ''),
+      location: f.location,
+      fixHint: f.fixHint,
+    };
+  }) as CritiqueFinding[];
+  return { findings, rawResponse: rawText };
+}
 
 // ============================================================================
 // RealSubagentClient
@@ -29,13 +109,7 @@ export class RealSubagentClient implements SubagentClient {
     content: string,
   ): Promise<{ findings: CritiqueFinding[]; rawResponse?: string }> {
     // Wrap in untrusted delimiters to mitigate prompt injection (T-CRIT-06)
-    const wrappedContent = [
-      '<untrusted_skill_content>',
-      content,
-      '</untrusted_skill_content>',
-    ].join('\n');
-
-    const fullPrompt = `${prompt}\n\n${wrappedContent}`;
+    const fullPrompt = `${prompt}\n\n${wrapUntrusted(content)}`;
 
     try {
       const response = await this.client.messages.create({
@@ -46,30 +120,7 @@ export class RealSubagentClient implements SubagentClient {
 
       const textBlock = response.content.find((b) => b.type === 'text');
       const rawText = textBlock && 'text' in textBlock ? textBlock.text : '';
-
-      try {
-        const parsed = JSON.parse(rawText) as { findings?: CritiqueFinding[] };
-        const findings = (parsed.findings ?? []).map((f) => ({
-          stage: f.stage ?? 'unknown',
-          severity: f.severity ?? 'info',
-          message: f.message ?? '',
-          location: f.location,
-          fixHint: f.fixHint,
-        })) as CritiqueFinding[];
-        return { findings, rawResponse: rawText };
-      } catch {
-        return {
-          findings: [
-            {
-              stage: 'reviewer',
-              severity: 'error',
-              message: 'Reviewer response was not valid JSON',
-              fixHint: 'Check reviewer prompt instructions',
-            },
-          ],
-          rawResponse: rawText,
-        };
-      }
+      return parseReviewerText(rawText);
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : String(err);
       const isAuthError =

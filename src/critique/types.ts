@@ -67,7 +67,11 @@ export interface CritiqueConfig {
   logDir?: string;
 }
 
-export type CritiqueStatus = 'converged' | 'max-iterations' | 'stalled';
+/**
+ * 'converged' | 'max-iterations' | 'stalled' come from runCritiqueLoop (loop.ts);
+ * 'passed' | 'failed' come from the single-pass runCritiqueReview (review.ts).
+ */
+export type CritiqueStatus = 'converged' | 'max-iterations' | 'stalled' | 'passed' | 'failed';
 
 export interface CritiqueIterationLog {
   iteration: number;

@@ -87,7 +87,7 @@ function makeStatusJson(overrides: Record<string, unknown> = {}): string {
   return JSON.stringify({
     lastRun: new Date().toISOString(),
     skillHash: SKILL_HASH,
-    status: 'converged',
+    status: 'passed',
     findings: 0,
     ...overrides,
   });
@@ -152,7 +152,7 @@ describe('publishCommand — requires-critique gate', () => {
     expect(code).toBe(1);
   });
 
-  it('3. blocks publish when critique status is not converged', async () => {
+  it('3. blocks publish when critique status is not passed', async () => {
     (mockReadFile as ReturnType<typeof vi.fn>).mockImplementation(async (path: unknown) => {
       if (typeof path === 'string' && path.endsWith('SKILL.md')) return SKILL_BODY;
       if (typeof path === 'string' && path.endsWith('.critique-status.json'))
@@ -182,7 +182,7 @@ describe('publishCommand — requires-critique gate', () => {
     expect(code).toBe(1);
   });
 
-  it('5. allows publish when status is converged and hash matches', async () => {
+  it('5. allows publish when status is passed and hash matches', async () => {
     (mockReadFile as ReturnType<typeof vi.fn>).mockImplementation(async (path: unknown) => {
       if (typeof path === 'string' && path.endsWith('SKILL.md')) return SKILL_BODY;
       if (typeof path === 'string' && path.endsWith('.critique-status.json'))
@@ -194,6 +194,28 @@ describe('publishCommand — requires-critique gate', () => {
       skillsDir: '/tmp/fake-skills',
       _store: fakeStore,
     });
+    expect(code).toBe(0);
+  });
+
+  it('5b. blocks publish when the review failed', async () => {
+    (mockReadFile as ReturnType<typeof vi.fn>).mockImplementation(async (path: unknown) => {
+      if (typeof path === 'string' && path.endsWith('SKILL.md')) return SKILL_BODY;
+      if (typeof path === 'string' && path.endsWith('.critique-status.json'))
+        return makeStatusJson({ status: 'failed' });
+      throw new Error(`Unexpected read: ${String(path)}`);
+    });
+    const code = await publishCommand('my-skill', { skillsDir: '/tmp/fake-skills', _store: fakeStore });
+    expect(code).toBe(1);
+  });
+
+  it('5c. still accepts a converged sidecar from the earlier loop when the hash matches', async () => {
+    (mockReadFile as ReturnType<typeof vi.fn>).mockImplementation(async (path: unknown) => {
+      if (typeof path === 'string' && path.endsWith('SKILL.md')) return SKILL_BODY;
+      if (typeof path === 'string' && path.endsWith('.critique-status.json'))
+        return makeStatusJson({ status: 'converged' });
+      throw new Error(`Unexpected read: ${String(path)}`);
+    });
+    const code = await publishCommand('my-skill', { skillsDir: '/tmp/fake-skills', _store: fakeStore });
     expect(code).toBe(0);
   });
 
