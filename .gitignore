@@ -163,3 +163,6 @@ project-claude/skills/intelligence-investigator/scripts/*.d.ts
 
 # Lean 4 build artifacts (proofs/scribe)
 proofs/scribe/.lake/
+
+# sc:learn staging and the quarantine for outside skills and chipsets (security-hygiene)
+.learn-staging/
