@@ -16,13 +16,13 @@ description: >
   after the implementation and on reviewing agent-written tests.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.2
+version: 1.0.3
 format: 2025-10-02
 triggers:
   - "add tests for code that is already written"
   - "the implementation is in context while I write its tests"
   - "where did this expected value come from"
-updated: 2026-11-30
+updated: 2026-12-03
 status: ACTIVE
 source: arxiv 2607.05139, arxiv 2607.22883 (generated-test oracle independence)
 ---
@@ -77,7 +77,12 @@ never weakened or re-derived from current behaviour without the user's say.
 3. **If there is none, write one before any test.** State the input domain,
    output contract, error cases and invariants as a docstring-level
    specification, from the requirement and the signature. Do not paraphrase the
-   body. For public API, show the specification to the user or the plan owner.
+   body. For public API, show the specification to the user (the plan owner)
+   at the route's test approval step, if it has one (in
+   gsd-skill-creator: the test-plan approval step of `gsd:add-tests`).
+   Where it has none, show it and continue, and label the tests derived
+   from it as resting on an unconfirmed specification until the user
+   confirms it.
 4. **Derive expected values from that source only.**
    - Do not run the code to learn what to assert.
    - Do not copy constants, regexes or branch conditions out of the body.

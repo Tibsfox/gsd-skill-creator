@@ -17,13 +17,13 @@ description: >
   checks.
 description-frequency: on-demand
 user-invocable: true
-version: 1.2.2
+version: 1.2.3
 format: 2025-10-02
 triggers:
   - "is it safe to load these skills together"
   - "admit this new skill alongside the existing gates"
   - "check for interactions between skills before shipping"
-updated: 2026-11-30
+updated: 2026-12-03
 status: ACTIVE
 source: arxiv 2607.02345 (SkillFuzz, skill composition safety fuzzing), arxiv 2608.21929 and arxiv 2608.12273 (skill resource amplification), arxiv 2610.15481 (SkillFusion, typed reconciliation), arxiv 2610.37734 (oversight-loosening directives)
 ---
@@ -217,7 +217,9 @@ a flag; (c) an external candidate that has not passed
 `skill-injection-guardian` is not probed at all; (d) an edit to a skill
 source or a recorded edge waits for the operator's go, and if the operator
 declines it, the set is not admitted: report the flag as unresolved and
-leave the decision to the operator.
+leave the decision to the operator; (e) after three rounds of edits and
+re-probes on the same set without a clean result, stop: the set is not
+admitted, and it goes to the operator as unresolved.
 
 ## When to skip
 

@@ -17,13 +17,13 @@ description: >
   skill-forge.
 description-frequency: on-demand
 user-invocable: true
-version: 1.2.2
+version: 1.2.3
 format: 2025-10-02
 triggers:
   - "induce a skill from these captured session traces"
   - "turn this repeated pattern in .planning/patterns/ into a skill spec"
   - "prepare a structured spec from trace evidence for skill-forge"
-updated: 2026-11-30
+updated: 2026-12-03
 status: ACTIVE
 source: arxiv 2606.06893v1 (Agent-Trace-to-Skill Induction), arxiv 2608.05810 (skill lineage contamination, Verifier-as-Gatekeeper), arxiv 2610.07645 (SkillPoison, condition-stripped experiences), arxiv 2610.22984 (repair-generalization gap)
 ---
@@ -142,8 +142,9 @@ through `cue-anchored-memory` and follows that skill's rules for memory writes.
 6. **Low-confidence segmentation → defer.** If step 2 cannot draw a stable
    boundary (candidate spans overlap, or entry/exit conditions are unclear),
    emit **no** spec and hand the raw evidence, scrubbed as in step 4 (and
-   escalated as there if it cannot be), to `skill-forge`'s HITL / a human,
-   rather than guessing a unit.
+   escalated as there if it cannot be), to the operator in the session
+   report, rather than guessing a unit; nothing goes to `skill-forge` for
+   that candidate until the operator answers.
 
 ### Robustness rule
 
@@ -212,9 +213,9 @@ unit. The condition and evidence rules are this skill's design; neither
 SkillPoison nor the failure-only study tested them, and the 95.71% figure is for
 SkillPoison's attack on three benchmarks. Fail-closed default: on any uncertainty
 about a candidate that touches **shared repo state, sensitive memory, or
-self-modification**, **escalate** (to `skill-forge` HITL / a coordinator agent;
-in gsd-skill-creator: `mayor-coordinator`, an example skill under
-`examples/skills/`) rather than silently emit a spec. In gsd-skill-creator the
+self-modification**, **escalate** to the operator in the session report, and
+hand nothing to `skill-forge` for that candidate until they answer, rather
+than silently emit a spec. In gsd-skill-creator the
 refinery-merge queue never auto-resolves conflicts; induction inherits that
 posture — never auto-emit past an unresolved boundary.
 

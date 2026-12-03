@@ -15,13 +15,13 @@ description: >
   or installing a skill or package by name.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.2
+version: 1.0.3
 format: 2025-10-02
 triggers:
   - "which skill or plugin should I install for this"
   - "install the skill named X"
   - "is this package name real before I add it"
-updated: 2026-11-30
+updated: 2026-12-03
 status: ACTIVE
 source: arxiv 2607.12340 (skill name hallucination and squatting)
 ---
@@ -98,9 +98,11 @@ then on.
    this session or from the user (official docs, the project's manifest, a
    known-good listing), never from recall; with no such source, treat it as
    a mismatch. Look at the creation date and history (a name that is days
-   old and matches something a model recalled is the squatting signature),
-   and check that the description matches the claimed purpose. On any
-   mismatch, treat the name as not found.
+   old and matches something a model recalled is the squatting signature);
+   there is no fixed age limit, so show the user the publisher and creation
+   date of a recently created name and install it only if they decide to.
+   Check that the description matches the claimed purpose. On any publisher,
+   history or description mismatch, treat the name as not found.
 5. **Install by reference, not by retyping.** Use the URL plus version, tag or
    commit from the listing. For the project's own skills, deploy from the
    project's skill source tree with its installer, after the user confirms (in
@@ -134,9 +136,12 @@ in that study's setup; applying the same check to packages, plugins and MCP
 servers is a precaution, with no claim that the rates transfer. Fail-closed
 defaults: (a) a name of any class that cannot be looked up, or whose
 publisher and age cannot be checked (offline, registry unreachable), is
-reported as unverified and is not installed; (b) any publisher, age, history
-or description mismatch is treated as not found; (c) nothing is installed into
-`.claude/` without the user's confirmation, per `security-hygiene`.
+reported as unverified and is not installed; (b) any publisher, history or
+description mismatch is treated as not found, and a recently created name is
+installed only on the user's decision (step 4); (c) nothing is installed into
+`.claude/`, and no MCP server, plugin or install outside the project (such
+as a global package) is added, without the user's confirmation, per
+`security-hygiene` for `.claude/`.
 
 ## When to skip
 
