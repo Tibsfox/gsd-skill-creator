@@ -97,14 +97,12 @@ describe('critiqueCommand', () => {
     expect(code).toBe(0);
   });
 
-  it('writes status "failed" with the error count when an error is found', async () => {
+  it('writes status "failed" with the error count when a review finds an error', async () => {
     const { writeFile } = await import('node:fs/promises');
+    const issue = { stage: 'spec-compliance', severity: 'error' as const, message: 'issue' };
     await critiqueCommand('test-skill', {
       skillsDir: '/tmp/fake-skills',
-      mock: true,
-      _mockFindingsOverride: [
-        { stage: 'spec-compliance', severity: 'error' as const, message: 'issue' },
-      ],
+      _client: new MockSubagentClient([[issue], [issue]]),
     });
     const calls = (writeFile as ReturnType<typeof vi.fn>).mock.calls;
     const statusCall = calls.find((c: unknown[]) => typeof c[0] === 'string' && c[0].endsWith('.critique-status.json'));
@@ -113,12 +111,12 @@ describe('critiqueCommand', () => {
     expect(content['errors']).toBeGreaterThanOrEqual(1);
   });
 
-  it('writes .critique-status.json with sha256 hash', async () => {
+  it('writes .critique-status.json with sha256 hash after a review', async () => {
     const { writeFile } = await import('node:fs/promises');
 
     await critiqueCommand('test-skill', {
       skillsDir: '/tmp/fake-skills',
-      mock: true,
+      _client: new MockSubagentClient([]),
       maxIter: 2,
     });
 
@@ -133,6 +131,35 @@ describe('critiqueCommand', () => {
     expect(typeof content['skillHash']).toBe('string');
     expect((content['skillHash'] as string).length).toBe(64); // sha256 hex = 64 chars
     expect(content['status']).toBe('passed');
+  });
+
+  // A mock run reviews nothing. The publish gate reads .critique-status.json as
+  // the record of a model review, so a mock run must not write one.
+  it('writes no .critique-status.json on a --mock run, pass or fail', async () => {
+    const { writeFile } = await import('node:fs/promises');
+    const statusWrites = (): unknown[][] =>
+      (writeFile as ReturnType<typeof vi.fn>).mock.calls.filter(
+        (c: unknown[]) => typeof c[0] === 'string' && c[0].endsWith('.critique-status.json'),
+      );
+
+    expect(await critiqueCommand('test-skill', { skillsDir: '/tmp/fake-skills', mock: true })).toBe(0);
+    expect(statusWrites()).toHaveLength(0);
+
+    await critiqueCommand('test-skill', {
+      skillsDir: '/tmp/fake-skills',
+      mock: true,
+      _mockFindingsOverride: [{ stage: 'spec-compliance', severity: 'error' as const, message: 'issue' }],
+    });
+    expect(statusWrites()).toHaveLength(0);
+  });
+
+  it('marks the log of a --mock run as mock', async () => {
+    const { writeFile } = await import('node:fs/promises');
+    await critiqueCommand('test-skill', { skillsDir: '/tmp/fake-skills', mock: true });
+    const logCall = (writeFile as ReturnType<typeof vi.fn>).mock.calls.find(
+      (c: unknown[]) => typeof c[0] === 'string' && c[0].split(sep).join('/').includes('.local/critique-logs/'),
+    );
+    expect((JSON.parse(logCall![1] as string) as Record<string, unknown>)['mock']).toBe(true);
   });
 
   it('writes a log file under .local/critique-logs/', async () => {

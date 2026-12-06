@@ -28,7 +28,8 @@ export async function skillCommand(
     case 'ship': {
       // Run the ship pipeline in order: validate -> critique -> test-triggering,
       // printing a per-gate verdict. Short-circuits on the first failure unless
-      // --continue is given. --mock forwards to critique/triggering (no live calls).
+      // --continue is given. --mock forwards to critique/triggering (no live calls,
+      // and no status files, so a dry run never satisfies the publish gates).
       const scope = parseScope(subArgs);
       const skillName = subArgs.filter((a) => !a.startsWith('-'))[0];
       if (!skillName) {
@@ -59,6 +60,12 @@ export async function skillCommand(
         }
       }
 
+      if (failed === 0 && mock) {
+        p.log.success(
+          `${skillName} passed the dry run. --mock makes no model call and records no status: run without it before publishing.`,
+        );
+        return 0;
+      }
       if (failed === 0) {
         p.log.success(`${skillName} is ship-ready. Next: skill-creator publish ${skillName}`);
         return 0;

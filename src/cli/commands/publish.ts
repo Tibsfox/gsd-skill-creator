@@ -7,7 +7,8 @@
  *   When a skill has `requires-critique: true` in its frontmatter, publishCommand
  *   reads `.critique-status.json` from the skill directory and enforces:
  *     - File must exist (exit 1 if missing)
- *     - status must be 'converged' (exit 1 otherwise)
+ *     - status must be 'passed', or 'converged' from the earlier revise loop
+ *       (exit 1 otherwise); a --mock critique run writes no status file
  *     - skillHash must match sha256(SKILL.md body) (exit 1 on mismatch)
  *   Pass --override-critique <reason> to bypass the gate; override is logged to
  *   .local/critique-logs/overrides.log (T-CRIT-07).

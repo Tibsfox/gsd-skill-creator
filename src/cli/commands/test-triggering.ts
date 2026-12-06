@@ -4,8 +4,10 @@
  * Asks a router model which installed skill should handle the naive prompt from
  * triggering.test.md. The router sees the catalog of skills in the skills
  * directory (name and description of each) and must answer one name, or none.
- * The test passes when the answer is exactly the expected skill. It writes two
- * artifacts:
+ * The test passes when the answer is exactly the expected skill. A --mock run
+ * asks no router: it writes the log only, never the status file, so it cannot
+ * stand in for a real pass in the cache or at the publish gate. A real run
+ * writes two artifacts:
  *   - .triggering-status.json  sibling of SKILL.md (cache key: fixture, SKILL.md
  *     and catalog hashes)
  *   - .local/triggering-logs/<skillName>-<timestamp>.json  detailed run log
@@ -31,7 +33,10 @@ import { buildSkillCatalog, formatSkillCatalog } from '../../critique/skill-cata
 
 export interface TestTriggeringOptions {
   skillsDir?: string;
-  /** Use MockSubagentClient with scripted pass response (for CLI --mock flag). */
+  /**
+   * Dry run with a scripted pass (CLI --mock flag): no router call, and no
+   * .triggering-status.json is written.
+   */
   mock?: boolean;
   /** Bypass test execution and write audit entry to overrides.log instead. */
   overrideTriggering?: string;
@@ -88,7 +93,8 @@ export function extractSection(content: string, sectionName: string): string {
 /**
  * The expected skill: the first catalog skill named in the "Expected Skill
  * Activation" section, or `fallback` (the skill under test) when the section
- * names none.
+ * names none. A name in the section that is not in the catalog is read as an
+ * ordinary word, so such a fixture is tested against the skill under test.
  */
 export function extractExpectedSkill(
   sectionBody: string,
@@ -258,10 +264,12 @@ export async function testTriggeringCommand(
   }
 
   // --- Build SubagentClient ---
+  // A mock run asks no router, so it must not record a pass (see the write below).
+  const isMock = !options._client && options.mock === true;
   let client: SubagentClient;
   if (options._client) {
     client = options._client;
-  } else if (options.mock) {
+  } else if (isMock) {
     // MockSubagentClient with bodyOverride = expectedSkill → rawResponse will contain it
     client = new MockSubagentClient([[]], expectedSkill);
   } else {
@@ -309,15 +317,23 @@ export async function testTriggeringCommand(
     durationMs,
   };
 
-  // --- Write sidecar ---
-  await writeFile(statusPath, JSON.stringify(status, null, 2), 'utf8');
+  // --- Write sidecar (real runs only) ---
+  if (!isMock) {
+    await writeFile(statusPath, JSON.stringify(status, null, 2), 'utf8');
+  }
 
   // --- Write detailed log ---
   await mkdir(join('.local', 'triggering-logs'), { recursive: true });
   const logPath = join('.local', 'triggering-logs', `${skillName}-${Date.now()}.json`);
-  await writeFile(logPath, JSON.stringify(status, null, 2), 'utf8');
+  await writeFile(logPath, JSON.stringify(isMock ? { ...status, mock: true } : status, null, 2), 'utf8');
 
   // --- Report result ---
+  if (passed && isMock) {
+    p.log.success(
+      `Triggering dry run passed for ${skillName} (mock: no router call, no status recorded)`,
+    );
+    return 0;
+  }
   if (passed) {
     p.log.success(
       `Triggering test PASSED for ${skillName}: router chose it from ${catalog.length} skills (${durationMs}ms)`,

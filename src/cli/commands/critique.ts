@@ -9,7 +9,8 @@
  * Flags:
  *   --user              Use user scope (~/.claude/skills) instead of project scope
  *   --check-external    Enable external HEAD checks in link-check stage
- *   --mock              Use MockSubagentClient (all stages return [])
+ *   --mock              Use MockSubagentClient (all stages return []); a mock
+ *                       run makes no model call and writes no status file
  *   --max-iter <N>      Accepted and ignored (the revise loop was removed)
  */
 
@@ -43,6 +44,8 @@ export interface CritiqueOptions {
   mock?: boolean;
   /** For tests: scripted findings override on mock client */
   _mockFindingsOverride?: CritiqueFinding[];
+  /** For tests: injected reviewer client (the run then counts as a real review). */
+  _client?: SubagentClient;
 }
 
 // ============================================================================
@@ -60,7 +63,8 @@ Usage:
 Options:
   --user                Read from user scope (~/.claude/skills/)
   --check-external      Enable external HEAD checks in link-check stage
-  --mock                Use mock subagent client (no model calls, CI-safe)
+  --mock                Dry run with a mock reviewer (no model calls, CI-safe);
+                        writes no status file, so it never satisfies the publish gate
   --help, -h            Show this help message
 
 Reviewer backend (environment):
@@ -110,7 +114,8 @@ export async function critiqueCommand(
 
   const skillsDir = options.skillsDir ?? '.claude/skills';
   const checkExternal = options.checkExternal ?? false;
-  const useMock = options.mock ?? false;
+  // A mock run reviews nothing, so it must not leave a verdict the publish gate reads.
+  const useMock = (options.mock ?? false) && !options._client;
 
   const skillDir = join(skillsDir, skillName);
 
@@ -146,7 +151,9 @@ export async function critiqueCommand(
 
   // --- Build subagent client ---
   let client: SubagentClient;
-  if (useMock) {
+  if (options._client) {
+    client = options._client;
+  } else if (useMock) {
     const scriptedFindings = options._mockFindingsOverride
       ? [options._mockFindingsOverride, options._mockFindingsOverride, options._mockFindingsOverride]
       : [];
@@ -226,6 +233,7 @@ export async function critiqueCommand(
     await writeFile(logPath, JSON.stringify({
       skillName,
       skillDir,
+      mock: useMock,
       status: result.status,
       iterations: result.iterations,
       finalFindingCount: result.finalFindings.length,
@@ -240,18 +248,23 @@ export async function critiqueCommand(
   }
 
   // --- Write .critique-status.json sidecar ---
+  // A mock run writes none: its "passed" would be read as a model review.
   const statusPath = join(skillDir, '.critique-status.json');
-  try {
-    await writeFile(statusPath, JSON.stringify({
-      lastRun: new Date().toISOString(),
-      skillHash: result.skillHash,
-      status: result.status,
-      findings: result.finalFindings.length,
-      errors,
-    }, null, 2));
-    p.log.message(pc.dim(`Status: ${statusPath}`));
-  } catch (err) {
-    p.log.warn(`Could not write status file: ${err instanceof Error ? err.message : String(err)}`);
+  if (useMock) {
+    p.log.message(pc.dim('Mock run: no status file written (the publish gate needs a live review)'));
+  } else {
+    try {
+      await writeFile(statusPath, JSON.stringify({
+        lastRun: new Date().toISOString(),
+        skillHash: result.skillHash,
+        status: result.status,
+        findings: result.finalFindings.length,
+        errors,
+      }, null, 2));
+      p.log.message(pc.dim(`Status: ${statusPath}`));
+    } catch (err) {
+      p.log.warn(`Could not write status file: ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 
   p.outro(result.status === 'passed'

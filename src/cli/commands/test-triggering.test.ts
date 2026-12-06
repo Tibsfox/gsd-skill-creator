@@ -275,6 +275,40 @@ describe('testTriggeringCommand', () => {
     expect((client.review as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2);
   });
 
+  // A mock run asks no router, so it is not evidence that the skill triggers:
+  // it may report a dry-run pass, but it must leave nothing a later run or the
+  // publish gate would read as a pass.
+  it('records no status on a --mock run, so the next real run still asks the router', async () => {
+    await writeFile(join(skillsDir, 'foo-skill', 'triggering.test.md'), validTriggering);
+    const code = await testTriggeringCommand('foo-skill', { skillsDir, mock: true });
+    expect(code).toBe(0);
+    await expect(readFile(join(skillsDir, 'foo-skill', '.triggering-status.json'), 'utf8')).rejects.toThrow();
+
+    const client = makeClient('bar-skill');
+    const second = await testTriggeringCommand('foo-skill', { skillsDir, _client: client });
+    expect((client.review as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1);
+    expect(second).toBe(1);
+  });
+
+  it('leaves a recorded real pass untouched on a later --mock run', async () => {
+    await writeFile(join(skillsDir, 'foo-skill', 'triggering.test.md'), validTriggering);
+    await testTriggeringCommand('foo-skill', { skillsDir, _client: makeClient('foo-skill') });
+    const before = await readFile(join(skillsDir, 'foo-skill', '.triggering-status.json'), 'utf8');
+    expect(await testTriggeringCommand('foo-skill', { skillsDir, mock: true })).toBe(0);
+    expect(await readFile(join(skillsDir, 'foo-skill', '.triggering-status.json'), 'utf8')).toBe(before);
+  });
+
+  it('fails closed when the skill under test is not in the catalog, without calling the router', async () => {
+    // The catalog lists a skill by its frontmatter name. A directory whose
+    // frontmatter says another name is therefore not a choice the router has.
+    await writeFile(join(skillsDir, 'foo-skill', 'SKILL.md'), '---\nname: other-name\ndescription: Use when foo.\n---\nbody');
+    await writeFile(join(skillsDir, 'foo-skill', 'triggering.test.md'), validTriggering);
+    const client = makeClient('foo-skill');
+    const code = await testTriggeringCommand('foo-skill', { skillsDir, _client: client });
+    expect(code).toBe(1);
+    expect(client.review).not.toHaveBeenCalled();
+  });
+
   it('records override reason to overrides.log when --override-triggering is set', async () => {
     await writeFile(join(skillsDir, 'foo-skill', 'triggering.test.md'), validTriggering);
     const code = await testTriggeringCommand('foo-skill', {
