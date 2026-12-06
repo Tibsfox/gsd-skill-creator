@@ -104,7 +104,7 @@ log-classification-principles
 ### November-2026 arXiv (8 concepts)
 - logic-relevant-logic-variable-sharing -- Relevant implication requires antecedent and consequent to share a variable; nested sequents mirroring ternary semantics prove this and Craig interpolation for B+ (arXiv:2611.16758)
 - logic-propositional-dynamic-logic-program-costs -- A modal logic of programs built by choice, sequence, iteration and test; natural-number costs let formulas state what is reachable within a budget, decidably (arXiv:2611.02971)
-- logic-without-loss-generality-equivariant-extension -- Given input and output symmetries and a canoniser, a function on canonical inputs extends to the whole domain, and conditions on the canoniser make that extension the unique equivariant one: 'without loss of generality' made exact (arXiv:2611.17106)
+- logic-without-loss-generality-equivariant-extension -- A canoniser extends a function on canonical inputs to the whole domain; conditions on the canoniser make the extension the unique equivariant one (arXiv:2611.17106)
 - logic-canonical-proof-nets-linear-logic -- Proof nets are graphs that identify sequent derivations differing only in the order of independent rules; where the syntax is canonical, each proof is one object (arXiv:2611.24235)
 - logic-formula-size-games-succinctness -- Succinctness asks how short a defining formula can be; formula-size games on two sets of pointed structures turn an opponent strategy into a size lower bound (arXiv:2611.41525)
 - logic-omitting-types-theorem -- A type is a consistent set of formulas in free variables; the omitting types theorem builds a model, or extends one, in which a non-generated type has no realizing tuple (arXiv:2611.19540)
