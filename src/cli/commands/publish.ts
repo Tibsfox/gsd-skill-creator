@@ -140,6 +140,10 @@ async function enforceGate(
 interface TriggeringStatusSidecar {
   triggeringTestHash: string;
   status: string;
+  /** sha256 of SKILL.md as it was when the router was asked. */
+  skillHash?: string;
+  /** sha256 of the catalog the router chose from; absent in records written before it chose from one. */
+  catalogHash?: string;
 }
 
 /**
@@ -155,6 +159,7 @@ interface TriggeringStatusSidecar {
 async function enforceTriggeringGate(
   skillName: string,
   skillDir: string,
+  skillBody: string,
   overrideTriggering: string | undefined,
 ): Promise<string | null> {
   const triggeringLogsDir = join('.local', 'triggering-logs');
@@ -242,6 +247,26 @@ async function enforceTriggeringGate(
     );
   }
 
+  // A record with no catalog hash was written before the test asked a router
+  // to choose among installed skills (or by a mock run of that time), so it is
+  // not evidence that the skill triggers.
+  if (typeof status.catalogHash !== 'string' || status.catalogHash.length === 0) {
+    return (
+      `Skill "${skillName}" has a triggering record from before the router test (no catalog hash).\n` +
+      `  Run: skill-creator test-triggering ${skillName}`
+    );
+  }
+
+  // The router chose on the description in SKILL.md: a pass recorded for an
+  // earlier SKILL.md does not cover this one. Same hash as test-triggering
+  // writes (sha256 of the whole file).
+  if (status.skillHash !== createHash('sha256').update(skillBody).digest('hex')) {
+    return (
+      `Skill "${skillName}" SKILL.md has changed since the last triggering test (hash mismatch).\n` +
+      `  Run: skill-creator test-triggering ${skillName}`
+    );
+  }
+
   return null;
 }
 
@@ -302,10 +327,12 @@ export async function publishCommand(
   // --- Enforce triggering gate ---
   // enforceTriggeringGate returns null when triggering.test.md is absent (no gate).
   // When the file is present, it enforces: structural validity + passing status sidecar
-  // + hash match. override-triggering bypasses and writes an audit log entry.
+  // + fixture hash, catalog hash present and SKILL.md hash match. override-triggering
+  // bypasses and writes an audit log entry.
   const triggeringError = await enforceTriggeringGate(
     skillName,
     skillDir,
+    skillBody,
     options.overrideTriggering,
   );
   if (triggeringError) {

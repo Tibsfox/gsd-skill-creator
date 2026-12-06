@@ -290,10 +290,12 @@ describe('testTriggeringCommand', () => {
     expect(second).toBe(1);
   });
 
-  it('leaves a recorded real pass untouched on a later --mock run', async () => {
+  it('leaves a recorded real failure untouched on a later --mock run', async () => {
     await writeFile(join(skillsDir, 'foo-skill', 'triggering.test.md'), validTriggering);
-    await testTriggeringCommand('foo-skill', { skillsDir, _client: makeClient('foo-skill') });
+    await testTriggeringCommand('foo-skill', { skillsDir, _client: makeClient('bar-skill') });
     const before = await readFile(join(skillsDir, 'foo-skill', '.triggering-status.json'), 'utf8');
+    expect((JSON.parse(before) as Record<string, unknown>).status).toBe('failed');
+    // The dry run reports its scripted pass and must not turn the record into one.
     expect(await testTriggeringCommand('foo-skill', { skillsDir, mock: true })).toBe(0);
     expect(await readFile(join(skillsDir, 'foo-skill', '.triggering-status.json'), 'utf8')).toBe(before);
   });

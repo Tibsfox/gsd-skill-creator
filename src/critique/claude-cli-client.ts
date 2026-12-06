@@ -93,9 +93,11 @@ export function claudeCliArgs(model: string, jsonSchema?: Readonly<Record<string
 
 /**
  * Default runner: spawn without a shell, write stdin, collect output, kill on
- * timeout. The timeout sends SIGTERM; a child still alive after the grace
- * period gets SIGKILL and the call settles then, whether or not the child's
- * pipes have closed, so a hung child cannot hold its caller for ever.
+ * timeout. The call settles when the child's pipes close. The timeout sends
+ * SIGTERM; when the pipes are still open after the grace period it sends
+ * SIGKILL and settles then, as a timeout, so a hung child cannot hold its
+ * caller for ever. A child that exits while something else holds its pipes
+ * open is therefore also reported as a timeout, at that point.
  */
 export const spawnClaudeCli: ClaudeCliRunner = (command, argv, input, { cwd, timeoutMs, killGraceMs }) =>
   new Promise((resolve) => {

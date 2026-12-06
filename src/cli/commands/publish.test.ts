@@ -291,10 +291,16 @@ describe('publishCommand — triggering gate (Phase B)', () => {
   ].join('\n');
   const validTriggeringHash = createHash('sha256').update(validTriggering).digest('hex');
 
+  // The SKILL.md every mock in this block returns, and its hash as
+  // test-triggering records it (sha256 of the whole file).
+  const TRIGGER_SKILL_MD = '---\nname: my-skill\n---\n\n# body\n';
+  const TRIGGER_SKILL_HASH = createHash('sha256').update(TRIGGER_SKILL_MD).digest('hex');
+
   function makeTriggeringStatus(overrides: Record<string, unknown> = {}): string {
     return JSON.stringify({
       lastRun: new Date().toISOString(),
-      skillHash: SKILL_HASH,
+      skillHash: TRIGGER_SKILL_HASH,
+      catalogHash: 'c'.repeat(64),
       triggeringTestHash: validTriggeringHash,
       status: 'passed',
       naivePrompt: 'What should I do?',
@@ -382,6 +388,29 @@ describe('publishCommand — triggering gate (Phase B)', () => {
       if (typeof p === 'string' && p.endsWith('triggering.test.md')) return validTriggering;
       if (typeof p === 'string' && p.endsWith('.triggering-status.json'))
         return makeTriggeringStatus({ triggeringTestHash: 'b'.repeat(64) });
+      throw new Error(`Unexpected read: ${String(p)}`);
+    });
+    const code = await publishCommand('my-skill', {
+      skillsDir: '/tmp/fake-skills',
+      _store: fakeStore,
+    });
+    expect(code).toBe(1);
+  });
+
+  // A pass is evidence for the SKILL.md the router saw, chosen from a catalog.
+  // A record for another SKILL.md, or one with no catalog (written before the
+  // router chose among skills, or by a mock run of that time), is not.
+  it.each([
+    ['SKILL.md changed since the test', { skillHash: 'd'.repeat(64) }],
+    ['the record has no SKILL.md hash', { skillHash: undefined }],
+    ['the record has no catalog hash', { catalogHash: undefined }],
+    ['the catalog hash is empty', { catalogHash: '' }],
+  ])('blocks publish when %s', async (_label, overrides) => {
+    (mockReadFile as ReturnType<typeof vi.fn>).mockImplementation(async (p: unknown) => {
+      if (typeof p === 'string' && p.endsWith('SKILL.md')) return TRIGGER_SKILL_MD;
+      if (typeof p === 'string' && p.endsWith('triggering.test.md')) return validTriggering;
+      if (typeof p === 'string' && p.endsWith('.triggering-status.json'))
+        return makeTriggeringStatus(overrides);
       throw new Error(`Unexpected read: ${String(p)}`);
     });
     const code = await publishCommand('my-skill', {
