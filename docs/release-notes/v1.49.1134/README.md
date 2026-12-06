@@ -325,7 +325,7 @@ for the fix commits. Every fix is a new commit; nothing was amended.
 
 | Round | What it read | Findings | Blockers | Major | Confirmed | Fixed | Fix commits |
 |---|---|---|---|---|---|---|---|
-| 1 | the release, eleven lenses | 65 | 3 | 14 | 65 | 32, and 1 in part | `40be11f6f`, `d1971e9f7`, `d7c479710`, `62a1ae7ea`, `4fce3e04b`, `5f10bb527`, and for one finding `8c7793ecd` |
+| 1 | the release, eleven lenses | 65 | 3 | 14 | 65 | 32, and 1 in part | `40be11f6f`, `d1971e9f7`, `d7c479710`, `62a1ae7ea`, `4fce3e04b`, `5f10bb527`, and for two findings `8c7793ecd` |
 | 2 | the round-one fix commits | 25 | 0 | 7 | 25 | 17, and 1 in part | `948da432e`, `8c7793ecd`, `579b0946b`, `0e31e2842`, and the commit that adds this section |
 
 Every finding was checked against the files and none was shown to be false. Of
