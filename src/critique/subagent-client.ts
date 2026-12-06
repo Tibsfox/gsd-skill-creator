@@ -15,9 +15,14 @@ import type { CritiqueFinding, SubagentClient } from './types.js';
 // Shared helpers (used by every SubagentClient that calls a model)
 // ============================================================================
 
-/** Wrap skill content in untrusted delimiters (T-CRIT-06). */
+/**
+ * Wrap skill content in untrusted delimiters (T-CRIT-06). Any copy of the
+ * delimiter inside the content is defanged first (its "<" becomes "&lt;"), so
+ * the content cannot close the block early and place text after it.
+ */
 export function wrapUntrusted(content: string): string {
-  return ['<untrusted_skill_content>', content, '</untrusted_skill_content>'].join('\n');
+  const inert = content.replace(/<(\s*\/?\s*untrusted_skill_content)/gi, '&lt;$1');
+  return ['<untrusted_skill_content>', inert, '</untrusted_skill_content>'].join('\n');
 }
 
 /** A single error finding attributed to the reviewer call itself. */

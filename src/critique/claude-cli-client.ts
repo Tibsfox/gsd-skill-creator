@@ -65,8 +65,11 @@ export type ClaudeCliRunner = (
   command: string,
   argv: readonly string[],
   input: string,
-  opts: { cwd: string; timeoutMs: number },
+  opts: { cwd: string; timeoutMs: number; killGraceMs?: number },
 ) => Promise<ClaudeCliRunResult>;
+
+/** After the timeout's SIGTERM, wait this long before SIGKILL. */
+export const DEFAULT_KILL_GRACE_MS = 5_000;
 
 /**
  * The argument vector for one isolated, tool-less print-mode call. With a
@@ -88,18 +91,25 @@ export function claudeCliArgs(model: string, jsonSchema?: Readonly<Record<string
   return argv;
 }
 
-/** Default runner: spawn without a shell, write stdin, collect output, kill on timeout. */
-export const spawnClaudeCli: ClaudeCliRunner = (command, argv, input, { cwd, timeoutMs }) =>
+/**
+ * Default runner: spawn without a shell, write stdin, collect output, kill on
+ * timeout. The timeout sends SIGTERM; a child still alive after the grace
+ * period gets SIGKILL and the call settles then, whether or not the child's
+ * pipes have closed, so a hung child cannot hold its caller for ever.
+ */
+export const spawnClaudeCli: ClaudeCliRunner = (command, argv, input, { cwd, timeoutMs, killGraceMs }) =>
   new Promise((resolve) => {
     let stdout = '';
     let stderr = '';
     let timedOut = false;
     let settled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let killTimer: ReturnType<typeof setTimeout> | undefined;
     const finish = (r: ClaudeCliRunResult): void => {
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
+      if (killTimer) clearTimeout(killTimer);
       resolve(r);
     };
 
@@ -114,6 +124,12 @@ export const spawnClaudeCli: ClaudeCliRunner = (command, argv, input, { cwd, tim
     timer = setTimeout(() => {
       timedOut = true;
       child.kill('SIGTERM');
+      killTimer = setTimeout(() => {
+        child.kill('SIGKILL');
+        child.stdout?.destroy();
+        child.stderr?.destroy();
+        finish({ exitCode: null, stdout, stderr, timedOut });
+      }, killGraceMs ?? DEFAULT_KILL_GRACE_MS);
     }, timeoutMs);
 
     child.stdout?.setEncoding('utf8');
