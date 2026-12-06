@@ -1,9 +1,9 @@
 # The Story of This Project
 
 Read this directory like a book. Each subdirectory is a chapter. Each chapter is a release.
-The story begins at `v1.0` and continues to `v1.49.1133`.
+The story begins at `v1.0` and continues to `v1.49.1134`.
 
-**1176 chapters.** 1175 have retrospectives.
+**1177 chapters.** 1176 have retrospectives.
 For the structural view, read `INDEX.md`. For the backlog of open lessons, read `RETROSPECTIVE-TRACKER.md`.
 
 ## Chapters
@@ -1184,3 +1184,4 @@ For the structural view, read `INDEX.md`. For the backlog of open lessons, read 
 - **[v1.49.1131](v1.49.1131/00-summary.md)** — The August-2026 arXiv College Campaign · 2026-11-27
 - **[v1.49.1132](v1.49.1132/00-summary.md)** — The September-2026 arXiv College Campaign · 2026-11-28
 - **[v1.49.1133](v1.49.1133/00-summary.md)** — The October-2026 arXiv College Campaign · 2026-11-29
+- **[v1.49.1134](v1.49.1134/00-summary.md)** — The November-2026 arXiv College Campaign · 2026-12-06
