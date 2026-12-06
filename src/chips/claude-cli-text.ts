@@ -12,6 +12,11 @@
  * the prompt on stdin, never in argv. Every spawn passes the ProcessContext
  * chokepoint first.
  *
+ * At most {@link DEFAULT_CLI_TEXT_CONCURRENCY} of these children run at a time
+ * in one process; further calls wait their turn. A call site that fans out
+ * (one completion per concept or per cluster) therefore cannot start an
+ * unbounded number of CLI processes.
+ *
  * Differences from the Messages API path: the CLI takes no temperature or
  * max-token setting, and it is gated by ProcessContext rather than
  * EgressContext. Failure is closed: a start failure, a timeout, a non-zero
@@ -48,6 +53,30 @@ export function resolveLlmBackend(env: Env = process.env): LlmBackend {
 /** Default kill timer for one completion. */
 export const DEFAULT_CLI_TEXT_TIMEOUT_MS = 180_000;
 
+/** Most `claude -p` children this module runs at one time in a process. */
+export const DEFAULT_CLI_TEXT_CONCURRENCY = 4;
+
+let activeCalls = 0;
+const waitingCalls: Array<() => void> = [];
+
+/**
+ * Run `task` once fewer than `limit` calls are active. The slot is released
+ * when the task settles, pass or fail. The kill timer of a call starts when
+ * its child starts, so time spent waiting here does not count against it.
+ */
+async function withCliSlot<T>(limit: number, task: () => Promise<T>): Promise<T> {
+  while (activeCalls >= limit) {
+    await new Promise<void>((resolve) => waitingCalls.push(resolve));
+  }
+  activeCalls++;
+  try {
+    return await task();
+  } finally {
+    activeCalls--;
+    waitingCalls.shift()?.();
+  }
+}
+
 export interface ClaudeCliTextOptions {
   /** Model alias or full name passed to --model. */
   model: string;
@@ -70,6 +99,11 @@ export interface ClaudeCliTextOptions {
   jsonSchema?: Readonly<Record<string, unknown>>;
   /** Extra arguments appended after the isolated base vector. */
   extraArgs?: readonly string[];
+  /**
+   * Most children running at once across this process (default 4). Values
+   * below 1 or non-integers fall back to the default.
+   */
+  maxConcurrent?: number;
 }
 
 /** A failed CLI completion (start failure, timeout, exit, error result, shape). */
@@ -111,7 +145,13 @@ export async function claudeCliText(prompt: string, opts: ClaudeCliTextOptions):
 
   ensureProcessAllowed(opts.ctx, opts.source, 'spawn', command, argv, `cwd=${cwd}`);
 
-  const run = await (opts.runner ?? spawnClaudeCli)(command, argv, prompt, { cwd, timeoutMs });
+  const limit =
+    Number.isInteger(opts.maxConcurrent) && (opts.maxConcurrent as number) >= 1
+      ? (opts.maxConcurrent as number)
+      : DEFAULT_CLI_TEXT_CONCURRENCY;
+  const run = await withCliSlot(limit, () =>
+    (opts.runner ?? spawnClaudeCli)(command, argv, prompt, { cwd, timeoutMs }),
+  );
 
   if (run.spawnError !== undefined) {
     throw new ClaudeCliTextError(`${command} could not start (${run.spawnError}); install Claude Code and sign in, or set ANTHROPIC_API_KEY`);

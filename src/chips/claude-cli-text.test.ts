@@ -104,6 +104,59 @@ describe('claudeCliText', () => {
   });
 });
 
+// A call site that fans out (one completion per concept) must not start one
+// CLI process per item: the module admits a fixed number at a time.
+describe('claudeCliText concurrency', () => {
+  it('runs at most maxConcurrent children at a time and still completes every call', async () => {
+    let active = 0;
+    let peak = 0;
+    const release: Array<() => void> = [];
+    const runner: ClaudeCliRunner = async () => {
+      active++;
+      peak = Math.max(peak, active);
+      await new Promise<void>((resolve) => release.push(resolve));
+      active--;
+      return { exitCode: 0, stdout: ok('done'), stderr: '', timedOut: false };
+    };
+    const calls = Array.from({ length: 9 }, () =>
+      claudeCliText('p', { model: 'haiku', source: 'unit/fanout', runner, maxConcurrent: 3 }),
+    );
+    let released = 0;
+    while (released < 9) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      const next = release.shift();
+      if (!next) continue;
+      expect(active).toBeLessThanOrEqual(3);
+      next();
+      released++;
+    }
+    expect(await Promise.all(calls)).toEqual(Array.from({ length: 9 }, () => 'done'));
+    expect(peak).toBe(3);
+  });
+
+  it('frees the slot of a call whose runner throws', async () => {
+    const failing: ClaudeCliRunner = async () => {
+      throw new Error('runner blew up');
+    };
+    await expect(
+      claudeCliText('p', { model: 'haiku', source: 'unit/fanout', runner: failing, maxConcurrent: 1 }),
+    ).rejects.toThrow('runner blew up');
+    await expect(
+      claudeCliText('p', { model: 'haiku', source: 'unit/fanout', runner: fakeRunner({ stdout: ok('after') }), maxConcurrent: 1 }),
+    ).resolves.toBe('after');
+  });
+
+  it('does not take a slot for a call the ProcessContext denies', async () => {
+    const sink = new CapturingProcessAuditSink();
+    await expect(
+      claudeCliText('p', { model: 'haiku', source: 'unit/fanout', ctx: { allowList: [], audit: sink }, runner: fakeRunner({ stdout: ok('x') }), maxConcurrent: 1 }),
+    ).rejects.toBeInstanceOf(ProcessContextDenied);
+    await expect(
+      claudeCliText('p', { model: 'haiku', source: 'unit/fanout', runner: fakeRunner({ stdout: ok('after') }), maxConcurrent: 1 }),
+    ).resolves.toBe('after');
+  });
+});
+
 class TestCompletion extends ClaudeCompletion {
   constructor(options: ClaudeCompletionOptions = {}) {
     super('unit-test', 64, options);
