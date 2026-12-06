@@ -194,7 +194,7 @@ GSD-OS is a native desktop application that wraps the entire skill-creator ecosy
 
 ### Prerequisites
 
-**Node.js 18+** and **Rust** (via [rustup](https://rustup.rs/)) are required.
+**Node.js 22+** and **Rust** (via [rustup](https://rustup.rs/)) are required.
 
 **Linux** -- Install Tauri system dependencies:
 
