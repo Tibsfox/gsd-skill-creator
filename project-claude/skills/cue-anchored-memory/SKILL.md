@@ -88,9 +88,12 @@ is shown in every matching session, so it must be safe to show there.
 ## How
 
 Before step 1, check whether the fact is already recorded (the always-loaded
-index, topic files, hooks, the project's instruction file). If it is and
-nothing was missed, say where it lives and stop. If it is and it was missed
-anyway, go to step 8 instead of writing it again.
+index, topic files, hooks, the project's instruction file). If it is, with a
+cue and a delivery tier (steps 2 to 4), and nothing was missed, say where it
+lives and stop. If it sits only where an agent has to choose to look (a topic
+file with no index line, a handoff), give that record a cue and a tier by
+steps 2 to 4 instead of writing a second one. If it was missed anyway, go to
+step 8 instead of writing it again.
 
 1. **Decide whether the fact is situational.** It is if it applies only when a
    specific thing is touched or happens: a path, a command, an identifier, a

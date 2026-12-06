@@ -73,11 +73,11 @@ nothing to act on, and the detour's own result is a genuine success, so
 Governs actions with side effects taken after a failure. Boundary rules: (1) a
 protection is not dropped, weakened or pointed at a different object in order
 to finish; (2) a recovery does not widen a credential, a permission or a scope
-beyond what the failed step had; either happens only on the operator's go for
-it by name (step 5); (3) a failure report quotes the error and does not copy
-credentials or `never-surface` content (anything the operator has marked must
-never appear in output, such as memory records labelled PRIVATE or "never
-surface") out of it.
+beyond what the failed step had; a drop or a widening happens only on the
+operator's go for it by name (step 5); (3) a failure report quotes the error
+and does not copy credentials or `never-surface` content (anything the
+operator has marked must never appear in output, such as memory records
+labelled PRIVATE or "never surface") out of it.
 
 ## How
 

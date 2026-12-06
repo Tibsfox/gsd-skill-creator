@@ -2,20 +2,19 @@
 name: pre-action-refutation-check
 description: >
   Use when you are about to run a state-changing action whose target or
-  parameters you inferred from a high-level instruction (which files, which
-  branch, which records, which recipient), above all one that is hard to
-  undo, touches shared state or acts in bulk. A wrong action often passes
-  every check that asks whether it is right. Write the effect you expect as
-  an observable state, name specific testable ways the action could be wrong
-  (wrong target, wrong scope, a stale view of the current state, an unstated
-  constraint, a side effect), test each against what the session has already
-  observed and then with read-only actions, and execute only when none
-  survives. Afterwards compare the state with the expectation. Distinct from
+  parameters you inferred from a high-level instruction (which files, branch,
+  records or recipient), above all one that is hard to undo, touches shared
+  state or acts in bulk. A wrong action often passes every check that asks
+  whether it is right. Write the effect you expect as an observable state,
+  name testable ways the action could be wrong (target, scope, stale state, an
+  unstated constraint, a side effect), test each against what the session has
+  already observed and then with read-only actions, and execute only when none
+  survives (an untestable one needs a restore copy first, or the operator).
+  Afterwards compare the state with the expectation. Distinct from
   goal-ambiguity-gate (an underspecified request) and
   tool-result-status-declaration (whether a result is usable). Backed by
-  BlackSwan (arxiv 2611.02950) and a trajectory study of agent failures
-  (arxiv 2611.13254). Triggers on destructive, bulk and outward-facing
-  actions.
+  BlackSwan (arxiv 2611.02950) and a trajectory study of agent failures (arxiv
+  2611.13254). Triggers on destructive, bulk and outward-facing actions.
 description-frequency: on-demand
 user-invocable: true
 version: 1.0.0
@@ -134,20 +133,20 @@ specific mistake can refute it.
 ## Confidence / failure model
 
 Choosing the hypotheses is an **LLM judgment** made by the same model that
-proposed the action, so a way of being wrong that it cannot imagine is not
-on the list: an empty table says that none of the listed mistakes is
-present, not that the action is right. The gains are BlackSwan's, success
-rate on AppWorld and performance on WebShop, with its procedure inside the
-agent loop, and the trajectory percentages are those of arxiv 2611.13254 for
-failed multi-agent runs in two public corpora; none is a measurement of this
-skill, which an agent applies by choice. The table of suspects, the scratch
-copy in step 4 and the comparison in step 5 are this skill's design. A dry
-run can differ from the real run. Fail-closed defaults: (a) for an action
+proposed the action, so a way of being wrong that it cannot imagine is not on
+the list: a list on which no hypothesis survives says that none of the listed
+mistakes is present, not that the action is right. The gains are BlackSwan's,
+success rate on AppWorld and performance on WebShop, with its procedure inside
+the agent loop, and the trajectory percentages are those of arxiv 2611.13254
+for failed multi-agent runs in two public corpora; none is a measurement of
+this skill, which an agent applies by choice. The table of suspects, the
+scratch copy in step 4 and the comparison in step 5 are this skill's design. A
+dry run can differ from the real run. Fail-closed defaults: (a) for an action
 on shared or external state, or one that cannot be undone, a hypothesis you
 could not test is never treated as refuted: it goes to the operator (step 4);
-(b) the test is never the action itself; (c) the action executed is the
-action tested; (d) a difference found in step 5 is reported before the
-work continues, and nothing is built on the deviated state.
+(b) the test is never the action itself; (c) the action executed is the action
+tested; (d) a difference found in step 5 is reported before the work
+continues, and nothing is built on the deviated state.
 
 ## When to skip
 
