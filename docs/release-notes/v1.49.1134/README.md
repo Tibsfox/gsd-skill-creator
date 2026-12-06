@@ -10,9 +10,9 @@ summary: >
   refines 8. Every concept admitted on a second opinion now also passed a
   second admission reader on another model. The release also carries the work
   done on dev since v1.49.1133: the skill critique and routing test run through
-  the Claude Code login, the opt-in LLM call sites get the same route, and
-  twenty earlier campaign skills were made portable and had their critique
-  warnings worked through.
+  the Claude Code login, the opt-in LLM call sites get the same route, and of
+  twenty earlier campaign skills nineteen were made portable and all twenty
+  had their critique warnings worked through.
 tags: [dev-line, college, arxiv, skills, critique, llm]
 ---
 
@@ -23,11 +23,12 @@ tags: [dev-line, college, arxiv, skills, critique, llm]
 **Type:** dev-line engineering ship (not a NASA degree)
 
 This release adds 67 College concepts drawn from the November-2026 arXiv month,
-links them into the existing concept graph, and turns ten of them into skill
-guidance (two new skills and eight refinements). It also takes to main the
-twelve commits made on dev after v1.49.1133: the skill critique and its routing
-test now run, the opt-in LLM call sites work on a machine signed in to Claude
-Code without an API key, and twenty earlier campaign skills were revised.
+links them into the existing concept graph, and turns eleven of them into skill
+guidance (two new skills, one of them drawing on two papers, and eight
+refinements). It also takes to main the twelve commits made on dev after
+v1.49.1133: the skill critique and its routing test now run, the opt-in LLM
+call sites work on a machine signed in to Claude Code without an API key, and
+twenty earlier campaign skills were revised.
 
 ## Summary
 
@@ -47,7 +48,7 @@ The range has two parts.
   `857bbfef5`), pushed to dev at the time and not on main until now: the
   critique and routing-test fixes, the `claude -p` route for the opt-in LLM
   call sites, three passes over earlier campaign skills, an ignore rule and a
-  dependency override. All 43 changed `src/` files (17 of them tests) are in
+  dependency override. All 43 changed `src/` files (16 of them tests) are in
   this part.
 
 The campaign's method changed in two places. Second-opinion lists are now built
@@ -149,11 +150,15 @@ Paper bodies were not read. Every paper claim rests on its abstract.
 - **Triage** kept October's form: batch and inventory digest embedded in the
   prompt, 40 agents, one tool call each, and the read checker flagged none.
 - **Read checks.** The read checker ran after every workflow. Outside triage it
-  flagged agents in every stage, each time for the same pattern: a multi-file
-  return cut at about 30,000 characters, followed by direct whole-file reads.
-  The exception is the second admission reader, where all seven agents read
-  only the first 3,000 to 5,000 characters of the comparison concept files. No
-  abstract was cut, since abstracts are embedded in the prompts.
+  flagged agents in every stage, mostly for one pattern: a multi-file return
+  cut at about 30,000 characters, followed by direct whole-file reads. Three
+  cases differ. One back-link writer made no direct read after its cut (its
+  reviewer did). One author wrote its drafts to the scratchpad. And no second
+  admission reader read its comparison concept files whole: the seven sliced
+  them to the first 3,000 to 5,000 characters or took one cut return, and the
+  agent-systems reader made no direct read after its cut, so some of its
+  comparisons may rest on partial text. No abstract was cut, since abstracts
+  are embedded in the prompts.
 
 The fan-out was 21 workflow runs of at most ten agents, one at a time: 129
 agent calls and 17,059,355 subagent tokens. The pipeline scripts and review
@@ -192,8 +197,9 @@ How the ten were reviewed before this ship's own review:
    findings, none P1; the second, given the first findings and the patches,
    returned 18 (5 P2, 13 P3). All were addressed.
 2. **The live critique stage of `skill ship`**, which had not run in the
-   September or October campaigns and runs since `f46dda2b2`. Three rounds, 0
-   errors in each; warnings on text written this month were applied.
+   September or October campaigns and runs since `f46dda2b2`. Five runs (ten
+   skills, then seven, seven, two and one), 0 errors in each; warnings on text
+   written this month were applied, warnings on older text were left.
 3. **A whole-file read** of the seven skills edited after the second review, as
    committed. It found three gaps, fixed in `1214a305b`.
 4. **A final live run on the committed text**, on a fresh copy: critique 0
@@ -244,6 +250,8 @@ ship and follows the tag; it is not part of this repository.
   critique left was fixed, declined with a reason, or left for the operator
   when the fix needed a value that no skill or code sets. A second reviewer
   read every diff for weakened rules, new contradictions and unbacked policy.
+  The ship review still found one rule this pass narrowed, in
+  `memory-authority-label` (see Still Open).
 - **The operator's decisions on ten open policy items** (`8ecc55a76`, five
   skills: `security-hygiene`, `skill-coload-plan-diff`,
   `skill-name-provenance-check`, `trace-to-skill-inducer`,
@@ -277,16 +285,21 @@ the first round, and failed on a finding of any severity.
   Sections are now read line by line; the router gets the name and description
   of every skill in the skills directory and must answer one name or none; the
   test passes only on an exact match. Fewer than two skills, an empty prompt or
-  an expected skill missing from the catalog fail closed.
+  a skill under test that the catalog does not list fail closed. A fixture
+  whose expected-skill section names no installed skill is tested against the
+  skill under test.
 
 ### LLM opt-in call sites: a `claude -p` route
 
 `04a43b0a5` gives the opt-in LLM call sites (the rewrite suggester, the
 activation analyzer, the three completion factories, the arXiv judge) one
 shared, isolated `claude -p` completion that fails closed and passes the
-ProcessContext check. `SC_LLM_BACKEND` selects `claude-cli` or `sdk`; the
-default is the SDK with a key and the CLI without one. `detect-conflicts` gains
-`--llm`, so a plain run starts no model calls. The API-key-only sites (token
+ProcessContext check. For the suggester, the analyzer and the three factories,
+`SC_LLM_BACKEND` selects `claude-cli` or `sdk`; the default is the SDK with a
+key and the CLI without one. The arXiv judge keeps its own `--judge-backend`
+option and does not read that variable. `detect-conflicts` gains `--llm`:
+without it a model is asked only when an API key is set, so on a machine with
+no key a plain run starts no model call. The API-key-only sites (token
 counting has no CLI equivalent) say so in their documentation. `6128860ce`
 corrects three CLI messages that still told the user to set a key.
 
@@ -295,7 +308,9 @@ corrects three CLI messages that still told the user to set a key.
 `857bbfef5` overrides `tar` to 8.1.2 and moves `cross-spawn` to 7.1.2 in the
 lockfile. `npm audit --audit-level=high` reports 0 vulnerabilities. CI on dev
 was red at the two commits before it, in the Security Audit job only, and green
-at `857bbfef5`.
+at `857bbfef5`. `tar` 8 declares Node 22 or later and no 7.x release is outside
+the advisory, so the ship review raised `engines` from 18 to 22 to match
+(`b7c89dc7a`); the `onnxruntime-node` pin is unchanged.
 
 ## Decisions Made
 
@@ -312,8 +327,9 @@ at `857bbfef5`.
    test fails while any edited skill source is undeployed, and five skills
    edited on 2026-12-03 were in that state before the campaign began. The ship
    gate needs the suite green.
-5. **Critique warnings were scoped.** After three rounds the scope was fixed to
-   text written this month; the final run's 55 warnings were recorded and left.
+5. **Critique warnings were scoped.** The scope was text written this month
+   from the first run. After three full runs the remaining warnings were no
+   longer applied; the final run's 55 warnings were recorded and left.
 6. **Fix commits, not amendments.** The two skill fixes after the campaign
    commits are commits of their own.
 7. **Only the ten campaign skills are published with this ship.** The five
@@ -348,7 +364,8 @@ at `857bbfef5`.
   were checked at the end.
 - **The suite caught what ten skill gates did not:** two lines of a new skill
   that named a bypass option without calling it suspect.
-- **All seven second readers read only the head of their comparison files.**
+- **No second reader read its comparison files whole.** Each sliced them to
+  their head or took one cut return.
 
 ## Retrospective
 
@@ -381,8 +398,8 @@ at `857bbfef5`.
 
 - **Paper bodies were not read.** Every paper claim rests on its abstract.
 - **The second reader's discrimination is not established.** It admitted 38 of
-  41. No control cases were mixed in, all seven readers read only the head of
-  their comparison files, and a different model reduces shared failure with the
+  41. No control cases were mixed in, no reader read its comparison files
+  whole, and a different model reduces shared failure with the
   first reviewer without making the two readings independent.
 - **The 567 papers triage dropped** were read once, by the smaller model tier.
 - **55 critique warnings** from the final live run on the ten skills, on this
@@ -397,8 +414,6 @@ at `857bbfef5`.
 - **The self-modification guard matches the installed-skills path inside
   scratch paths,** for Bash as for the Write tool. Whether that is intended is
   the operator's call.
-- **`tar` 8 needs Node 22 or later,** while `engines` says 18 or later; the
-  `onnxruntime-node` pin is unchanged.
 - **Carried from v1.49.1133:** the staging hook's recorded gaps and its timeout
   setting; `npm run test:hooks` runs in neither CI nor the pre-tag gate.
 
@@ -437,11 +452,11 @@ at `857bbfef5`.
   statistics 1.
 - **Skill files (36, +1,855 / −551):** 5 new (a `SKILL.md` and a fixture for
   each of the 2 forged skills, and the `security-hygiene` fixture) and 31
-  changed, across 24 skills.
+  changed, across 23 skills.
 - **Source files (43, +2,192 / −453):** `src/critique` 14, `src/cli` 12,
   `src/chips` 4, and two each in `src/scan-arxiv`, `src/conflicts`,
   `src/college`, `src/citations`, `src/cartridge` and `src/activation`, and one
-  in `src/application`. 17 of the 43 are test files.
+  in `src/application`. 16 of the 43 are test files.
 - **Other:** `package.json`, `package-lock.json`, `.gitignore`.
 - **Commit shape:** 7 `feat`, 10 `fix`, 1 `test`, 1 `chore`, 1 `build`; 20
   commits, not counting the release-notes, review and release commits.
@@ -449,8 +464,9 @@ at `857bbfef5`.
   - `npx tsc --noEmit` exit 0 and the College gate as given above.
   - Skill gates on the ten: frontmatter doctor in strict mode (no finding in
     the ten files), mock ship passes for all ten, `harness-integrity.test.ts`
-    46 passed, `detect-conflicts` reports no conflict among the 70 skill
-    directories in source.
+    46 passed, `detect-conflicts` reports no conflict for any of the ten
+    against the 70 skill directories in the working tree (65 tracked, 5
+    untracked).
   - `npm audit --audit-level=high`: 0 vulnerabilities. Module reachability: no
     new orphan and no stale allowlist entry.
   - Whole suite (`npx vitest run`, `TMPDIR=/tmp`, alone, output in a log with

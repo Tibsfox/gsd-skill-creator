@@ -31,16 +31,16 @@ outside the release notes, 197 of them under `.college/departments/`, 36 under
   cross-references and 7 analogies.
 - **Skills:** `recovery-obligation-carryover` and `pre-action-refutation-check`
   are new; eight skills gain guidance from November papers. All ten were
-  reviewed twice on another model, passed the live critique with no error, and
-  were read whole as committed.
+  reviewed twice on another model and passed the live critique with no error;
+  the seven edited after the second review were read whole as committed.
 - **The live critique and the routing test work.** Reviewers run through
   `claude -p` when no API key is set, the critique reviews the file on disk
   once and fails closed, and the routing test chooses from the installed skill
   catalog.
 - **A `claude -p` route for the opt-in LLM call sites,** selected by
   `SC_LLM_BACKEND`.
-- **Twenty earlier campaign skills revised** for portability and for the
-  critique's warnings, and ten open policy items settled by the operator in
+- **Twenty earlier campaign skills revised,** nineteen for portability and all
+  twenty for the critique's warnings, and ten open policy items settled by the operator in
   five of them.
 - **Dependencies:** `tar` overridden to 8.1.2 and `cross-spawn` moved to 7.1.2;
   the audit reports no high or critical advisory.

@@ -26,9 +26,9 @@ v1.49.1133 directly and repeats that release's month-to-College pipeline for
 November 2026, with second-opinion lists routed by department and a second
 admission reader for every second-opinion admission. It adds 67 concepts
 against October's 64. It also takes to main the work done on dev between the
-two campaigns: the live skill critique and routing test, which v1.49.1133
-recorded as never having run, a `claude -p` route for the opt-in LLM call
-sites, and three passes over the earlier campaign skills.
+two campaigns: the live skill critique, which v1.49.1133 recorded as not having
+run for its skills, a routing test that works, a `claude -p` route for the
+opt-in LLM call sites, and three passes over the earlier campaign skills.
 
 The NASA Mission Series is untouched. The reserved NASA obs#31 (a clone of
 degree 1.310 on the Earth-System-Science axis) renumbers from v1.49.1134 to
@@ -44,7 +44,7 @@ v1.49.1133 renumbered the slot before it.
   files and 13 test registries touched by the back-links.
 - **36** under `project-claude/skills/`: 2 new skills (a `SKILL.md` and a
   fixture each), a new fixture for `security-hygiene`, and 31 changed files.
-- **43** under `src/`, 17 of them tests: the critique and routing test, the
+- **43** under `src/`, 16 of them tests: the critique and routing test, the
   shared `claude -p` completion and the call sites that use it.
 - **3** others: `package.json`, `package-lock.json`, `.gitignore`.
 - Nothing under `src-tauri/` or `desktop/`.
