@@ -12,20 +12,21 @@ description: >
   on adds an opinion, not separation. Distinct from
   test-oracle-independence (tests written with the code in view) and
   execution-grounded-selection (choosing among candidates by running them).
-  Backed by a preregistered co-failure evaluation (arxiv 2608.12895) and
-  AuthorityLens (arxiv 2609.32378). Triggers on designing a verification
+  Backed by a preregistered co-failure evaluation (arxiv 2608.12895),
+  AuthorityLens (arxiv 2609.32378) and a team-alignment study (arxiv
+  2611.17820). Triggers on designing a verification
   step and on counting reviewer agreement.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.2
+version: 1.2.0
 format: 2025-10-02
 triggers:
   - "add a second agent to double-check this"
   - "three reviewers agreed, so it is verified"
   - "how independent is this review from the work it checks"
-updated: 2026-11-30
+updated: 2026-12-06
 status: ACTIVE
-source: arxiv 2608.12895 (correlated-failure reliability composition), arxiv 2609.32378 (AuthorityLens, realized authority structure)
+source: arxiv 2608.12895 (correlated-failure reliability composition), arxiv 2609.32378 (AuthorityLens, realized authority structure), arxiv 2611.17820 (Aligning AI Teams, diffusion of responsibility in agent teams)
 ---
 
 # Redundancy Independence Check
@@ -63,6 +64,20 @@ one agent, model-based review increased Authority Separation without
 changing System Authority, and spawned or delegated agents can become
 alternative holders of the same authority without increasing the required
 joint participation. Replication is not separation.
+
+Adding agents can also remove checking. A study of why alignment training on
+individual agents can fail to transfer to teams (arxiv 2611.17820), on two
+software-engineering tasks and ten consulting-proposal generation tasks,
+finds that diffusion of responsibility substantially accounts for the
+safety gap between a single agent and a team: agents in teams are less
+likely to proactively check for system-level safety failures and more
+likely to ignore, rationalize, or deflect responsibility for issues when
+they arise. Many natural interventions, such as having agents critique each
+other's work or coordinate in a group chat, do not reliably bring agent
+teams back to single-agent behaviour. Two measures were effective at
+restoring single-agent alignment: a designated safety lead agent that
+ensures system-level safety, and a coordinator agent that publishes a
+safety specifications document.
 
 Multi-agent setups often lean on redundancy: a review agent after a build
 agent, a fact-check pass after an authoring pass, judge panels and refuter
@@ -129,6 +144,17 @@ must never appear in output, such as memory records labelled PRIVATE or
    a control only when the outcome waits on it. Defects reported by a check
    that the outcome did not wait on are still defects: take them to the
    operator before the outcome is released.
+8. **Keep the maker's duty, and give the whole-system check an owner.** For
+   every maker and checker: say in the maker's brief that a checker
+   downstream does not reduce what the maker checks itself. When the work
+   you are adding a checker to is split across agents, a property that
+   belongs to no single part (the combined result is safe, a standing rule
+   holds in every part, the parts agree with each other) is also assigned
+   by name: one agent, or the parent, has it as its stated job, and the
+   rules that apply to everyone are written down for every agent
+   (`relay-sufficiency-gate` decides how they reach each brief). "The
+   reviewer will catch it" is not an assignment, and asking the agents to
+   critique each other is not one either.
 
 ### Robustness rule
 
@@ -152,7 +178,12 @@ maker; (d) a check the outcome does not wait on is reported as advisory, and
 the defects it reported go to the operator before release. Step 7 applies the
 AuthorityLens distinction (arxiv 2609.32378) between replicated and separated
 authority by inspection; its three measurements are computed over runtime
-states, which this skill does not do.
+states, which this skill does not do. Step 8 takes its two measures from
+arxiv 2611.17820, whose abstract reports them as effective on its tasks
+without figures; applying them to verification steps in general is this
+skill's extension. A team split for throughput with no checker added is
+outside this skill's trigger, although it is the setting that paper
+studied.
 
 ## When to skip
 

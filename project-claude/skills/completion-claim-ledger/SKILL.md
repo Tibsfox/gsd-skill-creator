@@ -17,15 +17,15 @@ description: >
   completion and on continuing inherited work.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.2
+version: 1.1.0
 format: 2025-10-02
 triggers:
   - "is it done, can we call this verified"
   - "the previous session finished most of this, pick it up from there"
   - "write the completion summary for this task"
-updated: 2026-11-30
+updated: 2026-12-06
 status: ACTIVE
-source: arxiv 2610.04710 (typed claims and the assurance ledger), arxiv 2610.25899 (SWE-Residual, acceptance bias on inherited work)
+source: arxiv 2610.04710 (typed claims and the assurance ledger), arxiv 2610.25899 (SWE-Residual, acceptance bias on inherited work), arxiv 2611.16289 (SatisFix, specification satisficing in coding agents)
 ---
 
 # Completion Claim Ledger
@@ -74,6 +74,19 @@ draft commit message said that worked examples "were recomputed" by reviewers
 when the evidence in hand was that the reviewers had been asked to rework
 them; the sentence was corrected before the commit was kept.
 
+A third source of residual is the agent's own choice. Coding agents often
+fail to meet all requirements in the task description, and in some of these
+failures the agent considers an implementation choice that meets a
+requirement but later commits to another one that does not, for a reason it
+finds acceptable: *specification satisficing* (arxiv 2611.16289). It is hard
+to identify because the agent accepts such choices for its own reasons, and
+existing self-correction methods are biased toward them. SatisFix guides a
+coding agent to report these choices and their reasons, and then check each
+choice against the task description. With five LLMs as backbones and
+two different agent frameworks it improves the pass@1 of the base agent by
+an average of 5.09% on DeepSWE and 7.06% on the hard subset of SWE-bench
+Pro, and an ablation shows that both steps contribute.
+
 ## Data classes touched
 
 Governs how completion is reported and how inherited reports are read. It
@@ -113,10 +126,12 @@ labelled PRIVATE or "never surface") out of an output to prove the point.
    check whose latest run failed leaves the obligation addressed but not
    established, whatever other checks passed: mark it failed, with the check
    and its outcome.
-4. **Say the residual with the claim.** The completion message carries, in the
+4. **Say the residual with the claim.** Do steps 5 to 7 first where they
+   apply. The completion message carries, in the
    same place as "done": what is established and by which check; what
    failed, by which check and with what outcome; what is addressed and how
-   far its check goes; what is unaddressed. Use the claim's
+   far its check goes; what is unaddressed, with each deviation (step 7)
+   marked as one and given its reason. Use the claim's
    own type in the sentence (for a suite, name it: in gsd-skill-creator,
    "passes `npx vitest run .college`", not "verified"). If the residual is
    empty, say which checks make it empty.
@@ -136,6 +151,18 @@ labelled PRIVATE or "never surface") out of an output to prove the point.
    is still reported (step 3). Something no check flagged is
    unflagged, not established. Checkers that share a model, a brief and the
    same evidence count once (`redundancy-independence-check`).
+7. **List the choices you traded away.** Beside the obligations, write each
+   place where you knowingly built something other than what a requirement
+   asks: a simpler approach, a narrower case, a stub, a skipped input, a
+   default in place of an option. Give each the reason you had at the time.
+   Then check each against the words of the request, not against the reason:
+   the reason is why the choice felt acceptable, and a re-read of your own
+   work leans the same way. If the request permits the choice, note it. If it
+   does not, the obligation is unaddressed (step 3): no check of the
+   obligation as the request states it was run, whatever passes on what was
+   built instead. Do it, or report it in the residual of step 4 as a deviation
+   with its reason, for the operator to accept or refuse. A deviation is never
+   folded into "done".
 
 ### Robustness rule
 
@@ -152,13 +179,20 @@ step. The four claim types and the three classes are the paper's (arxiv
 two-tier logic and information fragments are not reproduced here. SWE-Residual
 measures the acceptance-bias failure and its abstract reports no remedy: step
 5 is this skill's design, as are the wording rule of step 4 and the merge rule
-of step 6, and none of the figures is a measurement of this skill. Fail-closed
+of step 6, and none of the figures is a measurement of this skill. Step 7 adapts
+SatisFix's two steps (report the choices and their reasons, check each
+against the task description) to a self-check at the point of reporting,
+which the abstract does not describe as the configuration it tested; its
+gains are pass@1 on its benchmarks, and a choice you no longer remember
+making is not on the list. Fail-closed
 defaults: (a) an obligation with no named check is unaddressed; (b) an
 inherited "complete" is descriptive until its check is re-run in this
 session, and with no evidence you can re-run it stays descriptive; (c) when
 the original request cannot be recovered, say so and ask, instead of taking
 the inherited work as the request; (d) "done" with a residual is written as
-done except for the residual, which is named.
+done except for the residual, which is named; (e) a requirement you chose
+not to meet is reported as a deviation with its reason, never left for the
+reader to find.
 
 ## When to skip
 

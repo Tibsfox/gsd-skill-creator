@@ -19,11 +19,13 @@ anchor by running it, and updates the version scope of the skills it touched.
 | "I'll fix a skill when it gives a wrong answer" | Stale guidance still reads well; the release is the trigger, not the error |
 | "While I'm here I'll modernize the whole skill" | Overbroad editing is associated with higher recall but lower precision; edit only what the change invalidates |
 | "I know what changed in that version" | Work from the changelog or diff, and verify the corrected anchor by running it |
+| "There is no changelog, so there is nothing to check against" | Replay the checks recorded with each fact; in the cited study, maintenance by replayed checks with no description of the change supplied improved task accuracy by up to 67pp relative to reusing stale state (arxiv 2611.22525) |
 
 ## SHOULD trigger
 - A lockfile diff shows a major-version bump of a tool that several skills give commands for — run the check against the release notes.
 - "This skill says to use a subcommand the CLI no longer has." — find every carrier of that subcommand, not only this skill.
 - Authoring a skill that quotes exact flags and config keys — record the version scope.
+- A tool was upgraded by the system package manager and no release notes are at hand — look for the change record first (the package changelog, the upstream tag diff); if it cannot be obtained, replay the checks recorded in each skill's version scope against the new version and repair what fails.
 
 ## SHOULD NOT trigger
 - "Shorten this skill, it is too long." — a rewrite for length; operational-anchor-preservation.

@@ -12,20 +12,21 @@ description: >
   differently or say the value is unavailable. Make the tools and briefs you
   write signal failure explicitly. Distinct from relay-sufficiency-gate (sizing
   a brief and a report) and taint-capability-narrowing (authority after
-  untrusted content). Backed by arxiv 2609.14758, 2610.36114 and 2610.16333.
+  untrusted content). Backed by arxiv 2609.14758, 2610.36114, 2610.16333
+  and 2611.01930.
   Triggers on building on a tool result and on writing a tool wrapper or a
   return shape.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.2
+version: 1.2.0
 format: 2025-10-02
 triggers:
   - "the file read came back, now summarize what it says"
   - "the search returned nothing, so it does not exist"
   - "what should this script return when the fetch comes back empty"
-updated: 2026-11-30
+updated: 2026-12-06
 status: ACTIVE
-source: arxiv 2609.14758 (unsignalled tool failure and fabrication), arxiv 2610.36114 (tool-output attrition in agent harnesses), arxiv 2610.16333 (tool-result misbinding)
+source: arxiv 2609.14758 (unsignalled tool failure and fabrication), arxiv 2610.36114 (tool-output attrition in agent harnesses), arxiv 2610.16333 (tool-result misbinding), arxiv 2611.01930 (RECEIPT, the return assumption of agent tool calls)
 ---
 
 # Tool Result Status Declaration
@@ -80,6 +81,22 @@ replay, the mean Final-State Error Rate is 0.649 across eight LLMs and three
 agent frameworks, and susceptibility remains high under result staleness and
 implicit environment changes.
 
+A command run for its effect adds one more case: it can end well without
+having acted. Agents rely on a return assumption, namely that each tool
+call returns within a bounded time and with its requested action finished
+(arxiv 2611.01930). Many commands ask a question before they act, and the
+agent's harness either closes the program's input or keeps it open as a
+terminal at which nobody types. With closed input, the program can return
+status 0 without the requested action; with open input, it waits until a
+time limit. On Litmus, a catalog of 158 checked command-line invocations,
+closed input causes 11.5% of tested invocations to return status 0 without
+performing the requested action, and 7 of 8 harnesses close input when no
+terminal is attached. An unanswered question at a plain terminal multiplies
+a task's token use by 2.9. RECEIPT, which returns to the agent what each
+process waits for, reduces false claims of success by 73.5% across 5 LLMs.
+The paper's advice to agent builders is to report what each tool call did,
+not only how it ended.
+
 ## Data classes touched
 
 Governs how tool results are reported; it reads and writes nothing itself.
@@ -105,6 +122,7 @@ prove the point.
    | scope | a slice, a head or a keyword filter you applied yourself | if you read part, the status is at most PARTIAL, whatever the tool reported |
    | field | most of the payload arrived and the part the claim needs did not: a cut removes what sits last, not a share of everything | look for the specific field, key or last record; if it is missing the status is PARTIAL, however much arrived |
    | binding | a genuine result that does not belong to this step: produced for another task, or before a change to the state it describes (a stale cache, a replayed result, an old version) | check what produced it and when: the command, the id, the time; if it belongs to another task or the state has changed since, the status is FAILED: run it again if repeating it is safe, otherwise ask |
+   | effect | a command run to change something exited 0 and the change is not there, for example because it asked a question (confirm, overwrite, a password, a licence) that nobody answered | declare `FAILED` unless the change was observed: look at the state it was to change (the file, the listing, the branch, the row), or use the comparison of `pre-action-refutation-check` step 5 where that check was run; look in the output for a prompt left unanswered |
 
 3. **Declare the status before the claim**, one line per retrieval:
 
@@ -124,7 +142,9 @@ prove the point.
    not the exit row. Otherwise an empty result is `FAILED`. When rows
    disagree, `FAILED` wins over `PARTIAL` and `PARTIAL` over `OK`. The flag in
    arxiv 2609.14758 has the two values `OK` and `FAILED`; `PARTIAL` is this
-   skill's addition for truncation.
+   skill's addition for truncation. For a command run for its effect, `OK` means
+   the effect was observed (the effect row), not that the command exited 0;
+   exit 0 with the change absent is `FAILED`.
 4. **Act on the status.**
    - `OK`: proceed.
    - `PARTIAL`: fetch the rest (a range, a smaller unit, a different tool),
@@ -137,6 +157,15 @@ prove the point.
      the expected answer or from an earlier result. If you decline, give the
      real reason, that the tool result was unusable, and not a policy or a
      capability limit.
+   - A question the command asked is not answered by reflex. When the
+     effect row shows an unanswered prompt, rerun with an option that
+     states the answer (`--yes`, `--no-input`, an explicit value) only when
+     the request already gives that answer for this target (the operator
+     asked for this install, or for this overwrite of this named file).
+     Every other prompt is the operator's question, and so, always, is a
+     password, a licence, or a destructive or outward-facing step the
+     request did not name: take it to them. A command that hangs on a
+     question is stopped and reported, not left to run to its time limit.
    - A refusal is none of these. When a guard, hook or permission prompt refused
      the call, report it as refused and follow `guard-refusal-protocol`. "A
      different tool" above is another way to read the same content, never
@@ -149,7 +178,10 @@ prove the point.
    output cuts at record boundaries, leaves what it returns parseable, says how
    many records it dropped, and puts the fields a reader will act on first. Have
    it return the identity of what it read (path, id, time), so that a result can
-   be bound to the call that produced it.
+   be bound to the call that produced it. A wrapper for an action reports what it
+   did (created, changed, already present, skipped), not only how it ended,
+   and when it would have to ask with no terminal attached it exits
+   non-zero instead of taking a default in silence.
 6. **Read reports the same way.** A report with no status line for a claim
    has an unknown status for that claim: check the disk or rerun before
    building on it (the per-claim form of step 7 of
@@ -171,7 +203,13 @@ measurement of this skill, and a system prompt is a stronger channel than a
 skill the agent chooses to apply. The attrition and replay figures are those
 papers' (arxiv 2610.36114, arxiv 2610.16333), for one kernel-trace agent and for
 a replay benchmark; the field and binding rows, and the rules in step 5 for a
-tool that shortens its output, are this skill's reading of them. `PARTIAL`, the
+tool that shortens its output, are this skill's reading of them. The
+return-assumption figures are those of arxiv 2611.01930, for its catalog,
+harnesses and benchmark. RECEIPT repairs the harness, which this skill
+cannot: the effect row is the agent checking afterwards what the harness
+did not report. The rule about who answers a prompt, and the step 5 rule
+for a wrapper that performs an action (which follows the paper's advice to
+builders), are this skill's design and were not tested there. `PARTIAL`, the
 check table and the rule for reports are this skill's design. Fail-closed
 defaults: (a) a result you cannot classify is not `OK`: declare it `FAILED`;
 (b) a claim resting on a `PARTIAL` result carries the limit in its own
@@ -182,6 +220,9 @@ this skill exists to prevent, not a formality.
 
 - The result is consumed by a deterministic check whose outcome is the
   answer (a test run, a type-check, a gate script): report its exit code.
+  This covers checks, whose exit code is their outcome. A command run for
+  its effect (an install, a migration, a delete, a publish) is not covered
+  by its exit code: the effect row applies.
 - A lookup whose whole payload is visibly the answer and on which nothing
   will be built.
 - Reads made while orienting, before any claim rests on them. The status is
@@ -201,3 +242,7 @@ this skill exists to prevent, not a formality.
   what it may steer.
 - **cue-anchored-memory** — a wrapper that fails loudly is the enforce tier
   of this rule; propose it instead of relying on the habit.
+- **pre-action-refutation-check** — owns the expectation and the
+  after-action comparison for a state-changing action (its steps 1 and 5);
+  the effect row here says only that exit 0 is not `OK` for such a command
+  and that an unanswered prompt is a cause to look for.

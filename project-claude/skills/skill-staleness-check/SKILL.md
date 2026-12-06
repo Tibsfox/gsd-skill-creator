@@ -8,21 +8,24 @@ description: >
   Tie each skill to the release it describes, and on an upgrade read the
   upstream change against every skill that names a changed surface, removing
   or correcting only what the change invalidates and leaving valid guidance
-  alone. Distinct from skill-frontmatter-doctor (frontmatter defects) and
+  alone. Record a replayable check with each fact, for a release whose
+  change record cannot be had. Distinct from skill-frontmatter-doctor
+  (frontmatter defects) and
   operational-anchor-preservation (shortening a body). Backed by
-  Repo2Skill-Evo (arxiv 2608.21964). Triggers on dependency upgrades and on
+  Repo2Skill-Evo (arxiv 2608.21964) and a selective-maintenance study (arxiv
+  2611.22525). Triggers on dependency upgrades and on
   version-specific skill content.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.2
+version: 1.1.0
 format: 2025-10-02
 triggers:
   - "we upgraded this dependency, which skills still describe the old behaviour"
   - "this skill names a command or flag that no longer exists"
   - "record which release this skill was written against"
-updated: 2026-11-30
+updated: 2026-12-06
 status: ACTIVE
-source: arxiv 2608.21964 (Repo2Skill-Evo, silent skill staleness)
+source: arxiv 2608.21964 (Repo2Skill-Evo, silent skill staleness), arxiv 2611.22525 (stale skill state and selective maintenance by replayed checks)
 ---
 
 # Skill Staleness Check
@@ -49,6 +52,19 @@ against over-editing precision. Incomplete coverage of affected files leaves
 stale content untouched, while overbroad editing is associated with higher
 recall but lower precision.
 
+Stale skill state can cost performance, and sometimes only efficiency. Across
+four task settings and two models (arxiv 2611.22525), skill state that an
+agent had retained from earlier executions, beneficial before an environment
+change, can afterwards reduce task performance by over 10 percentage points or
+increase execution cost by nearly 40% relative to no skill, and task success
+can remain unchanged while execution savings decline. The study's selective
+maintenance replays checks from successful executions without additional model
+calls, verifies whether the observed differences conflict with the skill's
+state, repairs the affected content and validates the update, rebuilding when
+local repair is insufficient; no description of the change is supplied.
+Relative to reusing stale state, maintenance improves task accuracy by up to
+67pp and reduces execution steps by up to 37%.
+
 Skills that describe a project's tooling, gsd-skill-creator's among them, are
 full of version-bound anchors: CLI subcommands and flags,
 hook and settings keys, file paths, test-runner behaviour, installer
@@ -70,16 +86,37 @@ unnecessary.
    behaviour the skill states as fact (a command, a flag, a config key, a
    path, a default, a limit), note what it is and the version it was checked
    against, in a short `## Version scope` section of the body. Facts that do
-   not depend on a release need no entry.
+   not depend on a release need no entry. Beside each entry record the
+   check that showed it true when it was written (the `--help` line, the
+   path test, the key lookup) as a read-only command that can be run again;
+   it prints or tests, and never writes, installs or reaches the network. A
+   recorded check is what locates stale content when no change record
+   exists (step 3).
 2. **Treat a release as the trigger.** A dependency version changes in the
    manifest or lockfile, a CLI or the project's workflow tooling (in
    gsd-skill-creator, GSD) is updated, a harness schema
    changes. Do not wait to notice an error: stale guidance still reads well.
-3. **Get the upstream change itself.** The changelog, the release notes or
-   the diff between the two versions. Work from the change, not from recall
-   of what the new version is like. If it cannot be obtained, do not edit
-   by guess: skip steps 4-6, and in step 7 mark each skill that names the
-   upstream thing that was upgraded "not verified against <new version>".
+3. **Get the upstream change itself.** The changelog, the release notes or the
+   diff between the two versions. Work from the change, not from recall of
+   what the new version is like. If it cannot be obtained, do not edit by
+   guess: replay the checks recorded in the version scope of each skill that
+   names the upstream thing that was upgraded. Read a check before you run it.
+   Run only a check that is read-only and that sits in a skill authored in
+   this project; a check from a community or fetched skill, or one whose
+   origin you cannot confirm, is reported to the operator and not run, and its
+   fact is handled as a fact with no recorded check (below). A check that
+   still passes leaves its fact exactly as it is. A check that now fails
+   locates stale content with no description of the change: treat that fact as
+   invalidated and take it through steps 4-6, finding the new value by a
+   read-only command or by reading the new version. When more than half of the
+   recorded checks under one heading of the body fail, that section may be
+   rebuilt against the new version, the one exception to step 5's rule against
+   rewriting: it carries over character-exact every fact whose check still
+   passed, every fact that had no check and every guard (default (c)), and is
+   shown to the operator as a diff, as in step 5. A fact with no recorded
+   check cannot be replayed: verify it against the new version as in step 6
+   and record the check you used; if that is not possible, leave it as it is
+   and in step 7 mark it "not verified against <new version>".
 4. **Cover every carrier of each changed surface.** For each renamed flag,
    removed command, moved path or changed default, search all skill bodies
    (source and installed), commands, agent definitions, `CLAUDE.md` and
@@ -101,16 +138,22 @@ unnecessary.
    in memory is proposed to the operator with the upstream change, not edited
    silently.
 6. **Verify the corrected anchor by running it** where that is possible: the
-   new flag in `--help` output, the path on disk, the key in the schema.
+   new flag in `--help` output, the path on disk, the key in the schema. Use a
+   command that only prints or tests; an anchor that can be checked only by
+   something that writes, installs or reaches the network is marked not
+   verified (step 7) or taken to the operator.
 7. **Update the version scope**, the `updated` date and the version field.
-   If the upstream change cannot be obtained, do not edit by guess: mark the
-   skill "not verified against <new version>" in its version scope.
+   If the upstream change could not be obtained, record which checks were
+   replayed and how each came out, and mark every fact that had no check to
+   replay and could not be verified against the new version (step 3) "not
+   verified against <new version>" in the version scope.
 
 ### Robustness rule
 
 Judge staleness against the upstream change, not against how plausible the
 skill still sounds. There is no contradiction to notice: the old command is
-still a well-formed command.
+still a well-formed command. A task that still succeeds is not evidence either: a
+stale skill can keep the outcome and lose the saving.
 
 ## Confidence / failure model
 
@@ -125,6 +168,14 @@ reading the new version, and if that is not possible mark it unverified
 instead of deleting it; (b) an anchor that is unaffected stays
 character-exact; (c) a guard is never removed on the strength of a release
 note alone.
+
+The replay route is taken from arxiv 2611.22525, where the skill state is
+experience an agent retained from its own successful executions and the
+checks are replayed mechanically. A `SKILL.md` written by hand has no such
+record unless step 1 puts one there, so replay reaches only the facts that
+were given a check, and a passing check shows that one fact still holds,
+not that the skill is current. The figures are for that paper's task
+settings and models, not for this procedure.
 
 ## When to skip
 

@@ -17,16 +17,16 @@ description: >
   an always-loaded file.
 description-frequency: on-demand
 user-invocable: true
-version: 1.2.3
+version: 1.3.0
 format: 2025-10-02
 triggers:
   - "remember this gotcha for next time"
   - "save a note about what to do when touching this file"
   - "this convention got lost after compaction"
   - "this always-loaded file is too long, which lines can go"
-updated: 2026-11-30
+updated: 2026-12-06
 status: ACTIVE
-source: arxiv 2607.20972 (cue-anchored memory delivery), arxiv 2608.11095 (catastrophic remembering in instruction files), arxiv 2609.25686 (task-state enforcement ladder)
+source: arxiv 2607.20972 (cue-anchored memory delivery), arxiv 2608.11095 (catastrophic remembering in instruction files), arxiv 2609.25686 (task-state enforcement ladder), arxiv 2611.01718 (MemUse, memory evaluated at its point of use)
 ---
 
 # Cue-Anchored Memory
@@ -61,6 +61,18 @@ topic file with no index
 line, or a paragraph in a handoff: it is read only if the next agent chooses
 to open it.
 
+Delivery is the floor, not the result. MemUse (arxiv 2611.01718) evaluates
+memory at its point of use in recorded trajectories: each memory delivery is
+compared with what the agent could already see and followed through the
+agent's later actions and their consequences. On 8,000 SWE-bench Verified
+episodes from three memory systems, resolve rates stay within 0.4 percentage
+points of a no-memory baseline, yet most delivered entries were irrelevant,
+most relevant entries went unused, and in two systems most deliveries
+restated content the agent could still see. Outcomes hide this in both
+directions: 23.2% of episodes with beneficial memory use still failed, and 5
+of 16 with harmful use still succeeded. So a cue is judged twice: whether it
+fires, and whether the fact changes what the agent does when it fires.
+
 This skill is itself a voluntary channel. Its job is to move facts out of
 voluntary channels at the moment they are written.
 
@@ -74,6 +86,11 @@ anything delivered by a hook or an always-loaded file
 is shown in every matching session, so it must be safe to show there.
 
 ## How
+
+Before step 1, check whether the fact is already recorded (the always-loaded
+index, topic files, hooks, the project's instruction file). If it is and
+nothing was missed, say where it lives and stop. If it is and it was missed
+anyway, go to step 8 instead of writing it again.
 
 1. **Decide whether the fact is situational.** It is if it applies only when a
    specific thing is touched or happens: a path, a command, an identifier, a
@@ -91,7 +108,16 @@ is shown in every matching session, so it must be safe to show there.
    | event | a harness event occurs | `SessionStart`, `PreCompact`, before `git commit` |
    | temporal | a date or window is reached | "during a release freeze" |
 
+   Aim the cue at the moment the fact changes an action. A cue that fires
+   where the fact does not apply delivers an irrelevant entry, and one that
+   fires where the same thing is already in view (a block message, a header
+   comment, a line of `CLAUDE.md`) delivers a restatement; both are paid for
+   and neither is used. Before adding a fact, check that it is not already
+   visible at the point where the cue fires.
+
 3. **Write the fact** in at most two lines: the instruction, then the reason.
+   Word the instruction as the action to take when the cue fires, so that
+   whether it was followed can be read off the session afterwards.
    The reason lets a later reader judge edge cases and retire the fact when the
    reason is gone. It is also what keeps the file prunable: across 247,694
    instruction lifetimes in 1,867 repositories, agentic prompts such as
@@ -133,8 +159,9 @@ is shown in every matching session, so it must be safe to show there.
      matches intents.
    - **Index line.** At minimum, give the fact a one-line entry in the
      always-loaded index (`MEMORY.md`), worded so that the cue is in the line
-     itself. This is delivery with the cue "every session": reliable, and paid
-     for in context every session, so keep it to one line (the cue, the
+     itself. This is delivery with the cue "every session": reliable, paid
+     for in context every session and irrelevant in most of them, so keep it
+     to one line (the cue, the
      instruction and a short reason) and put the full cue record, with its
      end condition, in the topic file the line points to.
 5. **Propose, do not install.** Enforcing checks and hooks change the harness.
@@ -161,6 +188,21 @@ is shown in every matching session, so it must be safe to show there.
    default either; recover the reason (its topic file, the session, or for a
    tracked file the commit that added the line) and write it beside the line,
    or mark it "reason unknown" and ask.
+8. **A recorded fact that was missed anyway is a use failure.** First find out
+   whether it was in context in the session where the mistake happened. If it
+   was not, the delivery failed: give the existing record a cue and a tier by
+   steps 2 to 4 instead of writing a second one. If it was, writing it again
+   repeats a delivery that did not work: look at what followed the delivery,
+   judging from the actions and not from whether the task succeeded: a fact
+   that was delivered and not followed is proposed for a stronger tier (step
+   4) or reworded as an action (step 3); one whose cue fired where it did not
+   apply gets a narrower cue; one that restates what is already in view is
+   proposed for removal with the evidence of where the same content is in view
+   (an index line by the route of step 7, an installed hook or check by the
+   route of step 5); this is the one case in which a line whose reason is
+   still true may be proposed for removal. Say which session the observation
+   comes from. These are proposals to the operator, as in steps 5 and 7. Do
+   not write the fact a second time.
 
 ### Cue record
 
@@ -184,7 +226,9 @@ expires: "<condition or date>"
 
 Judge a memory by how it will be delivered, not by how well it is written. A
 careful paragraph in a file nobody is made to open is weaker than one blunt
-line the harness always shows.
+line the harness always shows. Delivery is still only the floor: a line that is
+irrelevant where it fires, repeats what is in view, or is not acted on has
+done nothing.
 
 ## Confidence / failure model
 
@@ -193,7 +237,11 @@ and one that is too broad fires as noise. The zero-false-alarm result cited
 above belongs to that paper's evaluation, not to cues written here. The
 enforcement-ladder figures are for task state inside a run on that paper's
 benchmarks; reading its order across to operational memory between sessions
-is this skill's extension. A hook
+is this skill's extension. The MemUse figures (arxiv 2611.01718) are for
+three memory systems on SWE-bench Verified, rated by an agentic judge with
+programmatic checks; reading them across to always-loaded files and hooks,
+and judging use by reading one session as step 8 does, are this skill's
+extension, and no such judge is run here. A hook
 evaluates a path, symbol, event or temporal cue deterministically; a semantic
 cue is not deterministic, and without a harness feature that matches intents
 it falls back to the index-line tier. Fail-closed defaults: (a) a fact you

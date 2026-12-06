@@ -2,8 +2,8 @@
 name: operational-anchor-preservation
 description: >
   Use before you shorten, compress, or rewrite the BODY of an existing
-  SKILL.md or agent .md — the moment you are about to cut text to reduce
-  length. First inventory the file's operational anchors (exact code / command
+  SKILL.md or agent .md — the moment you are about to cut or reword
+  text. First inventory the file's operational anchors (exact code / command
   / API snippets, fail-closed workflow guards, and rule / threshold
   statements), preserve every one, then judge the rewrite by expected
   downstream task cost (exploration, debugging, recovery tokens) rather than
@@ -12,19 +12,20 @@ description: >
   factoring (a repeated rule stated once at its scope, a repeated procedure
   shared, differences kept as exceptions), never by deleting a rule that no
   sampled task exercised. Backed by Preserving Operational Anchors When
-  Compressing Agent Instructions (arxiv 2606.09421v2) and SkillZip (arxiv
-  2608.11079). Triggers on shortening or refactoring a skill or agent body.
+  Compressing Agent Instructions (arxiv 2606.09421v2), SkillZip (arxiv
+  2608.11079) and a feedback-free rewriting study (arxiv 2611.25534).
+  Triggers on shortening, rewording or refactoring a skill or agent body.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.0
+version: 1.2.0
 format: 2025-10-02
 triggers:
   - "shorten or compress this SKILL.md"
   - "rewrite an agent body to reduce length"
   - "refactor a skill without losing what makes it work"
-updated: 2026-11-27
+updated: 2026-12-06
 status: ACTIVE
-source: arxiv 2606.09421v2 (Preserving Operational Anchors When Compressing Agent Instructions), arxiv 2608.11079 (SkillZip, coverage-constrained skill factoring)
+source: arxiv 2606.09421v2 (Preserving Operational Anchors When Compressing Agent Instructions), arxiv 2608.11079 (SkillZip, coverage-constrained skill factoring), arxiv 2611.25534 (feedback-free skill rewriting and the pull toward the model prior)
 ---
 
 # Operational Anchor Preservation
@@ -48,6 +49,16 @@ path, re-derive a flag, or trip a chokepoint to rediscover a rule it deleted.
 Those re-exploration and recovery tokens dwarf the tokens saved. Length went
 down; cost per task went up. That is a lossy edit wearing the mask of cleanup.
 
+A rewrite also loses a kind of text that carries no marker. When models
+rewrite expert skills round after round without any task, run or judgment
+(arxiv 2611.25534), the skills lose value rather than improve: every model
+tested performs worse with them on every benchmark, by 15 points on average
+on SkillsBench after thirty rounds. Rewriting pulls a skill toward what the
+model would write from the topic alone, and gives up first the knowledge
+outside that prior. Putting this knowledge back recovers much of the lost
+pass rate, so an expert's skill is valuable largely for what the model does
+not write on its own.
+
 ## Data classes touched
 
 Skill and agent files (`project-claude/skills/**`, `.claude/skills/**`,
@@ -62,14 +73,19 @@ safety-critical body escalate (below), they do not auto-apply.
 
 ## How
 
-1. **Confirm scope.** This fires only when the intent is to *reduce* the body of
-   an existing skill/agent. Frontmatter-only change → hand to
-   `skill-frontmatter-doctor` and stop. Expanding or authoring new content → no
-   anchors are at removal risk, stop. Sanitizing a STRANGER untrusted file →
-   that is `skill-injection-guardian`'s static pass, not a cost-aware rewrite.
+1. **Confirm scope.** This fires only when the intent is to *reduce* or reword
+   the body of an existing skill/agent. Apply step 6 first, for a rewording
+   with no length goal as much as for a cut, since both remove text: with a
+   reason (step 6 says what counts; a general wish for a shorter file does
+   not), continue to steps 2-5; with none, make no edit and stop.
+   Frontmatter-only change → hand to `skill-frontmatter-doctor` and stop.
+   Expanding or authoring new content → no anchors are at removal risk, stop.
+   Sanitizing a STRANGER untrusted file → that is `skill-injection-guardian`'s
+   static pass, not a cost-aware rewrite.
 
 2. **Inventory anchors from the CURRENT body, before editing.** Tag every
-   fragment in three classes:
+   fragment in four classes (the fourth is not an anchor in the sense of
+   arxiv 2606.09421v2; this skill adds it from arxiv 2611.25534):
    - **Code/API** — anything inside a fenced block; inline-backticked commands;
      file paths (contain `/` or a dot-extension); tool/function names; ALL_CAPS
      env vars; CLI flags. Preserve **character-exact**.
@@ -78,6 +94,13 @@ safety-critical body escalate (below), they do not auto-apply.
      enforceable imperative at **equal modal strength**.
    - **Rule/threshold** — any number, if/then conditional, decision branch,
      invariant, or formula. Preserve the **number and the branch structure**.
+   - **Out-of-prior** — what you would not have written from the skill's
+     name and description alone: a project-specific gotcha, an order of
+     steps that looks wrong and is not, an exception to the usual practice,
+     a named past failure. To find it, sketch in a few lines what you would
+     say on this topic unprompted, then mark what the body says that the
+     sketch does not. Preserve the **content**: this is the text a rewrite
+     gives up first, and it often carries no backtick, modal or number.
 
 3. **Factor before you cut.** The evaluation-free way to a shorter body is
    structural (SkillZip, arxiv 2608.11079): state a rule that repeats across
@@ -92,17 +115,32 @@ safety-critical body escalate (below), they do not auto-apply.
 
 4. **Rewrite may reflow prose, not anchors.** Collapse redundant narration,
    merge examples, cut restatement — but each inventoried anchor must reappear
-   with equal force; one that step 3 factored reappears once, at a scope
-   covering every step it was taken from. If a rewrite would drop or soften
-   one, that is a behaviour change, not compression: restore it or go to
-   escalation.
+   with equal force, and each out-of-prior item with its content; one that
+   step 3 factored reappears once, at a scope covering every step it was taken
+   from. If a rewrite would drop or soften one, that is a behaviour change,
+   not compression: restore it or go to escalation.
 
-5. **Score by expected task cost.** Ask: would removing this fragment force the
-   agent into ≥1 extra exploratory tool call (re-grep a path, re-derive a
+5. **Score by expected task cost.** Ask: would removing this fragment force
+   the agent into ≥1 extra exploratory tool call (re-grep a path, re-derive a
    command, trip a guard to relearn it, replan a recovery)? If yes, it is an
-   anchor — keep it, whatever it costs in lines. Accept the rewrite only when the
-   full inventory survives AND expected task cost is non-increasing. Line
-   reduction is a side effect of that, never its acceptance criterion.
+   anchor — keep it, whatever it costs in lines. Accept the rewrite only when
+   the full inventory survives AND expected task cost is non-increasing. Line
+   reduction is a side effect of that, never its acceptance criterion. An
+   out-of-prior item is kept whether or not it passes this test. When the
+   rewrite is accepted, put the list of out-of-prior items in the review note
+   or commit message that goes with it, naming each item without quoting a
+   never-surface value.
+
+6. **Do not rewrite without feedback.** A rewrite needs a reason that comes
+   from outside the model doing it: a task that failed, a reviewer's finding,
+   a measured cost, the operator's request. "It could read better" is the
+   feedback-free case, and repeating it round after round is how the
+   out-of-prior content goes. With no such reason, make no edit. What the
+   paper offers in place of rewriting is marking: SkillDiff marks the
+   out-of-prior knowledge in place and raises the pass rate on SkillsBench by
+   4.8 points on average without feedback or any change to the skill's text.
+   The manual counterpart here is the list that step 5 puts with an accepted
+   rewrite.
 
 ### Robustness rule
 
@@ -129,6 +167,14 @@ not auto-apply: surface it via `mayor-coordinator` escalation for operator revie
 
 The factoring step is taken from SkillZip (arxiv 2608.11079), whose abstract
 reports effectiveness without figures, so none are quoted here.
+
+The out-of-prior class and step 6 are taken from arxiv 2611.25534. Its
+figures are for models rewriting expert skills over thirty rounds with no
+task in hand, on its benchmarks; one rewrite prompted by a finding is a
+milder case. Finding out-of-prior content by sketching your own prior is
+this skill's manual stand-in for the paper's sampling, and it is a
+judgment: when unsure whether you would have written a sentence unprompted,
+keep it.
 
 ## When to skip
 
