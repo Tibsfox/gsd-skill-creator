@@ -40,8 +40,8 @@ outside the release notes, 197 of them under `.college/departments/`, 36 under
 - **A `claude -p` route for the opt-in LLM call sites,** selected by
   `SC_LLM_BACKEND` (the arXiv judge by its own `--judge-backend`).
 - **Twenty earlier campaign skills revised,** nineteen for portability and all
-  twenty for the critique's warnings, and ten open policy items settled by the operator in
-  five of them.
+  twenty for the critique's warnings, and ten open policy items settled by the
+  operator in five of them.
 - **Dependencies:** `tar` overridden to 8.1.2 and `cross-spawn` moved to 7.1.2;
   the audit reports no high or critical advisory.
 

@@ -325,13 +325,14 @@ for the fix commits. Every fix is a new commit; nothing was amended.
 
 | Round | What it read | Findings | Blockers | Major | Confirmed | Fixed | Fix commits |
 |---|---|---|---|---|---|---|---|
-| 1 | the release, eleven lenses | 65 | 3 | 14 | 38 | 32, and 1 in part | `40be11f6f`, `d1971e9f7`, `d7c479710`, `62a1ae7ea`, `4fce3e04b`, `5f10bb527`, and for one finding `8c7793ecd` |
-| 2 | the round-one fix commits | 25 | 0 | 7 | 21 | 17, and 1 in part | `948da432e`, `8c7793ecd`, `579b0946b`, `0e31e2842`, and the commit that adds this section |
+| 1 | the release, eleven lenses | 65 | 3 | 14 | 65 | 32, and 1 in part | `40be11f6f`, `d1971e9f7`, `d7c479710`, `62a1ae7ea`, `4fce3e04b`, `5f10bb527`, and for one finding `8c7793ecd` |
+| 2 | the round-one fix commits | 25 | 0 | 7 | 25 | 17, and 1 in part | `948da432e`, `8c7793ecd`, `579b0946b`, `0e31e2842`, and the commit that adds this section |
 
-"Confirmed" counts the findings that were checked against the files and acted
-on or taken to the operator. The other 31 (27 and 4) are minor findings
-recorded as reported and left open; they are listed by class at the end of this
-section. No finding was shown to be false.
+Every finding was checked against the files and none was shown to be false. Of
+the 90, 49 were fixed and 2 fixed in part; 1 describes a behaviour that is kept
+and that these notes had misstated; 4 are the operator's decisions; 3 fell away
+when the Node floor change was taken back; and 31 minor findings are left open
+(27 and 4), listed by class at the end of this section.
 
 **Round one** found 3 blockers, 14 major and 48 minor points. The blockers were
 three false statements in these notes: that all ten skills had been read whole
@@ -367,9 +368,13 @@ The major findings that were fixed:
 - **Two statements in these notes about the LLM route** (`--llm` and
   `SC_LLM_BACKEND`), corrected in `5f10bb527`.
 
-Three major findings were confirmed and not fixed, because each is the
-operator's decision: the `memory-authority-label` exception, the
-`security-hygiene` definition, and the Node floor. They are under Still Open.
+Four findings, three of them major, were not fixed because each is the
+operator's decision: the `memory-authority-label` exception, the two
+`security-hygiene` texts, and the Node floor. They are under Still Open. One
+more major finding was about the routing test: a fixture that names no
+installed skill is tested against the skill under test instead of failing.
+Five fixtures rely on that, so the behaviour stays; a test for the closed case
+was added in `40be11f6f` and the sentence in these notes was corrected.
 
 **Round two** found 7 major and 18 minor points in the fixes.
 
@@ -412,17 +417,23 @@ one.
 
 **Verification after the last fix commit** (`0e31e2842`):
 
-- `npx tsc --noEmit` exit 0; `npm run build` clean.
+- `npm run build` clean; `npx tsc --noEmit` exit 0.
 - Whole suite (`npx vitest run`, alone, output in a log with its own exit
   status), with the edited skills redeployed: exit 0; 2,125 test files passed,
   8 skipped; 40,567 tests passed, 80 skipped, 7 todo; 335.84 s.
-- Skill gates on the eight edited skills: strict frontmatter doctor (no finding
-  in them), `harness-integrity.test.ts` 46 passed, mock ship passes and leaves
-  no status file.
+- Skill gates: strict frontmatter doctor (no finding in the edited skills),
+  `harness-integrity.test.ts` 46 passed, mock ship on the ten skills passes
+  and leaves no status file.
 - Live gate on the ten skills as they ship, on a fresh copy of the 70 skill
   directories in source, reviewer on the opus tier through `claude -p`:
   critique 0 errors in each, 49 warnings in all, not applied. The routing test
-  passed for all ten, each chosen by the router from the 70.
+  passed for all ten, each chosen by the router from the 70. The installed
+  tree holds one skill more (`uc-observatory`, which has no source directory);
+  a guard refused the copy from the installed tree, its override was not set,
+  and the source tree was used.
+- The publish gate, run on the records that live run wrote: all ten pass, each
+  with a skill hash equal to the file's. Run on two of the five older records:
+  both refused for the missing catalog hash.
 
 **Findings left open, by class** (31 minor findings, and the unfixed part of 5
 more):
