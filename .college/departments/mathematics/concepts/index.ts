@@ -91,3 +91,12 @@ export { stoneDualityRelationalExtension } from './stone-duality-relational-exte
 export { frechetBarycentersCatKappaSpaces } from './frechet-barycenters-cat-kappa-spaces.js';
 export { computerAssistedProofNewtonKantorovich } from './computer-assisted-proof-newton-kantorovich.js';
 export { generalizedSpectrumGraphDetermination } from './generalized-spectrum-graph-determination.js';
+
+// November-2026 arXiv (7 concepts)
+export { smoothedAnalysisContinuousOptimization } from './smoothed-analysis-continuous-optimization.js';
+export { permutonsPermutationLimits } from './permutons-permutation-limits.js';
+export { poincareLogSobolevFunctionalInequalities } from './poincare-log-sobolev-functional-inequalities.js';
+export { walshSystemDyadicHarmonicAnalysis } from './walsh-system-dyadic-harmonic-analysis.js';
+export { yaglomLimitsOpenDynamicalSystems } from './yaglom-limits-open-dynamical-systems.js';
+export { gaussianSmallBallProbabilities } from './gaussian-small-ball-probabilities.js';
+export { brownMeasureFreeProbability } from './brown-measure-free-probability.js';

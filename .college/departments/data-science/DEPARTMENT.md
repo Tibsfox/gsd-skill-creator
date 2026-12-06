@@ -114,6 +114,19 @@ data-data-sources
 - data-science-anytime-valid-distribution-function-bands -- Confidence bands for a distribution function that hold at all times and all points under arbitrary dependence, by targeting the time-averaged conditional CDF (arXiv:2610.36149)
 - data-science-record-linkage-causal-bias-tradeoff -- Linkage errors threaten causal consistency and attenuate effects, while stricter linkage keeps distinctive profiles and shifts covariates: stringency trades two biases (arXiv:2611.00760)
 
+### November-2026 arXiv (11 concepts)
+- data-science-induced-distribution-evaluation-estimands -- When users adapt, offline benchmarks estimate a common-distribution effect and live A/B tests an induced-distribution effect, and the two can rank models differently (arXiv:2611.17239)
+- data-science-interference-exposure-mapping-estimands -- Exposure mappings split potential outcomes under interference into direct, spillover and interaction parts; average and expected effects can differ in estimation cost (arXiv:2611.12690)
+- data-science-identification-multiplicity-triangulation -- One causal question has several identification strategies; their agreement is evidence only about the assumptions that differ, never about a bias common to all (arXiv:2611.29908)
+- data-science-support-restriction-joint-outcome-identification -- Support restrictions such as monotonicity identify the joint potential-outcome distribution exactly when a similarity matrix over the allowed strata is invertible (arXiv:2611.31900)
+- data-science-selective-inference-pvalue-fission -- Split a p-value into selection and inference parts that are independent under the null, so tests and intervals stay valid conditional on having been selected (arXiv:2611.07459)
+- data-science-confidence-distribution-likelihood-combination -- A confidence distribution gives every confidence interval at once and, converted to a likelihood, combines with new data as a frequentist prior and posterior (arXiv:2611.35063)
+- data-science-amortized-inference-learned-bayes-rules -- A network trained on simulated datasets with a decision-theoretic loss has the Bayes rule as its target and is reused on new data without refitting (arXiv:2611.33742)
+- data-science-causal-graph-confidence-regions -- A set of CPDAGs that contains the true CPDAG with asymptotic coverage, summarized by balls and intervals in the model-inclusion order (arXiv:2611.17771)
+- data-science-generalized-hamiltonian-monte-carlo -- One sampler family indexed by trajectory length, momentum refreshment and Metropolis correction, with Hamiltonian and Langevin samplers as special cases (arXiv:2611.15634)
+- data-science-interventional-mediation-effects -- Direct and indirect effects that draw the mediator from its distribution under an arm stay identified under treatment-induced confounding, with no cross-world assumption (arXiv:2611.11903)
+- data-science-causal-tail-coefficient-ancestry -- A tail coefficient equals one exactly when one variable is another's ancestor in heavy-tailed linear and recursive max-linear models, giving ancestry confidence graphs (arXiv:2611.18225)
+
 ## Calibration Models
 
 - Statistical models -- quantitative domains require precision calibration

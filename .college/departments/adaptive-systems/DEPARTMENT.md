@@ -60,6 +60,11 @@ A system passes this benchmark if: (a) it maintains an internal representation o
 | Koopman Generator EDMD Approximation | Panel B — Control-Theoretic Roots | Python, C++, Lisp | math-perron-frobenius-flow-semigroup, adaptive-systems-self-tuning-regulator, adaptive-systems-functional-identifiability · October-2026 arXiv 2610.39897 |
 | Optimization Algorithms as Feedback Systems | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-recurrent-lyapunov-functions, adaptive-systems-extremum-seeking-control, math-kurdyka-lojasiewicz-convergence-analysis · October-2026 arXiv 2610.23206 |
 | Stochastic Controllability Kalman Rank Test | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-nonlinear-filter-stability-duality, adaptive-systems-controller-identifiability-regret, adaptive-systems-functional-identifiability · October-2026 arXiv 2610.14975 |
+| PAC-Bayes Controller Learning | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-stochastic-behavioral-predictive-control, adaptive-systems-two-gate-guardrail, data-science-robust-bayes-contamination-inference · November-2026 arXiv 2611.36742 |
+| Dual Control Hyperstate Belief Propagation | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-self-tuning-regulator, adaptive-systems-controller-identifiability-regret, data-science-bayesian-optimal-experimental-design · November-2026 arXiv 2611.11088 |
+| Self-Consistent Adaptive Equilibrium | Panel B — Control-Theoretic Roots | Python, C++, Lisp | math-perron-frobenius-flow-semigroup, adaptive-systems-self-tuning-regulator, adaptive-systems-optimization-algorithms-as-feedback-systems · November-2026 arXiv 2611.15649 |
+| Cost Controllability Predictive Control | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-turnpike-property-strict-dissipativity, adaptive-systems-stochastic-controllability-kalman-rank-test, adaptive-systems-stochastic-behavioral-predictive-control · November-2026 arXiv 2611.14393 |
+| Chain Recurrence Complete Lyapunov Functions | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-recurrent-lyapunov-functions, adaptive-systems-lorenz-predictability-limit, math-hamiltonian-large-deviations-quasipotential · November-2026 arXiv 2611.27887 |
 
 ## Cross-References
 

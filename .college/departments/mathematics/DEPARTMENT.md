@@ -2,7 +2,7 @@
 
 **Domain:** mathematics
 **Source:** "The Space Between" mathematical foundations
-**Status:** Active -- 70 concepts across 4 wings
+**Status:** Active -- 77 concepts across 4 wings
 
 ## Wings
 
@@ -85,6 +85,13 @@
 | Frechet Barycenters CAT Kappa Spaces | Geometry | Python, C++, Lisp | math-measure-quantization, math-bakry-emery-curvature-dimension, math-optimal-transport · October-2026 arXiv 2610.17909 |
 | Computer-Assisted Proof Newton-Kantorovich | Calculus | Python, C++, Lisp | logic-ai-verified-proof, math-trig-functions, math-equivariant-hopf-wave-selection · October-2026 arXiv 2610.36216 |
 | Generalized Spectrum Graph Determination | Algebra | Python, C++, Lisp | math-perfect-colorings-equitable-partitions, math-polynomial-spectral-projectors, math-marchenko-pastur-law · October-2026 arXiv 2610.11047 |
+| Smoothed Analysis of Continuous Optimization | Calculus | Python, C++, Lisp | math-kurdyka-lojasiewicz-convergence-analysis, math-exponential-decay, math-computer-assisted-proof-newton-kantorovich · November-2026 arXiv 2611.14282 |
+| Permutons and Permutation Limits | Algebra | Python, C++, Lisp | math-frieze-kannan-spectral-regularity, math-optimal-transport, math-marchenko-pastur-law · November-2026 arXiv 2611.12104 |
+| Poincare Log-Sobolev Functional Inequalities | Calculus | Python, C++, Lisp | math-bakry-emery-curvature-dimension, math-wasserstein-gradient-flow-langevin, math-contracting-transport-maps · November-2026 arXiv 2611.07785 |
+| Walsh System Dyadic Harmonic Analysis | Complex Analysis | Python, C++, Lisp | math-cayley-graph-fourier-embedding, math-transform-uncertainty-principle, math-euler-formula · November-2026 arXiv 2611.09010 |
+| Yaglom Limits Open Dynamical Systems | Calculus | Python, C++, Lisp | math-perron-frobenius-flow-semigroup, math-kemeny-constant, math-thermodynamic-formalism-birkhoff-spectrum · November-2026 arXiv 2611.23662 |
+| Gaussian Small Ball Probabilities | Geometry | Python, C++, Lisp | math-generic-chaining-majorizing-measures, math-tail-integral-moment-representation, math-measure-quantization · November-2026 arXiv 2611.17071 |
+| Brown Measure Free Probability | Complex Analysis | Python, C++, Lisp | math-marchenko-pastur-law, math-complex-step-harmonic-reconstruction, math-sylvester-product-spectrum-reduction · November-2026 arXiv 2611.12785 |
 
 > **ID-prefix note (intentional):** most concept IDs use the `math-` prefix, but the Phase-744 additions (Coherent Functor, Ollivier-Ricci Curvature, Hourglass Persistence, Tonnetz Lattice) and Cramér-Wold Slicing carry `mathematics-` IDs. Cross-reference resolution treats both prefixes as dept-local — the split is expected, not a defect.
 

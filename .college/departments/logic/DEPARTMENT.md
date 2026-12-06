@@ -101,6 +101,16 @@ log-classification-principles
 - logic-decreasing-diagrams-confluence -- Confluence means diverging computations can always be rejoined; a locally decreasing labeling of steps proves it, and every confluent system has one with three labels (arXiv:2610.06368)
 - logic-compactness-theorem-ultraproducts -- A set of first-order sentences has a model if every finite subset does; ultraproducts and Łoś's theorem prove it, and the proof carries over to enriched logic (arXiv:2610.23278)
 
+### November-2026 arXiv (8 concepts)
+- logic-relevant-logic-variable-sharing -- Relevant implication requires antecedent and consequent to share a variable; nested sequents mirroring ternary semantics prove this and Craig interpolation for B+ (arXiv:2611.16758)
+- logic-propositional-dynamic-logic-program-costs -- A modal logic of programs built by choice, sequence, iteration and test; natural-number costs let formulas state what is reachable within a budget, decidably (arXiv:2611.02971)
+- logic-without-loss-generality-equivariant-extension -- Given input and output symmetries and a canoniser, a function or proof on canonical inputs extends to a unique equivariant one: 'without loss of generality' made exact (arXiv:2611.17106)
+- logic-canonical-proof-nets-linear-logic -- Proof nets are graphs that identify sequent derivations differing only in the order of independent rules; where the syntax is canonical, each proof is one object (arXiv:2611.24235)
+- logic-formula-size-games-succinctness -- Succinctness asks how short a defining formula can be; formula-size games on two sets of pointed structures turn an opponent strategy into a size lower bound (arXiv:2611.41525)
+- logic-omitting-types-theorem -- A type is a consistent set of formulas in free variables; the omitting types theorem builds a model, or extends one, in which a non-generated type has no realizing tuple (arXiv:2611.19540)
+- logic-provability-logic-arithmetical-completeness -- GL reads box as 'provable in arithmetic'; Solovay's theorem says it derives exactly the formulas provable under every such reading, shown here via failed proof searches (arXiv:2611.17165)
+- logic-positive-disquotational-truth-theory -- A truth predicate governed by the T-schema restricted to positive sentences, with the least fixed-point model as its intended meaning and the test of an axiomatisation (arXiv:2611.16597)
+
 ## Calibration Models
 
 None currently -- future phases will add argument quality assessment models.

@@ -42,3 +42,10 @@ export { internalModelPrincipleObservers } from './internal-model-principle-obse
 export { koopmanGeneratorEdmdApproximation } from './koopman-generator-edmd-approximation.js';
 export { optimizationAlgorithmsAsFeedbackSystems } from './optimization-algorithms-as-feedback-systems.js';
 export { stochasticControllabilityKalmanRankTest } from './stochastic-controllability-kalman-rank-test.js';
+
+// November-2026 arXiv (5 concepts)
+export { pacBayesControllerLearning } from './pac-bayes-controller-learning.js';
+export { dualControlHyperstateBeliefPropagation } from './dual-control-hyperstate-belief-propagation.js';
+export { selfConsistentAdaptiveEquilibrium } from './self-consistent-adaptive-equilibrium.js';
+export { costControllabilityPredictiveControl } from './cost-controllability-predictive-control.js';
+export { chainRecurrenceCompleteLyapunovFunctions } from './chain-recurrence-complete-lyapunov-functions.js';

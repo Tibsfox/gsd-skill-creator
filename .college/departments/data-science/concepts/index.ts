@@ -65,3 +65,16 @@ export { multipleTestingCoherence } from './multiple-testing-coherence.js';
 export { instrumentalVariablePredictiveInferenceLimits } from './instrumental-variable-predictive-inference-limits.js';
 export { anytimeValidDistributionFunctionBands } from './anytime-valid-distribution-function-bands.js';
 export { recordLinkageCausalBiasTradeoff } from './record-linkage-causal-bias-tradeoff.js';
+
+// November-2026 arXiv (11 concepts)
+export { inducedDistributionEvaluationEstimands } from './induced-distribution-evaluation-estimands.js';
+export { interferenceExposureMappingEstimands } from './interference-exposure-mapping-estimands.js';
+export { identificationMultiplicityTriangulation } from './identification-multiplicity-triangulation.js';
+export { supportRestrictionJointOutcomeIdentification } from './support-restriction-joint-outcome-identification.js';
+export { selectiveInferencePvalueFission } from './selective-inference-pvalue-fission.js';
+export { confidenceDistributionLikelihoodCombination } from './confidence-distribution-likelihood-combination.js';
+export { amortizedInferenceLearnedBayesRules } from './amortized-inference-learned-bayes-rules.js';
+export { causalGraphConfidenceRegions } from './causal-graph-confidence-regions.js';
+export { generalizedHamiltonianMonteCarlo } from './generalized-hamiltonian-monte-carlo.js';
+export { interventionalMediationEffects } from './interventional-mediation-effects.js';
+export { causalTailCoefficientAncestry } from './causal-tail-coefficient-ancestry.js';

@@ -53,3 +53,13 @@ export { baseExtensionSemantics } from './base-extension-semantics.js';
 export { semanticalEmbeddingUniversalMetalogic } from './semantical-embedding-universal-metalogic.js';
 export { decreasingDiagramsConfluence } from './decreasing-diagrams-confluence.js';
 export { compactnessTheoremUltraproducts } from './compactness-theorem-ultraproducts.js';
+
+// November-2026 arXiv (8 concepts)
+export { relevantLogicVariableSharing } from './relevant-logic-variable-sharing.js';
+export { propositionalDynamicLogicProgramCosts } from './propositional-dynamic-logic-program-costs.js';
+export { withoutLossGeneralityEquivariantExtension } from './without-loss-generality-equivariant-extension.js';
+export { canonicalProofNetsLinearLogic } from './canonical-proof-nets-linear-logic.js';
+export { formulaSizeGamesSuccinctness } from './formula-size-games-succinctness.js';
+export { omittingTypesTheorem } from './omitting-types-theorem.js';
+export { provabilityLogicArithmeticalCompleteness } from './provability-logic-arithmetical-completeness.js';
+export { positiveDisquotationalTruthTheory } from './positive-disquotational-truth-theory.js';
