@@ -89,7 +89,7 @@ elec-ohms-law-fundamentals
 - elec-cycle-averaged-conversion-efficiency -- Under a swinging load, efficiency is energy out over energy in across the load cycle, below the curve value at average load, and the gap grows with each cascaded stage (arXiv:2610.33300)
 
 ### November-2026 arXiv (6 concepts)
-- elec-bandgap-voltage-reference -- Sum a PTAT delta-VBE term and a CTAT VBE so their temperature slopes cancel, giving a low-voltage reference nearly independent of temperature and supply (arXiv:2611.38878)
+- elec-bandgap-voltage-reference -- Sum a PTAT delta-VBE term and a CTAT VBE so their temperature slopes cancel, giving a low-voltage reference nearly independent of temperature (arXiv:2611.38878)
 - elec-stochastic-computing-bitstreams -- Encode a value as the probability of ones in a bit-stream so single gates do arithmetic; accuracy depends on stream length, source randomness and stream correlation (arXiv:2611.33686)
 - elec-integrate-and-fire-time-encoding -- Integrate a biased input to a threshold, fire, reset and keep only the firing times; each interval fixes one signal integral, so dense enough events allow exact recovery (arXiv:2611.38969)
 - elec-isolator-common-mode-transient-immunity -- A common-mode dV/dt drives i = C*dV/dt through an isolation barrier's stray capacitance; a shield between the windings diverts it, and CMTI in kV/us rates the result (arXiv:2611.22520)
