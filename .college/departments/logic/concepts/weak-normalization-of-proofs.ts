@@ -59,6 +59,11 @@ export const weakNormalizationOfProofs: RosettaConcept = {
       targetId: "logic-decreasing-diagrams-confluence",
       description: "Weak normalization of proofs guarantees a normal proof by some sequence of contractions and notes that the choice of step matters, while decreasing diagrams confluence addresses whether computations diverging from a common object can be continued to a common object.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-canonical-proof-nets-linear-logic",
+      description: "Weak normalization of proofs brings every proof to a normal proof by some sequence of contractions, whereas canonical linear logic proof nets turn a sequent derivation into a graph of links from which sequentialization recovers a derivation in polynomial time.",
+    },
   ],
   complexPlanePosition: {
     real,

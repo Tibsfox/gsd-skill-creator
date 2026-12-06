@@ -36,6 +36,11 @@ export const toolOutputTruncationFieldAttrition: RosettaConcept = {
       targetId: "agent-load-bearing-eviction",
       description: "Eviction manages what is lost when accumulated interaction history outgrows the window; field attrition is loss without that pressure, measured while the single largest prompt used only 5.75% of the window.",
     },
+    {
+      type: "analogy",
+      targetId: "agent-cross-api-conversation-preservation",
+      description: "Just as fixed-length truncation means per-field delivery of tool output has to be measured instead of window occupancy, cross-API conversation preservation means a translator has to be tested for what it preserves, not only for whether the target API accepts the request.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -72,6 +72,11 @@ export const manyValuedLogic: RosettaConcept = {
       targetId: 'logic-ltl-finite-infinite-trace-semantics',
       description: 'Many-valued logic\'s three-valued systems add a value for the undefined or indeterminate; the finite and infinite trace semantics of linear temporal logic includes LTL3, which reports false, true or inconclusive when a monitor has seen only a finite prefix.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-relevant-logic-variable-sharing',
+      description: 'In many-valued logic, Priest\'s Logic of Paradox designates the middle of its three truth values so that contradictions can be tolerated without triviality, whereas the variable-sharing property of relevant logic rejects classical theorems whose antecedent and consequent have no propositional variable in common.',
+    },
   ],
   complexPlanePosition: {
     real,

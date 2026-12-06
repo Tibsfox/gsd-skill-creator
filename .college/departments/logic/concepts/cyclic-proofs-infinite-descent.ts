@@ -54,6 +54,11 @@ export const cyclicProofsInfiniteDescent: RosettaConcept = {
       targetId: "logic-weak-normalization-of-proofs",
       description: "Weak normalization rewrites a proof containing cuts step by step into a normal form; the paper cited here includes results regarding cut-elimination for calculi whose derivations are infinite trees or cyclic graphs.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-positive-disquotational-truth-theory",
+      description: "Cyclic proof systems admit non-well-founded proofs only under a global trace condition, while positive disquotational truth theory adds ill-founded reasoning to a truth theory under soundness restrictions, giving a theory sound relative to the minimal fixed-point model.",
+    },
   ],
   complexPlanePosition: {
     real,

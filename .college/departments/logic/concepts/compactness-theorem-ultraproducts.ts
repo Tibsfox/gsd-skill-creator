@@ -54,6 +54,11 @@ export const compactnessTheoremUltraproducts: RosettaConcept = {
       targetId: "math-stone-duality-relational-extension",
       description: "Ultrafilters of a Boolean algebra are the points of its Stone space, and compactness of propositional logic is the topological compactness of the Stone space of formulas modulo equivalence, which gives the theorem its name.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-omitting-types-theorem",
+      description: "A standard proof of compactness builds the model as an ultraproduct, where Łoś's theorem says which first-order sentences hold, whereas the omitting types theorem covers models that avoid realizing a type, obtained for Lukasiewicz logic by a refinement of Robinson's infinite forcing.",
+    },
   ],
   complexPlanePosition: {
     real,

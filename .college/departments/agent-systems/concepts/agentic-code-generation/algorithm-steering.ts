@@ -43,6 +43,11 @@ export const algorithmSteering: RosettaConcept = {
       targetId: "agent-constraint-decay",
       description: "Both concepts describe non-functional/behavioral properties silently drifting while the functional test suite stays green: algorithm steering shows an agent can swap the underlying algorithm (and thus performance characteristics) without changing observable pass/fail, and constraint decay shows non-functional constraints eroding under the same green-suite blind spot. This completes the reciprocal sibling edge already present on constraint-decay's side.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-in-flight-code-metric-feedback",
+      description: "Algorithm steering's most reliable tested mitigation works through the spec, directly naming the target algorithm, whereas in-flight code metric feedback works at inference time, sending complexity and coverage messages about changed code into the agent's context after each code-changing turn.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -80,6 +80,11 @@ export const bolometerPpmTelemetry: RosettaConcept = {
       targetId: 'elec-vernier-time-to-digital-converter',
       description: 'The bolometer encoder puts a bridge-unbalance signal into the period of a pulse stream, an encoding immune to amplitude drift, whereas the Vernier time-to-digital converter measures a time interval with two delay lines whose unit delays differ slightly.',
     },
+    {
+      type: 'analogy',
+      targetId: 'elec-integrate-and-fire-time-encoding',
+      description: 'The bolometer encoder sets the period of an astable multivibrator\'s pulse stream from a bridge-unbalance signal, much as integrate-and-fire time encoding integrates a biased input until the integral reaches a threshold, then fires and resets, so each interval fixes one integral.',
+    },
   ],
   metadata: {
     elcDegree: '1.13',

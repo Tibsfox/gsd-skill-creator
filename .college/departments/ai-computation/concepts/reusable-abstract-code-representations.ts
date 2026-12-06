@@ -36,6 +36,11 @@ export const reusableAbstractCodeRepresentations: RosettaConcept = {
       targetId: "ai-computation-default-persona-finetuning-generalization",
       description: "Both account for fine-tuning transfer by a shared internal structure: a default persona shared across prompt contexts there, an abstract representation of a computation shared across programming languages here.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-composable-latent-operation-interfaces",
+      description: "Reusable abstract code representations show by steering that function, language and implementation strategy are controllable variables, not that the model uses them; composable latent operation interfaces add native-mediation experiments in which the models' own computations use the recovered interface subspaces.",
+    },
   ],
   complexPlanePosition: {
     real,

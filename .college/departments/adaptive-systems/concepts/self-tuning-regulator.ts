@@ -59,6 +59,11 @@ export const selfTuningRegulator: RosettaConcept = {
       targetId: "adaptive-systems-internal-model-principle-observers",
       description: "A self-tuning regulator tracks a bounded reference by applying the control that would be optimal were its least-squares estimate exact; internal model principle observers instead state a structural requirement, that a system tracking a signal contain a copy of the dynamics generating it.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-dual-control-hyperstate-belief-propagation",
+      description: "The self-tuning regulator feeds one least-squares estimate into its control law by certainty equivalence, and dual control over a hyperstate describes what that omits: a certainty-equivalent controller ignores how informative each input makes the next observation and never probes on purpose.",
+    },
   ],
   complexPlanePosition: {
     real,

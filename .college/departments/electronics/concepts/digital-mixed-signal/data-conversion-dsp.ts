@@ -27,6 +27,11 @@ export const dataConversionDsp: RosettaConcept = {
       targetId: 'elec-microcontroller-interfacing',
       description: 'ADC peripherals in MCUs require understanding of sampling rates, resolution, and reference voltages',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-cic-decimator-passband-droop',
+      description: 'Data conversion and DSP lists the sigma-delta ADC and describes FIR filters as always stable with linear phase; CIC decimator passband droop covers the decimator usually placed first after a sigma-delta modulator and paired with a compensating FIR because its pass band droops.',
+    },
   ],
   complexPlanePosition: {
     real: 0.40,

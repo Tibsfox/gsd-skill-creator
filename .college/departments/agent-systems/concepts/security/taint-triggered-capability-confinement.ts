@@ -41,6 +41,11 @@ export const taintTriggeredCapabilityConfinement: RosettaConcept = {
       targetId: "agent-skill-permission-dual-plane",
       description: "The system here shares the name SkillGuard with the separate manifest-based permission system cited there; that one governs what a skill may influence and do, this one contracts authority after untrusted skill output arrives.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-reference-relative-injection-security",
+      description: "Taint-triggered capability confinement computes binary, fractional or fractional-flow restrictions once untrusted data lands in the execution context, while reference-relative injection security judges an agent by whether every leak it has is one a reference agent that never obeys untrusted content already has.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,11 @@ export const nonstandardModelsHoareLogic: RosettaConcept = {
       targetId: "logic-ltl-finite-infinite-trace-semantics",
       description: "Both concern which traces a specification constrains: temporal properties are defined on infinite traces but monitored on finite prefixes, and a partial-correctness triple speaks only about terminating runs, leaving other behaviour open to different trace models.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-propositional-dynamic-logic-program-costs",
+      description: "A Hoare triple states that if one assertion holds before a program runs and terminates, another holds afterwards; propositional dynamic logic with program costs gives each program its own modalities and expresses which properties executions reach within cost constraints.",
+    },
   ],
   complexPlanePosition: {
     real,

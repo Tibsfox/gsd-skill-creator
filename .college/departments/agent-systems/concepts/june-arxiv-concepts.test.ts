@@ -94,6 +94,17 @@ import { prefixDeterminedOutcomeShare } from './integration-evaluation/prefix-de
 import { solvedMdpDecisionController } from './agentic-code-generation/solved-mdp-decision-controller.js';
 import { toolOutputTruncationFieldAttrition } from './agentic-code-generation/tool-output-truncation-field-attrition.js';
 import { typedClaimAssuranceLedger } from './integration-evaluation/typed-claim-assurance-ledger.js';
+import { crossApiConversationPreservation } from './integration-evaluation/cross-api-conversation-preservation.js';
+import { deliveredMemoryUseAudit } from './agent-memory/delivered-memory-use-audit.js';
+import { experienceMemoryReferenceLeakage } from './integration-evaluation/experience-memory-reference-leakage.js';
+import { knownOrderingBenchmarkAnchors } from './integration-evaluation/known-ordering-benchmark-anchors.js';
+import { modelScaffoldVariancePartition } from './integration-evaluation/model-scaffold-variance-partition.js';
+import { priorPullSkillErosion } from './skill-design/prior-pull-skill-erosion.js';
+import { refutationOrientedActionVerification } from './integration-evaluation/refutation-oriented-action-verification.js';
+import { teamSafetyResponsibilityDiffusion } from './multi-agent-orchestration/team-safety-responsibility-diffusion.js';
+import { toolAblationOperationalPerceptualSplit } from './integration-evaluation/tool-ablation-operational-perceptual-split.js';
+import { toolCallReturnAssumption } from './integration-evaluation/tool-call-return-assumption.js';
+import { userSimulatorFidelityConfound } from './integration-evaluation/user-simulator-fidelity-confound.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -215,6 +226,17 @@ const allDeptConcepts: RosettaConcept[] = [
   solvedMdpDecisionController,
   toolOutputTruncationFieldAttrition,
   typedClaimAssuranceLedger,
+  crossApiConversationPreservation,
+  deliveredMemoryUseAudit,
+  experienceMemoryReferenceLeakage,
+  knownOrderingBenchmarkAnchors,
+  modelScaffoldVariancePartition,
+  priorPullSkillErosion,
+  refutationOrientedActionVerification,
+  teamSafetyResponsibilityDiffusion,
+  toolAblationOperationalPerceptualSplit,
+  toolCallReturnAssumption,
+  userSimulatorFidelityConfound,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv concepts', () => {

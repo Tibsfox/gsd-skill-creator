@@ -64,6 +64,11 @@ export const probabilitiesOfCausationBounds: RosettaConcept = {
       targetId: "data-science-parallel-trends-sensitivity-analysis",
       description: "Probabilities of causation bounds confine an individual-level counterfactual probability to an interval using experimental and observational frequencies; parallel trends sensitivity analysis reaches its bounds by a different route, making the gap between two untreated changes a free parameter.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-support-restriction-joint-outcome-identification",
+      description: "Probabilities of causation bounds assume only that each unit has both potential outcomes and reveals one, so data confine each quantity to an interval, whereas support restriction joint outcome identification declares some potential-outcome strata impossible, so observed margins may determine the remaining probabilities.",
+    },
   ],
   complexPlanePosition: {
     real,

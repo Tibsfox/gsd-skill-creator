@@ -141,6 +141,22 @@ import { multiToolRetrievalCompleteness } from './integration-evaluation/multi-t
 import { prefixDeterminedOutcomeShare } from './integration-evaluation/prefix-determined-outcome-share.js';
 import { toolOutputTruncationFieldAttrition } from './agentic-code-generation/tool-output-truncation-field-attrition.js';
 import { typedClaimAssuranceLedger } from './integration-evaluation/typed-claim-assurance-ledger.js';
+import { crossApiConversationPreservation } from './integration-evaluation/cross-api-conversation-preservation.js';
+import { deliveredMemoryUseAudit } from './agent-memory/delivered-memory-use-audit.js';
+import { experienceMemoryReferenceLeakage } from './integration-evaluation/experience-memory-reference-leakage.js';
+import { harnessKnowledgeWeightReliabilitySplit } from './skill-design/harness-knowledge-weight-reliability-split.js';
+import { inFlightCodeMetricFeedback } from './agentic-code-generation/in-flight-code-metric-feedback.js';
+import { knownOrderingBenchmarkAnchors } from './integration-evaluation/known-ordering-benchmark-anchors.js';
+import { modelScaffoldVariancePartition } from './integration-evaluation/model-scaffold-variance-partition.js';
+import { priorPullSkillErosion } from './skill-design/prior-pull-skill-erosion.js';
+import { removedSkillReferenceLeakage } from './skill-design/removed-skill-reference-leakage.js';
+import { replayedCheckSkillMaintenance } from './skill-design/replayed-check-skill-maintenance.js';
+import { sufficientStateMemoryFilter } from './agent-memory/sufficient-state-memory-filter.js';
+import { teamSafetyResponsibilityDiffusion } from './multi-agent-orchestration/team-safety-responsibility-diffusion.js';
+import { toolAblationOperationalPerceptualSplit } from './integration-evaluation/tool-ablation-operational-perceptual-split.js';
+import { toolCallReturnAssumption } from './integration-evaluation/tool-call-return-assumption.js';
+import { userSimulatorFidelityConfound } from './integration-evaluation/user-simulator-fidelity-confound.js';
+import { verifiedMemoryRelease } from './agent-memory/verified-memory-release.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -321,6 +337,22 @@ const allDeptConcepts: RosettaConcept[] = [
   prefixDeterminedOutcomeShare,
   toolOutputTruncationFieldAttrition,
   typedClaimAssuranceLedger,
+  crossApiConversationPreservation,
+  deliveredMemoryUseAudit,
+  experienceMemoryReferenceLeakage,
+  harnessKnowledgeWeightReliabilitySplit,
+  inFlightCodeMetricFeedback,
+  knownOrderingBenchmarkAnchors,
+  modelScaffoldVariancePartition,
+  priorPullSkillErosion,
+  removedSkillReferenceLeakage,
+  replayedCheckSkillMaintenance,
+  sufficientStateMemoryFilter,
+  teamSafetyResponsibilityDiffusion,
+  toolAblationOperationalPerceptualSplit,
+  toolCallReturnAssumption,
+  userSimulatorFidelityConfound,
+  verifiedMemoryRelease,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv T2 concepts', () => {

@@ -33,6 +33,7 @@ import { taskSpecificKnowledgeLocalization } from './task-specific-knowledge-loc
 import { unlearningSuppressionReversal } from './unlearning-suppression-reversal.js';
 import { featureUseVersusSteering } from './feature-use-versus-steering.js';
 import { reusableAbstractCodeRepresentations } from './reusable-abstract-code-representations.js';
+import { composableLatentOperationInterfaces } from './composable-latent-operation-interfaces.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -73,6 +74,7 @@ const allDeptConcepts: RosettaConcept[] = [
   unlearningSuppressionReversal,
   featureUseVersusSteering,
   reusableAbstractCodeRepresentations,
+  composableLatentOperationInterfaces,
 ];
 
 describe('AI Computation Department -- June-2026 arXiv concepts', () => {

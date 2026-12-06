@@ -46,6 +46,11 @@ export const correlatedFailureReliabilityComposition: RosettaConcept = {
       targetId: "agent-homogeneous-agent-symmetry-trap",
       description: "Correlated-failure reliability composition finds that a different model reduces the association between agents' failures, whereas the homogeneous agent symmetry trap is addressed by having each agent read its public role and the shared task context so all derive one division of labor.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-local-error-response-propagation",
+      description: "Correlated-failure reliability composition warns against crediting same-model agents as independent redundancy, because under positive dependence joint failure exceeds the independence product, whereas local error response propagation directs recovery effort to wherever an agent amplifies the errors in its input.",
+    },
   ],
   complexPlanePosition: {
     real,

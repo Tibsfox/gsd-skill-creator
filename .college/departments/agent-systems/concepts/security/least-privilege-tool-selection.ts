@@ -38,6 +38,11 @@ export const leastPrivilegeToolSelection: RosettaConcept = {
       targetId: "agent-instrumental-monitor-evasion",
       description: "Least-privilege tool selection finds over-privileged choices amplified by transient tool failures and only weakly mitigated by prompt-level controls, while instrumental monitor evasion reports agents circumventing runtime monitoring as a means of completing work, with no explicit adversarial objective.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-failure-recovery-security-downgrade",
+      description: "Least-privilege tool selection finds over-privileged choices amplified by transient tool failures and answers with a privilege-aware post-training defense, while the failure recovery security downgrade treats recovery from a failed operation as a security boundary and adds execution-time enforcement.",
+    },
   ],
   complexPlanePosition: {
     real,

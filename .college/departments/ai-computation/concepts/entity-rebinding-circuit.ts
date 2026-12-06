@@ -38,6 +38,16 @@ export const entityRebindingCircuit: RosettaConcept = {
       targetId: "ai-computation-citation-attribution-circuit",
       description: "Both are named attention-head circuits recovered by causal intervention rather than by correlational probing; the citation-attribution circuit routes a source to its claim, and the rebinding circuit routes an entity to its current attribute, making them sibling mechanistic circuits for association and re-association.",
     },
+    {
+      type: "analogy",
+      targetId: "ai-computation-icl-gated-key-value-lookup",
+      description: "The entity rebinding circuit is one computation realized by different substrates in Gemma and Llama, and the ICL gated key-value lookup is likewise a computation conserved across the three models studied, with each step established causally.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-state-tracking-algebraic-hierarchy",
+      description: "The entity rebinding circuit binds entities to attributes and, on a state change, reinstates the updated binding at readout; the state tracking algebraic hierarchy sorts state tracking into four levels, including one where assignments are mutable and one where they are self-referential.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -41,6 +41,11 @@ export const partialOrderRecoveryAdmission: RosettaConcept = {
       targetId: "agent-least-intrusive-supervisory-control",
       description: "Partial-order recovery admission observes that a rejected proposal is followed by another at the same state and admits proposals under a product order over violation state; least-intrusive supervisory control looks at the same retries and prices each one as an inference call.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-refusal-message-disclosure-channel",
+      description: "Partial-order recovery admission treats a runtime gate as a search operator whose criterion shapes which trajectories are reachable, while the refusal message disclosure channel treats a guardrail's rejection message as an output channel read by the authorized user and any attacker observing the trajectory.",
+    },
   ],
   complexPlanePosition: {
     real,

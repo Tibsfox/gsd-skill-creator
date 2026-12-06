@@ -54,6 +54,16 @@ export const targetTrialEstimandSpecification: RosettaConcept = {
       targetId: "data-science-parallel-trends-sensitivity-analysis",
       description: "Difference-in-differences targets the average treatment effect on the treated and is valid under parallel trends; writing the protocol first keeps that identifying assumption separate from the estimand it serves.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-identification-multiplicity-triangulation",
+      description: "Target trial estimand specification defines an estimand precisely enough that two analysts would be estimating the same number; identification multiplicity triangulation notes that two analyses can disagree because their targets differ or because an identifying assumption fails for one of them.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "data-science-induced-distribution-evaluation-estimands",
+      description: "Target trial estimand specification fixes the estimand through a trial protocol before any estimator is chosen; induced distribution evaluation estimands show offline benchmarks estimating a common-distribution effect and live A/B tests an induced-distribution effect, so the two can rank models differently.",
+    },
   ],
   complexPlanePosition: {
     real,

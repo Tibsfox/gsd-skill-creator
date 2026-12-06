@@ -51,6 +51,11 @@ export const cayleyGraphFourierEmbedding: RosettaConcept = {
       targetId: "math-discrete-nodal-domains",
       description: "Standard spectral GSP reads structure from Laplacian eigenvector sign patterns (nodal domains); the Cayley embedding replaces that ad hoc basis with the group's character basis, so oscillation is indexed by dual-group frequency instead of by counted nodal regions.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-walsh-system-dyadic-harmonic-analysis",
+      description: "The Cayley graph Fourier embedding makes translation by a group element a true shift and the group's characters an exact Fourier basis; in Walsh system dyadic harmonic analysis, Walsh functions are the characters of the dyadic group and bitwise XOR replaces addition.",
+    },
   ],
   complexPlanePosition: {
     real,

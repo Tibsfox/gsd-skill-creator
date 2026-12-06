@@ -73,6 +73,12 @@ import { markovChainTreeTheorem } from './markov-chain-tree-theorem.js';
 import { quantitativeGammaConvergence } from './quantitative-gamma-convergence.js';
 import { resolventMoreauAlgorithmDuality } from './resolvent-moreau-algorithm-duality.js';
 import { stoneDualityRelationalExtension } from './stone-duality-relational-extension.js';
+import { brownMeasureFreeProbability } from './brown-measure-free-probability.js';
+import { gaussianSmallBallProbabilities } from './gaussian-small-ball-probabilities.js';
+import { permutonsPermutationLimits } from './permutons-permutation-limits.js';
+import { poincareLogSobolevFunctionalInequalities } from './poincare-log-sobolev-functional-inequalities.js';
+import { smoothedAnalysisContinuousOptimization } from './smoothed-analysis-continuous-optimization.js';
+import { walshSystemDyadicHarmonicAnalysis } from './walsh-system-dyadic-harmonic-analysis.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -153,6 +159,12 @@ const allDeptConcepts: RosettaConcept[] = [
   quantitativeGammaConvergence,
   resolventMoreauAlgorithmDuality,
   stoneDualityRelationalExtension,
+  brownMeasureFreeProbability,
+  gaussianSmallBallProbabilities,
+  permutonsPermutationLimits,
+  poincareLogSobolevFunctionalInequalities,
+  smoothedAnalysisContinuousOptimization,
+  walshSystemDyadicHarmonicAnalysis,
 ];
 
 describe('mathematics Department -- June-2026 arXiv T2 concepts', () => {

@@ -31,6 +31,11 @@ export const harnessAsSubstrate: RosettaConcept = {
       targetId: 'agent-execution-grounded-selection',
       description: 'Execution-grounded selection runs INSIDE the harness; the harness provides the execution substrate',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-model-scaffold-variance-partition',
+      description: 'Harness as substrate holds that software-engineering capability emerges from the model-harness-environment system and not from the model alone, while the model-scaffold variance partition is a statistical model that apportions measured ability among model, scaffold and their pair.',
+    },
   ],
   complexPlanePosition: {
     real: -0.3,

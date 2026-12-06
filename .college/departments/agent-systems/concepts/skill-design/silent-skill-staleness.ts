@@ -36,6 +36,11 @@ export const silentSkillStaleness: RosettaConcept = {
       targetId: "agent-same-capability-risk-retrieval",
       description: "Same-capability retrieval can return a family-correct but stale sibling skill at fetch time; silent staleness names how such skills arise and places the repair at release time, before retrieval.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-replayed-check-skill-maintenance",
+      description: "Silent skill staleness frames maintenance as updating obsolete skill content from the official patch between releases while preserving valid guidance, whereas replayed check skill maintenance replays the checks a skill's successful executions passed to show which part the environment now contradicts.",
+    },
   ],
   complexPlanePosition: {
     real,

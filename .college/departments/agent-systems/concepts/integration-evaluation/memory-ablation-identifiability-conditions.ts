@@ -36,6 +36,16 @@ export const memoryAblationIdentifiabilityConditions: RosettaConcept = {
       targetId: "agent-memory-depth",
       description: "Memory depth separates durable, goal-conditioned memory from retrieval access; the identifiability conditions ask whether a benchmark's items depend on each other enough for an ablation to show such memory helping.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-delivered-memory-use-audit",
+      description: "The identifiability conditions ask whether an ablation's design leaves any memory effect to detect, whereas the delivered memory use audit works inside one recorded trajectory, comparing each memory delivery with what the agent could already see and following it through later actions.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "agent-experience-memory-reference-leakage",
+      description: "The identifiability conditions require resetting stored traces between conditions and checking that one item's stored trace can inform another, while experience memory reference leakage asks for held-out tasks split by target group and a model-free copy baseline beside any memory gain.",
+    },
   ],
   complexPlanePosition: {
     real,

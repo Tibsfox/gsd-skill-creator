@@ -75,6 +75,11 @@ export const biopotentialShieldingBoosterRf: RosettaConcept = {
         'surrounding harmonic and noise context. Both are scored by the ratio of desired signal ' +
         'to residual breakthrough, not by absolute signal level',
     },
+    {
+      type: 'analogy',
+      targetId: 'elec-isolator-common-mode-transient-immunity',
+      description: 'Biopotential shielding rejects common-mode voltage at a millivolt-range acquisition front end in a hostile RF environment, much as isolator common-mode transient immunity concerns an isolator whose output must stay uncorrupted while one ground moves against the other.',
+    },
   ],
   metadata: {
     elcDegree: '1.23',

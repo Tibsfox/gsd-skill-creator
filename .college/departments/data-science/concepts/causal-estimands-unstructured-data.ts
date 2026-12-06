@@ -59,6 +59,11 @@ export const causalEstimandsUnstructuredData: RosettaConcept = {
       targetId: "data-science-target-trial-estimand-specification",
       description: "Where causal estimands for unstructured data assume an assignment mechanism as in a randomized study and define the effect through a scalar feature score, target trial estimand specification fixes the estimand through a randomized trial's protocol, before any estimator is chosen.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-interference-exposure-mapping-estimands",
+      description: "Causal estimands for unstructured data define the causal query through a feature-scoring function that maps each text or image to a scalar, whereas interference exposure mapping estimands use an exposure mapping that reduces the treatments in a unit's interference neighborhood to a summary.",
+    },
   ],
   complexPlanePosition: {
     real,

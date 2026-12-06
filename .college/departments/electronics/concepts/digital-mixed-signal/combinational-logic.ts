@@ -25,6 +25,11 @@ export const combinationalLogic: RosettaConcept = {
       targetId: 'elec-sequential-logic-design',
       description: 'Combinational logic feeds the next-state logic in sequential circuits and state machines',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-stochastic-computing-bitstreams',
+      description: 'Combinational logic defines AND as Boolean multiplication, and stochastic computing bitstreams feed that gate random bit-streams whose probability of ones encodes a number, where streams built from one shared random sequence make it compute the minimum of the two values.',
+    },
   ],
   complexPlanePosition: {
     real: 0.50,

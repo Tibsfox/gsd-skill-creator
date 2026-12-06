@@ -45,6 +45,11 @@ export const selfImprovingHarness: RosettaConcept = {
       targetId: 'agent-capability-controlled-self-evolution',
       description: 'Both concepts are self-evolving agents governed by an acceptance criterion; Self-Improving Harness evolves the operating harness under a regression gate rather than evolving skills or weights under a capability bound, sharing the pattern of gated, autonomous self-modification.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-integrate-not-select-self-improvement',
+      description: 'The self-improving harness accepts a candidate edit only if it survives regression testing against prior tasks, whereas integrate-not-select self-improvement implements diverse improvements independently from the same parent and reimplements a compatible subset as one descendant.',
+    },
   ],
   complexPlanePosition: {
     real,

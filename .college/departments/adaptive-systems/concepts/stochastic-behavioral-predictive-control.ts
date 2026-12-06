@@ -69,6 +69,11 @@ export const stochasticBehavioralPredictiveControl: RosettaConcept = {
       targetId: "adaptive-systems-risk-sensitive-control-renyi-divergence",
       description: "Stochastic behavioral predictive control predicts by conditioning on trajectory data and derives a finite-sample confidence bound covering aleatoric and epistemic uncertainty, whereas risk-sensitive control as Rényi divergence minimization lets a single parameter set the controller's attitude to rare outcomes.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-pac-bayes-controller-learning",
+      description: "Stochastic behavioral predictive control predicts by conditioning, using the sample covariance of trajectory data, and derives a finite-sample confidence bound, whereas PAC-Bayes controller learning bounds, with high probability, the expected cost of a controller drawn from a posterior over a controller class.",
+    },
   ],
   complexPlanePosition: {
     real,

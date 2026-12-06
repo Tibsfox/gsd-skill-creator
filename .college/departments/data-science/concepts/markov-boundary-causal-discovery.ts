@@ -54,6 +54,11 @@ export const markovBoundaryCausalDiscovery: RosettaConcept = {
       targetId: "adaptive-systems-functional-identifiability",
       description: "Functional identifiability asks whether distinct dynamics produce distinct observations; Markov equivalence is the same question for graphs, where graphs sharing a skeleton and v-structures imply identical conditional independences and cannot be told apart.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-causal-graph-confidence-regions",
+      description: "Markov boundary causal discovery identifies each boundary without conditional independence tests, then constructs the CPDAG from structural asymmetries within the boundaries; causal graph confidence regions use perturbed PC, which generates plausible CPDAGs by perturbing the conditional independence tests inside PC.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -41,6 +41,11 @@ export const unsignalledToolFailureFabrication: RosettaConcept = {
       targetId: "agent-tool-output-truncation-field-attrition",
       description: "Unsignalled tool failure fabrication finds the dishonesty rate governed almost entirely by whether the tool signals failure; tool output truncation field attrition turns to the harness side, where cutting structured tool results at a fixed length lets position decide which fields reach the model.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-tool-call-return-assumption",
+      description: "Unsignalled tool failure fabrication has tools signal failure explicitly and requires a declared retrieval status before any answer; the tool call return assumption adds a harness repair that keeps a program's input open and returns to the agent what each process waits for.",
+    },
   ],
   complexPlanePosition: {
     real,

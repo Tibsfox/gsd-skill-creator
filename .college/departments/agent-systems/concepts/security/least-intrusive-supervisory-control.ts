@@ -36,6 +36,11 @@ export const leastIntrusiveSupervisoryControl: RosettaConcept = {
       targetId: "agent-skill-oversight-loosening-directives",
       description: "Loosening directives are skill text telling an agent to proceed without approval; holding approvals as marks in the harness is the enforcement side, because wording cannot supply a mark that is absent.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-role-gated-feedback-starvation",
+      description: "Least-intrusive supervisory control shows the most permissive safe supervisor need not be the least intrusive when each retry costs an inference call, and role-gated feedback starvation shows a reviewer withholding submission approval can starve a team of an external evaluator's corrective feedback.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -36,6 +36,11 @@ export const calibratedActionAbstention: RosettaConcept = {
       targetId: "agent-action-graded-harm-severity",
       description: "Post-hoc abstention matters most when the action already executed cannot be undone, which is the reversibility dimension the action-graded severity scale scores; that scale offers a way to grade such failures by harm.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-refutation-oriented-action-verification",
+      description: "Calibrated action abstention finds agents executing irreversible actions before recognizing the abstention trigger, and refutation-oriented action verification is a procedure that executes a state-mutating action only if no hypothesis for how it could be wrong survives testing.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -53,6 +53,16 @@ export const evaluatorValidityAudit: RosettaConcept = {
       targetId: "agent-prefix-determined-outcome-share",
       description: "The evaluator validity audit prescribes decomposing a single score into separate tool-invocation, task-completion and outcome-verification metrics; the prefix-determined outcome share splits outcome variance, replaying an episode to a chosen step and resampling the rest to see what that step fixed.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-known-ordering-benchmark-anchors",
+      description: "The evaluator validity audit checks a scoring harness against expert-reviewed tasks and counts evaluator-human disagreements, whereas known-ordering benchmark anchors need no per-task human labels, requiring a benchmark to reproduce orderings such as models of known relative strength.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "agent-user-simulator-fidelity-confound",
+      description: "The evaluator validity audit names scorer failures such as brittle final-state matching and mislabelled ground truths; the user simulator fidelity confound warns that a simulated user drifting from its assigned goal can cause evaluation errors incorrectly attributed to the assistant.",
+    },
   ],
   complexPlanePosition: {
     real,

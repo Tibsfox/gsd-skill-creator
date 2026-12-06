@@ -54,6 +54,11 @@ export const descriptiveComplexity: RosettaConcept = {
       targetId: "logic-algorithmic-information-conservation",
       description: "Kolmogorov complexity measures a string by the length of its shortest program; descriptive complexity measures a problem by the logical resources needed to define it, so both replace running cost with description cost.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-formula-size-games-succinctness",
+      description: "Descriptive complexity says a logic captures a complexity class when the properties it defines are exactly the class's problems, whereas formula size games and succinctness use model-comparison games to prove lower bounds on the size of the smallest formula defining a property.",
+    },
   ],
   complexPlanePosition: {
     real,

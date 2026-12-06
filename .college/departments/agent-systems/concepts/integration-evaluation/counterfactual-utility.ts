@@ -43,6 +43,11 @@ export const counterfactualUtility: RosettaConcept = {
       targetId: 'agent-skill-selection-credit-starvation',
       description: 'Counterfactual utility is a learning signal that trains an agent\'s skill-edit decisions, whereas skill selection credit starvation concerns a policy deciding mid-episode which skill to read, where the few skill-naming tokens carry a vanishing share of the loss.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-tool-ablation-operational-perceptual-split',
+      description: 'Counterfactual utility is the expected change in success rate from adding, refining or retiring a skill, whereas the tool ablation operational-perceptual split uses a read-only substitute to separate what a tool does from what it lets the agent observe.',
+    },
   ],
   complexPlanePosition: {
     real: -0.4,

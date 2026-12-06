@@ -37,6 +37,11 @@ export const multipleTesting: RosettaConcept = {
       targetId: 'data-science-multiple-testing-coherence',
       description: 'Multiple testing\'s family-wise error control bounds the probability of any false positive; multiple testing coherence asks whether a procedure is also logically consistent, and a method controlling that error rate without being coherent can be made coherent without increasing it.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-selective-inference-pvalue-fission',
+      description: 'Multiple testing compares p-values with corrected cutoffs, fixed for Bonferroni and sliding for Benjamini-Hochberg, whereas selective inference by p-value fission decomposes the p-value itself into a selection component and an inference component that are independent under the null hypothesis.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

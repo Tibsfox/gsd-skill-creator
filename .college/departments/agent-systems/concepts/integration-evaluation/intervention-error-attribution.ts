@@ -40,6 +40,11 @@ export const interventionErrorAttribution: RosettaConcept = {
       targetId: 'agent-paired-trace-audit',
       description: 'Shares the contrastive-trace-pair idea for auditing, generating the patched-versus-original replay pair as the evidence that sharpens attribution.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-fault-episode-control-reach',
+      description: 'Intervention error attribution verifies its blame by patching the suspected step, replaying the trace and reading whether the outcome flips, whereas fault episode control reach is a written annotation protocol recording a fault\'s origin, its carrying state, and its detection and response events.',
+    },
   ],
   complexPlanePosition: {
     real,

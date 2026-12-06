@@ -54,6 +54,11 @@ export const decreasingDiagramsConfluence: RosettaConcept = {
       targetId: "logic-quantum-logic-lambda-calculus",
       description: "A Curry-Howard typed lambda calculus computes by rewriting terms, which is a transition system; confluence is the property one asks of such a reduction so that the result does not depend on which step is taken first.",
     },
+    {
+      type: "analogy",
+      targetId: "logic-without-loss-generality-equivariant-extension",
+      description: "As decreasing diagrams certify the confluence of a whole transition system from checks on pairs of diverging single steps, the without-loss-of-generality equivariant extension fixes an equivariant function on its whole domain from its values on canonical inputs.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -40,6 +40,11 @@ export const loadBearingEviction: RosettaConcept = {
       targetId: 'agent-anticipatory-memory',
       description: 'Both operate proactively where the future query is unavailable — Anticipatory Agent Memory pre-stages what will be needed, while LRE decides at each step what not to evict — two sides of forward-looking, query-blind memory management.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-failure-history-context-cost',
+      description: 'Load-bearing eviction learns which history units to preserve verbatim once history outgrows the context window, whereas the failure history context cost measures the share of an interaction history occupied by execution-failure content and treats deleting failure turns as a context-management decision.',
+    },
   ],
   complexPlanePosition: {
     real,

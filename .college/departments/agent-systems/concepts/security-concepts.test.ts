@@ -40,6 +40,10 @@ import { realizedAuthorityStructureMeasurement } from './security/realized-autho
 import { compactionSummarySourceGrounding } from './agent-memory/compaction-summary-source-grounding.js';
 import { leastIntrusiveSupervisoryControl } from './security/least-intrusive-supervisory-control.js';
 import { skillOversightLooseningDirectives } from './security/skill-oversight-loosening-directives.js';
+import { referenceRelativeInjectionSecurity } from './security/reference-relative-injection-security.js';
+import { refusalMessageDisclosureChannel } from './security/refusal-message-disclosure-channel.js';
+import { roleGatedFeedbackStarvation } from './multi-agent-orchestration/role-gated-feedback-starvation.js';
+import { teamSafetyResponsibilityDiffusion } from './multi-agent-orchestration/team-safety-responsibility-diffusion.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const securityConcepts: RosettaConcept[] = [
@@ -86,6 +90,10 @@ const allDeptConcepts: RosettaConcept[] = [
   compactionSummarySourceGrounding,
   leastIntrusiveSupervisoryControl,
   skillOversightLooseningDirectives,
+  referenceRelativeInjectionSecurity,
+  refusalMessageDisclosureChannel,
+  roleGatedFeedbackStarvation,
+  teamSafetyResponsibilityDiffusion,
 ];
 
 describe('Agent Systems Department -- Security & Governance wing concepts', () => {

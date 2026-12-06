@@ -30,6 +30,10 @@ import { internalModelPrincipleObservers } from './internal-model-principle-obse
 import { nonlinearFilterStabilityDuality } from './nonlinear-filter-stability-duality.js';
 import { optimizationAlgorithmsAsFeedbackSystems } from './optimization-algorithms-as-feedback-systems.js';
 import { stochasticControllabilityKalmanRankTest } from './stochastic-controllability-kalman-rank-test.js';
+import { chainRecurrenceCompleteLyapunovFunctions } from './chain-recurrence-complete-lyapunov-functions.js';
+import { costControllabilityPredictiveControl } from './cost-controllability-predictive-control.js';
+import { dualControlHyperstateBeliefPropagation } from './dual-control-hyperstate-belief-propagation.js';
+import { pacBayesControllerLearning } from './pac-bayes-controller-learning.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -58,6 +62,10 @@ const allDeptConcepts: RosettaConcept[] = [
   nonlinearFilterStabilityDuality,
   optimizationAlgorithmsAsFeedbackSystems,
   stochasticControllabilityKalmanRankTest,
+  chainRecurrenceCompleteLyapunovFunctions,
+  costControllabilityPredictiveControl,
+  dualControlHyperstateBeliefPropagation,
+  pacBayesControllerLearning,
 ];
 
 describe('adaptive-systems Department -- June-2026 arXiv T2 concepts', () => {

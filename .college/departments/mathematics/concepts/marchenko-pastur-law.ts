@@ -54,6 +54,11 @@ export const marchenkoPasturLaw: RosettaConcept = {
       targetId: "data-normal-distribution",
       description: "The bell curve is the universal limit for sums of independent variables whatever their distribution, given finite variance; the Marchenko-Pastur law is the matching universal limit for covariance eigenvalues, depending on the entries only through their variance.",
     },
+    {
+      type: "analogy",
+      targetId: "math-brown-measure-free-probability",
+      description: "As the Marchenko-Pastur law is the deterministic density to which the eigenvalue histogram of a sample covariance matrix converges, the Brown measure of free probability is the almost sure limit of empirical eigenvalue distributions of noncommutative polynomials in independent GUE matrices.",
+    },
   ],
   complexPlanePosition: {
     real,

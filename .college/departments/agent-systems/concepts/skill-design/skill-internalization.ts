@@ -38,6 +38,11 @@ export const skillInternalization: RosettaConcept = {
       targetId: "agent-experience-internalization-collapse",
       description: "Names the characteristic failure mode of this loop: repeatedly folding self-generated experience back into weights can collapse behavioral diversity or amplify errors, bounding how aggressively skills can be internalized.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-removed-skill-reference-leakage",
+      description: "Skill internalization folds only the beneficial skill-guided action tokens into the plain policy, leaving no runtime skill bank, while removed skill reference leakage describes a model fine-tuned on trajectories generated with a skill in context still referencing that skill once it is removed.",
+    },
   ],
   complexPlanePosition: {
     real,

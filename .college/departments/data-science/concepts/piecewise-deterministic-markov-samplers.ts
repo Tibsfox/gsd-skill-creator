@@ -59,6 +59,11 @@ export const piecewiseDeterministicMarkovSamplers: RosettaConcept = {
       targetId: "data-science-relative-entropy-sampler-iteration-length",
       description: "Piecewise deterministic Markov samplers estimate posterior expectations as time averages along a continuous path, with no Metropolis accept-reject step; relative entropy sampler iteration length takes a fixed-proposal Metropolis-Hastings sampler and asks what run length makes its running mean accurate.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-generalized-hamiltonian-monte-carlo",
+      description: "Piecewise deterministic Markov samplers keep the target as the invariant distribution with no reversibility; generalized Hamiltonian Monte Carlo samplers also lack the reversibility that standard effective sample size estimators assume, and their optional acceptance test removes the bias of the leapfrog integrator.",
+    },
   ],
   complexPlanePosition: {
     real,

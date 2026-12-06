@@ -80,6 +80,11 @@ export const bakryEmeryCurvatureDimension: RosettaConcept = {
       targetId: 'math-trickle-down-spectral-gap',
       description: 'Bakry-Émery curvature-dimension formalises Ricci curvature through the Bochner method as a per-vertex semidefinite test on a graph; an integrated form of that method yields streamlined proofs of the trickle-down spectral gap theorems, where expanding links force a spectral gap.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'math-poincare-log-sobolev-functional-inequalities',
+      description: 'The Bakry-Émery condition recasts a Ricci lower bound as an operator inequality on the heat-semigroup generator, whereas Poincare and log-Sobolev functional inequalities bound how far a function is from constant by the average size of its gradient.',
+    },
   ],
   complexPlanePosition: {
     real,

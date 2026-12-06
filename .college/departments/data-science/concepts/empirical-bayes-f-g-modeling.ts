@@ -54,6 +54,11 @@ export const empiricalBayesFGModeling: RosettaConcept = {
       targetId: "stat-conditional-probability",
       description: "The shrinkage estimate is Bayes' theorem applied to each problem with the prior replaced by an estimate learned from all problems, so conditional probability is the computation underneath every empirical Bayes rule.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-amortized-inference-learned-bayes-rules",
+      description: "Empirical Bayes f-g modeling seeks small regret, risk close to that of the Bayes rule that knows the prior G; amortized inference trains a network on simulated tasks from a fixed prior, an objective whose population minimizer is the Bayes rule.",
+    },
   ],
   complexPlanePosition: {
     real,

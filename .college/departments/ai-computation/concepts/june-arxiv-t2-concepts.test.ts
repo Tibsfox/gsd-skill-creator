@@ -62,6 +62,9 @@ import { retrievalCrowdingCollapse } from './retrieval-crowding-collapse.js';
 import { narrativeFramingPriors } from './narrative-framing-priors.js';
 import { featureUseVersusSteering } from './feature-use-versus-steering.js';
 import { reusableAbstractCodeRepresentations } from './reusable-abstract-code-representations.js';
+import { composableLatentOperationInterfaces } from './composable-latent-operation-interfaces.js';
+import { iclGatedKeyValueLookup } from './icl-gated-key-value-lookup.js';
+import { stateTrackingAlgebraicHierarchy } from './state-tracking-algebraic-hierarchy.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -133,6 +136,9 @@ const allDeptConcepts: RosettaConcept[] = [
   narrativeFramingPriors,
   featureUseVersusSteering,
   reusableAbstractCodeRepresentations,
+  composableLatentOperationInterfaces,
+  iclGatedKeyValueLookup,
+  stateTrackingAlgebraicHierarchy,
 ];
 
 describe('AI Computation Department -- June-2026 arXiv T2 concepts', () => {

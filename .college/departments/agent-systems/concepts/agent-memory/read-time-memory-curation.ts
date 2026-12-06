@@ -36,6 +36,11 @@ export const readTimeMemoryCuration: RosettaConcept = {
       targetId: "agent-programmatic-memory-query",
       description: "Programmatic memory query also keeps everything, in a structured log the agent computes over with programmatic tools; read-time curation adds a trainable curator that turns retrieved raw traces into a compact task-adaptive payload.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-sufficient-state-memory-filter",
+      description: "Read-time memory curation keeps raw traces and summarizes on the read path, where the task defines what matters, whereas the sufficient state memory filter names the state through which a decision sees history and updates it by explicit rule at write time.",
+    },
   ],
   complexPlanePosition: {
     real,

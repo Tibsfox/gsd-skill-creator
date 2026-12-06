@@ -20,6 +20,7 @@ import {
 import { defeasibleDeonticCompilation } from './defeasible-deontic-compilation.js';
 import { instructionAutoformalization } from './instruction-autoformalization.js';
 import { ltlFiniteInfiniteTraceSemantics } from './ltl-finite-infinite-trace-semantics.js';
+import { relevantLogicVariableSharing } from './relevant-logic-variable-sharing.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -40,6 +41,7 @@ const allDeptConcepts: RosettaConcept[] = [
   defeasibleDeonticCompilation,
   instructionAutoformalization,
   ltlFiniteInfiniteTraceSemantics,
+  relevantLogicVariableSharing,
 ];
 
 describe('logic Department -- June-2026 arXiv T2 concepts', () => {

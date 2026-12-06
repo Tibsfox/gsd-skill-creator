@@ -69,6 +69,11 @@ export const recurrentLyapunovFunctions: RosettaConcept = {
       targetId: "adaptive-systems-optimization-algorithms-as-feedback-systems",
       description: "Recurrent Lyapunov functions certify stability of a dynamical system from trajectory data alone, whereas the view of optimization algorithms as feedback systems treats the update rule of a first-order method as the dynamical system and computes a robust-stability certificate by semidefinite programming.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-chain-recurrence-complete-lyapunov-functions",
+      description: "Recurrent Lyapunov functions relax forward invariance of sub-level sets to return within a finite time and, under mild conditions, still guarantee stability, while chain recurrence complete Lyapunov functions, by Conley's theorem, mark the chain recurrent set as where dynamics fails to be gradient-like.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -62,6 +62,11 @@ import { markovChainTreeTheorem } from './markov-chain-tree-theorem.js';
 import { resolventMoreauAlgorithmDuality } from './resolvent-moreau-algorithm-duality.js';
 import { shrinkingTargetRecurrenceDimension } from './shrinking-target-recurrence-dimension.js';
 import { stoneDualityRelationalExtension } from './stone-duality-relational-extension.js';
+import { brownMeasureFreeProbability } from './brown-measure-free-probability.js';
+import { poincareLogSobolevFunctionalInequalities } from './poincare-log-sobolev-functional-inequalities.js';
+import { smoothedAnalysisContinuousOptimization } from './smoothed-analysis-continuous-optimization.js';
+import { walshSystemDyadicHarmonicAnalysis } from './walsh-system-dyadic-harmonic-analysis.js';
+import { yaglomLimitsOpenDynamicalSystems } from './yaglom-limits-open-dynamical-systems.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 // ─── All 12 Concepts ───────────────────────────────────────────────────────
@@ -249,7 +254,7 @@ describe('Phase 679 — new concept assertions', () => {
   describe('D-09: Dept-local targetId resolution', () => {
     const deptPrefix = 'math-';
     // July-2026 back-link target outside the original 12 (resolution only).
-    const localIds = new Set([...allConcepts, ultradiscretisationCellularAutomata, complexStepHarmonicReconstruction, discreteConvexAnalysis, equivariantHopfWaveSelection, gromovWassersteinSubmetryChain, sylvesterProductSpectrumReduction, chordalDistanceMatrixCompletion, deloneSetBoundedDisplacementEquivalence, finslerDirectedDataEmbedding, kemenyConstant, mappedBasisApproximation, marchenkoPasturLaw, thermodynamicFormalismBirkhoffSpectrum, trickleDownSpectralGap, kurdykaLojasiewiczConvergenceAnalysis, markovChainTreeTheorem, resolventMoreauAlgorithmDuality, shrinkingTargetRecurrenceDimension, stoneDualityRelationalExtension].map((c) => c.id));
+    const localIds = new Set([...allConcepts, ultradiscretisationCellularAutomata, complexStepHarmonicReconstruction, discreteConvexAnalysis, equivariantHopfWaveSelection, gromovWassersteinSubmetryChain, sylvesterProductSpectrumReduction, chordalDistanceMatrixCompletion, deloneSetBoundedDisplacementEquivalence, finslerDirectedDataEmbedding, kemenyConstant, mappedBasisApproximation, marchenkoPasturLaw, thermodynamicFormalismBirkhoffSpectrum, trickleDownSpectralGap, kurdykaLojasiewiczConvergenceAnalysis, markovChainTreeTheorem, resolventMoreauAlgorithmDuality, shrinkingTargetRecurrenceDimension, stoneDualityRelationalExtension, brownMeasureFreeProbability, poincareLogSobolevFunctionalInequalities, smoothedAnalysisContinuousOptimization, walshSystemDyadicHarmonicAnalysis, yaglomLimitsOpenDynamicalSystems].map((c) => c.id));
 
     it.each(newConcepts.map((c, i) => [newConceptNames[i], c] as const))(
       '%s dept-local targetIds resolve within the dept',
@@ -330,6 +335,11 @@ const allDeptConcepts: RosettaConcept[] = [
   resolventMoreauAlgorithmDuality,
   shrinkingTargetRecurrenceDimension,
   stoneDualityRelationalExtension,
+  brownMeasureFreeProbability,
+  poincareLogSobolevFunctionalInequalities,
+  smoothedAnalysisContinuousOptimization,
+  walshSystemDyadicHarmonicAnalysis,
+  yaglomLimitsOpenDynamicalSystems,
 ];
 
 describe('June-2026 arXiv pass — new concept assertions', () => {

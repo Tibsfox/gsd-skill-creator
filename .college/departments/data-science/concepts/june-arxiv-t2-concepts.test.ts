@@ -41,6 +41,13 @@ import { anytimeValidDistributionFunctionBands } from './anytime-valid-distribut
 import { extremeValueCausalIdentification } from './extreme-value-causal-identification.js';
 import { instrumentalVariablePredictiveInferenceLimits } from './instrumental-variable-predictive-inference-limits.js';
 import { targetTrialEstimandSpecification } from './target-trial-estimand-specification.js';
+import { causalGraphConfidenceRegions } from './causal-graph-confidence-regions.js';
+import { causalTailCoefficientAncestry } from './causal-tail-coefficient-ancestry.js';
+import { identificationMultiplicityTriangulation } from './identification-multiplicity-triangulation.js';
+import { inducedDistributionEvaluationEstimands } from './induced-distribution-evaluation-estimands.js';
+import { interferenceExposureMappingEstimands } from './interference-exposure-mapping-estimands.js';
+import { interventionalMediationEffects } from './interventional-mediation-effects.js';
+import { supportRestrictionJointOutcomeIdentification } from './support-restriction-joint-outcome-identification.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -81,6 +88,13 @@ const allDeptConcepts: RosettaConcept[] = [
   extremeValueCausalIdentification,
   instrumentalVariablePredictiveInferenceLimits,
   targetTrialEstimandSpecification,
+  causalGraphConfidenceRegions,
+  causalTailCoefficientAncestry,
+  identificationMultiplicityTriangulation,
+  inducedDistributionEvaluationEstimands,
+  interferenceExposureMappingEstimands,
+  interventionalMediationEffects,
+  supportRestrictionJointOutcomeIdentification,
 ];
 
 describe('data-science Department -- June-2026 arXiv T2 concepts', () => {

@@ -54,6 +54,11 @@ export const extremeValueCausalIdentification: RosettaConcept = {
       targetId: "math-tail-integral-moment-representation",
       description: "A heavy tail is a survival function that decays slowly, the same object that decides which moments exist; that slow decay is what lets a single extreme shock dominate a sum.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-causal-tail-coefficient-ancestry",
+      description: "Extreme-value causal identification selects extreme treatment observations whose safeguards remain non-extreme, isolating an extremal ray whose slope equals the causal effect; causal tail coefficient ancestry measures how far one variable's extreme value drags another into its upper tail, revealing causal ancestry.",
+    },
   ],
   complexPlanePosition: {
     real,

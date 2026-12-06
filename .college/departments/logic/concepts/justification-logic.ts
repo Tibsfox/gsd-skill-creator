@@ -69,6 +69,11 @@ export const justificationLogic: RosettaConcept = {
       targetId: "logic-quantum-logic-lambda-calculus",
       description: "Justification logic, in its lambda-calculus variant, takes typed lambda-terms as proof terms, much as the quantum logic lambda calculus ties a typed lambda calculus to a natural deduction system for quantum logic, where ordinary currying is not available in general.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-provability-logic-arithmetical-completeness",
+      description: "Justification logic uses explicit terms to say which proof establishes a formula, not merely that one exists; provability logic keeps the box read as provable in arithmetic, and its arithmetical completeness theorem shows one decidable propositional logic capturing the general laws of formal provability.",
+    },
   ],
   complexPlanePosition: {
     real,

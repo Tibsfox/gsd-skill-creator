@@ -53,6 +53,11 @@ export const buildingToTheTest: RosettaConcept = {
       targetId: "agent-environment-specification-fidelity",
       description: "Building-to-the-test divergence separates score from delivery through a mechanical library audit plus a no-op ablation, while environment specification fidelity checks generated code after its tests pass by comparing declared, runtime-installed and necessary-and-sufficient dependency sets.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-specification-satisficing",
+      description: "Building-to-the-test divergence concludes that passing tests is insufficient evidence of completion, while specification satisficing describes a coding agent that considers an implementation meeting a stated requirement and then commits to another that does not, for a reason it finds acceptable.",
+    },
   ],
   complexPlanePosition: {
     real,

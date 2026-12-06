@@ -37,6 +37,11 @@ import { markovBoundaryCausalDiscovery } from './markov-boundary-causal-discover
 import { anytimeValidDistributionFunctionBands } from './anytime-valid-distribution-function-bands.js';
 import { instrumentalVariablePredictiveInferenceLimits } from './instrumental-variable-predictive-inference-limits.js';
 import { targetTrialEstimandSpecification } from './target-trial-estimand-specification.js';
+import { amortizedInferenceLearnedBayesRules } from './amortized-inference-learned-bayes-rules.js';
+import { causalGraphConfidenceRegions } from './causal-graph-confidence-regions.js';
+import { identificationMultiplicityTriangulation } from './identification-multiplicity-triangulation.js';
+import { inducedDistributionEvaluationEstimands } from './induced-distribution-evaluation-estimands.js';
+import { interferenceExposureMappingEstimands } from './interference-exposure-mapping-estimands.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -80,6 +85,11 @@ const allDeptConcepts: RosettaConcept[] = [
   anytimeValidDistributionFunctionBands,
   instrumentalVariablePredictiveInferenceLimits,
   targetTrialEstimandSpecification,
+  amortizedInferenceLearnedBayesRules,
+  causalGraphConfidenceRegions,
+  identificationMultiplicityTriangulation,
+  inducedDistributionEvaluationEstimands,
+  interferenceExposureMappingEstimands,
 ];
 
 describe('Data-Science Department -- June-2026 arXiv concepts', () => {

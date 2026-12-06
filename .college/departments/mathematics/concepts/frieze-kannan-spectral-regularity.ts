@@ -54,6 +54,11 @@ export const friezeKannanSpectralRegularity: RosettaConcept = {
       targetId: "math-trickle-down-spectral-gap",
       description: "Trickle-down bounds only the second-largest eigenvalue of link graphs, a one-sided gap, whereas low discrepancy needs a two-sided gap: the 4-cycle has second-largest walk eigenvalue 0 yet large discrepancy, because of its eigenvalue -1.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-permutons-permutation-limits",
+      description: "Frieze-Kannan regularity separates every tensor into structure and a quasi-random remainder with small top eigenvalue, whereas permutons and permutation limits describe the limit of a sequence of permutations of growing size as a probability measure on the unit square.",
+    },
   ],
   complexPlanePosition: {
     real,

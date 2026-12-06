@@ -48,6 +48,16 @@ export const experienceInternalizationCollapse: RosettaConcept = {
       targetId: "agent-failure-derived-experience-transfer-gap",
       description: "Experience internalization collapse finds high-quality teacher trajectories a more stable training signal than on-policy distillation limited to local corrections on flawed states, much as the failure-derived experience transfer gap finds successful trajectories improve transfer where failure-only experience rarely does.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-harness-knowledge-weight-reliability-split",
+      description: "Experience internalization collapse advises keeping raw experience external and internalizing only distilled principles, while the harness knowledge and weight reliability split finds that reinforcement learning with harness-side rules in context does not internalize their policy knowledge, so the rules stay in the harness.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "agent-verified-memory-release",
+      description: "Experience internalization collapse advises keeping raw experience in external memory and internalizing only distilled principles; verified memory release lets an external record leave retrieval only after the updated model, run without episodic retrieval on reserved probes, passes a verification gate.",
+    },
   ],
   complexPlanePosition: {
     real,

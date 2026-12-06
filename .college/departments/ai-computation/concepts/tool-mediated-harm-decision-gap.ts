@@ -41,6 +41,11 @@ export const toolMediatedHarmDecisionGap: RosettaConcept = {
       targetId: "ai-computation-recall-controlled-abort-cascade",
       description: "Both read a decision signal from hidden states with linear probes instead of from generated output: predicted episode failure for early abort there, trajectory-level harm for guarding here.",
     },
+    {
+      type: "analogy",
+      targetId: "ai-computation-refusal-criterion-versus-discriminability",
+      description: "In the tool-mediated harm decision gap harmfulness stays strongly encoded while tool-mediated inputs meet a higher effective refusal threshold, much as refusal criterion versus discriminability finds system prompts primarily shifting willingness to refuse, with smaller effects on discriminability.",
+    },
   ],
   complexPlanePosition: {
     real,

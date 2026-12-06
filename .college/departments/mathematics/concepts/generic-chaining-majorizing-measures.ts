@@ -54,6 +54,11 @@ export const genericChainingMajorizingMeasures: RosettaConcept = {
       targetId: "math-marchenko-pastur-law",
       description: "The largest singular value of a random matrix is the supremum of the process u^T X v over pairs of unit vectors, so supremum bounds control the top of a spectrum whose bulk the Marchenko-Pastur law describes.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-gaussian-small-ball-probabilities",
+      description: "Generic chaining bounds the expected supremum of a process by telescoping along nets of its index set; the sharp characterization of Gaussian small ball probabilities yields a chaining-type description of the lower quantiles of Gaussian processes instead.",
+    },
   ],
   complexPlanePosition: {
     real,

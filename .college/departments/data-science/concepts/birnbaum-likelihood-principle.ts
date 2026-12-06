@@ -54,6 +54,11 @@ export const birnbaumLikelihoodPrinciple: RosettaConcept = {
       targetId: "log-formal-proof-systems",
       description: "The paper makes the conditionality relation explicit through a finite-sample formulation to enable certification in Lean, so Birnbaum's theorem becomes a derivation from explicit rules of the kind a formal proof system checks mechanically.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-confidence-distribution-likelihood-combination",
+      description: "The Birnbaum likelihood principle treats two observations with proportional likelihood functions as evidentially equal, even from different experiments; confidence distribution likelihood combination turns a past study's confidence distribution back into a likelihood, which is possible if its probability basis is reported.",
+    },
   ],
   complexPlanePosition: {
     real,

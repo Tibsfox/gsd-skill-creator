@@ -43,6 +43,11 @@ export const operationalAnchorPreservation: RosettaConcept = {
       targetId: "agent-coverage-constrained-skill-factoring",
       description: "Anchor preservation finds that which anchors are load-bearing differs by task and learns a rewrite policy that keeps the right ones, whereas coverage-constrained skill factoring states a repeated rule once and shares repeated action sequences, preserving unique rare rules by construction.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-prior-pull-skill-erosion",
+      description: "Operational anchor preservation treats a skill's API and code anchors, workflow guards and rule or formula anchors as load-bearing cues, not filler to trim, while prior pull skill erosion explains that a skill rewritten without feedback drifts toward the rewriting model's own prior.",
+    },
   ],
   complexPlanePosition: {
     real,

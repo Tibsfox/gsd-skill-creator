@@ -64,6 +64,16 @@ export const perronFrobeniusFlowSemigroup: RosettaConcept = {
       targetId: "adaptive-systems-koopman-generator-edmd-approximation",
       description: "The Perron-Frobenius semigroup is linear on densities and dual to the Koopman operator on observables; Koopman generator EDMD approximation uses the linear action on observables, so that identifying the dynamics from data becomes linear regression over a finite dictionary.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-self-consistent-adaptive-equilibrium",
+      description: "The Perron-Frobenius semigroup moves densities along a system's flow and decides attractivity by its stability; a self-consistent adaptive equilibrium concerns a coupled system in which state distribution and controller parameters evolve together through a self-consistent transfer operator.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "math-yaglom-limits-open-dynamical-systems",
+      description: "The Perron-Frobenius semigroup transports densities without increasing their L1 norm and is strongly stable when they tend to zero; Yaglom limits of open dynamical systems concern a transfer operator that deletes mass entering a hole, whose renormalised densities converge under a spectral gap.",
+    },
   ],
   complexPlanePosition: {
     real,

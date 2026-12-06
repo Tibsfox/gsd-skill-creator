@@ -36,6 +36,11 @@ export const interfaceImpedanceInteractionStability: RosettaConcept = {
       targetId: "elec-disturbance-observer-based-control",
       description: "Output impedance is the response of the regulated variable to a disturbance at the port, so estimating and cancelling that disturbance lowers the impedance within the observer bandwidth while leaving reference tracking nominal.",
     },
+    {
+      type: "cross-reference",
+      targetId: "elec-power-delivery-network-impedance",
+      description: "Interface impedance interaction stability treats keeping source output impedance well below load input impedance at every frequency as sufficient for stability, whereas power delivery network impedance holds the impedance the load sees below a target set by allowed voltage deviation and transient current.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,11 @@ export const kurdykaLojasiewiczConvergenceAnalysis: RosettaConcept = {
       targetId: "adaptive-systems-optimization-algorithms-as-feedback-systems",
       description: "Both are reusable templates for certifying first-order methods: the feedback view describes smooth or strongly convex objective classes by integral quadratic constraints, while the KL template handles nonconvex objectives through a potential function.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-smoothed-analysis-continuous-optimization",
+      description: "Kurdyka-Lojasiewicz analysis reads a linear or sublinear rate for one descent sequence from the KL exponent of its potential, whereas smoothed analysis of continuous optimization takes the expected cost over random perturbations of an arbitrary function, then the worst case over instances.",
+    },
   ],
   complexPlanePosition: {
     real,

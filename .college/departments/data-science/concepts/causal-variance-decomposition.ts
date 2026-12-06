@@ -54,6 +54,11 @@ export const causalVarianceDecomposition: RosettaConcept = {
       targetId: "agent-intra-skill-shapley-valuation",
       description: "Shapley valuation handles order dependence by averaging marginal contributions over orderings that respect dependencies; causal variance decomposition instead fixes an ordering justified by the causal graph and interprets each ordered component.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-interventional-mediation-effects",
+      description: "In causal variance decomposition a causal graph decides whether each ordered component's causal counterpart is identified, whereas interventional mediation effects draw the mediator at random from its distribution under a chosen arm and stay identified when a treatment-induced confounder is measured.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -110,6 +110,11 @@ export const nacaVcoBiasRegulation: RosettaConcept = {
         'gesture: both are referential anchor moments from which all subsequent ' +
         'motion / operation inherits a centre',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-bandgap-voltage-reference',
+      description: 'Zener-anchored reference biasing picks the Zener breakdown corner where Zener and avalanche temperature coefficients cancel, while the bandgap voltage reference reaches a nearly temperature-independent voltage by adding two junction voltages with opposite drifts, using a resistor ratio chosen so the slopes cancel.',
+    },
   ],
   metadata: {
     elcDegree: '1.0',

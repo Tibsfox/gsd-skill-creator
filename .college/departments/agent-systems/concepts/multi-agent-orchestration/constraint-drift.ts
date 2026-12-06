@@ -38,6 +38,11 @@ export const constraintDrift: RosettaConcept = {
       targetId: "agent-governance-taxonomy",
       description: "Both concepts treat governance and constraints not as static declarations but as maintained, auditable execution state that drifts and must be reconciled. Constraint drift is the failure mode the governance taxonomy classifies and provisions audit trails against, making them two views of the same lifecycle.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-team-safety-responsibility-diffusion',
+      description: 'Constraint drift treats a lost constraint as a state-management failure, mitigated by per-edge propagation checks, while team safety responsibility diffusion traces a team\'s safety gap to no member owning system-level safety and finds a designated safety lead agent effective.',
+    },
   ],
   complexPlanePosition: {
     real: -0.6,

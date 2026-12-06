@@ -54,6 +54,11 @@ export const turnpikePropertyStrictDissipativity: RosettaConcept = {
       targetId: "adaptive-systems-self-tuning-regulator",
       description: "Both involve system identification: the self-tuning regulator fits one-step predictions by least squares inside a running loop, whereas simulation error minimization fits whole simulated output sequences, where the initial-state constraint matters.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-cost-controllability-predictive-control",
+      description: "Strict dissipativity certifies a turnpike through a storage function tied to the stage cost's excess over a reference cost, whereas cost controllability in predictive control makes the optimal value decrease along the closed loop once the horizon suits its constant, with no terminal conditions.",
+    },
   ],
   complexPlanePosition: {
     real,
