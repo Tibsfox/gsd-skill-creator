@@ -10,3 +10,4 @@ export { nonsinusoidalReactivePowerReadouts } from './nonsinusoidal-reactive-pow
 export { desaturationShortCircuitProtection } from './desaturation-short-circuit-protection.js';
 export { interfaceImpedanceInteractionStability } from './interface-impedance-interaction-stability.js';
 export { cycleAveragedConversionEfficiency } from './cycle-averaged-conversion-efficiency.js';
+export { powerDeliveryNetworkImpedance } from './power-delivery-network-impedance.js';

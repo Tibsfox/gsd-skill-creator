@@ -4,3 +4,4 @@ export { earlyIcDigitalLogicSequencer } from './early-ic-digital-logic-sequencer
 export { greFrameBufferPllClockRecovery } from './gre-frame-buffer-pll-clock-recovery.js';
 export { clockGatingDynamicPower } from './clock-gating-dynamic-power.js';
 export { energyRecoveryReversibleLogic } from './energy-recovery-reversible-logic.js';
+export { stochasticComputingBitstreams } from './stochastic-computing-bitstreams.js';

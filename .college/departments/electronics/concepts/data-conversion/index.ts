@@ -7,3 +7,5 @@ export { predictiveQuantizationResidualSaturation } from './predictive-quantizat
 export { ringDownLogarithmicAdc } from './ring-down-logarithmic-adc.js';
 export { vernierTimeToDigitalConverter } from './vernier-time-to-digital-converter.js';
 export { timeInterleavedAdcTimingSkew } from './time-interleaved-adc-timing-skew.js';
+export { integrateAndFireTimeEncoding } from './integrate-and-fire-time-encoding.js';
+export { cicDecimatorPassbandDroop } from './cic-decimator-passband-droop.js';

@@ -88,6 +88,14 @@ elec-ohms-law-fundamentals
 - elec-time-interleaved-adc-timing-skew -- Interleaved ADC channels on staggered clocks leave spectral images when their sampling instants mismatch; background calibration estimates the skew from correlations (arXiv:2610.25974)
 - elec-cycle-averaged-conversion-efficiency -- Under a swinging load, efficiency is energy out over energy in across the load cycle, below the curve value at average load, and the gap grows with each cascaded stage (arXiv:2610.33300)
 
+### November-2026 arXiv (6 concepts)
+- elec-bandgap-voltage-reference -- Sum a PTAT delta-VBE term and a CTAT VBE so their temperature slopes cancel, giving a low-voltage reference nearly independent of temperature and supply (arXiv:2611.38878)
+- elec-stochastic-computing-bitstreams -- Encode a value as the probability of ones in a bit-stream so single gates do arithmetic; accuracy depends on stream length, source randomness and stream correlation (arXiv:2611.33686)
+- elec-integrate-and-fire-time-encoding -- Integrate a biased input to a threshold, fire, reset and keep only the firing times; each interval fixes one signal integral, so dense enough events allow exact recovery (arXiv:2611.38969)
+- elec-isolator-common-mode-transient-immunity -- A common-mode dV/dt drives i = C*dV/dt through an isolation barrier's stray capacitance; a shield between the windings diverts it, and CMTI in kV/us rates the result (arXiv:2611.22520)
+- elec-power-delivery-network-impedance -- A PDN is judged by the impedance the load sees versus frequency: regulator, decoupling stages and planes each cover a band, limited by loop inductance and anti-resonance (arXiv:2611.21982)
+- elec-cic-decimator-passband-droop -- A CIC decimator cuts the sample rate by M with only integrators and combs, at the price of a pass-band droop set by N and M that a low-rate compensator corrects (arXiv:2611.38618)
+
 ## Calibration Models
 
 - Electronics domain: circuit simulation parameters, MNA convergence tolerances, safety voltage thresholds
