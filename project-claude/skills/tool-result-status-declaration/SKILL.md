@@ -167,7 +167,7 @@ prove the point.
      operator asked for this install, or for this overwrite of this named
      file) and covers each question the option answers. An option that
      suppresses questions (`--no-input` and the like) states no answer: it
-     takes the command's defaults, and is not a way through. Where you
+     takes the command's defaults or fails, and is not a way through. Where you
      cannot see every question a blanket yes would answer, the yes is the
      operator's decision. Every other prompt is the operator's question,
      and so, always, is a password, a licence, or a destructive or

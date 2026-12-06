@@ -114,8 +114,9 @@ unnecessary.
    that heading may be rewritten together with the failed facts, the one
    exception to step 5's rule against rewriting. The rewrite carries over
    character-exact every fact whose check still passed, every fact that had
-   no check and every guard (default (c)), changes nothing outside that
-   heading, and is shown to the operator as a diff, as in step 5. A fact with
+   no check and every guard (default (c)), changes no other prose outside
+   that heading (the version-scope and frontmatter updates of step 7 still
+   apply), and is shown to the operator as a diff, as in step 5. A fact with
    no recorded check cannot be replayed: verify it against the new version as
    in step 6 and record the check you used; if that is not possible, leave it
    as it is and in step 7 mark it "not verified against <new version>".
@@ -169,7 +170,7 @@ cannot tell whether a statement survived the release, verify it by running or
 reading the new version, and if that is not possible mark it unverified
 instead of deleting it; (b) an anchor that is unaffected stays
 character-exact; (c) a guard is never removed on the strength of a release
-note alone.
+note or a failed replayed check alone.
 
 The replay route is taken from arxiv 2611.22525, where the skill state is
 experience an agent retained from its own successful executions and the

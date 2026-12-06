@@ -5,16 +5,16 @@ description: >
   parameters you inferred from a high-level instruction (which files, branch,
   records or recipient), above all one that is hard to undo, touches shared
   state or acts in bulk. A wrong action often passes every check that asks
-  whether it is right. Write the effect you expect as an observable state,
-  name testable ways the action could be wrong (target, scope, stale state, an
+  whether it is right. Write the effect you expect as an observable state, name
+  testable ways the action could be wrong (target, scope, stale state, an
   unstated constraint, a side effect), test each against what the session has
   already observed and then with read-only actions, and execute only when none
-  survives (an untestable one goes to the operator, or step 4's restore copy).
-  Afterwards compare the state with the expectation. Distinct from
-  goal-ambiguity-gate (an underspecified request) and
-  tool-result-status-declaration (whether a result is usable). Backed by
-  BlackSwan (arxiv 2611.02950) and a trajectory study of agent failures (arxiv
-  2611.13254). Triggers on destructive, bulk and outward-facing actions.
+  survives (an untestable one goes to the operator). Afterwards compare the
+  state with the expectation. Distinct from goal-ambiguity-gate (an
+  underspecified request) and tool-result-status-declaration (whether a result
+  is usable). Backed by BlackSwan (arxiv 2611.02950) and a trajectory study of
+  agent failures (arxiv 2611.13254). Triggers on destructive, bulk and
+  outward-facing actions.
 description-frequency: on-demand
 user-invocable: true
 version: 1.0.0
@@ -106,20 +106,11 @@ records labelled PRIVATE or "never surface") into the reply.
    survives: change the action and test again, or, when the doubt is about
    what was meant and not about the state, ask one question
    (`goal-ambiguity-gate`). One could not be tested because testing it would
-   change something: it goes to the operator, with one exception. When the
-   whole effect of the action is on the content of files in the working tree,
-   a copy in a scratch directory (not a commit, a branch or a push) holds
-   every one of those files, and the untested hypothesis is about the target,
-   the scope or stale state, make the copy first, run the action you tested,
-   and report the hypothesis as untested with the result. The exception does
-   not reach an untested side-effect or unstated-constraint hypothesis (a
-   hook, a pipeline, a notification, someone else's work: a file copy undoes
-   none of them), nor an action on shared or external state, a database, a
-   service, a permission, an installed package, a hook, a setting or git
-   refs, nor one you cannot undo. One could not be tested
-   because a guard refused the check: that goes to the operator as well, since
-   the refusal may itself be the unstated constraint. When hypotheses end
-   differently, deal with a surviving one first, then with an untested one.
+   change something: it goes to the operator, with what you tested and what
+   you could not. One could not be tested because a guard refused the check:
+   that goes to the operator as well, since the refusal may itself be the
+   unstated constraint. When hypotheses end differently, deal with a
+   surviving one first, then with an untested one.
 5. **Compare.** After the action, check the state against step 1: the count,
    the target, and that nothing else moved. A difference is reported at
    once, and nothing is built on the deviated state. Restoring it is a new
@@ -145,12 +136,10 @@ mistakes is present, not that the action is right. The gains are BlackSwan's,
 success rate on AppWorld and performance on WebShop, with its procedure inside
 the agent loop, and the trajectory percentages are those of arxiv 2611.13254
 for failed multi-agent runs in two public corpora; none is a measurement of
-this skill, which an agent applies by choice. The table of suspects, the
-scratch copy in step 4 and the comparison in step 5 are this skill's design. A
-dry run can differ from the real run. Fail-closed defaults: (a) a hypothesis
-you could not test is never treated as refuted: outside the one exception of
-step 4 (files in the working tree, all held by a scratch copy, a doubt about
-target, scope or stale state) it goes to the operator;
+this skill, which an agent applies by choice. The table of suspects and the
+comparison in step 5 are this skill's design. A dry run can differ from the
+real run. Fail-closed defaults: (a) a hypothesis you could not test is never
+treated as refuted: it goes to the operator (step 4);
 (b) the test is never the action itself; (c) the action executed is the action
 tested; (d) a difference found in step 5 is reported before the work
 continues, and nothing is built on the deviated state.
