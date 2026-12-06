@@ -154,7 +154,9 @@ must never appear in output, such as memory records labelled PRIVATE or
    rules that apply to everyone are written down for every agent
    (`relay-sufficiency-gate` decides how they reach each brief). "The
    reviewer will catch it" is not an assignment, and asking the agents to
-   critique each other is not one either.
+   critique each other is not one either. Naming an owner assigns the duty
+   and adds no independence: count the owner's check under steps 2 and 3,
+   and call it a control only under step 7.
 
 ### Robustness rule
 

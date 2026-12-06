@@ -42,7 +42,7 @@ downstream agent can act on cheaply, not a shorter file.
 In this self-modifying system a skill body is not documentation — it is the
 procedure the agent loads and follows. `skill-forge` edits these bodies,
 `skill-integration` proposes new ones from repeated tool sequences, and
-`token-budget` pressure during convoy work is a standing reason to trim them.
+`token-budget` pressure during convoy work is a standing pull to trim them.
 The failure mode: a rewrite that drops an exact command, a fail-closed guard, or
 a numeric branch reads as a clean 40% cut but forces the next agent to re-grep a
 path, re-derive a flag, or trip a chokepoint to rediscover a rule it deleted.
@@ -76,8 +76,9 @@ safety-critical body escalate (below), they do not auto-apply.
 1. **Confirm scope.** This fires only when the intent is to *reduce* or reword
    the body of an existing skill/agent. Apply step 6 first, for a rewording
    with no length goal as much as for a cut, since both remove text: with a
-   reason (step 6 says what counts; a general wish for a shorter file does
-   not), continue to steps 2-5; with none, make no edit and stop.
+   reason (step 6 says what counts: the operator's request to shorten is
+   one; your own sense that the file could be shorter is not), continue to
+   steps 2-5; with none, make no edit and stop.
    Frontmatter-only change → hand to `skill-frontmatter-doctor` and stop.
    Expanding or authoring new content → no anchors are at removal risk, stop.
    Sanitizing a STRANGER untrusted file → that is `skill-injection-guardian`'s

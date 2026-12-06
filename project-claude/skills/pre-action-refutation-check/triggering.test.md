@@ -22,7 +22,7 @@ the tree with the expectation afterwards.
 | "I checked that the directories exist" | A wrong action often passes every check that asks whether it is right; ask what you would see if it were wrong (arxiv 2611.02950) |
 | "Nothing so far suggests a problem" | In 72% of failed runs the trajectory already contained evidence against the error before the failure, and in 88% of those no agent acted on it (arxiv 2611.13254); reread what the session has already shown |
 | "I will run it and see what happens" | The test is a read-only action, never the action itself; a hypothesis that survives changes the action |
-| "This slows everything down" | It is for state-changing actions that are hard to undo, shared or in bulk, and it scales with the stakes: a line per step for a small edit you can revert |
+| "This slows everything down" | It is for state-changing actions that are hard to undo, shared or in bulk, and it scales with the stakes: a line per step for a revertible edit that the skip list does not already exempt |
 
 ## SHOULD trigger
 - "Rename `config` to `settings` across the repo." — a bulk edit by pattern; list what the pattern matches before replacing with it.

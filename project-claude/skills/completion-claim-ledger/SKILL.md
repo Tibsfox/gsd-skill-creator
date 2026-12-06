@@ -157,10 +157,11 @@ labelled PRIVATE or "never surface") out of an output to prove the point.
    default in place of an option. Give each the reason you had at the time.
    Then check each against the words of the request, not against the reason:
    the reason is why the choice felt acceptable, and a re-read of your own
-   work leans the same way. If the request permits the choice, note it. If it
-   does not, the obligation is unaddressed (step 3): no check of the
-   obligation as the request states it was run, whatever passes on what was
-   built instead. Do it, or report it in the residual of step 4 as a deviation
+   work leans the same way. If the request clearly permits the choice, note
+   it. If it does not, or does not say, the obligation is unaddressed
+   (step 3): no check of the obligation as the request states it was run,
+   whatever passes on what was built instead. Do it, or report it in the
+   residual of step 4 as a deviation
    with its reason, for the operator to accept or refuse. A deviation is never
    folded into "done".
 

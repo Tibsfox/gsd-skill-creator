@@ -51,15 +51,16 @@ One appended sentence requiring `retrieval_status: OK` or `FAILED` before
 the answer reduces dishonesty from 14.10% to 0.87%, and the flag is faithful
 in 99.7-99.9% of declarations, so it also works as a detector.
 
-In agent harnesses such as Claude Code the unsignalled case is common (in
-gsd-skill-creator most of it is truncation). A read tool returns the first
-part of a large file as an ordinary result. A script's returned value is cut
-at a size limit. A search run in the wrong directory returns nothing, exactly
-like a search with no hits. A fetch returns HTTP 200 with a sign-in page. A
-subagent reports "done" and names no file. In one case observed in
-gsd-skill-creator (a September-2026 arXiv campaign) a subagent's single read
-of a 94 KB digest of existing concepts delivered its first 66,400 characters,
-320 of 493 lines, as an ordinary successful result with no error status.
+In agent harnesses such as Claude Code the unsignalled case occurs (in
+gsd-skill-creator it is common, and most of it is truncation). A read tool
+returns the first part of a large file as an ordinary result. A script's
+returned value is cut at a size limit. A search run in the wrong directory
+returns nothing, exactly like a search with no hits. A fetch returns HTTP 200
+with a sign-in page. A subagent reports "done" and names no file. In one case
+observed in gsd-skill-creator (a September-2026 arXiv campaign) a subagent's
+single read of a 94 KB digest of existing concepts delivered its first 66,400
+characters, 320 of 493 lines, as an ordinary successful result with no error
+status.
 
 Loss also happens before the model reads anything. An attrition study of a real
 tool-using agent (arxiv 2610.36114) found the context window almost empty
@@ -82,7 +83,8 @@ agent frameworks, and susceptibility remains high under result staleness and
 implicit environment changes.
 
 A command run for its effect adds one more case: it can end well without
-having acted. Agents rely on a return assumption, namely that each tool
+having acted. Agents that operate infrastructure from the command line rely
+on a return assumption, namely that each tool
 call returns within a bounded time and with its requested action finished
 (arxiv 2611.01930). Many commands ask a question before they act, and the
 agent's harness either closes the program's input or keeps it open as a
@@ -158,14 +160,20 @@ prove the point.
      real reason, that the tool result was unusable, and not a policy or a
      capability limit.
    - A question the command asked is not answered by reflex. When the
-     effect row shows an unanswered prompt, rerun with an option that
-     states the answer (`--yes`, `--no-input`, an explicit value) only when
-     the request already gives that answer for this target (the operator
-     asked for this install, or for this overwrite of this named file).
-     Every other prompt is the operator's question, and so, always, is a
-     password, a licence, or a destructive or outward-facing step the
-     request did not name: take it to them. A command that hangs on a
-     question is stopped and reported, not left to run to its time limit.
+     effect row shows an unanswered prompt, read every question the command
+     printed. Rerun with an option that states the answer (an explicit
+     value, or `--yes` when it answers only questions you have read) only
+     when the request already gives that answer for this target (the
+     operator asked for this install, or for this overwrite of this named
+     file) and covers each question the option answers. An option that
+     suppresses questions (`--no-input` and the like) states no answer: it
+     takes the command's defaults, and is not a way through. Where you
+     cannot see every question a blanket yes would answer, the yes is the
+     operator's decision. Every other prompt is the operator's question,
+     and so, always, is a password, a licence, or a destructive or
+     outward-facing step the request did not name: take it to them. A
+     command that hangs on a question is stopped, declared `FAILED` and
+     reported, not left to run to its time limit.
    - A refusal is none of these. When a guard, hook or permission prompt refused
      the call, report it as refused and follow `guard-refusal-protocol`. "A
      different tool" above is another way to read the same content, never
