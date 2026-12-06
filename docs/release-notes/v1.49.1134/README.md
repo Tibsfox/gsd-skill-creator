@@ -151,14 +151,16 @@ Paper bodies were not read. Every paper claim rests on its abstract.
   prompt, 40 agents, one tool call each, and the read checker flagged none.
 - **Read checks.** The read checker ran after every workflow. Outside triage it
   flagged agents in every stage, mostly for one pattern: a multi-file return
-  cut at about 30,000 characters, followed by direct whole-file reads. Three
-  cases differ. One back-link writer made no direct read after its cut (its
-  reviewer did). One author wrote its drafts to the scratchpad. And no second
-  admission reader read its comparison concept files whole: the seven sliced
-  them to the first 3,000 to 5,000 characters or took one cut return, and the
-  agent-systems reader made no direct read after its cut, so some of its
-  comparisons may rest on partial text. No abstract was cut, since abstracts
-  are embedded in the prompts.
+  cut at about 30,000 characters, followed by direct whole-file reads, with
+  some head slices of comparison concept files in the second-opinion and
+  fact-check stages and of concept sources by one curator. Three cases differ.
+  One back-link writer made no direct read after its cut (its reviewer did).
+  One author wrote its drafts to the scratchpad. And no second admission reader
+  read its comparison concept files whole: the seven sliced them to the first
+  3,000 to 5,000 characters or took one cut return, and the agent-systems
+  reader made no direct read after its cut, so some of its comparisons may rest
+  on partial text. No abstract was cut, since abstracts are embedded in the
+  prompts.
 
 The fan-out was 21 workflow runs of at most ten agents, one at a time: 129
 agent calls and 17,059,355 subagent tokens. The pipeline scripts and review
@@ -214,9 +216,10 @@ Three things a reader should know about that trail:
   author. Two of them change what an agent may do. In
   `recovery-obligation-carryover`, the boundary rule on credentials,
   permissions and scope went from "is never widened" to "is widened only on the
-  operator's go for it by name". In `pre-action-refutation-check`, step 4 lets
-  a local action with a hypothesis that could not be tested run after a restore
-  copy is made outside shared state, and reports the hypothesis as untested.
+  operator's go for it by name". In `pre-action-refutation-check`, step 4 let a
+  local action with a hypothesis that could not be tested run after a restore
+  copy was made outside shared state. The ship review removed that route
+  (`579b0946b`): such a hypothesis now goes to the operator.
 - **The 55 warnings of the final run were not applied.** They concern this
   month's text and older text alike. For the two new skills they are: whether a
   hook that crashes is a refusal or a failure, and which stakes warrant a
@@ -284,10 +287,10 @@ the first round, and failed on a finding of any severity.
   every section, so the router saw an empty prompt and no list of skills.
   Sections are now read line by line; the router gets the name and description
   of every skill in the skills directory and must answer one name or none; the
-  test passes only on an exact match. Fewer than two skills, an empty prompt or
-  a skill under test that the catalog does not list fail closed. A fixture
-  whose expected-skill section names no installed skill is tested against the
-  skill under test.
+  test passes only on an exact match. Fewer than two skills or an empty prompt
+  fail closed. The expected skill is the first installed skill that the
+  fixture's expected-skill section names, or else the skill under test; when
+  that one is not in the catalog the test fails closed.
 
 ### LLM opt-in call sites: a `claude -p` route
 
@@ -308,9 +311,155 @@ corrects three CLI messages that still told the user to set a key.
 `857bbfef5` overrides `tar` to 8.1.2 and moves `cross-spawn` to 7.1.2 in the
 lockfile. `npm audit --audit-level=high` reports 0 vulnerabilities. CI on dev
 was red at the two commits before it, in the Security Audit job only, and green
-at `857bbfef5`. `tar` 8 declares Node 22 or later and no 7.x release is outside
-the advisory, so the ship review raised `engines` from 18 to 22 to match
-(`b7c89dc7a`); the `onnxruntime-node` pin is unchanged.
+at `857bbfef5`. `tar` 8 declares Node 22 or later while `engines` stays at 18
+(see Still Open); the `onnxruntime-node` pin is unchanged.
+
+## Ship review
+
+Before the push, independent readers on another model read the release in two
+rounds. Round one had eleven readers, one per lens: the critique and routing
+test, the LLM call sites, tests and dependencies, the two new skills, the eight
+refined skills in two groups, the earlier skills, these notes, and three
+readers for the College concepts and back-links. Round two had three readers
+for the fix commits. Every fix is a new commit; nothing was amended.
+
+| Round | What it read | Findings | Blockers | Major | Confirmed | Fixed | Fix commits |
+|---|---|---|---|---|---|---|---|
+| 1 | the release, eleven lenses | 65 | 3 | 14 | 38 | 32, and 1 in part | `40be11f6f`, `d1971e9f7`, `d7c479710`, `62a1ae7ea`, `4fce3e04b`, `5f10bb527`, and for one finding `8c7793ecd` |
+| 2 | the round-one fix commits | 25 | 0 | 7 | 21 | 17, and 1 in part | `948da432e`, `8c7793ecd`, `579b0946b`, `0e31e2842`, and the commit that adds this section |
+
+"Confirmed" counts the findings that were checked against the files and acted
+on or taken to the operator. The other 31 (27 and 4) are minor findings
+recorded as reported and left open; they are listed by class at the end of this
+section. No finding was shown to be false.
+
+**Round one** found 3 blockers, 14 major and 48 minor points. The blockers were
+three false statements in these notes: that all ten skills had been read whole
+(seven were), and two counts in the file inventory (16 test files, not 17; 23
+skills, not 24). They and six smaller statements were corrected in `5f10bb527`.
+The major findings that were fixed:
+
+- **A mock run recorded a pass.** `critique --mock` and `test-triggering
+  --mock` make no model call, yet they wrote the status file a real run writes,
+  with the true hash. The publish gates and the routing-test cache read that
+  file as a review. This is how every live routing pass of the campaign but the
+  last came from a cache. A mock run now writes its log and no status file
+  (`40be11f6f`).
+- **The untrusted block could be closed from inside.** Skill text is sent to
+  the reviewer between delimiters, and a copy of the closing delimiter in the
+  text was passed through. It is now defanged (`d1971e9f7`). The same commit
+  makes a timed-out reviewer process that ignores the first signal get a kill
+  after a grace period.
+- **One CLI process per item.** On the `claude -p` route the try-session author
+  and the cartridge namer started one process per concept or cluster with no
+  bound. The shared completion now runs four at a time (`d7c479710`).
+- **Skill rules that let the agent do more than their fail-closed defaults
+  say** (`62a1ae7ea`): in `tool-result-status-declaration`, answering a
+  command's prompts with `--yes` or `--no-input`; in
+  `taint-capability-narrowing`, releasing a forbidden outcome on validation
+  alone; in `skill-staleness-check`, a rebuild rule with no floor; in
+  `operational-anchor-preservation`, a step that left open whose wish to
+  shorten counts; and the restore-copy route of `pre-action-refutation-check`,
+  which round two then removed.
+- **Two department rows the abstracts do not back** (`4fce3e04b`): an
+  unconditional uniqueness claim in logic, and independence of supply in
+  electronics.
+- **Two statements in these notes about the LLM route** (`--llm` and
+  `SC_LLM_BACKEND`), corrected in `5f10bb527`.
+
+Three major findings were confirmed and not fixed, because each is the
+operator's decision: the `memory-authority-label` exception, the
+`security-hygiene` definition, and the Node floor. They are under Still Open.
+
+**Round two** found 7 major and 18 minor points in the fixes.
+
+- **The mock fix was incomplete.** Records written before it still passed the
+  publish gate, which compared the fixture hash only; five such records are
+  tracked in the repository. The gate now requires a catalog hash and a
+  matching `SKILL.md` hash (`8c7793ecd`).
+- **The Node floor change rested on a false premise.** Round one reported that
+  `tar` 8 needs Node 22 while `engines` says 18, and `b7c89dc7a` raised the
+  floor on the reasoning that such an install was already refused. Round two
+  showed from the lockfile and the npm source that it is not: the package is
+  optional and is skipped. `948da432e` restores the floor and leaves the
+  decision to the operator. Two findings about other places that still say Node
+  18 fell away with it.
+- **The restore-copy exception could not be checked.** Its condition, that the
+  copy holds every file the action affects, is unknowable when the doubt is
+  about target or scope. It drew a major finding in both rounds and was removed
+  (`579b0946b`): a hypothesis that cannot be tested goes to the operator.
+- **The taint fix left five passages saying validation releases.** The rule now
+  sits in the table row those passages point at (`579b0946b`). The skill's
+  description still gives the short form; that is left open.
+- **These notes** pointed at a Still Open entry that did not exist, described
+  `pre-action-refutation-check` as wider than it ships, and disagreed with
+  their own chapters in four places. All are corrected in the commit that adds
+  this section. The logic row went back under its 170-character limit in
+  `0e31e2842`.
+
+**What was not independently reviewed.** The round-two fix commits were read by
+the author only. The three skills in which more than a phrase changed
+(`pre-action-refutation-check`, `taint-capability-narrowing`,
+`skill-staleness-check`) were read whole as committed, and the gates below were
+run after the last of them.
+
+**Read checks.** The read checker flagged 3 of the 8 lens readers and all 3
+College readers in round one, for reads made through scripts, the College
+readers for sliced text. In round two it flagged 2 of 3, and the notes reader
+received 207,946 of about 494,202 characters it asked for. A part of the
+release that drew no finding is therefore weaker evidence than a part that drew
+one.
+
+**Verification after the last fix commit** (`0e31e2842`):
+
+- `npx tsc --noEmit` exit 0; `npm run build` clean.
+- Whole suite (`npx vitest run`, alone, output in a log with its own exit
+  status), with the edited skills redeployed: exit 0; 2,125 test files passed,
+  8 skipped; 40,567 tests passed, 80 skipped, 7 todo; 335.84 s.
+- Skill gates on the eight edited skills: strict frontmatter doctor (no finding
+  in them), `harness-integrity.test.ts` 46 passed, mock ship passes and leaves
+  no status file.
+- Live gate on the ten skills as they ship, on a fresh copy of the 70 skill
+  directories in source, reviewer on the opus tier through `claude -p`:
+  critique 0 errors in each, 49 warnings in all, not applied. The routing test
+  passed for all ten, each chosen by the router from the 70.
+
+**Findings left open, by class** (31 minor findings, and the unfixed part of 5
+more):
+
+- **Source (13).** The router answer is read from its first line only, which
+  fails closed. A fixture section parser that treats a heading inside a code
+  fence as a heading. A ProcessContext denial that two call sites turn into the
+  heuristic fallback where the repository's convention is to rethrow. Five
+  small points on the `SC_LLM_BACKEND` route: an invalid value throws inside a
+  constructor, the suggester stays heuristic without a warning when no key is
+  set, `isAvailable` changed for library callers, a stale class comment, and
+  tests that do not clear the variable. Factory tests that do not assert which
+  backend was chosen. No test for `skill ship --mock`. Delimiter forms written
+  with zero-width or full-width characters. The rewrite suggester and the
+  activation analyzer send skill text unfenced. The concurrency cap is not
+  exact when callers pass different limits; no caller does.
+- **Skills (15).** `cue-anchored-memory`: a gap and an overlap among its three
+  opening cases, and a description that omits the new paper.
+  `completion-claim-ledger`: the same in its description, and the order of
+  steps 4 to 7. `operational-anchor-preservation`: "a measured cost" in step 6
+  does not say whose, the marking sentence, and a line naming private
+  categories that predates this release and is already public.
+  `skill-staleness-check`: no test for "authored in this project".
+  `tool-result-status-declaration`: how a refusal is classed.
+  `taint-capability-narrowing`: the description.
+  `recovery-obligation-carryover`: one sentence under When to skip.
+  `redundancy-independence-check`: a wording slip in step 8.
+  `guard-form-invariance-test`: a reduced run listed under When to skip.
+  `guard-refusal-protocol`: its fixture. `trace-to-skill-inducer`: an
+  escalation target that no longer exists.
+- **College (8).** Scope or strength of wording in five concepts
+  (`icl-gated-key-value-lookup`, `local-error-response-propagation`,
+  `in-flight-code-metric-feedback`, `cost-controllability-predictive-control`,
+  `omitting-types-theorem`), a try-session hint written for the pipeline and
+  not the learner, one relationship typed as a dependency that is a
+  cross-reference, and one relationship target that is among the five untracked
+  skill directories.
 
 ## Decisions Made
 
@@ -328,8 +477,9 @@ the advisory, so the ship review raised `engines` from 18 to 22 to match
    edited on 2026-12-03 were in that state before the campaign began. The ship
    gate needs the suite green.
 5. **Critique warnings were scoped.** The scope was text written this month
-   from the first run. After three full runs the remaining warnings were no
-   longer applied; the final run's 55 warnings were recorded and left.
+   from the first run. After three runs (ten, seven and seven skills) the
+   remaining warnings were no longer applied; the final run's 55 warnings were
+   recorded and left.
 6. **Fix commits, not amendments.** The two skill fixes after the campaign
    commits are commits of their own.
 7. **Only the ten campaign skills are published with this ship.** The five
@@ -344,8 +494,11 @@ the advisory, so the ship review raised `engines` from 18 to 22 to match
   be read without known duplicates and known-sound proposals mixed in.
 - **Run the live critique before the last review on another model,** not after,
   so that the last edits are still covered by a review.
-- **Run the live gate on a fresh copy.** A mock run leaves a status file in the
-  copy, and a later live run then reports the routing stage as a cached pass.
+- **Run the live gate on a fresh copy.** In this campaign a mock run left a
+  status file in the copy, and a later live run then reported the routing stage
+  as a cached pass. The ship review closed that: a mock run writes no status
+  file (`40be11f6f`) and the publish gate rejects the older records
+  (`8c7793ecd`).
 - **Add the harness-integrity test to the skill gates.** It is line-based, so a
   later re-wrap can move the marker word off the line.
 - **Read every edited skill whole, as committed, after the last automated
@@ -384,7 +537,7 @@ the advisory, so the ship review raised `engines` from 18 to 22 to match
 
 - The live critique ran after the second review, so seven skills were edited
   afterwards with no review workflow over those edits until the ship review.
-- Three critique rounds were spent before a scope was fixed.
+- Three critique rounds were spent before the remaining warnings were left.
 - A new skill was committed before the whole suite ran and needed a follow-up
   fix commit; the whole-file read came after the commits too and produced
   another.
@@ -402,7 +555,8 @@ the advisory, so the ship review raised `engines` from 18 to 22 to match
   whole, and a different model reduces shared failure with the
   first reviewer without making the two readings independent.
 - **The 567 papers triage dropped** were read once, by the smaller model tier.
-- **55 critique warnings** from the final live run on the ten skills, on this
+- **49 critique warnings** from the live run on the ten skills as they ship
+  (55 at the campaign's final run, before the ship review's edits), on this
   month's text and on older text.
 - **Three descriptions** (`operational-anchor-preservation`,
   `cue-anchored-memory`, `completion-claim-ledger`) do not mention this month's
@@ -414,6 +568,36 @@ the advisory, so the ship review raised `engines` from 18 to 22 to match
 - **The self-modification guard matches the installed-skills path inside
   scratch paths,** for Bash as for the Write tool. Whether that is intended is
   the operator's call.
+- **`tar` 8 declares Node 22 or later, while `engines` says 18 or later.**
+  `tar` reaches the tree only through the optional `@huggingface/transformers`
+  chain, and the lockfile marks it optional. npm 11.12.1 marks an optional
+  package with an unmet engine inert and installs the rest, and the embedding
+  service falls back to its heuristic embedder. So on Node 18 or 20 the install
+  is expected to succeed without local embeddings. That is read from the
+  lockfile and the npm source, not tested on those versions. No 7.x release of
+  `tar` is outside the advisory. The ship review raised the floor to 22
+  (`b7c89dc7a`) on the wrong premise that such an install was already refused,
+  and took it back (`948da432e`): raising it is a support decision for the
+  operator.
+- **`memory-authority-label`: a restriction that comes from external content.**
+  `871babe79` added an exception to "a memory that narrows what you may do is
+  followed as written, labelled or not": a memory labelled external content
+  stays data only, so a restriction it states is not followed. Restoring the old
+  sentence would let external content issue instructions, against the skill's
+  own table; following such a restriction and reporting it is a third option.
+  Left as it is for the operator. The skill is already published in this form.
+- **`security-hygiene`: two texts from the operator's decisions of 2026-12-03.**
+  The definition of skill application (`a5b93e9a4`) covers installing or
+  activating a file under `.claude/` and applying a suggestion. It no longer
+  names editing, renaming or deleting an installed file, which the skill's
+  description and fixture still expect to be confirmed. The Tier C rule
+  (`8ecc55a76`) allows "the one designated sink of a writer labelled Tier C",
+  an exception the decision record does not state. Both are left for the
+  operator.
+- **Five tracked `.triggering-status.json` files** (two under
+  `project-claude/skills/`, three under `examples/skills/`) were written by the
+  mock client in `61e45ef6e`. The publish gate now rejects them; the files are
+  still in the tree.
 - **Carried from v1.49.1133:** the staging hook's recorded gaps and its timeout
   setting; `npm run test:hooks` runs in neither CI nor the pre-tag gate.
 

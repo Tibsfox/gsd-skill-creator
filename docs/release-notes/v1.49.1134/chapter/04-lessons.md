@@ -28,9 +28,9 @@ it.
 - **Give a second reader control cases,** and tell it to read small comparison
   files whole.
 - **Run the live critique before the last review on another model.**
-- **Run the live gate on a fresh copy,** over the whole installed catalog; a
-  mock run leaves a status file that turns the next routing test into a cached
-  pass.
+- **Run the live gate on a fresh copy,** over the whole installed catalog. A
+  mock run used to leave a status file that turned the next routing test into a
+  cached pass; the ship review closed that in code (`40be11f6f`, `8c7793ecd`).
 - **Put the harness-integrity test among the skill gates,** before the commit.
 - **Decide the critique's scope beforehand.** It surfaces new warnings on the
   same text at every run.

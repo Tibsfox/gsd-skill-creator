@@ -35,11 +35,12 @@
 ## What to watch
 
 - **The second reader is one more reader, not a measurement.** It admitted 38
-  of 41, had no control cases, and read only the head of its comparison files.
+  of 41, had no control cases, and no reader read its comparison files whole.
 - **567 triage drops were read once,** by the smaller model tier.
 - **The live critique came after the second review,** so seven skills were
   edited afterwards with no review workflow over those edits until the ship
   review.
-- **The critique never returns zero warnings.** 55 were left on the ten skills.
+- **The critique never returns zero warnings.** 55 were left on the ten skills
+  at the campaign's final run, 49 on the text that ships.
 - **A live routing pass can be a cached pass.** Every one before the final run
   was.

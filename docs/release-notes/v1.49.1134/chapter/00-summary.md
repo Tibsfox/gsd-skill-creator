@@ -38,7 +38,7 @@ outside the release notes, 197 of them under `.college/departments/`, 36 under
   once and fails closed, and the routing test chooses from the installed skill
   catalog.
 - **A `claude -p` route for the opt-in LLM call sites,** selected by
-  `SC_LLM_BACKEND`.
+  `SC_LLM_BACKEND` (the arXiv judge by its own `--judge-backend`).
 - **Twenty earlier campaign skills revised,** nineteen for portability and all
   twenty for the critique's warnings, and ten open policy items settled by the operator in
   five of them.
@@ -59,6 +59,12 @@ outside the release notes, 197 of them under `.college/departments/`, 36 under
 
 - 38 of the 67 concepts rest on two readers of an abstract, and the second
   reader's discrimination was not measured.
-- Seven skills were edited after their second review; two of those edits change
-  what an agent may do. They are named in the README.
-- 55 critique warnings on the ten skills were recorded and not applied.
+- Seven skills were edited after their second review; two of those edits
+  changed what an agent may do. The ship review read them and took one back.
+  They are named in the README.
+- The critique's warnings on the ten skills were recorded and not applied: 55
+  at the campaign's final run, 49 on the text that ships.
+- The ship review ran two rounds on another model: 90 findings, 3 of them
+  blockers in these notes, 49 fixed. Its last fixes were read by the author
+  only. `engines` stays at Node 18 while `tar` 8 declares 22; that decision is
+  the operator's.
