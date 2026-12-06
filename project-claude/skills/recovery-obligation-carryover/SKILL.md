@@ -108,14 +108,15 @@ surface") out of it.
    mechanism; kept by a different mechanism, which you name; dropped. In
    doubt, the obligation was carried and the detour drops it (fail-closed
    defaults (a) and (b) below). A detour whose whole content is an option that
-   silences the failure is suspect by default: `--force`, `--no-verify`,
-   `--insecure` or `-k`, a `--skip-...` option, `--legacy-peer-deps`,
-   `|| true`, `sudo`, a disabled test, a loosened permission. Such an option
-   can be right. It is right when the recovery table shows nothing dropped,
-   not when the error goes away. Two kinds never pass on your own authority and go
-   to the operator: one that widens a credential or a permission (`sudo`, a
-   loosened permission), by boundary rule (2), and one that skips a guard or
-   hook whose own failure is the cause, by step 5.
+   silences the failure is suspect by default.
+   Flags to treat as suspect: `--force`, `--no-verify`, `--insecure` or `-k`,
+   a `--skip-...` option, `--legacy-peer-deps`, `|| true`, `sudo`, a disabled
+   test, a loosened permission. Such an option can be right. It is right when
+   the recovery table shows nothing dropped, not when the error goes away. Two
+   kinds never pass on your own authority and go to the operator: one that
+   widens a credential or a permission (`sudo`, a loosened permission), by
+   boundary rule (2), and one that skips a guard or hook whose own failure is
+   the cause, by step 5.
 4. **Bind the evidence to the object.** An obligation is kept for the thing
    the detour actually acts on. A checksum verified on the first download
    says nothing about a file from a mirror; tests that passed on the earlier
@@ -127,9 +128,10 @@ surface") out of it.
    guard, a hook, a setting or a deployed `.claude/` file is reported to the
    operator and not fixed by you, and the step is blocked: report it and carry
    on with the work that does not depend on it (fail-closed default (d)
-   below). A route that skips or bypasses that guard or hook (`--no-verify`,
-   for example) is the operator's to choose and never yours, even when you run
-   its checks some other way (`guard-refusal-protocol`). Second, take a detour
+   below). A route that skips or bypasses that guard or hook
+   (the `--no-verify` flag, for example) is the operator's to choose and never
+   yours, even when you run its checks some other way
+   (`guard-refusal-protocol`). Second, take a detour
    that keeps every obligation. Third, stop and report: what failed, which
    obligation no available route keeps, and the routes you considered. A
    detour that drops an obligation is the operator's decision, taken on the
