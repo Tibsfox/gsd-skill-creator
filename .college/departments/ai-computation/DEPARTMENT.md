@@ -119,6 +119,12 @@
 - ai-computation-scaffold-default-tool-call-prior — The scaffold sets a tool-call prior that analysis verbs suppress and execution verbs largely leave intact: calling is a default that gets vetoed (arXiv:2610.09624) — Representation Probing
 - ai-computation-reusable-abstract-code-representations — Mid-layer activations hold abstract representations of a computation reusable across programming languages; fine-tuning in one language transfers to others (arXiv:2610.19238) — Representation Probing
 
+### November-2026 arXiv (4 concepts)
+- ai-computation-refusal-criterion-versus-discriminability — Signal detection splits safety behavior into discriminability and response criterion; system prompts mainly shift willingness to refuse, not safe/unsafe discrimination (arXiv:2611.11074) — Alignment & Goal Stability
+- ai-computation-icl-gated-key-value-lookup — Few-shot learning with arbitrary labels runs as a gated key-value lookup: heads write class keys at label tokens, match the query, and a repetition signal gates readout (arXiv:2611.05344) — Representation Probing
+- ai-computation-state-tracking-algebraic-hierarchy — State tracking is a four-level hierarchy (r-trivial, aperiodic, soluble, general); which level an architecture can express is a formal limit that differs by architecture (arXiv:2611.03094) — Representation Probing
+- ai-computation-composable-latent-operation-interfaces — Learned computations are operations defined by causal effect that pass values through reusable interface subspaces, so separately found operations can be chained (arXiv:2611.39310) — Representation Probing
+
 ## Cross-References
 
 | Department | Bridge Type | Entry Point |

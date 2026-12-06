@@ -265,3 +265,31 @@ export { guardSurfaceFormInvariance } from './security/guard-surface-form-invari
 export { crossSkillConflictReconciliation } from './skill-design/cross-skill-conflict-reconciliation.js';
 export { implicitSkillRoutingCollapse } from './skill-design/implicit-skill-routing-collapse.js';
 export { failureDerivedExperienceTransferGap } from './skill-design/failure-derived-experience-transfer-gap.js';
+
+// November-2026 arXiv (26 concepts)
+export { sufficientStateMemoryFilter } from './agent-memory/sufficient-state-memory-filter.js';
+export { verifiedMemoryRelease } from './agent-memory/verified-memory-release.js';
+export { failureHistoryContextCost } from './agent-memory/failure-history-context-cost.js';
+export { deliveredMemoryUseAudit } from './agent-memory/delivered-memory-use-audit.js';
+export { specificationSatisficing } from './agentic-code-generation/specification-satisficing.js';
+export { inFlightCodeMetricFeedback } from './agentic-code-generation/in-flight-code-metric-feedback.js';
+export { integrateNotSelectSelfImprovement } from './agentic-code-generation/integrate-not-select-self-improvement.js';
+export { toolCallReturnAssumption } from './integration-evaluation/tool-call-return-assumption.js';
+export { toolAblationOperationalPerceptualSplit } from './integration-evaluation/tool-ablation-operational-perceptual-split.js';
+export { crossApiConversationPreservation } from './integration-evaluation/cross-api-conversation-preservation.js';
+export { modelScaffoldVariancePartition } from './integration-evaluation/model-scaffold-variance-partition.js';
+export { refutationOrientedActionVerification } from './integration-evaluation/refutation-oriented-action-verification.js';
+export { knownOrderingBenchmarkAnchors } from './integration-evaluation/known-ordering-benchmark-anchors.js';
+export { localErrorResponsePropagation } from './integration-evaluation/local-error-response-propagation.js';
+export { userSimulatorFidelityConfound } from './integration-evaluation/user-simulator-fidelity-confound.js';
+export { experienceMemoryReferenceLeakage } from './integration-evaluation/experience-memory-reference-leakage.js';
+export { faultEpisodeControlReach } from './integration-evaluation/fault-episode-control-reach.js';
+export { roleGatedFeedbackStarvation } from './multi-agent-orchestration/role-gated-feedback-starvation.js';
+export { teamSafetyResponsibilityDiffusion } from './multi-agent-orchestration/team-safety-responsibility-diffusion.js';
+export { referenceRelativeInjectionSecurity } from './security/reference-relative-injection-security.js';
+export { refusalMessageDisclosureChannel } from './security/refusal-message-disclosure-channel.js';
+export { failureRecoverySecurityDowngrade } from './security/failure-recovery-security-downgrade.js';
+export { priorPullSkillErosion } from './skill-design/prior-pull-skill-erosion.js';
+export { harnessKnowledgeWeightReliabilitySplit } from './skill-design/harness-knowledge-weight-reliability-split.js';
+export { removedSkillReferenceLeakage } from './skill-design/removed-skill-reference-leakage.js';
+export { replayedCheckSkillMaintenance } from './skill-design/replayed-check-skill-maintenance.js';

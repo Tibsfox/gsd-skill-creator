@@ -355,6 +355,46 @@ agent-skill-as-artifact
 - agent-condition-stripped-experience-skill-poisoning — Task-correct, verified experiences with their applicability conditions removed make the skill extractor over-generalize, so vetting each trajectory does not catch it (arXiv:2610.07645)
 - agent-guard-surface-form-invariance — Re-rendering the same tool call as shell, effect held fixed, raises four of five specialized guards' false-positive rates; test guards in the form the agent emits (arXiv:2610.24055)
 
+### November-2026 arXiv (26 concepts)
+
+**Skill Design**
+- agent-prior-pull-skill-erosion — Feedback-free rewriting pulls a skill toward the model's own prior and gives up out-of-prior expert knowledge first, which is what made the skill valuable (arXiv:2611.25534)
+- agent-harness-knowledge-weight-reliability-split — Rules in harness-side skills add knowledge (tasks never solved) and trained weights add reliability; RL with the rules in context does not internalize them (arXiv:2611.15268)
+- agent-removed-skill-reference-leakage — Fine-tuning on skill-conditioned trajectories with the skill stripped teaches a model to reference the absent skill; mask or rewrite unsupported sentences first (arXiv:2611.30075)
+- agent-replayed-check-skill-maintenance — Keep the checks a skill's successful runs passed and replay them, with no additional model calls, to find and repair only the state a changed environment contradicts (arXiv:2611.22525)
+
+**Multi-Agent Orchestration**
+- agent-role-gated-feedback-starvation — A role holding submission approval also gates how often the team gets external feedback, so judge roles by recovery after failure, not only by specialization (arXiv:2611.03931)
+- agent-team-safety-responsibility-diffusion — Single-agent alignment can fail in a team because no member owns system-level safety; a designated safety lead or a published safety specification restores it (arXiv:2611.17820)
+
+**Agentic Code Generation**
+- agent-specification-satisficing — An agent considers a requirement-meeting implementation, then commits to one that fails it for a reason it accepts; report each choice and check it against the task (arXiv:2611.16289)
+- agent-in-flight-code-metric-feedback — Inject cheap, automatically computed metrics on just-changed code after each code-changing turn, so the agent can fix what tests do not reveal before building on it (arXiv:2611.23817)
+- agent-integrate-not-select-self-improvement — Advance a self-improving agent by integrating separately built improvements into one descendant with no in-loop task evaluation; one test lands just below two baselines (arXiv:2611.21056)
+
+**Agent Memory**
+- agent-sufficient-state-memory-filter — A decision depends on history only through a state sized by tracked keys; rule-updated explicit state outlasts long context beyond a reader-dependent horizon (arXiv:2611.02361, arXiv:2611.31800)
+- agent-verified-memory-release — Training admission and retrieval release are separate gates: a record leaves retrieval only once the updated model, without retrieval, passes reserved probes (arXiv:2611.09472)
+- agent-failure-history-context-cost — Retained failed-action text lowers later success beyond its token count; the share of history it occupies (error token density) is a context-management metric (arXiv:2611.35727)
+- agent-delivered-memory-use-audit — A delivered memory is not a used memory: audit each delivery for novelty against visible context, influence on later actions and observed effect, which outcomes hide (arXiv:2611.01718)
+
+**Integration & Evaluation**
+- agent-tool-call-return-assumption — Agents assume a tool call returns promptly with its action done; a harness's input connection can make a command exit 0 without acting or hang, so report what it did (arXiv:2611.01930)
+- agent-tool-ablation-operational-perceptual-split — Removing a tool removes both its operation and its view of the environment; a read-only substitute splits the ablation effect into operational and perceptual parts (arXiv:2611.41327)
+- agent-cross-api-conversation-preservation — A request translated between LLM APIs can be accepted yet silently lose roles, tool interactions or error states; preservation is checkable by a reference-free oracle (arXiv:2611.15543)
+- agent-model-scaffold-variance-partition — A crossed random-effects item response model splits a coding agent's ability among model, scaffold and their pair, and shows when a leaderboard cannot identify it (arXiv:2611.41619)
+- agent-refutation-oriented-action-verification — Verify a state-mutating action by trying to refute it: predict its effect, hypothesize how it could be wrong, probe without mutating, act only if no hypothesis survives (arXiv:2611.02950)
+- agent-known-ordering-benchmark-anchors — Screen a benchmark without per-task labels by requiring it to reproduce known model orderings, with negative controls on the screen; a pass is necessary, not sufficient (arXiv:2611.18890)
+- agent-local-error-response-propagation — Each agent amplifies, attenuates or corrects the errors it receives; measuring these local responses predicts system-level error and locates where recovery pays (arXiv:2611.31063)
+- agent-user-simulator-fidelity-confound — An LLM user simulator that drifts from its goal or skips options yields failures wrongly charged to the assistant, so its fidelity must be measured in its own right (arXiv:2611.34044)
+- agent-experience-memory-reference-leakage — A held-out gain from experience memory is learning only if held-out tasks share no target with stored experience; split by target group and add a copy baseline (arXiv:2611.16143)
+- agent-fault-episode-control-reach — A failure is an episode with origin, carrying state, detection and response; a control covers a fault only if it both observes it and reaches the state carrying it (arXiv:2611.13254)
+
+**Security & Governance**
+- agent-reference-relative-injection-security — Injection security defined relative to a reference agent that never obeys untrusted content: an agent is secure if every leak it has is one the reference already has (arXiv:2611.11506)
+- agent-refusal-message-disclosure-channel — A guardrail's refusal message is read by both the benign user and an adaptive attacker, so what is blocked and what is revealed must be designed and tested together (arXiv:2611.33879)
+- agent-failure-recovery-security-downgrade — Replanning after a failure can finish the task while silently dropping the workflow's protections; bind obligations to resources and validate the recovery plan (arXiv:2611.33605)
+
 ## Learning Path
 
 1. agent-skill-as-artifact (start here) — what an agent skill IS

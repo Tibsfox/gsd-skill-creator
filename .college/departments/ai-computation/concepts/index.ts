@@ -97,3 +97,9 @@ export { defaultPersonaFinetuningGeneralization } from './default-persona-finetu
 export { featureUseVersusSteering } from './feature-use-versus-steering.js';
 export { scaffoldDefaultToolCallPrior } from './scaffold-default-tool-call-prior.js';
 export { reusableAbstractCodeRepresentations } from './reusable-abstract-code-representations.js';
+
+// November-2026 arXiv (4 concepts)
+export { refusalCriterionVersusDiscriminability } from './refusal-criterion-versus-discriminability.js';
+export { iclGatedKeyValueLookup } from './icl-gated-key-value-lookup.js';
+export { stateTrackingAlgebraicHierarchy } from './state-tracking-algebraic-hierarchy.js';
+export { composableLatentOperationInterfaces } from './composable-latent-operation-interfaces.js';
