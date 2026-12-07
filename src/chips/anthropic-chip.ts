@@ -20,6 +20,7 @@ import type {
   ChipConfig,
 } from './types.js';
 import { DEFAULT_TIMEOUT_MS, DEFAULT_MAX_TOKENS, DEFAULT_TEMPERATURE } from './types.js';
+import { SDK_SONNET_MODEL, SDK_HAIKU_MODEL } from './claude-sdk-models.js';
 import {
   ensureEgressAllowed,
   EgressContextDenied,
@@ -52,15 +53,19 @@ interface ClaudeModelInfo {
 
 /**
  * Known Claude models with their context lengths.
- * Listed in order of preference (most capable first).
+ * Listed in order of preference (most capable first): the current 5.x family,
+ * then the 4.x models still named in Claude Code's model reference. The sonnet
+ * and haiku entries come from the shared sdk constants so they move together
+ * with the Messages API call sites. contextLength is the standard 200K window
+ * (a conservative floor; native 1M windows are not modelled here).
  */
 const KNOWN_CLAUDE_MODELS: readonly ClaudeModelInfo[] = Object.freeze([
-  { id: 'claude-opus-4-20250514', contextLength: 200000 },
-  { id: 'claude-sonnet-4-20250514', contextLength: 200000 },
-  { id: 'claude-haiku-3-20250303', contextLength: 200000 },
-  { id: 'claude-3-5-sonnet-20241022', contextLength: 200000 },
-  { id: 'claude-3-5-haiku-20241022', contextLength: 200000 },
-  { id: 'claude-3-opus-20240229', contextLength: 200000 },
+  { id: 'claude-opus-5-5', contextLength: 200000 },
+  { id: SDK_SONNET_MODEL, contextLength: 200000 },
+  { id: SDK_HAIKU_MODEL, contextLength: 200000 },
+  { id: 'claude-opus-4-8', contextLength: 200000 },
+  { id: 'claude-sonnet-4-6', contextLength: 200000 },
+  { id: 'claude-haiku-4-5', contextLength: 200000 },
 ]);
 
 const ANTHROPIC_API_BASE = 'https://api.anthropic.com';

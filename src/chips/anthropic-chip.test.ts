@@ -251,8 +251,19 @@ describe('AnthropicChip.capabilities()', () => {
     const caps = await chip.capabilities();
 
     expect(caps.models.length).toBeGreaterThan(0);
-    expect(caps.models).toContain('claude-sonnet-4-20250514');
     expect(caps.maxContextLength).toBeGreaterThan(0);
+  });
+
+  it('lists the current Claude family, most capable first (a04-cartridge-chipset-10)', async () => {
+    // Identifiers from Claude Code's model reference (2026-12): Opus 5.5,
+    // Sonnet 5 and Haiku 5.5 are current; claude-haiku-3-20250303 is no real id.
+    const chip = new AnthropicChip(baseConfig);
+    const caps = await chip.capabilities();
+
+    expect(caps.models[0]).toBe('claude-opus-5-5');
+    expect(caps.models).toContain('claude-sonnet-5');
+    expect(caps.models).toContain('claude-haiku-5-5');
+    expect(caps.models).not.toContain('claude-haiku-3-20250303');
   });
 
   it('does not make any HTTP calls', async () => {

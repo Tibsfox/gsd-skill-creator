@@ -38,10 +38,14 @@ import { claudeCliText, resolveLlmBackend, type LlmBackend } from './claude-cli-
 /** The only host these completions are permitted to reach. */
 const ANTHROPIC_ALLOW = 'https://api.anthropic.com/';
 
-/** Cheap, current default model; each wrapper's factory may override per env. */
+/**
+ * Cheap default model, pinned to Haiku 4.5; each wrapper's factory may override
+ * per env. No longer the newest Haiku: the CLI 'haiku' alias below now
+ * resolves to Haiku 5.5 on the Anthropic API (see claude-sdk-models.ts).
+ */
 const DEFAULT_CLAUDE_MODEL = 'claude-haiku-4-5-20251001';
 
-/** The same tier as {@link DEFAULT_CLAUDE_MODEL}, as a CLI alias. */
+/** The haiku tier as a CLI alias (it follows the alias, not the pinned id above). */
 const DEFAULT_CLAUDE_CLI_MODEL = 'haiku';
 
 /** Construction knobs shared by every Claude-backed completion wrapper. */
