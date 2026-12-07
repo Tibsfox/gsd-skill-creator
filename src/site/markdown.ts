@@ -1,6 +1,7 @@
 import { Marked, Renderer } from 'marked';
+import type { Tokens } from 'marked';
 import type { TocEntry } from './types.js';
-import { extractToc } from './utils/toc.js';
+import { extractToc, createHeadingIdAllocator, headingPlainText } from './utils/toc.js';
 
 /* ---- Citation state (module-level, reset between pages) ---- */
 
@@ -79,15 +80,19 @@ export function slugifyHeading(text: string): string {
 
 function createRenderer(): Renderer {
   const renderer = new Renderer();
+  // One allocator per document, same rule as the TOC (duplicates get -1, -2)
+  const allocateId = createHeadingIdAllocator();
 
-  // Headings with slugified IDs
-  renderer.heading = function ({ text, depth }: { text: string; depth: number }): string {
-    const id = slugifyHeading(text);
-    return `<h${depth} id="${id}">${text}</h${depth}>\n`;
+  // Headings with slugified IDs; inline markdown is rendered, not printed raw
+  renderer.heading = function ({ tokens, depth }: Tokens.Heading): string {
+    const inner = this.parser.parseInline(tokens);
+    const id = allocateId(headingPlainText(inner));
+    return `<h${depth} id="${id}">${inner}</h${depth}>\n`;
   };
 
   // External links get target=_blank
-  renderer.link = function ({ href, text }: { href: string; text: string }): string {
+  renderer.link = function ({ href, tokens }: Tokens.Link): string {
+    const text = this.parser.parseInline(tokens);
     const isExternal =
       href.startsWith('http://') || href.startsWith('https://');
     if (isExternal) {

@@ -159,4 +159,36 @@ describe('Markdown Processor', () => {
       expect(html).toContain('&amp;amp;');
     });
   });
+describe('inline markdown in headings and links (a10-site-atlas-10)', () => {
+    it('renders inline code in a heading as <code>, not literal backticks', () => {
+      const { html } = processMarkdown('## Using `vitest`');
+      expect(html).toContain('<h2 id="using-vitest">Using <code>vitest</code></h2>');
+      expect(html).not.toContain('`vitest`');
+    });
+
+    it('escapes < in heading text', () => {
+      const { html } = processMarkdown('## A < B');
+      expect(html).toContain('A &lt; B</h2>');
+      expect(html).not.toContain('A < B');
+    });
+
+    it('renders emphasis inside link text', () => {
+      const { html } = processMarkdown('[**bold**](https://x.example)');
+      expect(html).toContain('<strong>bold</strong></a>');
+      expect(html).not.toContain('**bold**');
+    });
+
+    it('gives duplicate headings the same ids the TOC links to', () => {
+      const { html, toc } = processMarkdown('## Introduction\n\ntext\n\n## Introduction');
+      expect(toc.map((e) => e.id)).toEqual(['introduction', 'introduction-1']);
+      expect(html).toContain('<h2 id="introduction">Introduction</h2>');
+      expect(html).toContain('<h2 id="introduction-1">Introduction</h2>');
+    });
+
+    it('gives a heading with an escaped character the same id in the TOC', () => {
+      const { html, toc } = processMarkdown('## Hello & World! (2026)');
+      expect(html).toContain('id="hello-world-2026"');
+      expect(toc[0].id).toBe('hello-world-2026');
+    });
+  });
 });
