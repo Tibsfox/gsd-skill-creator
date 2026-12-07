@@ -254,8 +254,10 @@ export interface MirrorFindingsReport {
  * Resolves the target set (a single `projectId` or the whole registry via
  * `listProjects`), runs the mirror per project, and aggregates. DB + embedding
  * live behind the injected `runner`/`directory`, so this is exercised without
- * live Postgres or a live model. A `--project` that isn't in the registry still
- * runs (id doubles as name), mirroring zero findings rather than erroring.
+ * live Postgres or a live model. A `--project` that isn't in the registry is
+ * still handed to the runner (id doubles as name); with a KBStore source the
+ * runner then rejects with NotFoundError, so the call rejects rather than
+ * reporting zero findings.
  */
 export async function mirrorFindings(
   deps: { directory: FindingProjectDirectory; runner: FindingMirrorRunner },

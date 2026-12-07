@@ -450,7 +450,17 @@ export class KBStore implements IntelligenceKB {
         source_path = excluded.source_path,
         source_range_start = excluded.source_range_start,
         source_range_end = excluded.source_range_end,
-        status = excluded.status
+        status = excluded.status,
+        -- The cached embedding (v4) is of findingText (title, rationale,
+        -- source_path); drop it when any of them changes so the next mirror
+        -- pass re-embeds instead of reusing a vector of the old text.
+        embedding = CASE
+          WHEN findings.title IS excluded.title
+           AND findings.rationale IS excluded.rationale
+           AND findings.source_path IS excluded.source_path
+          THEN findings.embedding
+          ELSE NULL
+        END
     `);
 
     const txn = pdb.transaction((fs: Finding[]) => {
