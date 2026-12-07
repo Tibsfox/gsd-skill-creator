@@ -73,6 +73,12 @@ function slotFree(limit: number): boolean {
  * settles, pass or fail, and every waiter re-checks. The kill timer of a call
  * starts when its child starts, so time spent waiting here does not count
  * against it.
+ *
+ * Trade-off with mixed limits: admission is work-conserving, not FIFO. A
+ * waiter that fits starts even when an earlier waiter with a smaller limit
+ * cannot, so under a steady backlog of larger-limit calls a limit-1 call can
+ * wait until that backlog drains. Every call site in src/ uses the default
+ * limit, where all waiters are equal and order is FIFO in practice.
  */
 async function withCliSlot<T>(limit: number, task: () => Promise<T>): Promise<T> {
   while (!slotFree(limit)) {
@@ -111,7 +117,8 @@ export interface ClaudeCliTextOptions {
   extraArgs?: readonly string[];
   /**
    * Most children running at once across this process (default 4). Values
-   * below 1 or non-integers fall back to the default.
+   * below 1 or non-integers fall back to the default. A call with a smaller
+   * limit than concurrent callers can be overtaken by them (see withCliSlot).
    */
   maxConcurrent?: number;
 }
