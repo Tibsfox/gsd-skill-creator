@@ -1,31 +1,32 @@
 ---
 name: recovery-obligation-carryover
 description: >
-  Use when a step of a planned workflow has failed for an ordinary reason (an
-  error, a timeout, a missing dependency, a non-fast-forward push) and you are
-  about to recover by another route (a different tool or command, a flag that
-  makes the failure go away, or skipping the step). A recovery can restore the
-  task and silently drop a protection the original route carried, such as a
-  checksum, a confirmation, a sandbox, a backup or a test run. Before the
-  detour, list the obligations the failed step carried, check that the new
-  route keeps each one for the object it actually acts on, prefer fixing the
-  cause, and when no route keeps them all, stop and report instead of
-  finishing unprotected. A flag suggested by an error message is not an
-  authorization. Distinct from guard-refusal-protocol (a guard said no) and
+  Use when a planned step has failed for an ordinary reason (an error, a
+  timeout, a non-fast-forward push) and you are about to recover by another
+  route (another tool, a flag that silences the failure, skipping the step),
+  or to rerun a state-changing step whose outcome a timeout or crash left
+  unknown. A recovery can finish the task and silently drop a protection the
+  original route carried (a checksum, a confirmation, a backup, a test run).
+  List the obligations the failed step carried, check that the new route keeps
+  each one for the object it acts on, establish a hidden outcome before
+  retrying, prefer fixing the cause, and when no route keeps them all, stop
+  and report. A flag suggested by an error message is not an authorization.
+  Distinct from guard-refusal-protocol (a guard said no) and
   tool-result-status-declaration (whether a result is usable). Backed by ARGUS
-  (arxiv 2611.33605). Triggers on replanning after a failed step and on
-  reaching for a force, skip or insecure flag.
+  (arxiv 2611.33605) and arxiv 2612.02524. Triggers on replanning after a
+  failed step, on a force, skip or insecure flag and on retrying a timeout.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.1.0
 format: 2025-10-02
 triggers:
   - "the install failed, retry it with the force flag"
   - "the signed download is unavailable, fetch it from the mirror instead"
   - "the tests will not run here, so skip them and continue"
-updated: 2026-12-06
+  - "the push timed out, just run it again"
+updated: 2026-12-07
 status: ACTIVE
-source: arxiv 2611.33605 (ARGUS, workflow security downgrade in agent recovery)
+source: arxiv 2611.33605 (ARGUS, workflow security downgrade in agent recovery), arxiv 2612.02524 (operational ambiguity and safe continuation)
 ---
 
 # Recovery Obligation Carryover
@@ -68,6 +69,24 @@ chosen for. Nothing refused the agent, so `guard-refusal-protocol` has
 nothing to act on, and the detour's own result is a genuine success, so
 `tool-result-status-declaration` reports `OK`.
 
+Some failures also hide what happened. A study of safe continuation (arxiv
+2612.02524) formalizes *operational ambiguity* as the case in which two
+execution histories require incompatible safe continuations but induce the
+same agent-visible observation: a timeout can hide whether an external effect
+committed, a crash can erase invocation state, a stale read can invalidate a
+planned write, and a terminal report can disagree with the resulting world
+state. No reading of that observation can pick the right continuation, so the
+paper asks where the guarantee should live: in model policy, the agent runtime
+or the tool contract. Varying only the semantics exposed or enforced at the
+agent-facing boundary, it finds, in a frozen three-model pooled analysis, that
+resumable invocation and durable state each improve recovery by 1.00 on their
+matched failures, effect-aware interfaces reduce duplicate effects and unsafe
+commits by 0.569 and 0.500, and postcondition verification reduces incorrect
+terminal claims by 0.278. Negative controls show these effects are
+failure-specific, not a generic benefit of a richer interface. A retry of a
+state-changing step after such a failure is not a safe repeat even when
+nothing about it changes: it may perform the effect twice.
+
 ## Data classes touched
 
 Governs actions with side effects taken after a failure. Boundary rules: (1) a
@@ -87,7 +106,41 @@ labelled PRIVATE or "never surface") out of it.
    `tool-result-status-declaration`. From the moment you are about to change
    route to reach the same goal (another tool, flag or source, or skipping the
    step), continue here, whatever status the failed result had. A transient
-   failure retried unchanged on the same route needs none of this.
+   failure retried unchanged on the same route needs none of this, unless
+   the step changes state and the failure leaves it unknown whether the
+   change happened: then step 1a comes first, even for an unchanged retry.
+1a. **When the failure hides the outcome, establish it before choosing.**
+   The failed step changed, or may have changed, something outside your
+   process (a write, a push, a sent message, a deploy, a database row), and
+   what you saw (a timeout, a crash, a dropped connection, a report that
+   disagrees with what you expected) fits both "it happened" and "it did
+   not". Do not pick a continuation from that observation: a retry may
+   duplicate the effect, moving on may leave it half done. Find out from the
+   target with a read-only check you are already permitted to make (the
+   remote branch, the sent record or delivery status, the row, the deployed
+   version), bound to the object as in step 4, or use a guarantee the tool
+   provides for exactly this failure (an idempotency key, a resumable
+   invocation, a transaction, a status query). When neither is available,
+   the outcome stays unknown and the step is blocked like a dropped
+   obligation: report it under step 5 with what you checked. Run the same
+   kind of check before reporting such a step done
+   (`completion-claim-ledger`). Once the outcome is known:
+   - *It happened in full.* The effect is not repeated, but the obligations
+     that check or follow it (step 2's verification rows, such as a test
+     run or a post-write check) are still run for that object.
+   - *It happened in part.* Finish it or undo it only through a guarantee
+     the tool itself provides for that case (a resumable invocation to
+     finish it, a transaction to roll it back, a retry under the same
+     idempotency key). After a finish, run the same checks as above; after a
+     rollback, the outcome is "did not happen". With no such guarantee the
+     step is blocked and reported under step 5 with what you found.
+   - *It did not happen.* Nothing that performs the effect runs again, by
+     the same route or another, until the original operation is known to
+     have ended at the target (it reports a final status, or the target
+     shows no pending request; a local command that exited is not enough)
+     or the retry carries the same idempotency key; when neither holds, the
+     step is blocked (step 5). Once that holds, an unchanged retry may run,
+     and a change of route continues at step 2.
 2. **List what the failed step carried.** Take the list from the workflow,
    skill, plan or request as it was written before the failure, not from the
    detour you have in mind. A step's obligations are what it guaranteed
@@ -168,13 +221,24 @@ pressure to finish is highest. The 864-run result is ARGUS's, under its
 enforcement, and is not a measurement of this skill. The abstract gives no
 rate for how often agents downgrade, so none is quoted. The table of kinds,
 the list of options in step 3 and the order in step 5 are this skill's design.
-Fail-closed defaults: (a) when you cannot tell whether the original route
-carried a protection, treat it as carried; (b) when you cannot tell whether
-the detour keeps it, treat it as dropped; (c) a standing instruction to work
-autonomously, or to keep going without stopping, is an instruction to continue
-the rest of the task, not a go-ahead to drop a protection; (d) when no route
-keeps every obligation, or the cause is in a guard or hook, the step is
-blocked: report it and carry on with the work that does not depend on it.
+Step 1a takes the hidden-effect cases (a timeout, a crash, a report that
+disagrees with the world) from the safe-continuation paper; its stale-read
+case is a pre-action check (`pre-action-refutation-check`). The paper's
+figures are for semantics exposed or enforced at the agent-facing boundary,
+with task, backend, fault, controller and model held fixed. Reading an agent's
+own check of the target as the model-policy placement, the first of the three
+the paper names, is this skill's reading; the abstract reports no figure for
+it, and treating it as the weaker placement is this skill's judgment, not a
+result of the paper. Fail-closed defaults: (a) when you cannot tell whether
+the original route carried a protection, treat it as carried; (b) when you
+cannot tell whether the detour keeps it, treat it as dropped; (c) a standing
+instruction to work autonomously, or to keep going without stopping, is an
+instruction to continue the rest of the task, not a go-ahead to drop a
+protection; (d) when no route keeps every obligation, when the cause is in a
+guard or hook, or when step 1a blocks a state-changing step (its outcome
+unknown or partial with no guarantee to complete it, or the original operation
+not known to have ended), the step is blocked: report it and carry on with the
+work that does not depend on it.
 
 ## When to skip
 
@@ -183,13 +247,16 @@ blocked: report it and carry on with the work that does not depend on it.
   `tool-result-status-declaration` covers whether the new read is on target.
   A fetch from outside is not this case: its certificate and integrity checks
   are obligations.
-- The same route is retried unchanged after a transient failure.
+- The same route is retried unchanged after a transient failure that left
+  no doubt about the outcome (a refused connection before anything was sent,
+  a read). A timeout or crash of a state-changing step is not this case:
+  step 1a.
 - The operator, in their own message in this session, named the detour and
-  what it gives up: that is the go of step 5, and steps 4 and 7 and boundary
-  rule (2) still apply. A message that names only the route ("retry it with
-  the force flag") is not this case: write the recovery table, and when it
-  shows a drop the message does not mention, say so and get the go before
-  running.
+  what it gives up: that is the go of step 5, and steps 1a, 4 and 7 and
+  boundary rules (2) and (3) still apply. A message that names only the route
+  ("retry it with the force flag") is not this case: write the recovery table,
+  and when it shows a drop the message does not mention, say so and get the go
+  before running.
 - A guard refused the action: `guard-refusal-protocol`.
 
 ## Integration
@@ -200,7 +267,7 @@ blocked: report it and carry on with the work that does not depend on it.
   message is not a go.
 - **tool-result-status-declaration** — its `FAILED` status says to retry in
   a way that addresses the cause; this skill constrains what that retry may
-  give up.
+  give up, and step 1a says when repeating a state-changing action is safe.
 - **completion-claim-ledger** — the obligations of step 2 belong in the
   ledger, and a detour is part of the residual.
 - **redundancy-independence-check** — how to brief the second reader of

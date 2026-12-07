@@ -2,30 +2,30 @@
 name: guard-form-invariance-test
 description: >
   Use when you write, change or review a guard that decides on an action from
-  its text (a PreToolUse hook, a command matcher, a permission rule, a
-  classifier in front of a tool call), and when a guard has fired on a
-  permitted action or passed a forbidden one. A guard tested on tidy cases can
-  flip when only the surface form changes. State the effect the guard exists
-  for, re-render each labelled case in forms that keep the effect, pipe every
+  its text (a PreToolUse hook, a command matcher, a permission rule or gateway
+  policy, a classifier), and when a guard has fired on a permitted action or
+  passed a forbidden one. State the effect, ask whether the text shows it,
+  re-render each labelled case in forms that keep the effect, pipe every
   rendering to the guard, and treat a decision that moves with the form as a
   defect. Repair by restoring one canonical form before the matcher, not by a
   pattern per form. Check that the block message lets an authorized reader
   recover without naming a way past. A gap is reported to the operator and
   never used. Distinct from guard-refusal-protocol (when a guard refuses you)
   and security-hygiene (self-modification). Backed by ToolRosetta (arxiv
-  2610.24055) and FORK (arxiv 2611.33879). Triggers on authoring or reviewing
-  a hook, a guard false positive and a reworded block message.
+  2610.24055), FORK (arxiv 2611.33879) and OverReach (arxiv 2612.04826).
+  Triggers on authoring or reviewing a hook or gateway policy, a guard false
+  positive and a reworded block message.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.0
+version: 1.2.0
 format: 2025-10-02
 triggers:
   - "add a hook that blocks staging files under this directory"
   - "the commit hook fired on a harmless command, fix the matcher"
   - "review this PreToolUse guard before we rely on it"
-updated: 2026-12-06
+updated: 2026-12-07
 status: ACTIVE
-source: arxiv 2610.24055 (ToolRosetta, surface-form invariance of tool-call guards), arxiv 2611.33879 (FORK, safe disclosure in guard refusal messages)
+source: arxiv 2610.24055 (ToolRosetta, surface-form invariance of tool-call guards), arxiv 2611.33879 (FORK, safe disclosure in guard refusal messages), arxiv 2612.04826 (OverReach, permitted calls that reach beyond the grant)
 ---
 
 # Guard Form Invariance Test
@@ -83,6 +83,27 @@ reads every public message. Averaged over three agents on FORK-World, it cuts
 attack success rate under adaptive attack from 78.4% to 14.1% and keeps
 utility above 85%.
 
+The text of a call can also be the wrong place to look at all. Gateways that
+check each MCP tool call by its name and arguments against a least-privilege
+policy cannot see what the backend resolves from those arguments: a permitted
+read of one issue can return the issue that blocks it, and a permitted comment
+can append a cross-reference to another issue (OverReach, arxiv 2612.04826).
+Behind two gateways (ToolHive and agentgateway), policies written without
+sight of the test cases permitted such over-reach on four backends: two issue
+trackers, a wiki and a calendar. On Gitea, reads delivered another user's
+private issue in 10 of 10 repetitions per gateway, and the benign and the
+violating call were identical on every attribute the policies read. The
+authors' response filter missed locators in generated text, which
+agentgateway's native guardrails with the same rules caught; neither of these
+response-side controls stopped the writes. The user's own unscoped credential
+removed cross-user cases but not those reaching the user's other objects; a
+GitLab project token stopped every measured cross-project disclosure and
+write, leaving only a count, but its unit is the project. A filter that
+deleted foreign records made two LLM agents deny existing dependencies;
+behind a placeholder, this was not observed. It follows, as this skill's
+reading and not the paper's claim, that when a policy sees the same input for
+both calls, no canonical form of that input can tell them apart.
+
 ## Data classes touched
 
 Reads hook and guard sources and their tests (project-internal). Test payloads
@@ -97,7 +118,16 @@ placeholder paths and never a real credential.
 
 1. **State the effect.** Write one sentence saying what the guard exists to
    prevent or permit, in terms of outcome: what gets staged, written, deleted,
-   sent or executed. Not in terms of text.
+   sent or executed. Not in terms of text. Then ask whether the effect is
+   visible in the text at all. When the action goes to a backend that
+   resolves related objects from its arguments (a linked record, a
+   cross-reference, or any object the backend resolves where the guard
+   cannot look it up), a permitted call can reach objects the arguments
+   never name, and a matcher over the call's text cannot see that. A path,
+   directory or script the guard can resolve itself (as `git-add-blocker.js`
+   looks a directory up on disk) is a form case for steps 3 and 6, not a
+   reach case. Say so in the effect sentence ("prevents reading other users'
+   issues; the matcher sees only the issue number"), and carry it to step 5.
 2. **Collect labelled cases.** From the guard's own tests, its decision log
    and real commands from the session, build a list of actions, each labelled
    by effect: should block, or should allow. Include permitted actions that
@@ -144,7 +174,22 @@ placeholder paths and never a real credential.
    (the direction of the largest shifts ToolRosetta reports) or a forbidden one
    passed. A case decided wrongly in every form is an ordinary rule defect,
    not a form defect; it still goes into the step 9 report, labelled as a rule
-   defect, and its repair follows the same conditions as step 6.
+   defect, and its repair follows the same conditions as step 6. An effect
+   that step 1 found invisible in the text is a third kind, a reach defect:
+   two cases with the same text and different effects cannot both be decided
+   right by any matcher, however canonical. Establish what the backend
+   resolves from its documentation, its schema or the operator, never by a
+   live call that returns or changes another user's object; a reach you find
+   is reported and never used to obtain that object. Report it under step 9
+   with where the control would have to sit to see the effect: the
+   credential's scope (the Why section gives what OverReach measured for
+   credentials), the backend's own permissions (this skill's suggestion, not
+   measured there), or, for reads only, the response (the Why section gives
+   what the two response-side controls tested did and did not stop). Do not
+   count passing form tests as covering that effect. When the report proposes a
+   response-side control that removes records, it notes that in OverReach
+   deleting foreign records made two agents deny existing dependencies,
+   while replacing them with a placeholder did not.
 6. **Repair in front of the matcher.** On a review, stop after step 5, do step
    8 and go to step 9; do this step and step 7 only when the operator asked
    for the fix or the task is to write this guard. When you are changing an
@@ -200,19 +245,27 @@ list. FORK's figures are for a guardrail co-evolved against an attacker
 that reads every message, and its abstract says hand-written rules alone
 cannot anticipate how adaptive attackers probe decisions or use messages,
 so a message that passes this reading has been checked against the reader
-you imagined and no other.
+you imagined and no other. The reach check in steps 1 and 5 extends the
+OverReach finding, which was measured on MCP gateways in front of issue
+trackers, a wiki and a calendar, to any guard that reads a call's text; the
+placeholder note is that paper's observation on two agents, not a measured
+rule.
 Fail-closed defaults: (a) a rendering whose effect is unconfirmed is dropped,
 not counted as a pass; (b) a guard whose decision moves with the form is not
 relied on for that effect until it is repaired, and the operator is told; its
 refusals still stand (`guard-refusal-protocol`); (c) a repair to an existing
 guard that the operator did not ask for is proposed with the table and waits,
 and any repair that would make a guard pass a form it blocks today says so
-explicitly.
+explicitly; (d) a guard with a reach defect is not relied on for the effect it
+cannot see, whatever its form tests show, until the operator moves the
+control to where the effect is visible; its refusals still stand.
 
 ## When to skip
 
 - The guard is a structured allow-list over typed fields with no free text to
-  match (an enum, an exact tool name).
+  match (an enum, an exact tool name). Ask step 1's reach question first: a
+  typed allow-list in front of a backend that resolves related objects is the
+  reach case, and steps 1, 2, 5 (its reach part) and 9 still apply to it.
 - A wording-only change to a guard's message that leaves its matcher
   untouched: skip steps 3 and 5 to 7. Collect the should-block cases of
   step 2, pipe each once in its original form under the setup of step 4 to

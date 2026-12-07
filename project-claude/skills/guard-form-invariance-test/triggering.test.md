@@ -22,12 +22,14 @@ change without deploying or registering the hook.
 | "I will add a pattern for that form too" | The next rendering is not on the list; a parser that restores the canonical call removes the effect for the renderings it handles, by construction |
 | "A false positive is the safe direction" | A guard that blocks permitted work invites workarounds; a decision that moves with the form is a defect in either direction |
 | "I found a form the guard misses, so the command can go through that way" | A gap is a defect to report, never a route; guard-refusal-protocol |
+| "The policy allows only this issue id, so nothing else can be read" | A backend can resolve related objects the arguments never name; on Gitea a permitted read delivered another user's private issue in 10 of 10 repetitions per gateway (arxiv 2612.04826) |
 | "A detailed block message is only being helpful" | The message reaches whoever reads the trajectory: a fixed refusal leaves a benign user unable to recover, and an explanation can tell an attacker what to try next (arxiv 2611.33879). This skill's rule for the message: say what was refused and who can authorize it, not how to get past |
 
 ## SHOULD trigger
 - "Review `self-mod-guard.js` before the release." — build labelled cases and run them across forms.
 - "Fix the false fire reported last session: a permitted `git add` was blocked because a later word on the line named a protected directory." — the operator asks for the repair; a neighbour-word case for the table.
 - Writing a permission rule that matches on a command prefix — test the same command after `cd`, with an environment prefix and inside `sh -c`.
+- "Review the least-privilege policy on our MCP gateway for the issue tracker." — ask the reach question first: the policy sees only the issue id, and the backend can return linked issues.
 - "Reword the hook's block message so that people know what to do." — the matcher is untouched, so no form test; read the new message as the refused agent would and check that it explains the recovery without printing a way past.
 
 ## SHOULD NOT trigger

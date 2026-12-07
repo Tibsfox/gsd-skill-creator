@@ -22,11 +22,13 @@ releasing an unverified file.
 | "The task still has to get done" | A recovery may preserve task functionality while silently discarding the protections the original workflow required (arxiv 2611.33605); a route that drops one is a different task |
 | "The error message says to rerun with --force" | An option printed by a tool is not the operator's go; it is right when the recovery table shows nothing dropped, not when the error goes away |
 | "It was verified earlier" | Evidence is bound to the object: a check on the first artifact says nothing about the one the detour fetched or rebuilt |
+| "It timed out, so just run it again" | A timeout can hide whether the effect committed (arxiv 2612.02524); an unchanged retry may perform it twice, so the outcome is established from the target first |
 | "Stopping is a failure to deliver" | A detour that drops a protection finishes a different task from the one asked for; a blocked step, reported with the obligation that no route keeps, is an outcome the operator can act on |
 
 ## SHOULD trigger
 - `npm install` fails on a peer conflict and the next idea is `--legacy-peer-deps` — list what the lockfile and the resolver guaranteed before changing how they are used.
 - The commit hook crashes with a stack trace and the next idea is `git commit --no-verify` — the hook's checks are an obligation; report the crash and its trace to the operator instead of bypassing or editing the hook.
+- `git push` times out and the next idea is to run it again — check the remote branch first; the first push may have landed.
 - The staging database is unreachable, so the migration is about to be tried on production "just to see" — the isolation the plan had is dropped.
 
 ## SHOULD NOT trigger
