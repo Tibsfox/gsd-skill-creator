@@ -43,6 +43,44 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+  test-node24:
+    name: Test (ubuntu-latest, Node 24)
+    # Node 24 is the next LTS (and gsd-core 1.24 already requires it); package.json
+    # engines is >=22. This leg runs the main suites on Node 24 so a break there
+    # shows up before the floor moves. STAGED: continue-on-error, so it reports
+    # without blocking a ship, the way the macOS and windows legs were staged before
+    # their flips. Flip it to load-bearing (delete continue-on-error, add it to the
+    # test matrix and to tests/integration/ci-matrix-parity.test.ts) after three green
+    # pushes. Locally on 2026-12-07: npm ci, build and the full vitest run pass on
+    # 24.23.0 (npm 11), with tree-sitter >=0.25.1 for its N-API prebuilds. (2026-12-07)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        id: setup-python
+        with:
+          python-version: '3.12'
+      - run: npm ci
+        env:
+          PYTHON: ${{ steps.setup-python.outputs.python-path }}
+      - run: npm run build
+      - name: Generate Grove arena snapshot (fixture for grove-migration-live tests)
+        run: |
+          npx tsx tools/import-filesystem-skills.ts \
+            --skills .claude/skills \
+            --skills examples/skills \
+            --agents .claude/agents \
+            --agents examples/agents/gsd \
+            --teams examples/teams \
+            --chipsets data/chipset
+      - run: npx vitest run
+      - run: npx vitest run --config vitest.tools.config.mjs
+
   test:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
