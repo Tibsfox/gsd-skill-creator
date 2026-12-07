@@ -40,6 +40,7 @@ import { getEmbeddingService } from '../embeddings/embedding-service.js';
 import {
   createEmbeddingCache,
   DEFAULT_EMBEDDING_CACHE_DIR,
+  HEURISTIC_EMBEDDING_LABEL,
   type EmbeddingCache,
 } from './embedding-cache.js';
 import { buildJudgePrompt } from './prompts/judge.js';
@@ -189,16 +190,33 @@ function aggregateOf(
   return clamp01(total / wsum);
 }
 
-function buildDefaultEmbedder(): TextEmbedder {
+/**
+ * The default embedder also reports which method produced its last vector,
+ * so the per-paper cache can keep heuristic-fallback vectors apart from
+ * model vectors. Injected embedders carry no report and keep the default
+ * model label.
+ */
+type MethodReportingEmbedder = TextEmbedder & { lastMethod?: 'model' | 'heuristic' };
+
+function buildDefaultEmbedder(): MethodReportingEmbedder {
   // Lazy: do not init the heavy transformer pipeline until first call.
   // `getEmbeddingService` initialises and returns the singleton.
   let servicePromise: ReturnType<typeof getEmbeddingService> | null = null;
-  return async (text: string) => {
+  const embedder: MethodReportingEmbedder = async (text: string) => {
     if (!servicePromise) servicePromise = getEmbeddingService();
     const service = await servicePromise;
     const r = await service.embed(text);
+    embedder.lastMethod = r.method;
     return r.embedding as number[];
   };
+  return embedder;
+}
+
+/** Cache label for the embedder's last vector; undefined = the cache default. */
+function embeddingLabel(embedder: TextEmbedder): string | undefined {
+  return (embedder as MethodReportingEmbedder).lastMethod === 'heuristic'
+    ? HEURISTIC_EMBEDDING_LABEL
+    : undefined;
 }
 
 function buildSdkJudge(model: string, temperature: number): JudgeFn {
@@ -421,12 +439,15 @@ async function preRank(
     'memory-retrieval': await embedder(ANCHOR_BY_DOMAIN['memory-retrieval']),
   };
 
+  // The anchors were just embedded, so the embedder's mode is known: only
+  // read cached vectors produced by the same method.
+  const readLabel = embeddingLabel(embedder);
   const rows: PreRankRow[] = [];
   for (const paper of papers) {
-    let vec = await embeddingCache.read(paper.arxivId);
+    let vec = await embeddingCache.read(paper.arxivId, readLabel);
     if (!vec) {
       vec = await embedder(`${paper.title} ${paper.abstract}`);
-      await embeddingCache.write(paper.arxivId, vec);
+      await embeddingCache.write(paper.arxivId, vec, embeddingLabel(embedder));
     }
     const sims = {
       'agent-orchestration': cosineSimilarity(vec, anchorEmbeddings['agent-orchestration']),

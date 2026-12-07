@@ -18,9 +18,18 @@ export const DEFAULT_EMBEDDING_CACHE_DIR = '.planning/arxiv-cache/embeddings';
 /** Default model identifier — matches src/embeddings/embedding-service.ts. */
 export const DEFAULT_EMBEDDING_MODEL_ID = 'Xenova/bge-small-en-v1.5';
 
+/**
+ * Label for vectors produced by the embedding service's hashed heuristic
+ * fallback. They are not vectors of any model and must never be served to a
+ * model run (or the reverse).
+ */
+export const HEURISTIC_EMBEDDING_LABEL = 'heuristic-fallback';
+
 export interface EmbeddingCache {
-  read(arxivId: string): Promise<number[] | null>;
-  write(arxivId: string, vec: number[]): Promise<void>;
+  /** `model` overrides the cache's model label for this read. */
+  read(arxivId: string, model?: string): Promise<number[] | null>;
+  /** `model` overrides the cache's model label for this record. */
+  write(arxivId: string, vec: number[], model?: string): Promise<void>;
 }
 
 interface CacheRecord {
@@ -48,33 +57,35 @@ export function createEmbeddingCache(
     };
   }
 
+  // Keyed by label + id so a vector is only served back under its own label.
   const memory = new Map<string, number[]>();
+  const memKey = (label: string, arxivId: string) => `${label}\u0000${arxivId}`;
 
   return {
-    async read(arxivId: string) {
-      const inMem = memory.get(arxivId);
+    async read(arxivId: string, readModel: string = model) {
+      const inMem = memory.get(memKey(readModel, arxivId));
       if (inMem) return inMem;
       try {
         const fp = path.join(cacheDir, `${sanitizeId(arxivId)}.json`);
         const raw = await fs.readFile(fp, 'utf-8');
         const parsed = JSON.parse(raw) as CacheRecord;
-        if (parsed.version !== 'v1' || parsed.model !== model) return null;
+        if (parsed.version !== 'v1' || parsed.model !== readModel) return null;
         if (!Array.isArray(parsed.vec)) return null;
-        memory.set(arxivId, parsed.vec);
+        memory.set(memKey(readModel, arxivId), parsed.vec);
         return parsed.vec;
       } catch {
         return null;
       }
     },
 
-    async write(arxivId: string, vec: number[]) {
-      memory.set(arxivId, vec);
+    async write(arxivId: string, vec: number[], writeModel: string = model) {
+      memory.set(memKey(writeModel, arxivId), vec);
       try {
         await fs.mkdir(cacheDir, { recursive: true });
         const fp = path.join(cacheDir, `${sanitizeId(arxivId)}.json`);
         const record: CacheRecord = {
           version: 'v1',
-          model,
+          model: writeModel,
           dim: vec.length,
           vec,
         };
