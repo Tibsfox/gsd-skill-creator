@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -38,6 +39,54 @@ pub fn start_monitor(app_handle: AppHandle, poll_interval_ms: u64) -> mpsc::Send
     shutdown_tx
 }
 
+/// The tmux session that holds the Claude windows (see `commands::claude`).
+const TMUX_SESSION: &str = "gsd";
+
+/// Windows of the `gsd` tmux session, by name, with tmux's last-activity
+/// time for each (Unix seconds; `None` when tmux did not report one).
+///
+/// Claude sessions are windows (`new-window -t gsd -n claude-<ms>`), and a
+/// window name is not a valid target for `has-session`, which resolves
+/// session names only. So the window set is read from `list-windows` and
+/// matched exactly. Returns `None` when the listing fails (no tmux server,
+/// no `gsd` session, or a ProcessContext denial): every window is then gone.
+fn list_gsd_windows() -> Option<HashMap<String, Option<u64>>> {
+    let argv = [
+        "list-windows",
+        "-t",
+        TMUX_SESSION,
+        "-F",
+        "#{window_name}\t#{window_activity}",
+    ];
+    crate::security::process_context::ensure_process_allowed(
+        "claude/check_sessions",
+        crate::security::process_context::ProcessOp::Output,
+        "tmux",
+        &argv,
+    )
+    .ok()?;
+    let output = std::process::Command::new("tmux")
+        .args(argv)
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    Some(parse_window_list(&String::from_utf8_lossy(&output.stdout)))
+}
+
+/// Parse `list-windows -F '#{window_name}\t#{window_activity}'` output.
+fn parse_window_list(stdout: &str) -> HashMap<String, Option<u64>> {
+    stdout
+        .lines()
+        .filter(|line| !line.is_empty())
+        .map(|line| match line.rsplit_once('\t') {
+            Some((name, activity)) => (name.to_string(), activity.trim().parse::<u64>().ok()),
+            None => (line.to_string(), None),
+        })
+        .collect()
+}
+
 /// Check all tracked sessions for status changes.
 fn check_sessions(app_handle: &AppHandle) {
     let state = app_handle.try_state::<Mutex<ClaudeSessionManager>>();
@@ -52,6 +101,11 @@ fn check_sessions(app_handle: &AppHandle) {
         .unwrap_or_default()
         .as_secs();
 
+    // One listing of the gsd session's windows per poll. Detector shape: a
+    // failed listing or a ProcessContext denial fails closed to "window
+    // gone"; the audit record carries the denial signal.
+    let windows = list_gsd_windows().unwrap_or_default();
+
     // Collect session IDs to check
     let session_ids: Vec<String> = mgr.sessions.keys().cloned().collect();
 
@@ -60,23 +114,19 @@ fn check_sessions(app_handle: &AppHandle) {
             continue;
         };
         let tmux_window = session.tmux_window.clone();
-        let old_status = session.status.clone();
 
-        // Check if the tmux window still exists. Detector shape: a
-        // ProcessContext denial fails closed to "window gone"; the audit
-        // record carries the denial signal.
-        let window_exists = crate::security::process_context::ensure_process_allowed(
-            "claude/check_sessions",
-            crate::security::process_context::ProcessOp::Status,
-            "tmux",
-            &["has-session", "-t", &tmux_window],
-        )
-        .is_ok()
-            && std::process::Command::new("tmux")
-                .args(["has-session", "-t", &tmux_window])
-                .status()
-                .map(|s| s.success())
-                .unwrap_or(false);
+        let window_exists = windows.contains_key(&tmux_window);
+
+        // Feed tmux's last-activity time for the window (output in any of
+        // its panes) into the session, so Active/Paused reflect real output.
+        if let Some(Some(activity)) = windows.get(&tmux_window) {
+            mgr.update_activity(&id, *activity);
+        }
+
+        let Some(session) = mgr.sessions.get(&id) else {
+            continue;
+        };
+        let old_status = session.status.clone();
 
         let new_status = if !window_exists {
             ClaudeStatus::Stopped
@@ -125,6 +175,17 @@ mod tests {
         assert!(json.contains("\"active\""));
         assert!(json.contains("claude-123"));
         assert!(json.contains("1707900000"));
+    }
+
+    #[test]
+    fn test_parse_window_list() {
+        let windows = parse_window_list("main\t1707900000\nclaude-123\t1707900042\nodd name\t\n");
+        assert_eq!(windows.get("claude-123"), Some(&Some(1707900042)));
+        assert_eq!(windows.get("main"), Some(&Some(1707900000)));
+        assert_eq!(windows.get("odd name"), Some(&None));
+        // A window name is matched exactly, never as a prefix.
+        assert!(!windows.contains_key("claude-12"));
+        assert!(parse_window_list("").is_empty());
     }
 
     #[test]

@@ -67,8 +67,7 @@ impl ClaudeSessionManager {
         }
     }
 
-    /// Update last_activity timestamp.
-    #[allow(dead_code)] // parked API surface, not currently called
+    /// Update last_activity timestamp (fed by the monitor from tmux).
     pub fn update_activity(&mut self, id: &str, timestamp: u64) {
         if let Some(session) = self.sessions.get_mut(id) {
             session.last_activity = timestamp;
