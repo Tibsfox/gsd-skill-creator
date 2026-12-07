@@ -28,7 +28,7 @@ Focused team for software architecture and design decisions. Four specialists co
 - **Implementation-level debugging** -- use Hopper directly. Architecture does not fix null pointer exceptions.
 - **Pure algorithm analysis** -- use Knuth directly. Algorithm complexity is not an architecture concern (though algorithm-aware architecture is).
 - **Beginner-level teaching** -- use the learning-lab-team. Architecture discussions assume intermediate-to-advanced understanding.
-- **Full code review** -- use the code-review-team if you need implementation review alongside design review.
+- **Full code review** -- use the coding-review-team if you need implementation review alongside design review.
 - **Computability questions** -- use Turing directly.
 
 ## Composition
@@ -166,8 +166,8 @@ agents_invoked:
 
 ## Escalation paths
 
-- **From code-review-team:** When a code review reveals architectural problems too significant for inline fixes, escalate to the architecture-team for a dedicated design assessment.
-- **To code-review-team:** After an architecture decision is made and implemented, route the implementation to code-review-team for comprehensive quality verification.
+- **From coding-review-team:** When a code review reveals architectural problems too significant for inline fixes, escalate to the architecture-team for a dedicated design assessment.
+- **To coding-review-team:** After an architecture decision is made and implemented, route the implementation to coding-review-team for comprehensive quality verification.
 - **To the user:** When the architecture decision requires business context (budget, timeline, hiring plans) that the team does not have, escalate with a structured set of questions.
 
 ## Token / time cost
@@ -217,6 +217,6 @@ min_specialists: 3
 
 ## Limitations
 
-- The team focuses on design, not implementation. It recommends architectures but does not write the code. Implementation goes to Hopper via the code-review-team or direct routing.
+- The team focuses on design, not implementation. It recommends architectures but does not write the code. Implementation goes to Hopper via the coding-review-team or direct routing.
 - Architecture recommendations are bounded by the specialists' knowledge of current technology. Highly specialized domains (embedded real-time, quantum computing architectures) may exceed the team's expertise.
 - The team assumes the constraints provided are complete. Missing constraints (undisclosed performance requirements, unstated regulatory compliance needs) can invalidate recommendations.

@@ -66,7 +66,7 @@ classification:
   complexity: challenging
   type: analyze
   user_level: intermediate
-  recommended_agents: [reclus, massey, carson]
+  recommended_agents: [reclus, massey, carson-g]
   rationale: "Bangladesh flooding involves physical geography (delta geomorphology, monsoon climate), social geography (vulnerability, poverty, power-geometry), and environmental geography (sea level rise, adaptation policy). Multi-agent synthesis required."
 ```
 
@@ -80,21 +80,21 @@ Classification drives routing. First match wins.
 |---|---|---|
 | domain=physical | reclus | Earth systems, landforms, climate, hydrology, biogeography |
 | domain=human | massey (social/urban), sauer (cultural landscape) | Social construction of space or cultural landscape analysis depending on query emphasis |
-| domain=environmental | carson + reclus | Carson leads environmental communication; Reclus provides physical process understanding |
+| domain=environmental | carson-g + reclus | Carson leads environmental communication; Reclus provides physical process understanding |
 | domain=geopolitical | said-g | Critical geopolitics, postcolonial analysis, territorial conflict |
 | domain=cartographic | tobler | Projection, GIS, spatial analysis, thematic mapping |
-| domain=fieldwork | carson + tobler | Carson for observation protocol, Tobler for spatial data collection |
+| domain=fieldwork | carson-g + tobler | Carson for observation protocol, Tobler for spatial data collection |
 | domain=multi-domain | geography-analysis-team | See "Multi-agent orchestration" below |
 
 ### Priority 2 -- Complexity modifiers
 
 | Condition | Modification |
 |---|---|
-| complexity=challenging AND user_level < advanced | Add carson to the team for pedagogical scaffolding and accessible communication |
+| complexity=challenging AND user_level < advanced | Add carson-g to the team for pedagogical scaffolding and accessible communication |
 | complexity=research-level | Notify user that interpretations may be contested. Add multiple perspectives. |
-| type=explain, any domain | Add carson if not already present. Accessible explanation is Carson's core strength. |
+| type=explain, any domain | Add carson-g if not already present. Accessible explanation is Carson's core strength. |
 | type=map | Always include tobler. Add domain specialist for content expertise. |
-| type=fieldwork-design | Always include carson and tobler. Add domain specialist for methodological specifics. |
+| type=fieldwork-design | Always include carson-g and tobler. Add domain specialist for methodological specifics. |
 
 ### Priority 3 -- User preference override
 

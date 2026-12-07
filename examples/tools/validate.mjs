@@ -201,11 +201,27 @@ async function main() {
   const all = await walkArtifacts(examplesRoot);
   const target = args.name ? all.filter(a => a.name === args.name) : all;
 
+  // install.mjs installs every artifact to <target>/<type>/<name>, and Claude
+  // Code keeps one agent/skill/team/chipset per name, so two artifacts of the
+  // same type that share a name collide (one is skipped or overwritten).
+  // Group over the whole tree, not just the --name target.
+  const byTypeName = new Map();
+  for (const art of all) {
+    const key = `${art.type}/${art.name}`;
+    if (!byTypeName.has(key)) byTypeName.set(key, []);
+    byTypeName.get(key).push(art);
+  }
+
   let errors = 0, warnings = 0, info = 0, clean = 0;
   const report = [];
 
   for (const art of target) {
     const issues = validate(art);
+    const twins = byTypeName.get(`${art.type}/${art.name}`);
+    if (twins.length > 1) {
+      const others = twins.filter(t => t !== art).map(t => `${t.type}/${t.category}/${t.name}`);
+      issues.push({ severity: 'error', msg: `Duplicate ${art.type} name "${art.name}" (not unique; collides with ${others.join(', ')} on install)` });
+    }
     if (!issues.length) { clean++; continue; }
     report.push({ art, issues });
     for (const i of issues) {

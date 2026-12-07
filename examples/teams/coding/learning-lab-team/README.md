@@ -25,7 +25,7 @@ Dedicated programming pedagogy team for teaching, curriculum design, and interac
 
 ## When NOT to use this team
 
-- **Production code review** -- use the code-review-team. The learning lab produces pedagogy, not quality assessments.
+- **Production code review** -- use the coding-review-team. The learning lab produces pedagogy, not quality assessments.
 - **Architecture decisions** -- use the architecture-team. Learners need to understand architecture, but architecture decisions need the full design team.
 - **Research-level algorithm analysis** -- use Knuth or Turing directly. The learning lab teaches known material; it does not produce novel analysis.
 - **Quick answers** -- if the user just needs to know "how do I reverse a list in Python," route to Hopper directly.
@@ -197,7 +197,7 @@ Example: "Design and implement a simple text editor with undo/redo functionality
 
 ## Escalation paths
 
-- **From code-review-team:** When a code review reveals that the developer needs to learn a concept before they can fix the issue, escalate to the learning-lab-team for targeted education.
+- **From coding-review-team:** When a code review reveals that the developer needs to learn a concept before they can fix the issue, escalate to the learning-lab-team for targeted education.
 - **From Lovelace:** When a user's query is primarily pedagogical ("teach me," "explain," "I don't understand"), Lovelace routes to the learning-lab-team.
 - **To specialists:** When a learning session raises a research-level question that exceeds the team's pedagogical scope, route to the appropriate specialist (Knuth for algorithms, Turing for theory).
 

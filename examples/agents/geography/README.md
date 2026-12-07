@@ -6,7 +6,7 @@ Geography agents — physical and human geography, cartography and GIS, geopolit
 
 | Artifact | Description | Origin | Status |
 |---|---|---|---|
-| [carson](carson/) | Pedagogy and environmental communication specialist for the Geography Department. Teaches geographi… | tibsfox | stable |
+| [carson-g](carson-g/) | Pedagogy and environmental communication specialist for the Geography Department. Teaches geographi… | tibsfox | stable |
 | [humboldt](humboldt/) | Geography Department Chair and CAPCOM router. Receives all user queries, classifies them by domain,… | tibsfox | stable |
 | [massey](massey/) | Human and social geography specialist for the Geography Department. Analyzes the social constructio… | tibsfox | stable |
 | [reclus](reclus/) | Physical geography and Earth sciences specialist for the Geography Department. Handles plate tecton… | tibsfox | stable |

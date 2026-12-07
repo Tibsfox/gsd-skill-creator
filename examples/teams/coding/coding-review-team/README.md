@@ -1,5 +1,5 @@
 ---
-name: code-review-team
+name: coding-review-team
 type: team
 category: coding
 status: stable
@@ -199,7 +199,7 @@ Justified for production code reviews and significant features. For quick review
 ## Configuration
 
 ```yaml
-name: code-review-team
+name: coding-review-team
 chair: lovelace
 specialists:
   - theory: turing
@@ -223,16 +223,16 @@ min_specialists: 2
 
 ```
 # Full review
-> code-review-team: Review this PR for production readiness. [code or file paths]
+> coding-review-team: Review this PR for production readiness. [code or file paths]
 
 # Focused review
-> code-review-team: Focus on algorithm efficiency in this sorting implementation. [code]
+> coding-review-team: Focus on algorithm efficiency in this sorting implementation. [code]
 
 # Architecture review
-> code-review-team: Assess the architecture of this microservice design. [architecture doc]
+> coding-review-team: Assess the architecture of this microservice design. [architecture doc]
 
 # Learning review
-> code-review-team: Review my code and explain the issues as if I'm an intermediate developer. [code]
+> coding-review-team: Review my code and explain the issues as if I'm an intermediate developer. [code]
 ```
 
 ## Limitations

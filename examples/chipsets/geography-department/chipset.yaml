@@ -75,7 +75,7 @@ skills:
       - "environmental justice"
       - "sustainability"
       - "desertification"
-    agent_affinity: [carson, reclus]
+    agent_affinity: [carson-g, reclus]
 
   geopolitics:
     domain: geography
@@ -101,7 +101,7 @@ skills:
       - "quadrat"
       - "GPS"
       - "field observation"
-    agent_affinity: [carson, humboldt, sauer, tobler]
+    agent_affinity: [carson-g, humboldt, sauer, tobler]
 
 # ==========================================================================
 # Agents -- 7 agents in router topology (Humboldt as CAPCOM)
@@ -143,7 +143,7 @@ agents:
       model: sonnet
       tools: [Read, Bash, Write]
 
-    - name: carson
+    - name: carson-g
       role: "pedagogy/environment -- environmental communication, teaching, learning paths"
       model: sonnet
       tools: [Read, Write]
@@ -155,17 +155,17 @@ agents:
 teams:
   geography-analysis-team:
     description: "Full department for complex multi-domain geographic problems"
-    agents: [humboldt, reclus, massey, sauer, said-g, tobler, carson]
+    agents: [humboldt, reclus, massey, sauer, said-g, tobler, carson-g]
     use_when: "multi-domain, research-level, or full-analysis requests"
 
   fieldwork-team:
     description: "Focused field research design and observation"
-    agents: [carson, humboldt, sauer, tobler]
+    agents: [carson-g, humboldt, sauer, tobler]
     use_when: "field study design, sampling, observation protocol"
 
   mapping-team:
     description: "Cartographic design, spatial analysis, and visualization"
-    agents: [tobler, reclus, massey, carson]
+    agents: [tobler, reclus, massey, carson-g]
     use_when: "map production, GIS analysis, spatial statistics"
 
 # ==========================================================================

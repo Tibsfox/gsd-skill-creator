@@ -4,7 +4,7 @@
   "topology": "leader-worker",
   "members": [
     {
-      "name": "carson",
+      "name": "carson-g",
       "role": "leader",
       "description": "Environmental observation, sense of wonder, field communication",
       "tools": [

@@ -83,7 +83,7 @@ Classification drives routing. The rules are applied in priority order -- first 
 | domain=debugging, complexity>=challenging | hopper + dijkstra | Dijkstra enters for design-level root cause analysis. |
 | domain=systems, any complexity | hopper + turing | Hopper for implementation, Turing for theoretical foundations. |
 | domain=thinking, any complexity | papert + lovelace (self) | Papert for pedagogy, Lovelace adds the computational vision. |
-| domain=multi-domain | code-review-team | See "Multi-agent orchestration" below. |
+| domain=multi-domain | coding-review-team | See "Multi-agent orchestration" below. |
 
 ### Priority 2 -- Complexity modifiers
 

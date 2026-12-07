@@ -64,7 +64,7 @@ and communication tasks).
 | sauer      | Carl Sauer                 | Cultural landscape -- morphology, human-environment      | opus   | Read, Grep, Bash             |
 | said-g     | Edward Said                | Geopolitics -- critical geopolitics, postcolonial        | sonnet | Read, Grep, Write            |
 | tobler     | Waldo Tobler               | Cartographer/GIS -- projection, spatial analysis         | sonnet | Read, Bash, Write            |
-| carson     | Rachel Carson              | Pedagogy/environment -- communication, teaching          | sonnet | Read, Write                  |
+| carson-g   | Rachel Carson              | Pedagogy/environment -- communication, teaching          | sonnet | Read, Write                  |
 
 Humboldt is the CAPCOM (single point of contact for the user). All other agents
 receive dispatched subtasks and return results through Humboldt.
@@ -78,9 +78,9 @@ Six skills provide domain knowledge that agents draw on during execution.
 | physical-geography     | geography | plate tectonics, landform, erosion, biome, climate zone, ocean current, glacier, volcano, earthquake | reclus, humboldt     |
 | human-geography        | geography | population, migration, urbanization, cultural diffusion, economic geography, gentrification, food desert, settlement | massey, sauer        |
 | cartography-gis        | geography | map projection, GIS, choropleth, remote sensing, coordinate, spatial analysis, Mercator, satellite imagery | tobler               |
-| environmental-geography| geography | climate change, deforestation, conservation, biodiversity, pollution, environmental justice, sustainability, desertification | carson, reclus       |
+| environmental-geography| geography | climate change, deforestation, conservation, biodiversity, pollution, environmental justice, sustainability, desertification | carson-g, reclus       |
 | geopolitics            | geography | geopolitics, border, sovereignty, territorial, postcolonial, Orientalism, contested territory | said-g, massey       |
-| fieldwork-methods      | geography | fieldwork, field study, sampling, transect, quadrat, GPS, field observation   | carson, humboldt, sauer, tobler |
+| fieldwork-methods      | geography | fieldwork, field study, sampling, transect, quadrat, GPS, field observation   | carson-g, humboldt, sauer, tobler |
 
 Agent affinity means the skill's content is preferentially loaded into the
 listed agent's context. Multiple affinities mean the skill is relevant to
@@ -92,9 +92,9 @@ Teams are pre-composed agent groups for common problem shapes.
 
 | Team                      | Agents                                               | Use When                                        |
 |---------------------------|------------------------------------------------------|-------------------------------------------------|
-| geography-analysis-team   | humboldt, reclus, massey, sauer, said-g, tobler, carson | Multi-domain, research-level, or full-analysis requests |
-| fieldwork-team            | carson, humboldt, sauer, tobler                      | Field study design, sampling, observation protocol |
-| mapping-team              | tobler, reclus, massey, carson                       | Map production, GIS analysis, spatial statistics  |
+| geography-analysis-team   | humboldt, reclus, massey, sauer, said-g, tobler, carson-g | Multi-domain, research-level, or full-analysis requests |
+| fieldwork-team            | carson-g, humboldt, sauer, tobler                      | Field study design, sampling, observation protocol |
+| mapping-team              | tobler, reclus, massey, carson-g                     | Map production, GIS analysis, spatial statistics  |
 
 **geography-analysis-team** is the full department. Use it for problems that
 span multiple geographic domains or require the broadest possible expertise.
@@ -118,8 +118,8 @@ All department work products are persisted as Grove records under the
 |-------------------------|-------------------------------|---------------------------------------------------------|
 | GeographicAnalysis      | reclus, massey, sauer, said-g | question, domain, method, analysis components, synthesis |
 | SpatialModel            | tobler, reclus                | phenomenon, variables, relationships, spatial pattern, method notes |
-| FieldReport             | sauer, carson                 | location, date, observations, feature interpretations, synthesis |
-| GeographicExplanation   | carson                        | topic, level, explanation body, analogies, prerequisites, follow-ups |
+| FieldReport             | sauer, carson-g               | location, date, observations, feature interpretations, synthesis |
+| GeographicExplanation   | carson-g                      | topic, level, explanation body, analogies, prerequisites, follow-ups |
 | GeographySession        | humboldt                      | session ID, queries, dispatches, work product links, timestamps |
 
 Records are content-addressed and immutable once written. GeographySession
@@ -191,7 +191,7 @@ Model assignment follows the reasoning depth required by each role:
   well enough to classify correctly. Physical geography (Reclus) requires
   multi-system process reasoning where errors compound. Cultural landscape
   analysis (Sauer) requires reading material evidence in historical depth.
-- **Sonnet agents** (massey, said-g, tobler, carson): These roles are
+- **Sonnet agents** (massey, said-g, tobler, carson-g): These roles are
   analytically well-bounded. Social-spatial analysis (Massey), geopolitical
   critique (Said-g), cartographic design (Tobler), and pedagogical
   communication (Carson) benefit from fast turnaround. Sonnet's speed matters

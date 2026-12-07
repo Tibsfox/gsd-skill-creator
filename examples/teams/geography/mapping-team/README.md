@@ -39,7 +39,7 @@ Four agents, combining cartographic expertise with content knowledge and communi
 | **Lead / Cartographer** | `tobler` | Projection, GIS, spatial analysis, spatial statistics | Sonnet |
 | **Physical content** | `reclus` | Physical geography data, environmental mapping, Earth observation | Opus |
 | **Social content / Critique** | `massey` | Social data analysis, power-geometry of representation, critical cartography | Sonnet |
-| **Communication** | `carson` | Map accessibility, audience adaptation, environmental visualization | Sonnet |
+| **Communication** | `carson-g` | Map accessibility, audience adaptation, environmental visualization | Sonnet |
 
 One Opus agent (Reclus) because physical geography content analysis requires deep process reasoning. Three Sonnet agents (Tobler, Massey, Carson) because their tasks are well-bounded.
 
@@ -118,7 +118,7 @@ chair: tobler
 specialists:
   - physical: reclus
   - social: massey
-communication: carson
+communication: carson-g
 
 parallel: true
 timeout_minutes: 10

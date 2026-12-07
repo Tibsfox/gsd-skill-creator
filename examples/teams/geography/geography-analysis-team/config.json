@@ -72,7 +72,7 @@
       "model": "sonnet"
     },
     {
-      "name": "carson",
+      "name": "carson-g",
       "role": "worker",
       "description": "Level-appropriate explanation, environmental communication",
       "tools": [

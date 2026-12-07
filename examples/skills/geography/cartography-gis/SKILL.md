@@ -144,7 +144,7 @@ Remote sensing acquires information about Earth's surface from a distance, typic
 - **tobler agent:** Primary agent for cartography and GIS questions. Projection selection, spatial analysis design, and cartographic critique.
 - **reclus agent:** Physical feature mapping and Earth observation interpretation.
 - **massey agent:** Social data mapping, power-geometry of spatial representation, and critical cartography.
-- **carson agent:** Environmental data visualization and communication of geographic findings to non-specialist audiences.
+- **carson-g agent:** Environmental data visualization and communication of geographic findings to non-specialist audiences.
 - **physical-geography skill:** The phenomena being mapped and analyzed.
 - **human-geography skill:** The social data represented in thematic maps.
 - **fieldwork-methods skill:** Data collection that feeds into GIS analysis.

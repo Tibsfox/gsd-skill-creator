@@ -91,11 +91,11 @@ Teams are pre-composed agent groups for common problem shapes.
 
 | Team                   | Agents                                               | Use When                                              |
 |------------------------|------------------------------------------------------|-------------------------------------------------------|
-| code-review-team       | lovelace, turing, hopper, knuth, dijkstra, kay, papert | Multi-perspective code review, architecture assessment |
+| coding-review-team     | lovelace, turing, hopper, knuth, dijkstra, kay, papert | Multi-perspective code review, architecture assessment |
 | architecture-team      | dijkstra, kay, knuth, papert                         | Architecture decisions, design pattern selection       |
 | learning-lab-team      | papert, hopper, lovelace, kay                        | Teaching, onboarding, exercises, workshop design       |
 
-**code-review-team** is the full department. Use it for production code reviews
+**coding-review-team** is the full department. Use it for production code reviews
 where algorithm efficiency, design quality, implementation correctness, systems
 concerns, and learnability all need assessment.
 

@@ -163,7 +163,7 @@ agents:
 # ==========================================================================
 
 teams:
-  code-review-team:
+  coding-review-team:
     description: "Full department for comprehensive code review"
     agents: [lovelace, turing, hopper, knuth, dijkstra, kay, papert]
     use_when: "multi-perspective code review, architecture assessment, production quality gates"

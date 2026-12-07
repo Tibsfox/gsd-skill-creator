@@ -28,7 +28,7 @@ Full-department multi-perspective analysis team for geographic problems that spa
 - **Routine single-domain questions** -- use the specialist directly via Humboldt. "What is an oxbow lake?" does not need seven agents.
 - **Pure cartographic tasks** where the content is defined and only the map needs producing -- use `tobler` directly.
 - **Fieldwork planning** where the study design is straightforward -- use `fieldwork-team`.
-- **Beginner-level teaching** with no research component -- use `carson` directly.
+- **Beginner-level teaching** with no research component -- use `carson-g` directly.
 
 ## Composition
 
@@ -42,7 +42,7 @@ The team runs all seven Geography Department agents:
 | **Cultural landscape** | `sauer` | Landscape morphology, human-environment interaction | Opus |
 | **Geopolitics** | `said-g` | Critical geopolitics, postcolonial analysis, territorial conflict | Sonnet |
 | **Cartography/GIS** | `tobler` | Spatial analysis, mapping, projection, visualization | Sonnet |
-| **Pedagogy/Environment** | `carson` | Level-appropriate explanation, environmental communication | Sonnet |
+| **Pedagogy/Environment** | `carson-g` | Level-appropriate explanation, environmental communication | Sonnet |
 
 Three agents run on Opus (Humboldt, Reclus, Sauer) because their tasks require deep integrative or historical reasoning. Four run on Sonnet because their tasks are well-defined and analytically bounded.
 
@@ -166,14 +166,14 @@ agents_invoked:
   - sauer
   - said-g
   - tobler
-  - carson
+  - carson-g
 work_products:
   - <grove hash of GeographicAnalysis from reclus>
   - <grove hash of GeographicAnalysis from massey>
   - <grove hash of FieldReport from sauer>
   - <grove hash of GeographicAnalysis from said-g>
   - <grove hash of SpatialModel from tobler>
-  - <grove hash of GeographicExplanation from carson>
+  - <grove hash of GeographicExplanation from carson-g>
 concept_ids:
   - <relevant college concept IDs>
 user_level: graduate
@@ -214,7 +214,7 @@ specialists:
   - cultural: sauer
   - geopolitical: said-g
   - cartographic: tobler
-pedagogy: carson
+pedagogy: carson-g
 
 parallel: true
 timeout_minutes: 15

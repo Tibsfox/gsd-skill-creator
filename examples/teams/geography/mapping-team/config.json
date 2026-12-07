@@ -37,7 +37,7 @@
       "model": "sonnet"
     },
     {
-      "name": "carson",
+      "name": "carson-g",
       "role": "worker",
       "description": "Map accessibility, audience adaptation, environmental visualization",
       "tools": [

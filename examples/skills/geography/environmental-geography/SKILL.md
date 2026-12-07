@@ -14,7 +14,7 @@ superseded_by: null
 
 Environmental geography sits at the intersection of physical and human geography, studying how human activities modify Earth's systems and how environmental changes affect human societies. It is inherently applied: understanding the geography of environmental problems is the first step toward solving them.
 
-**Agent affinity:** carson (environmental communication, sense of wonder), humboldt (integrated Earth systems), reclus (physical processes underlying environmental change)
+**Agent affinity:** carson-g (environmental communication, sense of wonder), humboldt (integrated Earth systems), reclus (physical processes underlying environmental change)
 
 **Concept IDs:** geo-climate-change-science, geo-environmental-impact, geo-biomes, geo-hydrosphere
 
@@ -121,7 +121,7 @@ Environmental risks are not distributed randomly. They correlate with race, clas
 
 ## Cross-References
 
-- **carson agent:** Primary agent for environmental geography questions. Communication of environmental science, sense of wonder, pedagogy.
+- **carson-g agent:** Primary agent for environmental geography questions. Communication of environmental science, sense of wonder, pedagogy.
 - **humboldt agent:** Integrated physical-human perspective on environmental systems.
 - **reclus agent:** Physical processes underlying environmental change (climate, hydrology, biogeography).
 - **massey agent:** Social dimensions of environmental justice and power-geometry of environmental risk.

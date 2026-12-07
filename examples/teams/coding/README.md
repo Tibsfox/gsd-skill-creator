@@ -7,7 +7,7 @@ Coding teams — programming fundamentals, algorithms and data structures, softw
 | Artifact | Description | Origin | Status |
 |---|---|---|---|
 | [architecture-team](architecture-team/) | Focused architecture and design team for system structure decisions, pattern selection, and design-… | tibsfox | stable |
-| [code-review-team](code-review-team/) | Full Coding Department review team for comprehensive code analysis spanning algorithms, design, imp… | tibsfox | stable |
+| [coding-review-team](coding-review-team/) | Full Coding Department review team for comprehensive code analysis spanning algorithms, design, imp… | tibsfox | stable |
 | [learning-lab-team](learning-lab-team/) | Programming pedagogy team for curriculum design, exercise generation, interactive lessons, and leve… | tibsfox | stable |
 
 ---

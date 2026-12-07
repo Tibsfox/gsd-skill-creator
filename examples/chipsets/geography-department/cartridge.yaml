@@ -89,7 +89,7 @@ chipsets:
           - sustainability
           - desertification
         agent_affinity:
-          - carson
+          - carson-g
           - reclus
       geopolitics:
         domain: geography
@@ -119,7 +119,7 @@ chipsets:
           - GPS
           - field observation
         agent_affinity:
-          - carson
+          - carson-g
           - humboldt
           - sauer
           - tobler
@@ -173,7 +173,7 @@ chipsets:
             - Read
             - Bash
             - Write
-        - name: carson
+        - name: carson-g
           role: pedagogy/environment -- environmental communication, teaching, learning
             paths
           model: sonnet
@@ -190,12 +190,12 @@ chipsets:
           - sauer
           - said-g
           - tobler
-          - carson
+          - carson-g
         use_when: multi-domain, research-level, or full-analysis requests
       fieldwork-team:
         description: Focused field research design and observation
         agents:
-          - carson
+          - carson-g
           - humboldt
           - sauer
           - tobler
@@ -206,7 +206,7 @@ chipsets:
           - tobler
           - reclus
           - massey
-          - carson
+          - carson-g
         use_when: map production, GIS analysis, spatial statistics
     customization:
       rename_agents: true

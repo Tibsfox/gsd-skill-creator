@@ -14,7 +14,7 @@ superseded_by: null
 
 Geography is a field science. While remote sensing and GIS enable analysis from a desk, fieldwork remains essential for ground-truthing, collecting primary data, understanding local context, and developing the spatial intuition that distinguishes geographic reasoning from abstract spatial modeling. Alexander von Humboldt's insistence on direct observation -- measuring, sketching, interviewing, and experiencing landscapes firsthand -- remains the discipline's methodological foundation.
 
-**Agent affinity:** carson (environmental observation, sense of wonder), humboldt (integrated field observation), sauer (cultural landscape reading), tobler (GPS, field mapping, spatial data collection)
+**Agent affinity:** carson-g (environmental observation, sense of wonder), humboldt (integrated field observation), sauer (cultural landscape reading), tobler (GPS, field mapping, spatial data collection)
 
 **Concept IDs:** geo-gis-remote-sensing, geo-landforms-erosion, geo-environmental-impact, geo-thematic-mapping
 
@@ -162,7 +162,7 @@ The field notebook is the primary record. It should be:
 
 ## Cross-References
 
-- **carson agent:** Environmental observation, field communication, and sense of wonder as a field methodology.
+- **carson-g agent:** Environmental observation, field communication, and sense of wonder as a field methodology.
 - **humboldt agent:** Integrated multi-system field observation in the Humboldtian tradition.
 - **sauer agent:** Cultural landscape reading and human-environment interaction in the field.
 - **tobler agent:** GPS, field mapping, and spatial data collection.

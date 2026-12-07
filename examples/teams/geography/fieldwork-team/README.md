@@ -36,7 +36,7 @@ Four agents, combining field observation expertise with spatial data skills:
 
 | Role | Agent | Method | Model |
 |------|-------|--------|-------|
-| **Lead / Observation protocol** | `carson` | Environmental observation, sense of wonder, field communication | Sonnet |
+| **Lead / Observation protocol** | `carson-g` | Environmental observation, sense of wonder, field communication | Sonnet |
 | **Integrated field strategy** | `humboldt` | Multi-system field observation, cross-domain synthesis | Opus |
 | **Cultural landscape** | `sauer` | Landscape reading, material evidence interpretation | Opus |
 | **Spatial data / GPS** | `tobler` | GPS, field mapping, sampling design, GIS integration | Sonnet |
@@ -111,7 +111,7 @@ The team accepts:
 name: fieldwork-team
 chair: humboldt
 specialists:
-  - observation: carson
+  - observation: carson-g
   - landscape: sauer
   - spatial: tobler
 

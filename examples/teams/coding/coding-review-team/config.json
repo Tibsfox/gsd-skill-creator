@@ -1,5 +1,5 @@
 {
-  "name": "code-review-team",
+  "name": "coding-review-team",
   "description": "Full Coding Department review team for comprehensive code analysis spanning algorithms, design, implementation, systems, testing, and pedagogy. Lovelace classifies the code under review and activates relevant specialists in parallel, then synthesizes their independent findings into a unified, prioritized review with actionable recommendations. Use for production code reviews, architecture assessments, pre-merge quality gates, or any code where multiple perspectives are needed to assess quality. Not for trivial fixes, single-function debugging, or pure pedagogy.",
   "topology": "leader-worker",
   "members": [
