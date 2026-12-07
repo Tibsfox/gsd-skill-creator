@@ -247,6 +247,11 @@ export function encodeMvtTile(
 // Tile bbox helper (re-exported for tests / external callers)
 // ────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Atlas bbox of tile (z, x, y). Rows follow the XYZ scheme that
+ * zxyToTileId encodes: row 0 is the top of the atlas (max y), because
+ * atlas space is y-up.
+ */
 export function tileToAtlasBBox(
   atlasBBox: [number, number, number, number],
   z: number, x: number, y: number,
@@ -255,11 +260,12 @@ export function tileToAtlasBBox(
   const w = maxX - minX;
   const h = maxY - minY;
   const tilesPerAxis = 1 << z;
+  const row = tilesPerAxis - 1 - y; // XYZ row → y-up band index
   return {
     min_x: minX + (x / tilesPerAxis) * w,
-    min_y: minY + (y / tilesPerAxis) * h,
+    min_y: minY + (row / tilesPerAxis) * h,
     max_x: minX + ((x + 1) / tilesPerAxis) * w,
-    max_y: minY + ((y + 1) / tilesPerAxis) * h,
+    max_y: minY + ((row + 1) / tilesPerAxis) * h,
   };
 }
 
@@ -330,7 +336,9 @@ export async function buildSymbolTilePyramid(opts: BuildPyramidOpts): Promise<Bu
       const fx = (s.x - minX) / dx;
       const fy = (s.y - minY) / dy;
       const tx = Math.min(tilesPerAxis - 1, Math.max(0, Math.floor(fx * tilesPerAxis)));
-      const ty = Math.min(tilesPerAxis - 1, Math.max(0, Math.floor(fy * tilesPerAxis)));
+      // XYZ rows run top-down; atlas y runs bottom-up, so flip the band.
+      const band = Math.min(tilesPerAxis - 1, Math.max(0, Math.floor(fy * tilesPerAxis)));
+      const ty = tilesPerAxis - 1 - band;
       const key = `${tx},${ty}`;
       const arr = bins.get(key);
       if (arr) {

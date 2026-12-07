@@ -89,8 +89,10 @@ describe('tileToAtlasBBox', () => {
     expect(tileToAtlasBBox([0, 0, 100, 100], 0, 0, 0)).toEqual({ min_x: 0, min_y: 0, max_x: 100, max_y: 100 });
   });
   it('zoom 1 splits into quadrants', () => {
-    expect(tileToAtlasBBox([0, 0, 100, 100], 1, 0, 0)).toEqual({ min_x: 0, min_y: 0, max_x: 50, max_y: 50 });
-    expect(tileToAtlasBBox([0, 0, 100, 100], 1, 1, 0)).toEqual({ min_x: 50, min_y: 0, max_x: 100, max_y: 50 });
+    // XYZ: row 0 is the top half of a y-up atlas.
+    expect(tileToAtlasBBox([0, 0, 100, 100], 1, 0, 0)).toEqual({ min_x: 0, min_y: 50, max_x: 50, max_y: 100 });
+    expect(tileToAtlasBBox([0, 0, 100, 100], 1, 1, 0)).toEqual({ min_x: 50, min_y: 50, max_x: 100, max_y: 100 });
+    expect(tileToAtlasBBox([0, 0, 100, 100], 1, 0, 1)).toEqual({ min_x: 0, min_y: 0, max_x: 50, max_y: 50 });
   });
 });
 
@@ -154,6 +156,26 @@ function mockClient(rows: { bbox?: unknown[]; symbols?: unknown[] }): PgQueryabl
 describe('buildSymbolTilePyramid → pmtiles@4 reader round-trip', () => {
   const tmpFile = resolve(tmpdir(), 'pmtiles-roundtrip-test.pmtiles');
   afterEach(() => { if (existsSync(tmpFile)) unlinkSync(tmpFile); });
+
+  it('numbers tile rows top-down (XYZ): a high-y symbol lands in row 0', async () => {
+    // Atlas space is y-up; PMTiles z/x/y is XYZ, where row 0 is the top.
+    const client = mockClient({
+      bbox: [{ min_x: 0, min_y: 0, max_x: 100, max_y: 100 }],
+      symbols: [{ id: 'top', x: 10, y: 90, qualified_name: 'mod.top', kind: 'function' }],
+    });
+    await buildSymbolTilePyramid({ pgClient: client, outPath: tmpFile, minZoom: 1, maxZoom: 1 });
+    class Src implements Source {
+      constructor(public buf: Uint8Array, public key: string) {}
+      getKey() { return this.key; }
+      async getBytes(offset: number, length: number): Promise<RangeResponse> {
+        const slice = this.buf.subarray(offset, offset + length);
+        return { data: slice.buffer.slice(slice.byteOffset, slice.byteOffset + slice.byteLength) as ArrayBuffer };
+      }
+    }
+    const archive = new PMTiles(new Src(new Uint8Array(readFileSync(tmpFile)), tmpFile));
+    expect(await archive.getZxy(1, 0, 0)).toBeDefined();
+    expect(await archive.getZxy(1, 0, 1)).toBeUndefined();
+  });
 
   it('throws when atlas.symbols has no positions', async () => {
     const client = mockClient({ bbox: [{ min_x: null, min_y: null, max_x: null, max_y: null }], symbols: [] });
