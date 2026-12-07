@@ -12,6 +12,7 @@ import { existsSync } from 'fs';
 import { join } from 'path';
 import matter from 'gray-matter';
 import type { CapabilityRef, CapabilityType } from './types.js';
+import { validateSafeName } from '../validation/path-safety.js';
 
 // ============================================================================
 // Types
@@ -57,6 +58,12 @@ export class CapabilityScaffolder {
 
     for (const ref of refs) {
       if (ref.verb !== 'create') {
+        continue;
+      }
+
+      // The name becomes a path component of the target file: skip any name
+      // that is not exactly one component.
+      if (!validateSafeName(ref.name).valid) {
         continue;
       }
 

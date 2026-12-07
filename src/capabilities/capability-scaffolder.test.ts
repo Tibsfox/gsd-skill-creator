@@ -279,4 +279,18 @@ describe('CapabilityScaffolder', () => {
       expect(result.skipped[0].task.capabilityName).toBe('old-agent');
     });
   });
+
+  describe('unsafe capability names (a04-cartridge-chipset-12)', () => {
+    it('produces no task for a create ref whose name is not a single path component', () => {
+      const refs: CapabilityRef[] = [
+        { verb: 'create', type: 'skill', name: '../../../x' },
+        { verb: 'create', type: 'agent', name: '../escape' },
+        { verb: 'create', type: 'agent', name: 'nested/agent' },
+        { verb: 'create', type: 'skill', name: 'fine-skill' },
+      ];
+
+      const tasks = scaffolder.generateTasks(refs);
+      expect(tasks.map((t) => t.capabilityName)).toEqual(['fine-skill']);
+    });
+  });
 });

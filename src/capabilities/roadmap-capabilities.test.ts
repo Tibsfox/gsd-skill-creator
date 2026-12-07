@@ -213,4 +213,14 @@ describe('parseCapabilityDeclarations', () => {
       name: 'valid',
     });
   });
+
+  it('drops entries whose name is not a single path component (a04-cartridge-chipset-12)', () => {
+    const lines = [
+      '**Capabilities**: use: agent/../../../docs/notes, skill/ok-skill, skill/a\\b',
+      '**Capabilities**: create: skill/..',
+    ];
+
+    const refs = parseCapabilityDeclarations(lines);
+    expect(refs.map((r) => r.name)).toEqual(['ok-skill']);
+  });
 });

@@ -14,6 +14,7 @@
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 import type { SkillStore } from '../storage/skill-store.js';
+import { validateSafeName } from '../validation/path-safety.js';
 import type { CapabilityRef, CapabilityType, CapabilityVerb } from './types.js';
 import type { BudgetProfile, PriorityTier } from '../types/application.js';
 
@@ -202,6 +203,8 @@ export class SkillInjector {
    * Resolve an agent ref by iterating directories and reading the .md file.
    */
   private async resolveAgent(ref: CapabilityRef): Promise<InjectedSkill | null> {
+    // The name becomes a file name: it must be one path component.
+    if (!validateSafeName(ref.name).valid) return null;
     for (const { dir } of this.agentDirs) {
       try {
         const filePath = join(dir, ref.name + '.md');

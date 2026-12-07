@@ -13,6 +13,7 @@
  */
 
 import type { CapabilityVerb, CapabilityType, CapabilityRef } from './types.js';
+import { validateSafeName } from '../validation/path-safety.js';
 
 /** Valid capability verbs. */
 const VALID_VERBS = new Set<string>(['use', 'create', 'after', 'adapt']);
@@ -78,7 +79,8 @@ export function parseCapabilityDeclarations(phaseLines: string[]): CapabilityRef
  * Parse a single capability line into CapabilityRef entries.
  *
  * Expected format: `verb: type/name, type/name, ...`
- * Filters out entries with invalid types or missing names.
+ * Filters out entries with invalid types, missing names, or names that are
+ * not a single path component (they become file and directory names).
  *
  * @param line - A capability line without the leading `- ` prefix
  * @returns Array of valid CapabilityRef entries
@@ -101,6 +103,8 @@ function parseCapabilityLine(line: string): CapabilityRef[] {
       const name = trimmed.slice(slashIndex + 1).trim();
 
       if (!VALID_TYPES.has(type) || !name) return null;
+      // Names are used as file and directory names downstream.
+      if (!validateSafeName(name).valid) return null;
 
       return { verb, type: type as CapabilityType, name };
     })

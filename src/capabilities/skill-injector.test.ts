@@ -351,4 +351,19 @@ describe('SkillInjector', () => {
 
     expect(result).toEqual(phaseCapabilities);
   });
+
+  it('does not resolve an agent ref whose name leaves the agent directory (a04-cartridge-chipset-12)', async () => {
+    const agentDir = join(baseDir, 'agents');
+    await mkdir(agentDir, { recursive: true });
+    // A file one level above the agent directory, reachable only by traversal.
+    await writeFile(join(baseDir, 'outside.md'), 'not an agent', 'utf-8');
+
+    const injector = new SkillInjector([], [{ scope: 'project', dir: agentDir }]);
+    const result = await injector.inject({
+      capabilities: [{ verb: 'use', type: 'agent', name: '../outside' }],
+    });
+
+    expect(result.injected).toHaveLength(0);
+    expect(result.notFound).toHaveLength(1);
+  });
 });
