@@ -176,6 +176,28 @@ describe('Arguments Validation (SPEC-02, SPEC-03, SPEC-07)', () => {
       const result = checkInjectionRisk(body);
       expect(result.risk).toBe('none');
     });
+
+    // a05-skill-artifact-code-10: Claude Code also runs a fenced block opened
+    // with ```! as several injected commands, one per line. A plain fence is
+    // still documentation and stays ignored (the test above).
+    it('flags $ARGUMENTS inside a fenced block opened with ```! as high risk', () => {
+      const body = 'Setup:\n```!\necho $ARGUMENTS\n```\nDone.';
+      const result = checkInjectionRisk(body);
+      expect(result.risk).toBe('high');
+      expect(result.locations.some((l) => l.argument === '$ARGUMENTS')).toBe(true);
+    });
+
+    it('flags $N shorthand on any line of a ```! fenced block', () => {
+      const body = '```!\ngit status\nrm -rf $0\n```';
+      const result = checkInjectionRisk(body);
+      expect(result.risk).toBe('high');
+      expect(result.locations.map((l) => l.command)).toContain('rm -rf $0');
+    });
+
+    it('does not flag a ```! fenced block without argument placeholders', () => {
+      const result = checkInjectionRisk('```!\ngit status\n```');
+      expect(result.risk).toBe('none');
+    });
   });
 
   // ============================================================================

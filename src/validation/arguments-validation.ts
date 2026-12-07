@@ -64,6 +64,27 @@ const SHORTHAND_POSITIONAL_RE = /(?<!\{[A-Z_]*)\$(\d+)(?!\w)/g;
  */
 const PREPROCESSING_RE = /!\`([^`]+)\`/g;
 
+/**
+ * Regex for the fenced injection form: a block opened with ```! whose lines
+ * Claude Code runs as commands. Group 1 is the block content.
+ */
+const FENCED_PREPROCESSING_RE = /^```!\s*\n([\s\S]*?)^```/gm;
+
+/**
+ * Extract the commands of every ```! fenced block (one per non-blank line).
+ */
+function extractFencedCommands(body: string): string[] {
+  const commands: string[] = [];
+  const re = new RegExp(FENCED_PREPROCESSING_RE.source, 'gm');
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(body)) !== null) {
+    for (const line of match[1].split('\n')) {
+      if (line.trim() !== '') commands.push(line.trim());
+    }
+  }
+  return commands;
+}
+
 // ============================================================================
 // Public API
 // ============================================================================
@@ -157,18 +178,23 @@ export function detectPreprocessing(body: string): PreprocessingDetection {
  * Returns 'high' risk only when $ARGUMENTS, $ARGUMENTS[N], or $N shorthand
  * appears INSIDE an !`command` block (not when they exist separately).
  *
- * Ignores occurrences inside fenced code blocks.
+ * Also scans every line of a fenced block opened with ```!, which Claude Code
+ * runs as commands. Ignores occurrences inside ordinary fenced code blocks.
  */
 export function checkInjectionRisk(body: string): InjectionRisk {
-  const stripped = stripCodeBlocks(body);
+  // The ```! form is extracted before ordinary fences are stripped.
+  const commands = extractFencedCommands(body);
+  const stripped = stripCodeBlocks(body.replace(new RegExp(FENCED_PREPROCESSING_RE.source, 'gm'), ''));
   const locations: InjectionRisk['locations'] = [];
 
   // Find all !`command` blocks in non-code-block content
   let match: RegExpExecArray | null;
   const re = new RegExp(PREPROCESSING_RE.source, 'g');
   while ((match = re.exec(stripped)) !== null) {
-    const command = match[1];
+    commands.push(match[1]);
+  }
 
+  for (const command of commands) {
     // Check if this command contains any argument placeholders
     const argPatterns = [
       { re: /\$ARGUMENTS\[\d+\]/g, type: 'indexed' },
