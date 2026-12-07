@@ -29,7 +29,6 @@ let _pyParser: Parser | null = null;
 function getPyParser(): Parser {
   if (!_pyParser) {
     _pyParser = new Parser();
-    // @ts-expect-error tree-sitter grammar shape
     _pyParser.setLanguage(PythonGrammar);
   }
   return _pyParser;

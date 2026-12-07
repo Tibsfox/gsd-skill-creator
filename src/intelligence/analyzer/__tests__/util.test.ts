@@ -10,7 +10,6 @@ import type { TSNode } from '../languages/util.js';
 
 // Build a parser for these tests
 const parser = new Parser();
-// @ts-expect-error tree-sitter grammar typing
 parser.setLanguage(TSGrammar.typescript);
 
 function parseTs(src: string): TSNode {

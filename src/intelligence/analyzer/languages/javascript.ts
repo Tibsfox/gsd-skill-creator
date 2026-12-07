@@ -32,7 +32,6 @@ let _jsParser: Parser | null = null;
 function getJsParser(): Parser {
   if (!_jsParser) {
     _jsParser = new Parser();
-    // @ts-expect-error tree-sitter grammar shape
     _jsParser.setLanguage(JSGrammar);
   }
   return _jsParser;

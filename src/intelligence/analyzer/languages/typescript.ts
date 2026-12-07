@@ -35,7 +35,6 @@ let _tsParser: Parser | null = null;
 function getTsParser(): Parser {
   if (!_tsParser) {
     _tsParser = new Parser();
-    // @ts-expect-error tree-sitter grammar shape
     _tsParser.setLanguage(TSGrammar.typescript);
   }
   return _tsParser;

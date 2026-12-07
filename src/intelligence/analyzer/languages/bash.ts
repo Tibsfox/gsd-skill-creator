@@ -18,7 +18,6 @@ let _bashParser: Parser | null = null;
 function getBashParser(): Parser {
   if (!_bashParser) {
     _bashParser = new Parser();
-    // @ts-expect-error tree-sitter grammar shape
     _bashParser.setLanguage(BashGrammar);
   }
   return _bashParser;

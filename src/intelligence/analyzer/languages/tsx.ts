@@ -30,7 +30,6 @@ let _tsxParser: Parser | null = null;
 function getTsxParser(): Parser {
   if (!_tsxParser) {
     _tsxParser = new Parser();
-    // @ts-expect-error tree-sitter grammar shape
     _tsxParser.setLanguage(TSGrammar.tsx);
   }
   return _tsxParser;

@@ -29,7 +29,6 @@ let _rustParser: Parser | null = null;
 function getRustParser(): Parser {
   if (!_rustParser) {
     _rustParser = new Parser();
-    // @ts-expect-error tree-sitter grammar shape
     _rustParser.setLanguage(RustGrammar);
   }
   return _rustParser;
