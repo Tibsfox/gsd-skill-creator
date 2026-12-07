@@ -293,3 +293,9 @@ export { priorPullSkillErosion } from './skill-design/prior-pull-skill-erosion.j
 export { harnessKnowledgeWeightReliabilitySplit } from './skill-design/harness-knowledge-weight-reliability-split.js';
 export { removedSkillReferenceLeakage } from './skill-design/removed-skill-reference-leakage.js';
 export { replayedCheckSkillMaintenance } from './skill-design/replayed-check-skill-maintenance.js';
+
+// December-2026 arXiv (4 concepts)
+export { operationalAmbiguityGuaranteePlacement } from './integration-evaluation/operational-ambiguity-guarantee-placement.js';
+export { simultaneousRevisionAggregateOvershoot } from './multi-agent-orchestration/simultaneous-revision-aggregate-overshoot.js';
+export { permittedCallBackendOverreach } from './security/permitted-call-backend-overreach.js';
+export { learnedBehaviorAmbientAuthority } from './security/learned-behavior-ambient-authority.js';

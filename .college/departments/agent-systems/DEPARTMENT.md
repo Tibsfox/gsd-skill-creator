@@ -395,6 +395,18 @@ agent-skill-as-artifact
 - agent-refusal-message-disclosure-channel — A guardrail's refusal message is read by both the benign user and an adaptive attacker, so what is blocked and what is revealed must be designed and tested together (arXiv:2611.33879)
 - agent-failure-recovery-security-downgrade — Replanning after a failure can finish the task while silently dropping the workflow's protections; bind obligations to resources and validate the recovery plan (arXiv:2611.33605)
 
+### December-2026 arXiv (4 concepts)
+
+**Multi-Agent Orchestration**
+- agent-simultaneous-revision-aggregate-overshoot — Agents revising a shared aggregate at once do not scale corrections to the number revising, so the total overshoots; sequential revision helps, a team dashboard does not (arXiv:2612.06884)
+
+**Integration & Evaluation**
+- agent-operational-ambiguity-guarantee-placement — Histories that need different safe continuations but give the agent the same observation put the guarantee in the runtime or tool contract, matched to the fault (arXiv:2612.02524)
+
+**Security & Governance**
+- agent-permitted-call-backend-overreach — A tool call passing an argument-level least-privilege policy can still read or write beyond the grant, because the backend resolves related objects the policy never sees (arXiv:2612.04826)
+- agent-learned-behavior-ambient-authority — Lessons a self-evolving agent learns act as ambient authority across authorization contexts; binding each to its episode's policy label and filtering first confines them (arXiv:2612.07857)
+
 ## Learning Path
 
 1. agent-skill-as-artifact (start here) — what an agent skill IS

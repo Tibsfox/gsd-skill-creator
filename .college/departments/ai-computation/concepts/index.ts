@@ -103,3 +103,6 @@ export { refusalCriterionVersusDiscriminability } from './refusal-criterion-vers
 export { iclGatedKeyValueLookup } from './icl-gated-key-value-lookup.js';
 export { stateTrackingAlgebraicHierarchy } from './state-tracking-algebraic-hierarchy.js';
 export { composableLatentOperationInterfaces } from './composable-latent-operation-interfaces.js';
+
+// December-2026 arXiv (1 concepts)
+export { longContextRiskDilution } from './long-context-risk-dilution.js';

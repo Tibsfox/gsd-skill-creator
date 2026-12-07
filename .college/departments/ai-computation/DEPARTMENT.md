@@ -125,6 +125,9 @@
 - ai-computation-state-tracking-algebraic-hierarchy — State tracking is a four-level hierarchy (r-trivial, aperiodic, soluble, general); which level an architecture can express is a formal limit that differs by architecture (arXiv:2611.03094) — Representation Probing
 - ai-computation-composable-latent-operation-interfaces — Learned computations are operations defined by causal effect that pass values through reusable interface subspaces, so separately found operations can be chained (arXiv:2611.39310) — Representation Probing
 
+### December-2026 arXiv (1 concept)
+- ai-computation-long-context-risk-dilution — Benign added context can erode safety: attention to the risky query is diluted and MLP safety perception declines downstream, so short-context safety does not transfer (arXiv:2612.01078) — Alignment & Goal Stability
+
 ## Cross-References
 
 | Department | Bridge Type | Entry Point |
