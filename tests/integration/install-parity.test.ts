@@ -62,6 +62,40 @@ function getDryRunResult() {
   return _dryRunResult;
 }
 
+const INTENDED_DIFFERS = [
+  '.claude/agents/gsd-executor.md',
+  '.claude/agents/gsd-planner.md',
+];
+
+// On failure, name each unexpected target with a targeted redeploy command.
+// A bare --force would also overwrite the two intentional agents' marker blocks.
+function parityFailureMessage(differsSet: string[]): string {
+  const extra = differsSet.filter((t) => !INTENDED_DIFFERS.includes(t));
+  const missing = INTENDED_DIFFERS.filter((t) => !differsSet.includes(t));
+  const lines = ['installed .claude/ has drifted from project-claude/ source.'];
+  if (extra.length > 0) {
+    lines.push('Unexpected differing targets; redeploy each one alone:');
+    for (const t of extra) lines.push(`  node project-claude/install.cjs --only ${t} --force`);
+  }
+  if (missing.length > 0) {
+    lines.push(`Intentional installed-newer agents no longer differ (marker blocks lost?): ${missing.join(', ')}`);
+  }
+  return lines.join('\n');
+}
+
+function assertParity(differsSet: string[]): void {
+  expect(differsSet, parityFailureMessage(differsSet)).toEqual(INTENDED_DIFFERS);
+}
+
+describe('install-parity failure message', () => {
+  it('names the targeted redeploy command for an unexpected differing target', () => {
+    const extra = '.claude/hooks/example-hook.cjs';
+    expect(() => assertParity([...INTENDED_DIFFERS, extra].sort())).toThrow(
+      `node project-claude/install.cjs --only ${extra} --force`,
+    );
+  });
+});
+
 // Wrap everything that touches .claude/ in skipIf — CI checkouts have no
 // .claude/ (wholly gitignored); local pre-tag-gate enforces the suite.
 describe.skipIf(!existsSync(join(REPO, '.claude', 'skills')))(
@@ -133,10 +167,7 @@ describe.skipIf(!existsSync(join(REPO, '.claude', 'skills')))(
     // ------------------------------------------------------------------ //
     it('parity: deduped differ-target set is exactly the two intentional agents', () => {
       const { differsSet } = getDryRunResult();
-      expect(differsSet).toEqual([
-        '.claude/agents/gsd-executor.md',
-        '.claude/agents/gsd-planner.md',
-      ]);
+      assertParity(differsSet);
     });
 
     // ------------------------------------------------------------------ //
