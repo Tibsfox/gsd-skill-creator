@@ -375,4 +375,17 @@ describe('SuggestionStore', () => {
       expect(counts.deferred).toBe(1);
     });
   });
+
+  describe('addCandidates batch dedupe (a03-learning-11)', () => {
+    it('adds one suggestion when a batch holds two candidates with the same id', async () => {
+      const store = new SuggestionStore(testDir);
+      const added = await store.addCandidates([
+        createCandidate('fil-same-id', 'first'),
+        createCandidate('fil-same-id', 'second'),
+      ]);
+      expect(added).toHaveLength(1);
+      const all = await store.load();
+      expect(all.filter(s => s.candidate.id === 'fil-same-id')).toHaveLength(1);
+    });
+  });
 });

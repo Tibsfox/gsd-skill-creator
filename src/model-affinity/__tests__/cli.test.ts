@@ -11,7 +11,7 @@
  *   - JSON output
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { mkdir, writeFile, rm } from 'node:fs/promises';
@@ -249,5 +249,42 @@ describe('modelAffinityCommand — audit', () => {
     const parsed = JSON.parse(lines.join(''));
     expect(parsed).toHaveProperty('total');
     expect(parsed).toHaveProperty('escalationCount');
+  });
+});
+
+describe('modelAffinityCommand — unrecognised --model value (a03-learning-12)', () => {
+  it('reports an unrecognised --model value on stderr and keeps --json output parseable', async () => {
+    const { lines, logger } = captureLog();
+    const errChunks: string[] = [];
+    const spy = vi.spyOn(process.stderr, 'write').mockImplementation(((chunk: unknown) => {
+      errChunks.push(String(chunk));
+      return true;
+    }) as typeof process.stderr.write);
+    try {
+      const code = await modelAffinityCommand(
+        ['--audit', '--json', '--model=fable'],
+        { featureEnabled: true, logger, cwd: '/tmp' },
+      );
+      expect(code).toBe(0);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(() => JSON.parse(lines.join(''))).not.toThrow();
+    expect(errChunks.join('')).toContain('fable');
+  });
+
+  it('says nothing on stderr for a recognised --model value', async () => {
+    const { logger } = captureLog();
+    const errChunks: string[] = [];
+    const spy = vi.spyOn(process.stderr, 'write').mockImplementation(((chunk: unknown) => {
+      errChunks.push(String(chunk));
+      return true;
+    }) as typeof process.stderr.write);
+    try {
+      await modelAffinityCommand(['--audit', '--json', '--model=haiku'], { featureEnabled: true, logger, cwd: '/tmp' });
+    } finally {
+      spy.mockRestore();
+    }
+    expect(errChunks.join('')).not.toContain('--model');
   });
 });

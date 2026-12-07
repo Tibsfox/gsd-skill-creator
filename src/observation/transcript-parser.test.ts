@@ -214,6 +214,16 @@ this is not valid json
         expect(dl.has(builtin), `expected '${builtin}' in denylist`).toBe(true);
       }
     });
+
+    it('denylists the built-in skill-management and diagnostic commands (a03-learning-12)', () => {
+      // Upstream skills page: /skills, /reload-skills, /skill-doctor,
+      // /reload-plugins, /import manage skills; /doctor and /context diagnose.
+      const dl = TranscriptParser.COMMAND_NAME_DENYLIST;
+      for (const builtin of ['skills', 'reload-skills', 'skill-doctor', 'reload-plugins',
+        'import', 'context', 'doctor']) {
+        expect(dl.has(builtin), `expected '${builtin}' in denylist`).toBe(true);
+      }
+    });
   });
 
   describe('extractFilePaths', () => {

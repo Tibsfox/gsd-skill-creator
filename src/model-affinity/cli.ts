@@ -563,10 +563,14 @@ export async function modelAffinityCommand(
   // --model flag
   const modelArg = args.find((a) => a.startsWith('--model='));
   const modelRaw = options.model ?? (modelArg ? modelArg.slice('--model='.length) : undefined);
-  const sessionModel: ModelFamily =
-    modelRaw && ['haiku', 'sonnet', 'opus', 'unknown'].includes(modelRaw)
-      ? (modelRaw as ModelFamily)
-      : 'sonnet';
+  const modelKnown = modelRaw !== undefined && ['haiku', 'sonnet', 'opus', 'unknown'].includes(modelRaw);
+  const sessionModel: ModelFamily = modelKnown ? (modelRaw as ModelFamily) : 'sonnet';
+  if (modelRaw !== undefined && !modelKnown) {
+    // stderr, so --json output on stdout stays parseable.
+    process.stderr.write(
+      `model-affinity: unrecognised --model value '${modelRaw}'; scoring as sonnet (known: haiku, sonnet, opus, unknown)\n`,
+    );
+  }
 
   // --tractability flag
   const tractArg = args.find((a) => a.startsWith('--tractability='));

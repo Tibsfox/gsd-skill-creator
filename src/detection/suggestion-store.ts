@@ -80,6 +80,7 @@ export class SuggestionStore {
     const newSuggestions: Suggestion[] = [];
     for (const candidate of candidates) {
       if (!existingIds.has(candidate.id)) {
+        existingIds.add(candidate.id);
         const now = Date.now();
         newSuggestions.push({
           candidate,

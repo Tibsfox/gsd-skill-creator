@@ -133,6 +133,8 @@ export class TranscriptParser {
   static readonly COMMAND_NAME_DENYLIST: ReadonlySet<string> = new Set([
     'model', 'effort', 'clear', 'help', 'config', 'workflows', 'fast',
     'login', 'logout', 'status', 'compact', 'resume', 'cost', 'exit', 'quit',
+    'skills', 'reload-skills', 'skill-doctor', 'reload-plugins', 'import',
+    'context', 'doctor',
   ]);
 
   /**

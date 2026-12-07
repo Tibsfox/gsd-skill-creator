@@ -386,4 +386,29 @@ this is not valid json
       expect(candidate!.suggestedDescription).toMatch(/setting up terraform/i);
     });
   });
+
+  describe('candidate ids and tool vocabulary (a03-learning-11, a03-learning-12)', () => {
+    it('gives distinct ids to distinct file patterns that share a long prefix', () => {
+      const analyzer = new PatternAnalyzer({ threshold: 3, maxSuggestions: 100 });
+      const a = 'src/bounded-learning/observation-retention-events.ts';
+      const b = 'src/bounded-learning/observation-sources.ts';
+      const sessions = Array.from({ length: 4 }, () => createSession({ topFiles: [a, b] }));
+
+      const files = analyzer.analyzeFromSessions(sessions).filter(c => c.type === 'file');
+      const ca = files.find(c => c.pattern === a);
+      const cb = files.find(c => c.pattern === b);
+      expect(ca).toBeDefined();
+      expect(cb).toBeDefined();
+      expect(ca!.id).not.toBe(cb!.id);
+    });
+
+    it('treats Agent (the current name of the Task tool) as a common tool', () => {
+      const analyzer = new PatternAnalyzer({ threshold: 3 });
+      const sessions = Array.from({ length: 4 }, () => createSession({ topTools: ['Agent', 'Task'] }));
+
+      const candidates = analyzer.analyzeFromSessions(sessions);
+      expect(candidates.find(c => c.pattern === 'Agent')).toBeUndefined();
+      expect(candidates.find(c => c.pattern === 'Task')).toBeUndefined();
+    });
+  });
 });

@@ -1,4 +1,5 @@
 import { createReadStream } from 'fs';
+import { createHash } from 'node:crypto';
 import { basename } from 'node:path';
 import { createInterface } from 'readline';
 import { SessionObservation } from '../types/observation.js';
@@ -282,7 +283,7 @@ export class PatternAnalyzer {
     };
 
     return {
-      id: `${type.slice(0, 3)}-${this.slugify(pattern)}`,
+      id: this.candidateId(type, pattern),
       type,
       pattern,
       occurrences,
@@ -317,7 +318,8 @@ export class PatternAnalyzer {
    * Check if tool is too common to suggest
    */
   private isCommonTool(tool: string): boolean {
-    const common = ['Read', 'Write', 'Edit', 'Bash', 'Glob', 'Grep', 'Task'];
+    // 'Agent' is the current name of the subagent tool; 'Task' is the old one.
+    const common = ['Read', 'Write', 'Edit', 'Bash', 'Glob', 'Grep', 'Task', 'Agent'];
     return common.includes(tool);
   }
 
@@ -377,13 +379,30 @@ export class PatternAnalyzer {
   }
 
   /**
+   * Candidate id: type prefix plus the pattern slug. When the slug had to be
+   * cut to 30 characters, a short hash of the full pattern is appended, so
+   * patterns that share a long prefix (file paths) keep distinct ids.
+   */
+  private candidateId(type: string, pattern: string): string {
+    const full = this.slugifyFull(pattern);
+    const id = `${type.slice(0, 3)}-${full.slice(0, 30)}`;
+    if (full.length <= 30) return id;
+    const hash = createHash('sha256').update(pattern).digest('hex').slice(0, 8);
+    return `${id}-${hash}`;
+  }
+
+  /**
    * Convert pattern to URL-safe slug
    */
   private slugify(text: string): string {
+    return this.slugifyFull(text).slice(0, 30);
+  }
+
+  /** The untruncated slug of a pattern. */
+  private slugifyFull(text: string): string {
     return text
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-      .slice(0, 30);
+      .replace(/^-|-$/g, '');
   }
 }
