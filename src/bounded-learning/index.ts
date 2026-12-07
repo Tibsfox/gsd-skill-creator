@@ -14,6 +14,11 @@
  * non-suggestions threshold class; see `observation-sources.ts` for the
  * per-class source registry.
  *
+ * The Two-Gate Guardrail (`./two-gate/`) is an advisory, default-off
+ * sub-module: it is not re-exported here, nothing in this loop calls it, and
+ * its pure functions run only when a caller imports `./two-gate/index.js`
+ * directly.
+ *
  * @module bounded-learning
  */
 
