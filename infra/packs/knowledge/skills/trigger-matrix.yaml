@@ -47,7 +47,7 @@ disambiguation_rules:
 
   - pair: [kp-content-validation, kp-quality-review]
     distinction: "Validation checks schema compliance (automated); review checks educational quality (subjective)"
-    triggers_unique: "kp-content-validation: 'validat', 'schema.*check', 'cross.*pack.*ref'; kp-quality-review: 'review', 'quality', 'education.*review', 'accessibility.*check'"
+    triggers_unique: "kp-content-validation: 'validat', 'schema.*check'; kp-quality-review: 'review', 'quality', 'education.*review', 'accessibility.*check'"
 
   - pair: [kp-content-authoring, kp-content-validation]
     distinction: "Authoring creates pack content files; validation checks created files against schemas"

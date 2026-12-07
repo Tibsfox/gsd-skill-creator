@@ -8,7 +8,8 @@
  * a leading byte-order mark and the presence of a final newline. It does not
  * keep any other layout: inline arrays or objects are expanded one element per
  * line, spacing inside a line is normalized, string escape sequences are
- * re-serialized, and duplicate or integer-like keys may change order. A manifest that is not strict
+ * re-serialized, duplicate keys are collapsed (last value wins) and
+ * integer-like keys move first. A manifest that is not strict
  * JSON (comments, trailing commas) is rejected with an Error naming the
  * manifest.
  * Throws when the target package is not found in the manifest.
