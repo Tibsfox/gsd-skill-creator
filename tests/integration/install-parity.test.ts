@@ -69,13 +69,22 @@ const INTENDED_DIFFERS = [
 
 // On failure, name each unexpected target with a targeted redeploy command.
 // A bare --force would also overwrite the two intentional agents' marker blocks.
+// --only reaches per-file targets only; section-level handlers are skipped.
+function redeployHint(t: string): string {
+  if (t === 'CLAUDE.md') return '  CLAUDE.md: npm run render:claude-md (a rendered template seed; --only skips it)';
+  if (t.startsWith('.claude/cartridges/')) {
+    return `  ${t}: cartridges are a section-level target that --only skips; no targeted redeploy exists`;
+  }
+  return `  node project-claude/install.cjs --only ${t} --force`;
+}
+
 function parityFailureMessage(differsSet: string[]): string {
   const extra = differsSet.filter((t) => !INTENDED_DIFFERS.includes(t));
   const missing = INTENDED_DIFFERS.filter((t) => !differsSet.includes(t));
   const lines = ['installed .claude/ has drifted from project-claude/ source.'];
   if (extra.length > 0) {
     lines.push('Unexpected differing targets; redeploy each one alone:');
-    for (const t of extra) lines.push(`  node project-claude/install.cjs --only ${t} --force`);
+    for (const t of extra) lines.push(redeployHint(t));
   }
   if (missing.length > 0) {
     lines.push(`Intentional installed-newer agents no longer differ (marker blocks lost?): ${missing.join(', ')}`);
@@ -93,6 +102,19 @@ describe('install-parity failure message', () => {
     expect(() => assertParity([...INTENDED_DIFFERS, extra].sort())).toThrow(
       `node project-claude/install.cjs --only ${extra} --force`,
     );
+  });
+
+  it('names npm run render:claude-md for CLAUDE.md, which --only does not reach', () => {
+    const msg = parityFailureMessage([...INTENDED_DIFFERS, 'CLAUDE.md'].sort());
+    expect(msg).toContain('npm run render:claude-md');
+    expect(msg).not.toContain('--only CLAUDE.md');
+  });
+
+  it('gives no --only command for a cartridge file, which --only does not reach', () => {
+    const t = '.claude/cartridges/gsd-skill-creator/cartridge.yaml';
+    const msg = parityFailureMessage([...INTENDED_DIFFERS, t].sort());
+    expect(msg).toContain(t);
+    expect(msg).not.toContain(`--only ${t}`);
   });
 });
 
