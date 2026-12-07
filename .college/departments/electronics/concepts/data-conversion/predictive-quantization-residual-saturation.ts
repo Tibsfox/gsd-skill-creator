@@ -36,6 +36,11 @@ export const predictiveQuantizationResidualSaturation: RosettaConcept = {
       targetId: "elec-lqr-kalman-duality",
       description: "The Kalman filter appears there as the optimal state estimator; here a Kalman filter can serve as the one-step-ahead predictor whose prediction error decides how often the residual converter saturates.",
     },
+    {
+      type: "cross-reference",
+      targetId: "elec-modulo-sampling-folding-adc",
+      description: "Predictive quantization must choose its residual width together with its predictor to limit irreversible clipping, while a modulo sampling folding ADC trades extra sample rate for range, suiting signals whose peak far exceeds full scale but whose per-sample change does not.",
+    },
   ],
   complexPlanePosition: {
     real,

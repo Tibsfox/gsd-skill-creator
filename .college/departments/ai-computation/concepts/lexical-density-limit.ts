@@ -54,6 +54,11 @@ export const lexicalDensityLimit: RosettaConcept = {
       targetId: "ai-computation-matched-evidence-utilization",
       description: "Same finding from two angles: lexical-density-limit shows dense input degrades recovery, and matched-evidence-utilization measures that the identical evidence buried in long context is recovered less often. The utilization diagnostic is the empirical instrument for the density limit.",
     },
+    {
+      type: 'analogy',
+      targetId: 'ai-computation-long-context-risk-dilution',
+      description: 'The lexical density limit isolates information density as a failure axis distinct from context-length dilution, collapsing retrieval at fixed length, while long context risk dilution traces lost safety to benign added length, which reduces attention to risky queries and safety perception in MLP layers.',
+    },
   ],
   complexPlanePosition: {
     real,

@@ -105,6 +105,7 @@ import { teamSafetyResponsibilityDiffusion } from './multi-agent-orchestration/t
 import { toolAblationOperationalPerceptualSplit } from './integration-evaluation/tool-ablation-operational-perceptual-split.js';
 import { toolCallReturnAssumption } from './integration-evaluation/tool-call-return-assumption.js';
 import { userSimulatorFidelityConfound } from './integration-evaluation/user-simulator-fidelity-confound.js';
+import { operationalAmbiguityGuaranteePlacement } from './integration-evaluation/operational-ambiguity-guarantee-placement.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -237,6 +238,7 @@ const allDeptConcepts: RosettaConcept[] = [
   toolAblationOperationalPerceptualSplit,
   toolCallReturnAssumption,
   userSimulatorFidelityConfound,
+  operationalAmbiguityGuaranteePlacement,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv concepts', () => {

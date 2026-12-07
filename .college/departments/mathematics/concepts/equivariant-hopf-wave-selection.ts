@@ -54,6 +54,11 @@ export const equivariantHopfWaveSelection: RosettaConcept = {
       targetId: "adaptive-systems-tool-reliance-bistability",
       description: "Both explain a choice between coexisting outcomes by nonlinear feedback: there a self-reinforcing reliance loop yields two stable states, here cubic interaction between two wave amplitudes decides whether a traveling or a standing wave survives.",
     },
+    {
+      type: "analogy",
+      targetId: "math-multiple-time-scales-method",
+      description: "Equivariant Hopf wave selection lets two cubic normal-form coefficients choose between traveling and standing waves when two wave modes go unstable together, while the multiple time scales method imposes secularity conditions to get slow amplitude equations for a master set of retained modes.",
+    },
   ],
   complexPlanePosition: {
     real,

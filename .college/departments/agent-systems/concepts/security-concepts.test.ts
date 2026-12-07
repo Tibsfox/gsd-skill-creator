@@ -44,6 +44,8 @@ import { referenceRelativeInjectionSecurity } from './security/reference-relativ
 import { refusalMessageDisclosureChannel } from './security/refusal-message-disclosure-channel.js';
 import { roleGatedFeedbackStarvation } from './multi-agent-orchestration/role-gated-feedback-starvation.js';
 import { teamSafetyResponsibilityDiffusion } from './multi-agent-orchestration/team-safety-responsibility-diffusion.js';
+import { learnedBehaviorAmbientAuthority } from './security/learned-behavior-ambient-authority.js';
+import { permittedCallBackendOverreach } from './security/permitted-call-backend-overreach.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const securityConcepts: RosettaConcept[] = [
@@ -94,6 +96,8 @@ const allDeptConcepts: RosettaConcept[] = [
   refusalMessageDisclosureChannel,
   roleGatedFeedbackStarvation,
   teamSafetyResponsibilityDiffusion,
+  learnedBehaviorAmbientAuthority,
+  permittedCallBackendOverreach,
 ];
 
 describe('Agent Systems Department -- Security & Governance wing concepts', () => {

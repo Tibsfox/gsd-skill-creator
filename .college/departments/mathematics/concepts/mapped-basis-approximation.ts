@@ -54,6 +54,11 @@ export const mappedBasisApproximation: RosettaConcept = {
       targetId: "math-logarithmic-scales",
       description: "A logarithmic scale is the same move in miniature: no new measurements are taken, and a change of variable turns exponential growth into a straight line that a simple fit captures.",
     },
+    {
+      type: "analogy",
+      targetId: "data-science-bayesian-representer-theorem",
+      description: "Mapped-basis approximation composes a fitted space, such as kernel translates, with a map while keeping the sampled values fixed, whereas the Bayesian representer theorem shows that data update only a combination of kernel functions at the design points, leaving the residual at its prior.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -157,6 +157,7 @@ import { toolAblationOperationalPerceptualSplit } from './integration-evaluation
 import { toolCallReturnAssumption } from './integration-evaluation/tool-call-return-assumption.js';
 import { userSimulatorFidelityConfound } from './integration-evaluation/user-simulator-fidelity-confound.js';
 import { verifiedMemoryRelease } from './agent-memory/verified-memory-release.js';
+import { operationalAmbiguityGuaranteePlacement } from './integration-evaluation/operational-ambiguity-guarantee-placement.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -353,6 +354,7 @@ const allDeptConcepts: RosettaConcept[] = [
   toolCallReturnAssumption,
   userSimulatorFidelityConfound,
   verifiedMemoryRelease,
+  operationalAmbiguityGuaranteePlacement,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv T2 concepts', () => {

@@ -41,6 +41,11 @@ export const memoryAuthorityCollapse: RosettaConcept = {
       targetId: "agent-compaction-summary-source-grounding",
       description: "Memory authority collapse is countered by persisting an authority label with every consolidated memory, preserving the authority under which a surviving claim may be reused, whereas compaction summary source grounding scores each summary entry for a source and removes the entries without one.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-learned-behavior-ambient-authority",
+      description: "Memory authority collapse is countered by persisting an authority label with every consolidated memory, while the remedy for learned behavior ambient authority binds each learned artifact of a self-evolving agent to its episode's policy key and filters by that label before ranking.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,11 @@ export const semanticalEmbeddingUniversalMetalogic: RosettaConcept = {
       targetId: "log-predicate-logic",
       description: "Predicate logic supplies predicates, variables and quantifiers; the embedding uses their higher-order extension, in which a proposition is a predicate on worlds and box is defined by quantifying over accessible worlds.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-type-theory-internal-language",
+      description: "A semantical embedding turns questions about many object logics into statements of one higher-order metalogic inside a single proof assistant, while with a type theory's internal language an argument made inside the type theory is a theorem in every category of its class.",
+    },
   ],
   complexPlanePosition: {
     real,

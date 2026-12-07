@@ -60,6 +60,11 @@ export const actionAuthorityAlignment: RosettaConcept = {
       targetId: 'agent-realized-authority-structure-measurement',
       description: 'Action-authority alignment enforces least privilege outside the weights, rejecting at the tool-call boundary any action exceeding its grant, while realized authority structure measurement gauges how much joint participation a whole system needs and how much authority each participant holds.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-permitted-call-backend-overreach',
+      description: 'Action-authority alignment puts an external enforcer at the tool-call boundary that rejects any action exceeding its grant, while permitted call backend overreach measures what a permitted call actually returns or changes once the backend resolves related objects the policy never sees.',
+    },
   ],
   complexPlanePosition: {
     real,

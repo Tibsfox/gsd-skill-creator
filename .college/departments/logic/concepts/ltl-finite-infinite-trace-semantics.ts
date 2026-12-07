@@ -54,6 +54,11 @@ export const ltlFiniteInfiniteTraceSemantics: RosettaConcept = {
       targetId: "agent-trace-corpus-behavior-automaton",
       description: "That concept compresses observed agent traces into a finite-state machine used for online runtime monitoring; this one supplies the semantics of what verdict a monitor may soundly issue after a finite prefix.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-kamp-temporal-expressive-completeness",
+      description: "Trace semantics writes every linear-time property as the intersection of a safety and a liveness property, while Kamp temporal expressive completeness uses Gabbay's separation theorem to split every formula with until and since into pure-past, present and pure-future parts.",
+    },
   ],
   complexPlanePosition: {
     real,

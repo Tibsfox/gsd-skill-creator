@@ -41,6 +41,11 @@ export const toolCallReturnAssumption: RosettaConcept = {
       targetId: "agent-model-scaffold-variance-partition",
       description: "The variance partition apportions agent ability between model and scaffold; here one scaffold property, the input connection, moves an LLM from 7th to 3rd place among 8.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-operational-ambiguity-guarantee-placement",
+      description: "Tool call return assumption traces a status 0 exit without the action to a harness closing the command's input, while operational ambiguity guarantee placement asks, for histories the agent cannot tell apart, whether the guarantee belongs in model policy, the runtime or tool contract.",
+    },
   ],
   complexPlanePosition: {
     real,

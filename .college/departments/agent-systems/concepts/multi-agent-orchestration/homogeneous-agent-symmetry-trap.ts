@@ -36,6 +36,11 @@ export const homogeneousAgentSymmetryTrap: RosettaConcept = {
       targetId: "agent-semantic-concurrency-control",
       description: "Semantic concurrency control handles conflicts once several agents write shared state; a role-derived division of labor fixes who takes which target before anyone acts, with no communication.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-simultaneous-revision-aggregate-overshoot",
+      description: "In the symmetry trap, homogeneous agents acting without communication form the same prediction of one another and collide, whereas in simultaneous revision aggregate overshoot each agent corrects the visible gap without sufficiently scaling its correction to the number of agents revising at once.",
+    },
   ],
   complexPlanePosition: {
     real,

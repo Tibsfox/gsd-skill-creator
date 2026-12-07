@@ -79,6 +79,7 @@ import { permutonsPermutationLimits } from './permutons-permutation-limits.js';
 import { poincareLogSobolevFunctionalInequalities } from './poincare-log-sobolev-functional-inequalities.js';
 import { smoothedAnalysisContinuousOptimization } from './smoothed-analysis-continuous-optimization.js';
 import { walshSystemDyadicHarmonicAnalysis } from './walsh-system-dyadic-harmonic-analysis.js';
+import { multipleTimeScalesMethod } from './multiple-time-scales-method.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -165,6 +166,7 @@ const allDeptConcepts: RosettaConcept[] = [
   poincareLogSobolevFunctionalInequalities,
   smoothedAnalysisContinuousOptimization,
   walshSystemDyadicHarmonicAnalysis,
+  multipleTimeScalesMethod,
 ];
 
 describe('mathematics Department -- June-2026 arXiv T2 concepts', () => {
