@@ -15,36 +15,53 @@ import type { CritiqueFinding, SubagentClient } from './types.js';
 // Shared helpers (used by every SubagentClient that calls a model)
 // ============================================================================
 
-/** Zero-width characters a reader may not see between the parts of a tag. */
-const ZERO_WIDTH = '\\u200B-\\u200D\\u2060\\uFEFF';
+/** The delimiter as it reads once compatibility forms and invisible characters are folded. */
+const UNTRUSTED_DELIMITER = /<\s*\/?\s*untrusted_skill_content/gi;
 
-/** An ASCII character or its full-width form (U+FF01..U+FF5E), either case. */
-function fullWidthClass(c: string): string {
-  const forms = new Set([c.toLowerCase(), c.toUpperCase()]);
-  for (const f of [...forms]) forms.add(String.fromCharCode(f.charCodeAt(0) + 0xfee0));
-  return `[${[...forms].map((f) => `\\u${f.charCodeAt(0).toString(16).padStart(4, '0')}`).join('')}]`;
-}
+/** Code points a reader does not see (soft hyphen, zero-width, LRM/RLM, CGJ, ...). */
+const DEFAULT_IGNORABLE = /\p{Default_Ignorable_Code_Point}/gu;
 
 /**
- * A copy of the delimiter in any form a reader could take for it: ASCII,
- * small or full-width "<", full-width "/" or letters, and zero-width
- * characters or whitespace between the parts. Group 1 is everything after "<".
+ * Positions in `content` of the "<" of every copy of the delimiter a reader
+ * could take for it. Matching runs on a folded copy: each code point is NFKC
+ * normalized (full-width and small forms, Kelvin sign, long s, ...) and
+ * default-ignorable code points are dropped; `origin` maps each folded
+ * UTF-16 unit back to the start of the code point it came from.
  */
-const UNTRUSTED_DELIMITER = new RegExp(
-  `[<\\uFF1C\\uFE64]((?:\\s|[${ZERO_WIDTH}])*[/\\uFF0F]?(?:\\s|[${ZERO_WIDTH}])*` +
-    [...'untrusted_skill_content'].map(fullWidthClass).join(`[${ZERO_WIDTH}]*`) +
-    ')',
-  'g',
-);
+function delimiterOpenings(content: string): Array<{ start: number; end: number }> {
+  let folded = '';
+  const origin: number[] = [];
+  let i = 0;
+  for (const cp of content) {
+    const f = cp.normalize('NFKC').replace(DEFAULT_IGNORABLE, '');
+    for (let k = 0; k < f.length; k++) origin.push(i);
+    folded += f;
+    i += cp.length;
+  }
+  const openings: Array<{ start: number; end: number }> = [];
+  for (const m of folded.matchAll(UNTRUSTED_DELIMITER)) {
+    const start = origin[m.index]!;
+    openings.push({ start, end: start + String.fromCodePoint(content.codePointAt(start)!).length });
+  }
+  return openings;
+}
 
 /**
  * Wrap skill content in untrusted delimiters (T-CRIT-06). Any copy of the
  * delimiter inside the content is defanged first (its "<" becomes "&lt;"), so
  * the content cannot close the block early and place text after it. Copies
- * written with zero-width characters or full-width forms are defanged too.
+ * written with invisible characters or compatibility forms (full-width,
+ * small-form, Kelvin sign, long s, ...) are defanged too: the code point that
+ * reads as their "<" becomes "&lt;".
  */
 export function wrapUntrusted(content: string): string {
-  const inert = content.replace(UNTRUSTED_DELIMITER, '&lt;$1');
+  let inert = '';
+  let last = 0;
+  for (const { start, end } of delimiterOpenings(content)) {
+    inert += content.slice(last, start) + '&lt;';
+    last = end;
+  }
+  inert += content.slice(last);
   return ['<untrusted_skill_content>', inert, '</untrusted_skill_content>'].join('\n');
 }
 
