@@ -8,20 +8,20 @@ This is a full re-review of the repository against the current Claude Code, gsd-
 
 - **Review.** 35 review units covered the code, skills, agents, hooks, examples, docs, tools, tests, desktop and dependencies. They produced 423 findings, which merged to 359 canonical findings.
 - **Verification.** Every finding above low severity (156) was checked again by a second agent on a different model: 132 confirmed, 23 partly confirmed, 1 refuted. Low-severity findings were not verified and are marked so below.
-- **Fixed in this milestone: 51 canonical findings**, in 50 commits since the baseline. Each fix was written test-first: failing tests were confirmed red at the baseline, then green after the fix, followed by `tsc`, `cargo check` and the full suite. One fix is blocked (k01a-july-backlog-1, its hook half needs the vendored `gsd-check-update.js` to change upstream).
+- **Fixed in this milestone: 51 canonical findings**, in 50 commits since the baseline. Each fix was written test-first: failing tests were confirmed red at the baseline, then green after the fix, followed by `tsc`, `cargo check` and the full suite. One fix is partly blocked: the hook half of b01-gsd-core-1 needs the vendored `gsd-check-update.js` to change upstream.
 - **Guard changes approved by the operator** (2026-12-07). The four policy PreToolUse guards fail closed. The installer now replaces the hook entries it owns. The self-modification guard judges the path an action really hits. The response-scan hook no longer warns on the harness envelope or on emoji. Details are in "Guards" below.
 - **Node.** The floor is now Node 22 (`engines >=22.0.0`, README and docs). tree-sitter moved to 0.25.1 so `npm ci` works on Node 24. CI has a staged Node 24 leg.
 - **Left as a workplan:** 34 operator decisions, 20 guard or policy items not yet approved, 33 security items (generic lines only), 35 high or medium items and 185 low items.
-- **Release-history lessons.** 11,918 lessons are still marked "investigate". Of the 11,390 distinct ones, 6,191 were triaged against the current tree; the rest were not. In the triaged part, 197 recurring engineering and release-pipeline statements were found: 55 enforced by code, 73 written down but not enforced, 62 not addressed, 7 obsolete. See "Release-history lessons".
+- **Release-history lessons.** 11,918 lessons are still marked "investigate". Of the 11,390 distinct ones, 6,191 were in triaged groups (the agents classed 6,178 of them) against the current tree; the rest were not. In the triaged part, 197 recurring engineering and release-pipeline statements were found: 55 enforced by code, 73 written down but not enforced, 62 not addressed, 7 obsolete. See "Release-history lessons".
 
 ## Method
 
 1. **Settled baseline.** The register of what earlier campaigns already decided or fixed was checked against the tree before review. It corrected two stale claims: skill promotion has been wired since v1.49.1128, and the 47 dogfood tests exist.
 2. **Upstream facts.** The current Claude Code documentation and changelog (2.1.333 installed, 2.1.337 latest) and gsd-core 1.24.0 were fetched and digested into one reference page that reviewers cited from.
-3. **Review.** 35 units, each given a file list and asked to read whole files, cite `file:line` and quote evidence. Reviewers ran on two models (recorded per unit below), and the units hit by a usage limit were resumed on the other model. Each unit was capped at 12 findings.
+3. **Review.** 35 units, each given a file list and asked to read whole files, cite `file:line` and quote evidence. Reviewers ran on two models (recorded per unit below), and the units hit by a usage limit were resumed on the other model. Each of the 32 area units was capped at 12 findings; the three register units (July backlog, lessons, open items) were not capped.
 4. **Deduplication.** 423 raw findings were merged to 359, keeping each duplicate's ID on the canonical entry.
 5. **Verification.** A second agent re-checked each finding above low severity, on a different model from its reviewer.
-6. **Fix rule.** A confirmed finding was fixed in this milestone when the fix was small, testable and did not change a guard, a release gate, a security policy or an operator decision. Guard changes went to the operator first.
+6. **Fix rule.** A confirmed finding was fixed in this milestone when the fix was small and testable and did not change a Claude Code hook guard, a release gate or an operator decision. Security fixes inside `src/` (for example refusing symlinks or redacting output) counted as ordinary fixes. The hook-guard changes went to the operator first, and the Node floor followed the operator's choice.
 7. **Lessons.** The release-history lesson table was exported read-only, embedded with the local MiniLM model, clustered (k-means, 48 clusters) and triaged by agents against the current tree.
 
 ### Coverage
@@ -148,7 +148,7 @@ Coverage is **sampled, not complete**. "Read whole" is the number of files the u
 | k01b-open-items-6 | low | The self-modification guard treats any path containing .claude/skills as protected, scratch copies included | `project-claude/hooks/self-mod-guard.js`, `project-claude/hooks/self-mod-guard.js` |
 | k02-lessons-17 | low | Five legacy mock triggering records still tracked; status file not gitignored | `project-claude/skills/gsd-preflight/.triggering-status.json`, `project-claude/skills/gsd-workflow/.triggering-status.json` |
 
-Blocked: k01a-july-backlog-1. The repository half is fixed, but the hook half needs `project-claude/hooks/gsd-check-update.js`, which is vendored from gsd-core.
+Blocked: the hook half of b01-gsd-core-1 (raw finding k01a-july-backlog-1). Detection in `src/` is fixed, but `project-claude/hooks/gsd-check-update.js`, which is vendored from gsd-core, still reads the pre-rename version path.
 
 ## Guards
 
@@ -156,13 +156,13 @@ Approved by the operator on 2026-12-07 and shipped in this milestone:
 
 - **Fail closed** (c05-changelog-impact-1). validate-commit, gsd-config-guard, self-mod-guard and git-add-blocker are registered with `onFailure: block` and a 30 s timeout. A guard that cannot start, crashes or times out now blocks the call. Each guard refuses input it cannot read and allows well-formed calls it does not judge. Every hook command in the project-claude settings files runs from `"$CLAUDE_PROJECT_DIR"/.claude/hooks`. Three SessionStart entries in the installed settings that project-claude does not register (gsd-check-update, gsd-restore-work-state, gsd-inject-snapshot) still use a relative path; they were left alone.
 - **Installer merge** (k01b-open-items-3). `install.cjs` replaces the hook entries it owns instead of only adding new ones, removes duplicates, and drops owned entries for events the source no longer registers. Hooks it does not own are left alone. The installed settings now register each guard once; the duplicate relative-path entries and the stale SubagentSpawn block are gone.
-- **Self-modification paths** (c03-hooks-settings-11, k01b-open-items-6). self-mod-guard normalises quotes, escapes, `~`, `$HOME` and `$CLAUDE_PROJECT_DIR`, follows `cd`, and decides by the path the action targets. A quoted target can no longer pass, and a `.claude` directory outside the project and user roots is no longer blocked. gsd-config-guard also covers Bash writes to settings files. The test now renders each case in many surface forms (602 cases).
+- **Self-modification paths** (c03-hooks-settings-11, k01b-open-items-6). self-mod-guard normalises quotes, escapes, `~`, `$HOME` and `$CLAUDE_PROJECT_DIR`, follows `cd`, and decides by the path the action targets. A quoted target can no longer pass, and a `.claude` directory outside the project and user roots is no longer blocked. Bash writes to settings files are judged by self-mod-guard; gsd-config-guard judges the file tools. The test now renders each case in many surface forms (602 cases).
 - **Response scan** (k01b-open-items-2). The exact harness envelope line at the start of a Poll result is removed before matching, an emoji followed by U+FE0F is no longer counted as invisible text, and a second run for the same tool call stays silent.
 
 Open points from the guard work:
 
 - `onFailure: block` comes from the Claude Code 2.1.295+ documentation. The tests check that the field is set; the client's behaviour on a real timeout was not exercised.
-- Copying out of a protected directory (`cp .claude/skills/a/SKILL.md /tmp/x`) still blocks, because the floor was kept on purpose. The floor counts only unquoted words, so the same read with a quoted path passes. Whether to make them match is an operator call.
+- The guard keeps an older, simpler check (the "floor") beside the new path reader, and the two disagree on some command forms. Whether to align them is an operator call.
 - Some command forms are still outside what the guard canonicalises; they are listed in the private review register.
 
 Guard and policy items not approved this time (they stay in the workplan):
@@ -187,7 +187,7 @@ Guard and policy items not approved this time (they stay in the workplan):
 | g01-tools-release-3 | medium | M | bug | partly | In the documented order the gate runs before bump-version, so its package.json-based steps (completeness, version-sequence) check the previous release | `tools/pre-tag-gate.sh`, `tools/release-history/check-completeness.mjs` |
 | k02-lessons-3 | medium | S | gap | confirmed | Pre-tag gate CI step can pass on the previous pushed commit | `tools/pre-tag-gate.sh` |
 | q01-tests-ci-2 | medium | S | alignment | confirmed | config/reserved-names.json is out of date against Claude Code: it allows names Claude Code refuses and blocks names it allows | `config/reserved-names.json`, `src/validation/reserved-names.ts` |
-| a05-skill-artifact-code-4 | low | S | bug | confirmed | Publish critique gate decides on a regex that disagrees with the YAML parser, so it fails open | `src/cli/commands/publish.ts`, `src/cli/commands/publish.ts` |
+| a05-skill-artifact-code-4 | low | S | bug | confirmed | Guard or input-handling gap; the details stay in the private review register until it is fixed. | `src/cli/commands/publish.ts`, `src/cli/commands/publish.ts` |
 | g01-tools-release-5 | low | S | alignment | partly | gsd-stack drain runs 'claude -p --continue' with no permission mode and counts exit 0 as passed | `scripts/bin/gsd-stack` |
 
 ## Operator decisions
@@ -510,6 +510,16 @@ These were not re-checked by a second agent.
 | q01-tests-ci-7 | low | S | test | unverified | Tracked bats, shell and playwright tests run in no lane; bootstrap.bats points at a file that does not exist | `tests/bootstrap/bootstrap.bats`, `tests/bootstrap/check-prerequisites.bats` |
 | q01-tests-ci-8 | low | S | tech-debt | unverified | tsconfig compiles every test file into the published dist/ | `tsconfig.json`, `package.json` |
 | q01-tests-ci-9 | low | S | bug | unverified | postinstall '// true' fails under cmd.exe, breaking a Windows install without bash | `package.json` |
+
+### Found in step-P review (round 1), not fixed
+
+| ID | Severity | Finding | Files |
+|---|---|---|---|
+| p1-detection-legacy-form | low | A legacy `commands/gsd/` install is still detected, but generated skills now name only the hyphen command form, which such an install does not register | `src/detection/gsd-reference-injector.ts` |
+| p1-kb-lookup-miss | low | A KB lookup miss opens every registered project database and can evict the cached ones (performance on misses) | `src/intelligence/kb/store.ts` |
+| p1-file-lock-race | low | A narrow interleaving in stale-lock removal can lose a displaced lock | `src/safety/file-lock.ts` |
+| p1-bridge-host | low | Input-handling or access defect; the details stay in the private review register until it is fixed. | `src/intelligence/` |
+| p1-guard-residuals | low | Some command forms are still outside what self-mod-guard canonicalises; listed in the private review register | `project-claude/hooks/` |
 
 ## Release-history lessons
 
