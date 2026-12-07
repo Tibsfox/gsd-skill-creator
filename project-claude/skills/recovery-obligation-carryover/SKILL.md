@@ -140,7 +140,7 @@ operator marked never to appear in output) out of it.
    failure is suspect by default.
    Flags to treat as suspect: `--force`, `--no-verify`, `--insecure` or `-k`,
    a `--skip-...` option, `--legacy-peer-deps`, `|| true`, `sudo`, a disabled
-   test, a loosened permission. Such an option can be right: when the recovery table shows
+   test, a loosened permission. Such an option is right only when the recovery table shows
    nothing dropped, not when the error goes away. Two kinds never pass on your
    own authority and go to the operator: one that widens a credential or a
    permission (`sudo`, a loosened permission), by boundary rule (2), and one

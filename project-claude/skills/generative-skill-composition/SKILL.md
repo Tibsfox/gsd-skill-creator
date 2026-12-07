@@ -111,9 +111,9 @@ Procedure:
    characters divided by 4. Never keep a consumer without its producer: a
    consumer whose producer is not kept, or does not fit, is dropped. Read the
    depends edges first, from the typed skill graph when one exists (the same
-   edges step 5 orders by), so this step and step 2 have them. If nothing fits,
-   load the highest-ranked candidate that needs no producer, alone, and note
-   the overrun in `rationale`.
+   edges step 5 orders by), and recheck here each step-2 condition that a kept
+   producer was to satisfy. If nothing fits, load the highest-ranked candidate
+   that needs no producer, alone, and note the overrun in `rationale`.
 5. **Order by data dependency.** Place a skill that produces an artifact
    (a typed graph, a plan, a classification) before the skill that consumes
    it, reading depends edges from the typed skill graph when one exists.
@@ -158,7 +158,7 @@ beats loading a wrong set. This mirrors intent-router's `global` fallback.
   This composes a *set of skills* for a *task*. Route first (pick strategy),
   then compose (pick the skill loadout) — they stack, they do not overlap.
 - **typed-skill-graph-selection** supplies the depends/duplicates edges this
-  skill reads in steps 3 and 5; if that graph exists, consume it instead of
+  skill reads in steps 3, 4 and 5; if that graph exists, consume it instead of
   re-deriving coverage and dependency by inspection.
 
 ## Integration
