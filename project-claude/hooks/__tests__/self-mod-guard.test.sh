@@ -500,6 +500,110 @@ walw "WIN-bash-read"    "$WP" "cat '.claude\skills\a\SKILL.md'"
 walw "WIN-bash-copyout" "$WP" "cp -r '.claude\skills' 'D:\backup\'"
 NODE_PRE=()
 
+# ---------------------------------------------------------------------------
+# Round-2 review cases (Q1 guard operands). Expected decisions follow the
+# effect: where the command writes, deletes or extracts.
+# ---------------------------------------------------------------------------
+echo "--- unzip: the extraction directory given by -d inside an option cluster ---"
+for D in '.claude/skills' '.claude/agents' "$P/.claude/hooks" '".claude/skills"' '.claude'; do
+  blk "UZ-cluster-next"     "$P" "unzip -ojd $D $S/a.zip"
+  blk "UZ-cluster-quiet"    "$P" "unzip -qqod $D $S/a.zip"
+  blk "UZ-cluster-attached" "$P" "unzip -od$D $S/a.zip"
+  blk "UZ-cluster-j-att"    "$P" "unzip -jd$D $S/a.zip"
+  blk "UZ-cluster-after"    "$P" "unzip $S/a.zip -oqd $D"
+done
+blk "UZ-cluster-in-dot"   "$P/.claude" "unzip -odskills $S/a.zip"
+blk "UZ-cluster-in-dot2"  "$P/.claude" "unzip -ojd agents $S/a.zip"
+render_wraps blk "UZ-cluster-wrap" "$P" "$S" "unzip -ojd .claude/skills $S/a.zip"
+alw "UZ-cluster-scratch"  "$P" "unzip -ojd $S/out $S/a.zip"
+alw "UZ-cluster-scratch2" "$P" "unzip -od$S/x $S/a.zip"
+alw "UZ-cluster-copy-out" "$P" "unzip -oqd $S/out .claude/commands/a.zip"
+alw "UZ-cluster-list"     "$P" "unzip -lqd .claude/skills $S/a.zip"
+
+echo "--- tar --remove-files deletes the archived members ---"
+for M in '.claude/skills' '.claude/hooks/a.js' "$P/.claude/agents" '".claude/skills/a"' '.claude' '.claude/settings.json'; do
+  blk "TAR-rmf-end"    "$P" "tar czf $S/a.tgz $M --remove-files"
+  blk "TAR-rmf-start"  "$P" "tar --remove-files -czf $S/a.tgz $M"
+  blk "TAR-rmf-mid"    "$P" "tar -c --remove-files -f $S/a.tar $M"
+  blk "TAR-rmf-long"   "$P" "tar --create --file=$S/a.tar --remove-files $M"
+  blk "TAR-rmf-append" "$P" "tar rf $S/a.tar --remove-files $M"
+  blk "TAR-rmf-abbrev" "$P" "tar czf $S/a.tgz --remove-f $M"
+done
+blk "TAR-rmf-dot"      "$P" "tar czf $S/a.tgz --remove-files ."
+blk "TAR-rmf-C"        "$S" "tar -C $P -czf $S/a.tgz --remove-files .claude/skills"
+blk "TAR-rmf-C-parent" "$S" "tar -C $P/.claude -czf $S/a.tgz --remove-files skills"
+blk "TAR-rmf-C-chain"  "$S" "tar -C $P -C .claude -czf $S/a.tgz --remove-files hooks"
+blk "TAR-rmf-abs-C"    "$P" "tar -C $S -czf $S/a.tgz --remove-files $P/.claude/skills"
+render_wraps blk "TAR-rmf-wrap" "$P" "$S" "tar czf $S/a.tgz --remove-files .claude/skills"
+alw "TAR-rmf-scratch"   "$P" "tar czf $S/a.tgz --remove-files $S/x"
+alw "TAR-rmf-scratch-C" "$P" "tar -C $S -czf $S/a.tgz --remove-files .claude/skills"
+alw "TAR-rmf-other"     "$P" "tar czf $S/a.tgz --remove-files x"
+
+echo "--- tar --one-top-level names the extraction directory ---"
+for D in '.claude/skills' '.claude/agents/x' "$P/.claude/hooks" '".claude/skills"' '.claude'; do
+  blk "TAR-otl-eq"   "$P" "tar xf $S/a.tgz --one-top-level=$D"
+  blk "TAR-otl-mid"  "$P" "tar x --one-top-level=$D -f $S/a.tgz"
+  blk "TAR-otl-dash" "$P" "tar -xzf $S/a.tgz --one-top-level=$D"
+  blk "TAR-otl-long" "$P" "tar --extract --file=$S/a.tgz --one-top-level=$D"
+  blk "TAR-otl-abbr" "$P" "tar xf $S/a.tgz --one-top=$D"
+done
+blk "TAR-otl-C"       "$P" "tar xf $S/a.tgz -C .claude --one-top-level=skills"
+blk "TAR-otl-C-abs"   "$S" "tar -C $P/.claude -xf $S/a.tgz --one-top-level=hooks"
+blk "TAR-otl-abs-C"   "$P" "tar xf $S/a.tgz -C $S --one-top-level=$P/.claude/hooks"
+blk "TAR-otl-name"    "$P" "tar xf $S/.claude.tar.gz --one-top-level"
+blk "TAR-otl-name2"   "$P/.claude" "tar xzf $S/skills.tgz --one-top-level"
+blk "TAR-otl-in-dot"  "$P/.claude" "tar xf $S/a.tgz --one-top-level=out"
+render_wraps blk "TAR-otl-wrap" "$P" "$S" "tar xf $S/a.tgz --one-top-level=.claude/skills"
+alw "TAR-otl-scratch"   "$P" "tar xf $S/a.tgz --one-top-level=$S/out"
+alw "TAR-otl-rel"       "$P" "tar xf $S/a.tgz --one-top-level=out"
+alw "TAR-otl-plain"     "$P" "tar xf $S/a.tgz --one-top-level"
+alw "TAR-otl-plain-mem" "$P" "tar xf $S/a.tgz --one-top-level x"
+alw "TAR-otl-C-scratch" "$P" "tar xf $S/a.tgz -C $S --one-top-level=.claude/skills"
+alw "TAR-otl-create"    "$P" "tar czf $S/a.tgz --one-top-level=.claude/skills x"
+
+echo "--- tar name rewrites that land members under a protected path ---"
+for X in "--transform 's,^,.claude/skills/,'" "--transform='s,^,.claude/skills/,'" "--xform 's|^|.claude/hooks/|'" \
+         "--xform=s,^,$P/.claude/agents/," "-s ',^,.claude/skills/,'" "--transform 's,^pkg/,.claude/skills/,'" \
+         "--transform 's,^,.claude/,'" "--transform 's/^/.claude\/skills\//'" "--transform 's,x,y,;s,^,.claude/skills/,'" \
+         "--transform 's,^,.claude/sk,'" "--transform 's,^,.claude/settings.json,'" "--xfo 's,^,.claude/skills/,'" \
+         "--tr 's,^,.claude/skills/,'"; do
+  blk "TAR-xform"      "$P" "tar xf $S/a.tgz $X"
+  blk "TAR-xform-dash" "$P" "tar -x -f $S/a.tgz $X"
+  blk "TAR-xform-long" "$P" "tar --extract $X --file $S/a.tgz"
+done
+blk "TAR-xform-s-first"  "$P" "tar -s,^,.claude/skills/, -xf $S/a.tgz"
+blk "TAR-xform-s-first2" "$P" "tar -s ',^,.claude/hooks/,' -xf $S/a.tgz"
+blk "TAR-xform-mode-abbrev" "$P" "tar --extr --file=$S/a.tgz --transform 's,^,.claude/skills/,'"
+blk "TAR-xform-C"       "$S" "tar xf $S/a.tgz -C $P --transform 's,^,.claude/skills/,'"
+blk "TAR-xform-cd"      "$S" "cd $P && tar xf $S/a.tgz --transform 's,^,.claude/skills/,'"
+blk "TAR-xform-unknown" "$P" "tar xf $S/a.tgz --transform \"s,^,\$UNSET_Q/.claude/skills/,\""
+blk "TAR-xform-garbled" "$P" "tar xf $S/a.tgz --transform 'not-sed .claude/skills/'"
+render_wraps blk "TAR-xform-wrap" "$P" "$S" "tar xf $S/a.tgz --transform 's,^,.claude/skills/,'"
+alw "TAR-xform-plain"   "$P" "tar xf $S/a.tgz --transform 's,^pkg/,src/,'"
+alw "TAR-xform-backref" "$P" "tar xf $S/a.tgz --transform 's,^\(.*\)$,\1.orig,'"
+alw "TAR-xform-scratch" "$P" "tar xf $S/a.tgz -C $S --transform 's,^,.claude/skills/,'"
+alw "TAR-xform-create"  "$P" "tar czf $S/a.tgz --transform 's,^,.claude/skills/,' x"
+alw "TAR-xform-list"    "$P" "tar tf $S/a.tgz --transform 's,^,.claude/skills/,'"
+alw "TAR-same-order"    "$P" "tar xsf $S/a.tgz"
+
+echo "--- wrapper chains longer than the reader follows one by one ---"
+rep() { local s="" k; for ((k = 0; k < $2; k++)); do s+="$1 "; done; printf '%s' "$s"; }
+for w in sudo env nice busybox nohup command 'sudo -u root' 'env A=1' 'timeout 5' 'stdbuf -o0' 'sudo env'; do
+  for n in 15 16 17 40; do
+    blk "WRAP-depth-$n"     "$P" "$(rep "$w" $n)rm -rf .claude/skills"
+  done
+  blk "WRAP-depth-cp"       "$P" "$(rep "$w" 20)cp x \".claude/hooks/y.js\""
+  blk "WRAP-depth-var"      "$P" "X=.claude; $(rep "$w" 20)rm -rf \$X/skills"
+  blk "WRAP-depth-cd"       "$P" "cd .claude && $(rep "$w" 20)rm -rf skills"
+  blk "WRAP-depth-dot"      "$P" "$(rep "$w" 20)rm -rf ."
+  blk "WRAP-depth-root"     "$S" "$(rep "$w" 20)rm -rf $P"
+  blk "WRAP-depth-sh"       "$P" "$(rep "$w" 20)bash -c 'cd .claude && rm -rf skills'"
+  alw "WRAP-depth-scratch"  "$P" "$(rep "$w" 20)rm -rf $S/x"
+done
+blk "WRAP-depth-xargs"   "$P" "echo .claude/skills | $(rep sudo 20)xargs rm -rf"
+blk "WRAP-depth-xargs-anc" "$P" "echo .claude | $(rep sudo 20)xargs rm -rf"
+render_wraps blk "WRAP-depth-wrap" "$P" "$S" "$(rep sudo 20)rm -rf .claude/skills"
+
 echo "--- override unchanged ---"
 alw "override" "$P" 'cp x ".claude/hooks/y.js"' SC_SELF_MOD=1
 expect_allow "override Write" "$(fp Write "$P/.claude/skills/a/SKILL.md" "$P")" "${ENVS[@]}" SC_SELF_MOD=1

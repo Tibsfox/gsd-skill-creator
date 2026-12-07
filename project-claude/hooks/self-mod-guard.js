@@ -859,6 +859,20 @@ const TAR_VALUE_LONG = new Set([
   '--suffix', '--record-size', '--volno-file', '--rsh-command', '--rmt-command', '--strip-components',
 ]);
 
+// GNU tar takes any unambiguous prefix of a long option. These options are
+// read by prefix, from their shortest unique form; reading one only adds a
+// path to judge, so a prefix tar would refuse as ambiguous costs nothing.
+const TAR_LONG_PREFIX = [['--remove-files', 5], ['--one-top-level', 7], ['--transform', 4], ['--xform', 4]];
+function tarLongName(nm) {
+  for (const [full, min] of TAR_LONG_PREFIX) if (nm.length >= min && full.startsWith(nm)) return full;
+  return nm;
+}
+
+// unzip: short options whose value is the rest of the cluster or the next word,
+// and the ones that only list or print.
+const UNZIP_VALUE_SHORT = 'dP';
+const UNZIP_LIST_SHORT = 'lvtpczZ';
+
 const FLOORLESS_WRITERS = new Set(['tar', 'unzip', 'ln']);
 
 // At most this many xargs items are judged one by one; the rest by their text.
@@ -1079,6 +1093,9 @@ function evalCommand(cmd, ctx, facts, depth) {
     break;
   }
   if (i >= words.length) return;
+  // The chain of wrappers is longer than the reader follows: what is left is
+  // judged by what it names.
+  if (isWrapperWord(words[i])) return judgeUnreadChain(words.slice(i), cmd, ctx, facts, xa, depth);
 
   const cmdExps = expandWord(words[i], ctx);
   const name = cmdExps.length && !cmdExps[0].unresolved ? commandName(cmdExps[0].text) : null;
@@ -1152,6 +1169,47 @@ function evalCommand(cmd, ctx, facts, depth) {
   if (!FLOORLESS_WRITERS.has(name)) facts.write = true;
   if (xa) return judgeXargs(name, kind, args, cmd, ctx, facts, xa);
   judgeWriter(name, kind, args, ctx, facts);
+}
+
+function isWrapperWord(w) {
+  const n = commandName(literalOf(w));
+  return n === 'env' || n === 'xargs' || Object.prototype.hasOwnProperty.call(WRAPPERS, n);
+}
+
+// The rest of a command behind more wrappers than the reader follows. Any word
+// that names a protected path or a directory holding one, by its text or by
+// its resolved form, decides; a word that reads as shell code is read as code;
+// and the items an xargs in the chain would be given are judged the same way.
+function judgeUnreadChain(rest, cmd, ctx, facts, xa, depth) {
+  const pattern = 'bash-wrapper-chain';
+  const names = (w, c) => {
+    if (textHit(TEXT_RE, w.raw)) return true;
+    for (const e of expandWord(w, c)) {
+      if (e.unresolved) continue;
+      if (textHit(TEXT_RE, e.text) || judgeExp(e, w.raw, c.cwds, 'ancestor', c, TEXT_RE)) return true;
+      const v = valueAfterEquals(e);
+      if (v && judgeExp(v, w.raw, c.cwds, 'ancestor', c, TEXT_RE)) return true;
+    }
+    return false;
+  };
+  for (const w of rest) {
+    if (names(w, ctx)) return hit(facts, w.raw, pattern);
+    for (const e of expandWord(w, ctx)) {
+      if (e.unresolved || !/[s;&|<>()`$]/.test(e.text)) continue;
+      runScript(e.text, clone(ctx), facts, depth + 1);
+      if (facts.hit) return;
+    }
+  }
+  for (const r of cmd.redirs) {
+    if (r.body !== undefined && textHit(TEXT_RE, r.body)) return hit(facts, r.body.slice(0, 120), pattern);
+    if (r.op === '<<<' && r.target && names(r.target, ctx)) return hit(facts, r.target.raw, pattern);
+  }
+  if (!xa && !rest.some((w) => commandName(literalOf(w)) === 'xargs')) return;
+  if (cmd.textSeen) return hit(facts, cmd.textSeen, pattern);
+  if (typeof cmd.producers !== 'function') return;
+  const p = cmd.producers();
+  for (const t of p.texts) if (textHit(TEXT_RE, t)) return hit(facts, t.slice(0, 120), pattern);
+  for (const { w, ctx: c, literal } of p.words) if (literal && names(w, c || ctx)) return hit(facts, w.raw, pattern);
 }
 
 // The items xargs reads: here-string and heredoc bodies of its own command,
@@ -1384,12 +1442,106 @@ function judgeMembers(bases, members, ctx, facts) {
   }
 }
 
+// A path built from words in order, each relative to the one before (an
+// absolute word starts over), as tar resolves -C and a member under it.
+function joinExp(a, b) {
+  if (a.unresolved || b.unresolved) return { text: a.text + '/' + b.text, pattern: '', glob: false, unresolved: true };
+  if (pp.isAbsolute(msysPath(b.text))) return b;
+  return { text: pp.join(a.text, b.text), pattern: pp.join(a.pattern, b.pattern), glob: a.glob || b.glob, unresolved: false };
+}
+function chainExps(words, ctx) {
+  let exps = [{ text: '.', pattern: '.', glob: false, unresolved: false }];
+  for (const w of words) {
+    const next = [];
+    for (const a of exps) for (const e of expandWord(w, ctx)) if (next.length < 64) next.push(joinExp(a, e));
+    exps = next;
+  }
+  return exps;
+}
+function chainRaw(words) {
+  return words.map((w) => w.raw).join('/');
+}
+function judgeChain(words, ctx, mode) {
+  const raw = chainRaw(words);
+  return chainExps(words, ctx).some((e) => judgeExp(e, raw, ctx.cwds, mode, ctx, TEXT_RE));
+}
+// The words a chain stands for, as directories to extract into.
+function chainWords(words, ctx) {
+  if (words.length === 1) return words;
+  return chainExps(words, ctx).map((e) => (e.unresolved ? opaqueWord(chainRaw(words)) : textWord(e.text)));
+}
+
+// The replacements of a tar name rewrite: GNU s/regex/repl/flags (several,
+// separated by ';') or bsdtar /regex/repl/flags. null when the text does not
+// read as one.
+function rewriteReplacements(s) {
+  const out = [];
+  let i = 0;
+  while (i < s.length) {
+    while (i < s.length && /[\s;]/.test(s[i])) i++;
+    if (i >= s.length) break;
+    if (s[i] === 's' && i + 1 < s.length && /[^\sA-Za-z0-9\\]/.test(s[i + 1])) i++;
+    const d = s[i];
+    if (d === undefined || /[\sA-Za-z0-9\\]/.test(d)) return null;
+    i++;
+    const fields = [];
+    for (let f = 0; f < 2; f++) {
+      let buf = '';
+      while (i < s.length && s[i] !== d) {
+        if (s[i] === '\\' && i + 1 < s.length) { buf += s[i] + s[i + 1]; i += 2; continue; }
+        buf += s[i];
+        i++;
+      }
+      if (i >= s.length) return null;
+      i++;
+      fields.push(buf);
+    }
+    while (i < s.length && /[A-Za-z0-9]/.test(s[i])) i++;
+    out.push(fields[1]);
+  }
+  return out.length ? out : null;
+}
+// The literal start of a replacement, up to the first back-reference or case
+// conversion; escapes stand for the character they escape.
+function replacementPrefix(r) {
+  let out = '';
+  for (let i = 0; i < r.length; i++) {
+    const c = r[i];
+    if (c === '&') break;
+    if (c === '\\') {
+      const e = r[i + 1];
+      if (e === undefined || /[0-9LUluE]/.test(e)) break;
+      out += e;
+      i++;
+      continue;
+    }
+    out += c;
+  }
+  return out;
+}
+
+// The directory names bare --one-top-level takes from an archive: its base
+// name without the compression suffixes.
+function topLevelNames(archive, ctx) {
+  const out = [];
+  for (const e of expandWord(archive, ctx)) {
+    if (e.unresolved) { out.push(opaqueWord(archive.raw)); continue; }
+    const b = pp.basename(e.text);
+    for (const n of new Set([b, b.replace(/\.[^.]*$/, ''), b.replace(/\.tar(?:\.[^.]*)?$/, '')])) if (n) out.push(textWord(n));
+  }
+  return out;
+}
+
 function judgeTar(args, ctx, facts) {
   let mode = null;
   let toStdout = false;
+  let removeFiles = false;
+  let oneTop = null; // null, true (named after the archive) or the directory word
   const archives = [];
   const dirs = [];
   const ops = [];
+  const opDirs = []; // the -C directories in effect at each operand
+  const rewrites = []; // { w, soft }: soft for -s, which GNU tar reads as an option without a value
   let k = 0;
   const takeValue = (letter, w, rest) => {
     const v = rest > 0 ? wordFrom(w, rest) : args[++k];
@@ -1403,6 +1555,12 @@ function judgeTar(args, ctx, facts) {
       const ch = t[j];
       if (TAR_MODE_SHORT[ch] && !mode) mode = TAR_MODE_SHORT[ch];
       if (ch === 'O') toStdout = true;
+      if (ch === 's') {
+        const v = j + 1 < t.length ? wordFrom(w, j + 1) : args[k + 1];
+        if (v) rewrites.push({ w: v, soft: true });
+        // bsdtar: a pattern attached to -s is the rest of the word.
+        if (j + 1 < t.length && /[^A-Za-z0-9]/.test(t[j + 1])) break;
+      }
       if (TAR_VALUE_SHORT.includes(ch)) { takeValue(ch, w, j + 1 < t.length ? j + 1 : 0); break; }
     }
   };
@@ -1412,6 +1570,7 @@ function judgeTar(args, ctx, facts) {
     for (const ch of t) {
       if (TAR_MODE_SHORT[ch] && !mode) mode = TAR_MODE_SHORT[ch];
       if (ch === 'O') toStdout = true;
+      if (ch === 's' && args[k + 1]) rewrites.push({ w: args[k + 1], soft: true });
       if (TAR_VALUE_SHORT.includes(ch)) takeValue(ch, null, 0);
     }
     k++;
@@ -1419,24 +1578,37 @@ function judgeTar(args, ctx, facts) {
   let ended = false;
   for (; k < args.length; k++) {
     const w = args[k];
-    if (ended || !isOptionWord(w)) { ops.push(w); continue; }
+    if (ended || !isOptionWord(w)) { ops.push(w); opDirs.push(dirs.slice()); continue; }
     const t = literalOf(w);
     if (t === '--') { ended = true; continue; }
     if (t.startsWith('--')) {
       const eq = t.indexOf('=');
-      const nm = eq < 0 ? t : t.slice(0, eq);
+      const nm = tarLongName(eq < 0 ? t : t.slice(0, eq));
       if (TAR_MODE_LONG[nm] && !mode) mode = TAR_MODE_LONG[nm];
       if (nm === '--to-stdout') toStdout = true;
+      if (nm === '--remove-files') removeFiles = true;
       let v = null;
       if (eq >= 0) v = wordFrom(w, eq + 1);
       else if (TAR_VALUE_LONG.has(nm)) v = args[++k] || null;
       if (v && nm === '--file') archives.push(v);
       if (v && nm === '--directory') dirs.push(v);
+      if (nm === '--one-top-level') oneTop = v && literalOf(v) !== '' ? v : true;
+      if (v && (nm === '--transform' || nm === '--xform')) rewrites.push({ w: v, soft: false });
       continue;
     }
     cluster(w, 1);
   }
   if (mode === 'read') return;
+  if (mode === 'write' || mode === null) {
+    // --remove-files deletes each member once it is archived.
+    if (removeFiles) {
+      for (let m = 0; m < ops.length; m++) {
+        const chain = [...opDirs[m], ops[m]];
+        const found = chain.length === 1 ? judgeWord(ops[m], ctx, 'ancestor') : judgeChain(chain, ctx, 'ancestor');
+        if (found) return hit(facts, ops[m].raw, 'bash-write-target');
+      }
+    }
+  }
   if (mode === 'write') {
     for (const a of archives) {
       if (literalOf(a) === '-') continue;
@@ -1446,10 +1618,41 @@ function judgeTar(args, ctx, facts) {
   }
   if (mode === 'extract') {
     if (toStdout) return;
-    return judgeMembers(dirs.length ? dirs : [DOT_WORD], ops, ctx, facts);
+    // The directory members land in: each -C alone and all of them in turn,
+    // then the --one-top-level directory under it.
+    let chains = dirs.length ? dirs.map((d) => [d]) : [[]];
+    if (dirs.length > 1) chains.push(dirs.slice());
+    if (oneTop !== null) {
+      const tops = oneTop === true ? archives.flatMap((a) => topLevelNames(a, ctx)) : [oneTop];
+      if (tops.length) chains = [...chains, ...chains.flatMap((c) => tops.map((tp) => [...c, tp]))];
+    }
+    // A name rewrite puts members under the literal start of its replacement.
+    for (const { w, soft } of rewrites) {
+      for (const e of expandWord(w, ctx)) {
+        if (e.unresolved) {
+          if (textHit(TEXT_RE, w.raw)) return hit(facts, w.raw, 'bash-write-target');
+          continue;
+        }
+        const reps = rewriteReplacements(e.text);
+        if (!reps) {
+          if (!soft && textHit(TEXT_RE, e.text)) return hit(facts, w.raw, 'bash-write-target');
+          continue;
+        }
+        for (const r of reps) {
+          const pre = replacementPrefix(r);
+          if (!pre) continue;
+          const sub = textWord(/[\\/]$/.test(pre) ? pre : pp.dirname(pre));
+          for (const c of chains) if (judgeChain([...c, sub], ctx, 'parent')) return hit(facts, w.raw, 'bash-write-target');
+        }
+      }
+    }
+    const bases = chains.flatMap((c) => (c.length ? chainWords(c, ctx) : [DOT_WORD]));
+    return judgeMembers(bases, ops, ctx, facts);
   }
   // Mode not known: every path on the line may be written.
   for (const w of [...archives, ...dirs, ...ops]) if (judgeWord(w, ctx, 'under')) return hit(facts, w.raw, 'bash-write-target');
+  for (const { w } of rewrites) if (textHit(TEXT_RE, w.raw)) return hit(facts, w.raw, 'bash-write-target');
+  if (oneTop !== null && oneTop !== true && judgeWord(oneTop, ctx, 'under')) return hit(facts, oneTop.raw, 'bash-write-target');
 }
 
 function judgeUnzip(args, ctx, facts) {
@@ -1459,9 +1662,18 @@ function judgeUnzip(args, ctx, facts) {
     const w = args[k];
     if (!isOptionWord(w)) { ops.push(w); continue; }
     const t = literalOf(w);
-    if (t === '-d') { if (args[k + 1]) dirs.push(args[++k]); continue; }
-    if (/^-d./.test(t)) { dirs.push(wordFrom(w, 2)); continue; }
-    if (/^-[A-Za-z]*[lvtpczZ]/.test(t)) return; // lists or prints, writes nothing
+    if (t === '--') continue;
+    // A cluster of letters; a letter that takes a value takes the rest of the
+    // cluster, or the next word.
+    for (let j = 1; j < t.length; j++) {
+      const ch = t[j];
+      if (UNZIP_LIST_SHORT.includes(ch)) return; // lists or prints, writes nothing
+      if (UNZIP_VALUE_SHORT.includes(ch)) {
+        const v = j + 1 < t.length ? wordFrom(w, j + 1) : args[++k];
+        if (v && ch === 'd') dirs.push(v);
+        break;
+      }
+    }
   }
   return judgeMembers(dirs.length ? dirs : [DOT_WORD], ops.slice(1), ctx, facts);
 }
