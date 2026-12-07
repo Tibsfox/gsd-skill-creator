@@ -155,6 +155,60 @@ describe('claudeCliText concurrency', () => {
       claudeCliText('p', { model: 'haiku', source: 'unit/fanout', runner: fakeRunner({ stdout: ok('after') }), maxConcurrent: 1 }),
     ).resolves.toBe('after');
   });
+
+  // The bound a caller passes is "most children running at once across this
+  // process" (ClaudeCliTextOptions.maxConcurrent). Callers with different
+  // limits share one count, so each bound must hold while its call runs.
+  it('keeps a limit-1 call alone while it runs, even when another caller passes a larger limit', async () => {
+    const releaseA: Array<() => void> = [];
+    let bStarted = false;
+    const runnerA: ClaudeCliRunner = async () => {
+      await new Promise<void>((resolve) => releaseA.push(resolve));
+      return { exitCode: 0, stdout: ok('a'), stderr: '', timedOut: false };
+    };
+    const runnerB: ClaudeCliRunner = async () => {
+      bStarted = true;
+      return { exitCode: 0, stdout: ok('b'), stderr: '', timedOut: false };
+    };
+    const a = claudeCliText('p', { model: 'haiku', source: 'unit/mixed', runner: runnerA, maxConcurrent: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const b = claudeCliText('p', { model: 'haiku', source: 'unit/mixed', runner: runnerB, maxConcurrent: 8 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const startedWhileAHeld = bStarted;
+    releaseA.shift()?.();
+    expect(await Promise.all([a, b])).toEqual(['a', 'b']);
+    expect(startedWhileAHeld).toBe(false);
+  });
+
+  it('starts a waiting limit-8 call when a slot frees, even if a limit-1 call waits ahead of it', async () => {
+    const release: Array<() => void> = [];
+    let started = 0;
+    const held: ClaudeCliRunner = async () => {
+      started++;
+      await new Promise<void>((resolve) => release.push(resolve));
+      return { exitCode: 0, stdout: ok('held'), stderr: '', timedOut: false };
+    };
+    const eight = Array.from({ length: 8 }, () =>
+      claudeCliText('p', { model: 'haiku', source: 'unit/mixed', runner: held, maxConcurrent: 8 }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(started).toBe(8);
+    const single = claudeCliText('p', { model: 'haiku', source: 'unit/mixed', runner: held, maxConcurrent: 1 });
+    const ninth = claudeCliText('p', { model: 'haiku', source: 'unit/mixed', runner: held, maxConcurrent: 8 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(started).toBe(8);
+    release.shift()?.();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    // 7 running under limit 8: the limit-8 waiter starts; the limit-1 one keeps waiting.
+    const afterOneRelease = started;
+    while (started < 10 || release.length > 0) {
+      const next = release.shift();
+      if (next) next();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    expect(await Promise.all([...eight, single, ninth])).toEqual(Array.from({ length: 10 }, () => 'held'));
+    expect(afterOneRelease).toBe(9);
+  });
 });
 
 class TestCompletion extends ClaudeCompletion {

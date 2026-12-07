@@ -56,24 +56,34 @@ export const DEFAULT_CLI_TEXT_TIMEOUT_MS = 180_000;
 /** Most `claude -p` children this module runs at one time in a process. */
 export const DEFAULT_CLI_TEXT_CONCURRENCY = 4;
 
-let activeCalls = 0;
+/** The limit of each call now running; its length is the active count. */
+const activeLimits: number[] = [];
 const waitingCalls: Array<() => void> = [];
 
+/** True when one more call may start without breaking any running call's limit. */
+function slotFree(limit: number): boolean {
+  const active = activeLimits.length;
+  return active < limit && activeLimits.every((l) => active < l);
+}
+
 /**
- * Run `task` once fewer than `limit` calls are active. The slot is released
- * when the task settles, pass or fail. The kill timer of a call starts when
- * its child starts, so time spent waiting here does not count against it.
+ * Run `task` once fewer than `limit` calls are active and every running call's
+ * own limit still allows one more, so a bound holds while its call runs even
+ * when callers pass different limits. The slot is released when the task
+ * settles, pass or fail, and every waiter re-checks. The kill timer of a call
+ * starts when its child starts, so time spent waiting here does not count
+ * against it.
  */
 async function withCliSlot<T>(limit: number, task: () => Promise<T>): Promise<T> {
-  while (activeCalls >= limit) {
+  while (!slotFree(limit)) {
     await new Promise<void>((resolve) => waitingCalls.push(resolve));
   }
-  activeCalls++;
+  activeLimits.push(limit);
   try {
     return await task();
   } finally {
-    activeCalls--;
-    waitingCalls.shift()?.();
+    activeLimits.splice(activeLimits.indexOf(limit), 1);
+    for (const wake of waitingCalls.splice(0)) wake();
   }
 }
 
