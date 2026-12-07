@@ -34,7 +34,9 @@ const MAX_TIER_RANK = 4;
  * Adjustments (apply in order):
  *   - vulnerabilityReports > 0  → demote at most one tier (never promote)
  *   - correctionHistory >= 3 AND ageDays >= 7 → promote at most one tier
- *     (usage-trust signal; gated on minimum age to prevent rapid manipulation)
+ *     (usage-trust signal; gated on minimum age to prevent rapid manipulation;
+ *     first-party only — usage is not evidence of audit, signature or
+ *     provenance, which canPromote requires for the T4→T3 and T3→T2 steps)
  *
  * Tier floor: T4. Tier ceiling: T1. Adjustments never cross the ceiling/floor.
  */
@@ -84,7 +86,13 @@ export function assignTier(signals: TrustSignals): TierAssignment {
   }
 
   // Promotion: correctionHistory >= 3 AND ageDays >= 7 promotes one tier (ceiling T1).
-  if (signals.correctionHistory >= 3 && signals.ageDays >= 7 && !demoted) {
+  // First-party only: unknown and third-party tiers rest on audit/signature/provenance.
+  if (
+    signals.provenance === 'first-party' &&
+    signals.correctionHistory >= 3 &&
+    signals.ageDays >= 7 &&
+    !demoted
+  ) {
     const currentRank = TIER_RANK[tier];
     if (currentRank > 1) {
       const newTier = (['T1', 'T2', 'T3', 'T4'] as TrustTier[])[currentRank - 2]; // -1 step

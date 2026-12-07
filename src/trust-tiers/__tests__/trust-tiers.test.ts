@@ -338,3 +338,43 @@ describe('trust-tiers: auditCartridges', () => {
     expect(report.healthScore).toBeLessThan(1);
   });
 });
+
+describe('trust-tiers: usage promotion respects provenance', () => {
+  it('unknown provenance stays T4 even with usage history (no promotion)', () => {
+    const r = assignTier({
+      provenance: 'unknown',
+      audited: false,
+      signatureVerified: false,
+      sourceCorpus: 'unknown',
+      correctionHistory: 3,
+      ageDays: 7,
+      vulnerabilityReports: 0,
+    } as TrustSignals);
+    expect(r.tier).toBe('T4');
+    expect(r.promoted).toBe(false);
+  });
+
+  it('third-party unaudited T4 is not lifted to T3 by usage (canPromote requires audit + signature)', () => {
+    const r = assignTier(baseSignals({
+      provenance: 'third-party',
+      audited: false,
+      signatureVerified: false,
+      correctionHistory: 10,
+      ageDays: 90,
+    }));
+    expect(r.tier).toBe('T4');
+    expect(r.promoted).toBe(false);
+  });
+
+  it('third-party T3 is not lifted to T2 by usage (canPromote requires first-party)', () => {
+    const r = assignTier(baseSignals({
+      provenance: 'third-party',
+      audited: true,
+      signatureVerified: true,
+      correctionHistory: 10,
+      ageDays: 90,
+    }));
+    expect(r.tier).toBe('T3');
+    expect(r.promoted).toBe(false);
+  });
+});
