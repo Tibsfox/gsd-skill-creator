@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import matter from 'gray-matter';
 import {
   CollectorAgentGenerator,
   COLLECTOR_TOOLS,
@@ -190,6 +191,17 @@ describe('CollectorAgentGenerator', () => {
       const result = generator.generate(config);
 
       expect(result.name.length).toBeLessThanOrEqual(64);
+    });
+  });
+
+  describe('frontmatter quoting (a04-cartridge-chipset-11)', () => {
+    it('emits frontmatter that parses back to the given description when it holds quotes', () => {
+      const description = 'Use when the user says "scan" or asks: what\'s here?';
+      const result = generator.generate(makeConfig({ description }));
+      const parsed = matter(result.content);
+      expect(parsed.data.description).toBe(description);
+      expect(parsed.data.name).toBe('codebase-scanner');
+      expect(result.valid).toBe(true);
     });
   });
 });

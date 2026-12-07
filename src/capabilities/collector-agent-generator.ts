@@ -9,8 +9,8 @@
  * as subagents that produce focused output.
  */
 
+import matter from 'gray-matter';
 import { validateAgentFrontmatter } from '../validation/agent-validation.js';
-import type { AgentFrontmatter } from '../types/agent.js';
 
 // ============================================================================
 // Constants
@@ -55,11 +55,13 @@ export class CollectorAgentGenerator {
     const name = this.sanitizeName(config.name);
     const toolsStr = COLLECTOR_TOOLS.join(', ');
 
-    // Build frontmatter (raw markdown, NOT gray-matter)
+    // Build frontmatter (raw markdown, NOT gray-matter). The description is
+    // written as a JSON string, which is a valid YAML double-quoted scalar
+    // whatever quotes, colons or newlines it holds.
     const frontmatter = [
       '---',
       `name: ${name}`,
-      `description: "${config.description}"`,
+      `description: ${JSON.stringify(config.description)}`,
       `tools: ${toolsStr}`,
       '---',
     ].join('\n');
@@ -69,14 +71,17 @@ export class CollectorAgentGenerator {
 
     const content = `${frontmatter}\n\n${body}\n`;
 
-    // Validate the generated frontmatter
-    const fmData: AgentFrontmatter = {
-      name,
-      description: config.description,
-      tools: toolsStr,
-    };
-
-    const validation = validateAgentFrontmatter(fmData);
+    // Validate the frontmatter as emitted: parse the content back, so a
+    // quoting defect in the text cannot pass as valid.
+    let validation: { valid: boolean; errors: string[] };
+    try {
+      validation = validateAgentFrontmatter(matter(content).data);
+    } catch (err) {
+      validation = {
+        valid: false,
+        errors: [`Generated frontmatter does not parse: ${err instanceof Error ? err.message : String(err)}`],
+      };
+    }
     const validationErrors = validation.valid ? [] : validation.errors;
 
     return {
