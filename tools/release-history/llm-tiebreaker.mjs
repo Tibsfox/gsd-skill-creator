@@ -16,14 +16,14 @@
 //   node tools/release-history/llm-tiebreaker.mjs --dry-run      # don't call claude or write DB
 
 import { spawnSync } from 'node:child_process';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { loadConfig, REPO_ROOT } from './config.mjs';
 import { openDb } from './db.mjs';
 
-const ctx_cfg = loadConfig();
-const REPORT_FILE = join(ctx_cfg.cache_dir_abs, '_llm-tiebreaker-report.json');
-mkdirSync(ctx_cfg.cache_dir_abs, { recursive: true });
+const STATUSES = ['applied', 'superseded', 'deferred', 'investigate'];
 
 const STOPWORDS = new Set([
   'the','and','for','with','from','this','that','was','are','have','has','had','not','but',
@@ -47,17 +47,82 @@ function compareSemver(a, b) {
   return a.semver_patch - b.semver_patch;
 }
 
+// The argument vector for one isolated, tool-less print-mode call: the same
+// flag set as src/critique/claude-cli-client.ts claudeCliArgs (no built-in
+// tools; --safe-mode skips CLAUDE.md, skills, user and project hooks and MCP
+// servers; no session file; no permission prompts). It runs from the OS temp
+// dir, the prompt goes on stdin, and the reply comes back as one JSON envelope,
+// so stdout cannot hold more than one turn's text.
+export function tiebreakerClaudeArgs() {
+  return [
+    '-p',
+    '--output-format', 'json',
+    '--tools', '',
+    '--safe-mode',
+    '--strict-mcp-config',
+    '--no-session-persistence',
+    '--permission-prompts', 'none',
+  ];
+}
+
+// Read the result text out of the print-mode JSON envelope; throw on an error
+// envelope or on output that is not an envelope.
+export function readClaudeEnvelope(stdout) {
+  let env;
+  try {
+    env = JSON.parse(stdout);
+  } catch (e) {
+    throw new Error(`claude output is not a JSON envelope: ${String(stdout).slice(0, 300)}`);
+  }
+  if (!env || env.is_error === true || env.subtype !== 'success' || typeof env.result !== 'string') {
+    throw new Error(`claude call failed: ${env?.subtype ?? 'no subtype'}: ${String(env?.result ?? '').slice(0, 300)}`);
+  }
+  return env.result.trim();
+}
+
 async function callClaude(prompt) {
-  // Headless claude invocation — prints a single response to stdout
-  const r = spawnSync('claude', ['-p', prompt, '--output-format', 'text'], {
+  const r = spawnSync('claude', tiebreakerClaudeArgs(), {
+    cwd: tmpdir(),
+    input: prompt,
     encoding: 'utf8',
     maxBuffer: 10 * 1024 * 1024,
     timeout: 180000, // 3 min
   });
   if (r.status !== 0) {
-    throw new Error(`claude exit ${r.status}: ${r.stderr?.slice(0, 500)}`);
+    throw new Error(`claude exit ${r.status}: ${(r.stderr || r.stdout)?.slice(0, 500)}`);
   }
-  return r.stdout.trim();
+  return readClaudeEnvelope(r.stdout);
+}
+
+// Turn the model's reply rows into the UPDATEs to run. A row may only update a
+// lesson that was in this batch (at most once), its status must be one of the
+// four, and an evidence_version is kept only when it names a loaded release.
+export function selectBatchUpdates(parsed, batch, knownVersions) {
+  const batchIds = new Map(batch.map((l) => [String(l.id), l.id]));
+  const seen = new Set();
+  const updates = [];
+  for (const r of Array.isArray(parsed) ? parsed : []) {
+    if (!r || r.lesson_id == null || !r.status) continue;
+    const key = String(r.lesson_id);
+    if (!batchIds.has(key) || seen.has(key)) continue;
+    if (!STATUSES.includes(r.status)) continue;
+    seen.add(key);
+    // Only carry evidence_version if the status is actually applied/superseded
+    // and the version is a release we know.
+    const evidenceVersion = ['applied', 'superseded'].includes(r.status)
+      && typeof r.evidence_version === 'string' && knownVersions.has(r.evidence_version)
+      ? r.evidence_version
+      : null;
+    updates.push({
+      lessonId: batchIds.get(key),
+      status: r.status,
+      appliedIn: r.status === 'applied' ? evidenceVersion : null,
+      supersededBy: r.status === 'superseded' ? evidenceVersion : null,
+      note: (typeof r.reasoning === 'string' ? r.reasoning : '').slice(0, 500),
+      row: r,
+    });
+  }
+  return updates;
 }
 
 function buildBatchPrompt(batch) {
@@ -105,6 +170,10 @@ async function main() {
   const limit = limitArg >= 0 ? parseInt(args[limitArg + 1], 10) : 999999;
   const dryRun = args.includes('--dry-run');
 
+  const ctx_cfg = loadConfig();
+  const REPORT_FILE = join(ctx_cfg.cache_dir_abs, '_llm-tiebreaker-report.json');
+  mkdirSync(ctx_cfg.cache_dir_abs, { recursive: true });
+
   const client = await openDb(ctx_cfg);
 
   // Select investigate lessons that have distinctive keywords (signal) and
@@ -130,6 +199,8 @@ async function main() {
     GROUP BY r.version, r.name, r.semver_major, r.semver_minor, r.semver_patch
     ORDER BY r.semver_major, r.semver_minor, r.semver_patch
   `);
+
+  const knownVersions = new Set(releases.map((r) => r.version));
 
   // Filter down to lessons with at least one distinctive keyword AND a plausible candidate
   const candidates = [];
@@ -204,17 +275,11 @@ async function main() {
       continue;
     }
 
-    for (const r of parsed) {
-      if (!r.lesson_id || !r.status) continue;
-      if (!['applied', 'superseded', 'deferred', 'investigate'].includes(r.status)) continue;
-      stats.by_status[r.status] = (stats.by_status[r.status] || 0) + 1;
+    for (const u of selectBatchUpdates(parsed, batch, knownVersions)) {
+      stats.by_status[u.status] = (stats.by_status[u.status] || 0) + 1;
       stats.classified++;
-      if (stats.samples.length < 10) stats.samples.push(r);
+      if (stats.samples.length < 10) stats.samples.push(u.row);
 
-      // Only carry evidence_version if the status is actually applied/superseded
-      const evidenceVersion = ['applied', 'superseded'].includes(r.status)
-        ? (r.evidence_version || null)
-        : null;
       await client.query(
         `UPDATE release_history.lesson
          SET status = $1,
@@ -226,11 +291,11 @@ async function main() {
              classified_at = now()
          WHERE id = $5 AND classification_source != 'human'`,
         [
-          r.status,
-          r.status === 'applied' ? evidenceVersion : null,
-          r.status === 'superseded' ? evidenceVersion : null,
-          (r.reasoning || '').slice(0, 500),
-          r.lesson_id,
+          u.status,
+          u.appliedIn,
+          u.supersededBy,
+          u.note,
+          u.lessonId,
         ]
       );
     }
@@ -251,4 +316,9 @@ async function main() {
   }, null, 2));
 }
 
-main().catch(e => { console.error('[tiebreaker] fatal:', e.message); process.exit(2); });
+// Entrypoint guard: run only when invoked as a CLI, never on import, so tests
+// can import the helpers above (same guard as refresh.mjs).
+const invokedAs = (p) => { try { return pathToFileURL(realpathSync(p)).href; } catch { return pathToFileURL(p).href; } };
+if (process.argv[1] && import.meta.url === invokedAs(process.argv[1])) {
+  main().catch(e => { console.error('[tiebreaker] fatal:', e.message); process.exit(2); });
+}
