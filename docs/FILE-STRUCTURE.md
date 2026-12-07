@@ -33,7 +33,7 @@ gsd-skill-creator/
 │   ├── dashboard/       Generated HTML dashboard (gitignored)
 │   ├── minecraft/       Minecraft knowledge world
 │   └── ...              17 other infrastructure subdirectories
-├── packaging/           Distro packaging definitions
+├── packaging/           Distro packaging definitions (parked, see below)
 │   ├── debian/          Debian source package (control, rules, etc.)
 │   └── rpm/             RPM spec file
 ├── packs/               Educational pack catalog
@@ -91,5 +91,5 @@ gsd-skill-creator/
 - **Strict boundary:** `src/` never imports from `desktop/` or `@tauri-apps/api`; `desktop/` never imports Node.js modules
 - **XDG compliance:** Runtime paths use `src/fs/xdg.ts` (TypeScript) and `src-tauri/src/xdg.rs` (Rust)
 - **Alacritty model:** `extra/` contains all Linux integration files following the Alacritty packaging pattern
-- **FHS compliance:** `packaging/` definitions install to standard Linux filesystem paths
+- **Packaging (parked):** `packaging/` holds Debian and RPM definitions that target standard Linux filesystem paths, but no CI job or release script builds them and they are frozen at version 1.49.5; treat them as a starting point, not a maintained deliverable
 - **Static data:** All static data files (schemas, chipset definitions, domain data) live under `data/`
