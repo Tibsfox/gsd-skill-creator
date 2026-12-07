@@ -19,6 +19,14 @@ import {
   NULL_EGRESS_AUDIT_SINK,
   type EgressContext,
 } from '../../../security/egress-context.js';
+import { claudeCliText } from '../../../chips/claude-cli-text.js';
+
+// Pass-through spy on the claude-cli route, so a factory test can assert which
+// backend was chosen without spawning `claude`.
+vi.mock('../../../chips/claude-cli-text.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../chips/claude-cli-text.js')>();
+  return { ...actual, claudeCliText: vi.fn(actual.claudeCliText) };
+});
 
 const mockFetch = vi.fn();
 
@@ -83,8 +91,14 @@ describe('createClaudeClaimCompletion (gated factory)', () => {
     expect(createClaudeClaimCompletion({ SC_CLAIM_LLM: '0', ANTHROPIC_API_KEY: 'k' })).toBeNull();
   });
 
-  it('with the flag and no key, returns a claude-cli completion; SC_LLM_BACKEND=sdk with no key returns null', () => {
-    expect(createClaudeClaimCompletion({ SC_CLAIM_LLM: '1' })).toBeInstanceOf(ClaudeClaimCompletion);
+  it('with the flag and no key, returns a claude-cli completion; SC_LLM_BACKEND=sdk with no key returns null', async () => {
+    const completion = createClaudeClaimCompletion({ SC_CLAIM_LLM: '1' });
+    expect(completion).toBeInstanceOf(ClaudeClaimCompletion);
+    vi.mocked(claudeCliText).mockClear();
+    vi.mocked(claudeCliText).mockResolvedValueOnce('[]');
+    await expect(completion!.complete('p')).resolves.toBe('[]');
+    expect(claudeCliText).toHaveBeenCalledTimes(1); // the claude-cli backend answered
+    expect(mockFetch).not.toHaveBeenCalled(); // not the sdk backend
     expect(createClaudeClaimCompletion({ SC_CLAIM_LLM: '1', SC_LLM_BACKEND: 'sdk' })).toBeNull();
   });
 

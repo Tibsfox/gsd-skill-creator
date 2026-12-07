@@ -18,6 +18,14 @@ import {
   NULL_EGRESS_AUDIT_SINK,
   type EgressContext,
 } from '../../security/egress-context.js';
+import { claudeCliText } from '../../chips/claude-cli-text.js';
+
+// Pass-through spy on the claude-cli route, so a factory test can assert which
+// backend was chosen without spawning `claude`.
+vi.mock('../../chips/claude-cli-text.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../chips/claude-cli-text.js')>();
+  return { ...actual, claudeCliText: vi.fn(actual.claudeCliText) };
+});
 
 const INPUT: TrySessionAuthorInput = {
   concept: {
@@ -149,8 +157,14 @@ describe('createClaudeTrySessionAuthor (gated factory)', () => {
     expect(createClaudeTrySessionAuthor({})).toBeNull();
     expect(createClaudeTrySessionAuthor({ ANTHROPIC_API_KEY: 'k' })).toBeNull();
   });
-  it('with the flag and no key, returns a claude-cli author; SC_LLM_BACKEND=sdk with no key returns null', () => {
-    expect(createClaudeTrySessionAuthor({ SC_TRYSESSION_LLM: '1' })).not.toBeNull();
+  it('with the flag and no key, returns a claude-cli author; SC_LLM_BACKEND=sdk with no key returns null', async () => {
+    const author = createClaudeTrySessionAuthor({ SC_TRYSESSION_LLM: '1' });
+    expect(author).not.toBeNull();
+    vi.mocked(claudeCliText).mockClear();
+    vi.mocked(claudeCliText).mockResolvedValueOnce(JSON.stringify({ instruction: 'Do it', expectedOutcome: 'Done' }));
+    await expect(author!.authorStep(INPUT)).resolves.toMatchObject({ instruction: 'Do it', expectedOutcome: 'Done' });
+    expect(claudeCliText).toHaveBeenCalledTimes(1); // the claude-cli backend answered
+    expect(mockFetch).not.toHaveBeenCalled(); // not the sdk backend
     expect(createClaudeTrySessionAuthor({ SC_TRYSESSION_LLM: '1', SC_LLM_BACKEND: 'sdk' })).toBeNull();
   });
   it('returns an author when both gates are satisfied', () => {

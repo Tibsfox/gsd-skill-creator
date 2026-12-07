@@ -8,6 +8,14 @@ import {
 } from '../distill-namer-llm.js';
 import { createSemanticEnricher } from '../distill-enricher-semantic.js';
 import type { DistillCluster, DistillFinding } from '../distill.js';
+import { claudeCliText } from '../../chips/claude-cli-text.js';
+
+// Pass-through spy on the claude-cli route, so a factory test can assert which
+// backend was chosen without spawning `claude`.
+vi.mock('../../chips/claude-cli-text.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../chips/claude-cli-text.js')>();
+  return { ...actual, claudeCliText: vi.fn(actual.claudeCliText) };
+});
 
 const fixed = (reply: string): NamerCompletion => ({ complete: async () => reply });
 
@@ -122,8 +130,20 @@ describe('createClaudeDistillNamer — gated factory', () => {
     expect(createClaudeDistillNamer({ SC_DISTILL_NAMER_LLM: 'off', ANTHROPIC_API_KEY: 'sk-test' })).toBeNull();
   });
 
-  it('with the flag and no key, returns a claude-cli namer; SC_LLM_BACKEND=sdk with no key returns null', () => {
-    expect(createClaudeDistillNamer({ SC_DISTILL_NAMER_LLM: '1' })).not.toBeNull();
+  it('with the flag and no key, returns a claude-cli namer; SC_LLM_BACKEND=sdk with no key returns null', async () => {
+    const namer = createClaudeDistillNamer({ SC_DISTILL_NAMER_LLM: '1' });
+    expect(namer).not.toBeNull();
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    try {
+      vi.mocked(claudeCliText).mockClear();
+      vi.mocked(claudeCliText).mockResolvedValueOnce('{"name":"Ok"}');
+      await expect(namer!.name(INPUT)).resolves.toBe('Ok');
+      expect(claudeCliText).toHaveBeenCalledTimes(1); // the claude-cli backend answered
+      expect(fetchSpy).not.toHaveBeenCalled(); // not the sdk backend
+    } finally {
+      vi.unstubAllGlobals();
+    }
     expect(createClaudeDistillNamer({ SC_DISTILL_NAMER_LLM: '1', SC_LLM_BACKEND: 'sdk' })).toBeNull();
   });
 
