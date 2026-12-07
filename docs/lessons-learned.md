@@ -6,12 +6,12 @@ Living document indexing lessons learned across milestones. Each milestone's les
 |-------|-------|
 | Project | GSD Skill Creator |
 | LLIS Category | Systems Engineering / Software Development |
-| Last Updated | 2026-02-26 |
+| Last Updated | 2026-12-06 |
 | Classification | Unclassified / Open |
 
 ---
 
-## Milestones with Lessons Learned
+## Early Milestones with a Standalone Lessons File
 
 | Version | Name | Lessons |
 |---------|------|---------|
@@ -19,4 +19,4 @@ Living document indexing lessons learned across milestones. Each milestone's les
 | v1.39 | GSD-OS Bootstrap & READY Prompt | [LESSONS-LEARNED.md](release-notes/v1.39/LESSONS-LEARNED.md) |
 | v1.33 | GSD OpenStack Cloud Platform | [LESSONS-LEARNED.md](release-notes/v1.33/LESSONS-LEARNED.md) |
 
-As the project matures, lessons learned are captured during milestone completion and stored in `docs/release-notes/vX.Y/LESSONS-LEARNED.md`. See the [Release History](RELEASE-HISTORY.md) for the full version index.
+The table above is a sample. Eighteen releases between v1.33 and v1.49.14 kept their lessons in a standalone `docs/release-notes/<version>/LESSONS-LEARNED.md` (`git ls-files 'docs/release-notes/*/LESSONS-LEARNED.md'` lists them). Nearly every release now records its lessons in `docs/release-notes/<version>/chapter/04-lessons.md`. The **Lessons** column of the [Release History](RELEASE-HISTORY.md) counts them per release, and its `[l]` link opens each chapter; that table is the current index.

@@ -169,7 +169,7 @@ After completing the quickstart, explore these tutorials for deeper learning.
 
 | Document | Description |
 |----------|-------------|
-| [CLI Reference](CLI.md) | Full command reference for all 24+ commands |
+| [CLI Reference](CLI.md) | Full command reference |
 | [API Reference](API.md) | Programmatic API for library consumers |
 | [Official Format](OFFICIAL-FORMAT.md) | Claude Code skill format specification |
 | [Extensions](EXTENSIONS.md) | Extended frontmatter fields for advanced features |

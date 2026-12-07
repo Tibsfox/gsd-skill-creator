@@ -1,10 +1,10 @@
 # GSD Skill Creator
 
-An adaptive learning and coprocessor architecture for [Claude Code](https://docs.anthropic.com/en/docs/build-with-claude/claude-code), built as an extension to [GSD (open-gsd)](https://github.com/open-gsd/get-shit-done-redux)
+An adaptive learning and coprocessor architecture for [Claude Code](https://docs.anthropic.com/en/docs/build-with-claude/claude-code), built as an extension to [GSD (open-gsd)](https://github.com/open-gsd/gsd-core)
 
 ```
 
-npx @opengsd/get-shit-done-redux@latest
+npx @opengsd/gsd-core@latest
 
 npx gsd-skill-creator@latest
 
@@ -260,7 +260,7 @@ Produces platform-specific packages in `src-tauri/target/release/bundle/`:
 # Run desktop test suite
 npm run desktop:test
 
-# Run skill-creator library tests (24,700+ tests)
+# Run skill-creator library tests
 npm test
 ```
 
@@ -370,10 +370,10 @@ All documentation lives in [`docs/`](docs/).
 | [Requirements](docs/REQUIREMENTS.md) | All shipped requirements across 65 milestones |
 | [GSD Teams Guide](docs/GSD-TEAMS.md) | Teams vs subagents for GSD workflows |
 | [Comparison](docs/COMPARISON.md) | Skills vs Agents vs Teams |
-| [Release History](docs/RELEASE-HISTORY.md) | Version index linking to [per-release notes](docs/release-notes/) (89 versions) |
+| [Release History](docs/RELEASE-HISTORY.md) | Version index linking to [per-release notes](docs/release-notes/) |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Common issues and solutions |
 | [Cartridge Forge](docs/cartridge/) | Unified cartridge/chipset format, `skill-creator cartridge` CLI, migration guide |
-| [Examples](examples/) | 34 ready-to-use skills, agents, and teams |
+| [Examples](examples/) | Ready-to-use skills, agents, teams, chipsets and cartridges |
 
 ---
 
@@ -385,7 +385,7 @@ See [SECURITY.md](SECURITY.md) for vulnerability reporting, threat model, and se
 
 ## Project Stats
 
-89 milestones shipped (v1.0-v1.50.43) | 550+ phases | 1,320+ plans | ~783K LOC TypeScript, Rust, GLSL, Bash & Python | 24,700+ tests
+Written in TypeScript, Rust, GLSL, Bash & Python. The [Release History](docs/RELEASE-HISTORY.md) carries the current release count and the per-release notes.
 
 ---
 

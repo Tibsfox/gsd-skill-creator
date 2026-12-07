@@ -132,7 +132,7 @@ Do **not** open a public issue for security vulnerabilities. Email the maintaine
 - **Base branch: `dev`.** Always.
 - **Title:** follow the [commit convention](#commit-convention). The PR title becomes the squash-merge commit subject, so it must be valid.
 - **Body:** explain *why*, not *what*. The diff shows the what. Tell the reviewer what problem you're solving and what you considered. If this fixes a filed issue, include `Fixes #NNN` so the issue auto-closes on merge.
-- **Test plan:** a bulleted checklist of how you verified the change. "Ran `npm test`, 21,298 passed" is fine. "Tested on Linux, did not test on Windows/macOS" is also fine — say what you did and didn't test. We'd rather know your blind spots than guess at them.
+- **Test plan:** a bulleted checklist of how you verified the change. "Ran `npm test`, all passed" is fine. "Tested on Linux, did not test on Windows/macOS" is also fine — say what you did and didn't test. We'd rather know your blind spots than guess at them.
 - **Screenshots or logs** for UI changes or any change whose effect is easier to show than describe.
 
 ### After you open the PR
@@ -332,7 +332,7 @@ Run these on your feature branch before pushing. The PR will get these same chec
 # TypeScript typecheck (fast — do this after every meaningful change)
 npx tsc --noEmit
 
-# Full test suite (Vitest, 21,298 tests — takes a few minutes)
+# Full test suite (Vitest — takes a few minutes)
 npm test
 
 # Build
