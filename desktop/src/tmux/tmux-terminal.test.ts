@@ -164,6 +164,16 @@ describe("tmux-terminal", () => {
     expect(params.rows).toBe(24);
   });
 
+  it("disposes the terminal and rethrows when ptyOpen fails", async () => {
+    mockPtyOpen.mockRejectedValueOnce(new Error("shell 'tmux' not in pty_open allowlist"));
+
+    await expect(createTmuxTerminal(container, "tmux-session-6")).rejects.toThrow(
+      "pty_open allowlist",
+    );
+    expect(mockDispose).toHaveBeenCalledOnce();
+    expect(mockDisconnect).not.toHaveBeenCalled();
+  });
+
   it("detach sends tmux detach key sequence before closing", async () => {
     const handle = await createTmuxTerminal(container, "tmux-session-4");
 

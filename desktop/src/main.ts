@@ -229,21 +229,20 @@ async function init(): Promise<void> {
       if (state?.type === "terminal") {
         const content = wm.getContentElement(event.windowId);
         if (content) {
+          // Any failure on the tmux path falls back to the raw PTY
+          // (i01-desktop-tauri-1).
           try {
-            const { tmuxHasTmux, createTmuxTerminal } = await import("./tmux");
-            const hasTmux = await tmuxHasTmux();
-            if (hasTmux) {
-              const handle = await createTmuxTerminal(content, event.windowId);
-              shell.updateProcessStatus("terminal", "running");
-              terminalHandles.set(event.windowId, handle);
-            } else {
-              // Fallback: raw PTY terminal without tmux
-              console.warn("[Terminal] tmux not available, falling back to raw PTY");
-              const { createTerminal } = await import("./terminal/terminal-emulator");
-              const handle = await createTerminal(content, event.windowId);
-              shell.updateProcessStatus("terminal", "running");
-              terminalHandles.set(event.windowId, handle);
-            }
+            const { tmuxHasTmux, createTmuxTerminal, openTerminal } = await import("./tmux");
+            const { handle } = await openTerminal(content, event.windowId, {
+              hasTmux: tmuxHasTmux,
+              createTmux: createTmuxTerminal,
+              createRaw: async (el: HTMLElement, id: string) => {
+                const { createTerminal } = await import("./terminal/terminal-emulator");
+                return createTerminal(el, id);
+              },
+            });
+            shell.updateProcessStatus("terminal", "running");
+            terminalHandles.set(event.windowId, handle);
           } catch (err) {
             console.error("[Terminal] Failed to create terminal:", err);
             content.textContent = `Terminal error: ${err}`;

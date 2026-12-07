@@ -41,6 +41,13 @@ pub fn tmux_list_sessions() -> Result<Vec<TmuxSessionInfo>, String> {
 /// returning a clear error instead of raw ENOENT "No such file or directory".
 #[tauri::command]
 pub fn tmux_ensure_session(name: String) -> Result<Vec<String>, String> {
+    // Same rule pty_open applies to the attach command this returns.
+    if !session::valid_session_name(&name) {
+        return Err(format!(
+            "invalid tmux session name '{}': use 1-64 letters, digits, '_' or '-', not starting with '-'",
+            name
+        ));
+    }
     // Gate on tmux availability — return helpful error instead of ENOENT
     if detector::detect_tmux().is_none() {
         return Err(

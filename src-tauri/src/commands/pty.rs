@@ -40,6 +40,29 @@ fn shell_allowed(shell_path: &str) -> bool {
     ALLOWED_SHELLS.iter().any(|s| *s == lowered)
 }
 
+/// The spawn gate for `pty_open`: an allowlisted shell, or the one tmux
+/// command `tmux_ensure_session` hands the frontend.
+///
+/// tmux is not in `ALLOWED_SHELLS` because `shell_allowed` ignores args and
+/// tmux runs any command it is given (`tmux new -- <cmd>`). It is admitted
+/// only as the bare name `tmux` (resolved on PATH, as `attach_command`
+/// returns it) with args exactly `attach-session -t <name>`, where the name
+/// passes `valid_session_name`.
+fn spawn_allowed(shell_path: &str, args: Option<&[String]>) -> bool {
+    if shell_allowed(shell_path) {
+        return true;
+    }
+    match args {
+        Some([sub, flag, name]) => {
+            shell_path == "tmux"
+                && sub == "attach-session"
+                && flag == "-t"
+                && crate::tmux::session::valid_session_name(name)
+        }
+        _ => false,
+    }
+}
+
 /// Spawn a shell process inside a PTY and stream output via `on_data` channel.
 ///
 /// The reader runs on `tokio::task::spawn_blocking` because portable-pty's
@@ -77,9 +100,9 @@ pub async fn pty_open(
             std::env::var("SHELL").unwrap_or_else(|_| "/bin/bash".into())
         }
     });
-    if !shell_allowed(&shell_path) {
+    if !spawn_allowed(&shell_path, args.as_deref()) {
         return Err(format!(
-            "shell '{}' not in pty_open allowlist (bash, sh, zsh, fish, dash, ksh, tcsh, csh, cmd.exe, powershell.exe, pwsh, pwsh.exe)",
+            "shell '{}' not in pty_open allowlist (bash, sh, zsh, fish, dash, ksh, tcsh, csh, cmd.exe, powershell.exe, pwsh, pwsh.exe, or tmux attach-session -t <name>)",
             shell_path,
         ));
     }
@@ -267,7 +290,8 @@ pub fn pty_close(state: tauri::State<'_, Mutex<PtyManager>>, id: String) -> Resu
 
 #[cfg(test)]
 mod tests {
-    use super::shell_allowed;
+    use super::{shell_allowed, spawn_allowed};
+    use crate::tmux::session::attach_command;
 
     /// Verify that all 6 PTY command functions exist and are callable.
     /// This is a compilation test -- the real integration tests happen
@@ -306,5 +330,73 @@ mod tests {
         assert!(!shell_allowed("evil"));
         assert!(!shell_allowed("/bin/bash; rm -rf /"));
         assert!(!shell_allowed("bash.evil"));
+    }
+
+    fn owned(v: &[&str]) -> Vec<String> {
+        v.iter().map(|s| s.to_string()).collect()
+    }
+
+    /// i01-desktop-tauri-1: the frontend passes attach_command()[0] as the
+    /// shell and the rest as args; that exact shape must be admitted.
+    #[test]
+    fn spawn_gate_admits_the_tmux_attach_command() {
+        let cmd = attach_command("gsd");
+        assert!(spawn_allowed(&cmd[0], Some(&cmd[1..])));
+        let cmd = attach_command("gsd-main_2");
+        assert!(spawn_allowed(&cmd[0], Some(&cmd[1..])));
+    }
+
+    #[test]
+    fn spawn_gate_rejects_other_tmux_shapes() {
+        // tmux is not a shell: no other subcommand, no extra args, no path.
+        assert!(!spawn_allowed("tmux", None));
+        assert!(!spawn_allowed("tmux", Some(&owned(&[]))));
+        assert!(!spawn_allowed(
+            "tmux",
+            Some(&owned(&["new-session", "-s", "gsd"]))
+        ));
+        assert!(!spawn_allowed(
+            "tmux",
+            Some(&owned(&["new", "--", "rm", "-rf", "/"]))
+        ));
+        assert!(!spawn_allowed(
+            "tmux",
+            Some(&owned(&["attach-session", "-t", "gsd", "extra"]))
+        ));
+        assert!(!spawn_allowed(
+            "tmux",
+            Some(&owned(&["attach-session", "-t"]))
+        ));
+        assert!(!spawn_allowed(
+            "tmux",
+            Some(&owned(&["attach-session", "-d", "gsd"]))
+        ));
+        assert!(!spawn_allowed(
+            "tmux",
+            Some(&owned(&["attach-session", "-t", "gsd:0"]))
+        ));
+        assert!(!spawn_allowed(
+            "tmux",
+            Some(&owned(&["attach-session", "-t", "-x"]))
+        ));
+        assert!(!spawn_allowed(
+            "/tmp/tmux",
+            Some(&owned(&["attach-session", "-t", "gsd"]))
+        ));
+        assert!(!spawn_allowed(
+            "/usr/bin/tmux",
+            Some(&owned(&["attach-session", "-t", "gsd"]))
+        ));
+        assert!(!spawn_allowed(
+            "TMUX",
+            Some(&owned(&["attach-session", "-t", "gsd"]))
+        ));
+    }
+
+    #[test]
+    fn spawn_gate_keeps_the_shell_allowlist() {
+        assert!(spawn_allowed("/bin/bash", None));
+        assert!(spawn_allowed("zsh", Some(&owned(&["-l"]))));
+        assert!(!spawn_allowed("/bin/rm", Some(&owned(&["-rf", "/"]))));
     }
 }

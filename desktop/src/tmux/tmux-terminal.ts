@@ -78,11 +78,17 @@ export async function createTmuxTerminal(
     () => { ptyResume(sessionId); },
   );
 
-  // 4. Open PTY with tmux attach command
-  await ptyOpen(
-    { id: sessionId, shell, args, cols: term.cols, rows: term.rows },
-    (data: Uint8Array) => { flow.write(data); },
-  );
+  // 4. Open PTY with tmux attach command. On failure, dispose the terminal
+  // so a caller that falls back to a raw PTY does not render over it.
+  try {
+    await ptyOpen(
+      { id: sessionId, shell, args, cols: term.cols, rows: term.rows },
+      (data: Uint8Array) => { flow.write(data); },
+    );
+  } catch (err) {
+    term.dispose();
+    throw err;
+  }
 
   // 5. Wire input and resize
   const inputDisposable = term.onData((data: string) => {

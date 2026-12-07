@@ -151,6 +151,20 @@ pub fn kill_session(name: &str) -> Result<(), String> {
     }
 }
 
+/// Whether `name` is a tmux session name the desktop may create or attach to.
+///
+/// 1 to 64 ASCII letters, digits, `_` or `-`, not starting with `-`. This
+/// leaves out tmux target syntax (`:` and `.` select windows and panes,
+/// `=` forces an exact match) and anything tmux could read as an option.
+pub fn valid_session_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 64
+        && !name.starts_with('-')
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+}
+
 /// Return the command args to attach to a tmux session.
 ///
 /// This is a pure function -- it does not execute any command. The
@@ -167,6 +181,25 @@ pub fn attach_command(name: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn valid_session_name_accepts_plain_names() {
+        assert!(valid_session_name("gsd"));
+        assert!(valid_session_name("gsd-main_2"));
+        assert!(valid_session_name(&"a".repeat(64)));
+    }
+
+    #[test]
+    fn valid_session_name_rejects_target_syntax_and_options() {
+        assert!(!valid_session_name(""));
+        assert!(!valid_session_name("-x"));
+        assert!(!valid_session_name("gsd:0"));
+        assert!(!valid_session_name("gsd.1"));
+        assert!(!valid_session_name("=gsd"));
+        assert!(!valid_session_name("gsd name"));
+        assert!(!valid_session_name("gsd;rm"));
+        assert!(!valid_session_name(&"a".repeat(65)));
+    }
 
     #[test]
     fn test_attach_command_format() {
