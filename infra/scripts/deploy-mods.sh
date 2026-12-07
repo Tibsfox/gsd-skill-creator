@@ -320,6 +320,12 @@ install_mod() {
 
     info "Processing ${mod_name} v${mod_version}..."
 
+    # Output variables for manifest generation: fabric-api -> MOD_FABRIC_API_*.
+    # They are assigned with printf -v (never eval), so a value is stored as
+    # data and never run as shell.
+    local var_prefix
+    var_prefix="MOD_$(printf '%s' "${mod_name}" | tr '[:lower:]-' '[:upper:]_')"
+
     # Try to resolve from Modrinth API
     local download_url=""
     local resolved_filename=""
@@ -331,6 +337,16 @@ install_mod() {
         api_sha256="${RESOLVED_SHA256}"
     fi
 
+    # The filename comes from the Modrinth response and is used as a path under
+    # MODS_DIR: accept only a plain jar basename (no "/", no shell syntax).
+    local safe_jar_re='^[A-Za-z0-9._+-]+\.jar$'
+    if [[ "${resolved_filename}" == "null" ]]; then
+        resolved_filename=""
+    fi
+    if [[ -n "${resolved_filename}" ]] && [[ ! "${resolved_filename}" =~ ${safe_jar_re} ]]; then
+        die "Modrinth returned an unsafe filename for ${mod_name} (expected a plain .jar name). Refusing to install."
+    fi
+
     # Check if already installed with correct checksum
     if [[ -n "${resolved_filename}" ]] && [[ -f "${MODS_DIR}/${resolved_filename}" ]] && [[ "${FORCE}" != true ]]; then
         local existing_hash
@@ -338,8 +354,8 @@ install_mod() {
         if [[ "${existing_hash}" == "${expected_sha256}" ]]; then
             ok "  ${mod_name} already installed with correct checksum: ${resolved_filename}"
             # Set output variables for manifest generation
-            eval "MOD_${mod_name^^}_FILENAME=${resolved_filename}"
-            eval "MOD_${mod_name^^}_URL=${download_url}"
+            printf -v "${var_prefix}_FILENAME" '%s' "${resolved_filename}"
+            printf -v "${var_prefix}_URL" '%s' "${download_url}"
             return 0
         else
             info "  Existing jar checksum mismatch -- re-downloading"
@@ -356,8 +372,8 @@ install_mod() {
             if [[ "${existing_hash}" == "${expected_sha256}" ]]; then
                 resolved_filename="$(basename "${existing_jar}")"
                 ok "  ${mod_name} already installed with correct checksum: ${resolved_filename}"
-                eval "MOD_${mod_name^^}_FILENAME=${resolved_filename}"
-                eval "MOD_${mod_name^^}_URL=unknown"
+                printf -v "${var_prefix}_FILENAME" '%s' "${resolved_filename}"
+                printf -v "${var_prefix}_URL" '%s' "unknown"
                 return 0
             fi
         fi
@@ -418,9 +434,9 @@ install_mod() {
     mv "${tmp_jar}" "${MODS_DIR}/${resolved_filename}"
     ok "  Installed: ${MODS_DIR}/${resolved_filename}"
 
-    # Set output variables for manifest generation (use simple variable names)
-    eval "MOD_${mod_name^^}_FILENAME=${resolved_filename}"
-    eval "MOD_${mod_name^^}_URL=${download_url}"
+    # Set output variables for manifest generation
+    printf -v "${var_prefix}_FILENAME" '%s' "${resolved_filename}"
+    printf -v "${var_prefix}_URL" '%s' "${download_url}"
 }
 
 # ============================================================
