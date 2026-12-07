@@ -344,6 +344,16 @@ describe('extractSection', () => {
   it('handles CRLF line endings', () => {
     expect(extractSection('## A\r\nx\r\n## B\r\ny', 'A')).toBe('x');
   });
+
+  it('does not end a section at a level-2 heading inside a fenced code block', () => {
+    const fenced = ['## Naive Prompt', 'Write this file:', '```markdown', '## Heading', 'body', '```', 'then stop', '## Next', 'other'].join('\n');
+    expect(extractSection(fenced, 'Naive Prompt')).toBe('Write this file:\n```markdown\n## Heading\nbody\n```\nthen stop');
+  });
+
+  it('does not match a heading inside a fence as the section start', () => {
+    const fenced = ['~~~', '## Naive Prompt', 'not this', '~~~', '## Naive Prompt', 'this one'].join('\n');
+    expect(extractSection(fenced, 'Naive Prompt')).toBe('this one');
+  });
 });
 
 describe('extractExpectedSkill', () => {

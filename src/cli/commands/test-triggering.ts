@@ -72,17 +72,32 @@ function sha256(content: string): string {
 /**
  * Extract the body of a level-2 section ("## Name") from markdown content:
  * the lines after the heading, up to the next level-2 heading or the end of
- * the file. Returns an empty string if the section is not found.
+ * the file. A "## " line inside a fenced code block (``` or ~~~) is content,
+ * not a heading. Returns an empty string if the section is not found.
  */
 export function extractSection(content: string, sectionName: string): string {
   const lines = content.split(/\r?\n/);
-  const isH2 = (line: string): boolean => /^##\s/.test(line);
+  // heading[i]: line i is a level-2 heading outside any fenced code block.
+  const heading: boolean[] = [];
+  let fence: { char: string; len: number } | null = null;
+  for (const line of lines) {
+    const m = /^ {0,3}(`{3,}|~{3,})/.exec(line);
+    if (fence) {
+      if (m && m[1]![0] === fence.char && m[1]!.length >= fence.len && line.trim() === m[1]) fence = null;
+      heading.push(false);
+    } else if (m) {
+      fence = { char: m[1]![0]!, len: m[1]!.length };
+      heading.push(false);
+    } else {
+      heading.push(/^##\s/.test(line));
+    }
+  }
   const want = sectionName.trim().toLowerCase();
-  const start = lines.findIndex((l) => isH2(l) && l.replace(/^##\s+/, '').trim().toLowerCase() === want);
+  const start = lines.findIndex((l, i) => heading[i] && l.replace(/^##\s+/, '').trim().toLowerCase() === want);
   if (start < 0) return '';
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i++) {
-    if (isH2(lines[i]!)) {
+    if (heading[i]) {
       end = i;
       break;
     }
