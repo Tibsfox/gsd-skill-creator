@@ -464,3 +464,32 @@ describe('getMessagePath', () => {
     expect(path).toBe(join(config.busDir, 'priority-3', 'test-message.msg'));
   });
 });
+
+// ============================================================================
+// Same-second filename collisions
+// ============================================================================
+
+describe('sendMessage — identical headers in the same second', () => {
+  let config: BusConfig;
+  let cleanup: () => Promise<void>;
+
+  beforeEach(async () => {
+    ({ config, cleanup } = await makeTempConfig());
+    await initBus(config);
+  });
+
+  afterEach(async () => {
+    await cleanup();
+  });
+
+  it('keeps both messages instead of overwriting the first', async () => {
+    const first = await sendMessage(config, makeMessage({ payload: ['first'] }));
+    const second = await sendMessage(config, makeMessage({ payload: ['second'] }));
+
+    expect(second).not.toBe(first);
+    const files = await readdir(join(config.busDir, 'priority-1'));
+    expect(files).toHaveLength(2);
+    const payloads = (await receiveMessages(config)).map((m) => m.payload[0]).sort();
+    expect(payloads).toEqual(['first', 'second']);
+  });
+});

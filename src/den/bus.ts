@@ -66,8 +66,16 @@ export async function initBus(config: BusConfig): Promise<void> {
 // Send
 // ============================================================================
 
+/** Upper bound on same-name suffixes tried before giving up. */
+const MAX_FILENAME_SUFFIX = 1000;
+
 /**
  * Write an encoded message to its priority directory.
+ *
+ * Filenames carry a one-second timestamp, so two messages with the same
+ * header in the same second would share a name. The file is created
+ * exclusively; on a clash a `-N` suffix is added before `.msg` so an
+ * earlier message is never overwritten.
  *
  * @param config - Bus configuration
  * @param message - Validated bus message
@@ -76,11 +84,20 @@ export async function initBus(config: BusConfig): Promise<void> {
 export async function sendMessage(config: BusConfig, message: BusMessage): Promise<string> {
   const dir = priorityDirPath(config.busDir, message.header.priority);
   const filename = messageFilename(message.header);
-  const filePath = join(dir, filename);
+  const stem = filename.replace(/\.msg$/, '');
+  const content = encodeMessage(message);
 
-  await writeFile(filePath, encodeMessage(message), 'utf-8');
+  for (let n = 0; n <= MAX_FILENAME_SUFFIX; n++) {
+    const filePath = join(dir, n === 0 ? filename : `${stem}-${n}.msg`);
+    try {
+      await writeFile(filePath, content, { encoding: 'utf-8', flag: 'wx' });
+      return filePath;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+    }
+  }
 
-  return filePath;
+  throw new Error(`Cannot send message: no free filename for ${filename} in ${dir}`);
 }
 
 // ============================================================================
