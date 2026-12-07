@@ -1,9 +1,14 @@
 /**
- * Production substrate consumer for the `token_budget.max_percent`
+ * Substrate consumer for the `token_budget.max_percent`
  * calibratable threshold (v1.49.893 — closes the v888 deferred half).
  *
+ * STATUS: no production caller. Nothing outside this module and its tests
+ * calls `runTokenBudgetCeilingCheck`, and `token-budget` is an allowlisted orphan in
+ * tools/module-reachability.allowlist.json. The write side is built and
+ * tested but not wired into any runtime path.
+ *
  * v888 wired the READ side (calibration loop can load
- * `TokenBudgetMaxEvent`s). v893 wires the WRITE side: a production code
+ * `TokenBudgetMaxEvent`s). v893 builds the WRITE side: a code
  * path that reads `token_budget.max_percent` from the integration config,
  * compares a usagePercent reading against it, AND auto-emits a
  * `TokenBudgetMaxEvent` per check so the calibration loop has
@@ -96,7 +101,8 @@ export interface CeilingCheckResult {
  * Compare `usagePercent` against `config.token_budget.max_percent` and
  * auto-emit a `TokenBudgetMaxEvent` for the calibration loop.
  *
- * First production caller of `token_budget.max_percent` (v1.49.893).
+ * Reads `token_budget.max_percent` to decide (v1.49.893);
+ * it has no production caller yet (see STATUS in the module docstring).
  *
  * Synchronous — the only async work is the fire-and-forget auto-emit,
  * which is intentionally not awaited per the #10437 contract.

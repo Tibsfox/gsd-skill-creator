@@ -1,12 +1,17 @@
 /**
- * Production substrate consumer for the `token_budget.warn_at_percent`
+ * Substrate consumer for the `token_budget.warn_at_percent`
  * calibratable threshold (v1.49.926 — closes the v803 deferred substrate
  * auto-emit half; completes the FIRST #10439 CLI+substrate duality).
+ *
+ * STATUS: no production caller. Nothing outside this module and its tests
+ * calls `runTokenBudgetWarnCheck`, and `token-budget` is an allowlisted orphan in
+ * tools/module-reachability.allowlist.json. The write side is built and
+ * tested but not wired into any runtime path.
  *
  * v803 wired BOTH the READ side (`loadObservationsForThreshold(
  * 'token_budget.warn_at_percent')`) AND the CLI manual recorder
  * (`bounded-learning --record-event --kind responsive|ignored`). The
- * SUBSTRATE auto-emit half — a production code path that classifies the
+ * SUBSTRATE auto-emit half — a code path that classifies the
  * operator's response to a warn and auto-emits a `TokenBudgetEvent` so the
  * calibration loop has TRAFFIC-attributed observations (not just
  * operator-attributed CLI invocations that in practice never happen) — was
@@ -133,7 +138,8 @@ export interface WarnCheckResult {
  * time.
  *
  * Substrate auto-emit writer for `token_budget.warn_at_percent` (the second
- * #10439 write-caller, after the v803 CLI manual recorder).
+ * #10439 write-caller, after the v803 CLI manual recorder). Not yet called
+ * from any production path (see STATUS in the module docstring).
  *
  * Synchronous — the only async work is the fire-and-forget auto-emit, which
  * is intentionally not awaited per the #10437 contract.
