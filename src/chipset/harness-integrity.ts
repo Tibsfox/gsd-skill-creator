@@ -714,10 +714,12 @@ export function checkAgentToolRiskClassification(): InvariantResult[] {
 }
 
 /**
- * Hook failure behavior: PreToolUse hooks must block execution on failure,
- * not silently pass through. CMU Safety: "safe failure modes."
- * Claude Code default is to block on hook failure, but timeout: 0 or
- * missing hooks for critical events would indicate a gap.
+ * Hook failure behavior: report how each PreToolUse hook behaves on failure.
+ * CMU Safety: "safe failure modes."
+ * In Claude Code only exit code 2 blocks by default: a hook that crashes,
+ * exits with another code or times out lets the action proceed unless its
+ * `onFailure` field is "block". timeout: 0 or missing hooks for critical
+ * events indicate a gap.
  */
 export function checkHookFailureBehavior(): InvariantResult[] {
   const results: InvariantResult[] = [];
@@ -761,10 +763,15 @@ export function checkHookFailureBehavior(): InvariantResult[] {
             message: `${event} hook (matcher: ${matcher}) has timeout: 0 — safety gate disabled`,
           });
         } else {
+          const timeoutNote = timeout ? ` (timeout: ${timeout}s)` : '';
+          const message =
+            hook.onFailure === 'block'
+              ? `${event} hook (matcher: ${matcher}) blocks on failure (onFailure: block)${timeoutNote}`
+              : `${event} hook (matcher: ${matcher}) fails open on crash, timeout or unexpected exit (onFailure not "block"; only exit 2 blocks)${timeoutNote}`;
           results.push({
             name: `hook-failure:${event}:${matcher}`,
             passed: true,
-            message: `${event} hook (matcher: ${matcher}) will block on failure${timeout ? ` (timeout: ${timeout}s)` : ''}`,
+            message,
           });
         }
       }
