@@ -8,8 +8,12 @@
  *
  * Scan depths:
  * - fast: signature scan only
- * - standard: signatures + heuristics + checksum lookup
- * - thorough: all layers including emulated scanning
+ * - standard: signatures + heuristics
+ * - thorough: currently the same as standard
+ *
+ * The policy's `emulatedScan` and `checksumLookup` flags are validated
+ * but not read here: the emulated scanner and the known-good checksum
+ * lookup in `emulated-scanner.ts` have no caller in this scan path.
  *
  * @module
  */

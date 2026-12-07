@@ -1,11 +1,14 @@
 /**
  * Emulated scanner: FS-UAE + CheckX wrapper and community checksum lookup.
  *
- * Provides a "thorough" scanning mode that runs actual Amiga antivirus
- * tools (CheckX) inside an emulated Amiga environment (FS-UAE). This is
- * best-effort -- it requires FS-UAE and Kickstart ROMs that the user
- * must provide. If either is missing, it returns a graceful 'unscanned'
- * result rather than throwing.
+ * Intended to provide a "thorough" scanning mode that runs Amiga antivirus
+ * tools (CheckX) inside an emulated Amiga environment (FS-UAE). This is a
+ * stub: `runEmulatedScan` launches FS-UAE but does not stage CheckX or the
+ * target file into the emulated drive, and parses FS-UAE's own stdout.
+ * Neither it nor the checksum lookup below is called by `scanPackage`.
+ * It requires FS-UAE and Kickstart ROMs that the user must provide. If
+ * either is missing, it returns a graceful 'unscanned' result rather
+ * than throwing.
  *
  * Community checksums offer a fast complementary check by comparing
  * file SHA-256 hashes against a known-good list maintained by the

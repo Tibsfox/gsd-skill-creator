@@ -31,7 +31,7 @@ metadata:
 
 ## Purpose
 
-Provides multi-layer virus scanning for Aminet packages targeting the Amiga malware landscape. Combines signature-based detection (52 virus signatures in ClamAV .ndb format), heuristic analysis of hunk structures and boot blocks, quarantine management with atomic file isolation, and a scan orchestrator that coordinates all layers into unified scan reports with configurable depth levels.
+Provides multi-layer virus scanning for Aminet packages targeting the Amiga malware landscape. Combines signature-based detection (52 virus signatures in three JSON databases validated by VirusSignatureDatabaseSchema), heuristic analysis of hunk structures and boot blocks, quarantine management with atomic file isolation, and a scan orchestrator that coordinates all layers into unified scan reports with configurable depth levels.
 
 ## Capabilities
 
@@ -46,10 +46,10 @@ Provides multi-layer virus scanning for Aminet packages targeting the Amiga malw
 - Quarantine with atomic file moves and metadata sidecars
 - Path traversal prevention on quarantine operations
 - Restore round-trip (quarantine and recover)
-- FS-UAE + CheckX emulated scanning with AbortController timeout
-- Community checksum cross-reference for known-good verification
+- FS-UAE + CheckX emulated scanning (`runEmulatedScan`): a stub with AbortController timeout; it does not stage CheckX or the target file into the emulated drive, and no scan path calls it
+- Known-good checksum lookup (`lookupChecksum`, `loadKnownGoodHashes`): library functions with no caller in the scan path
 - Scan orchestrator coordinating signature + heuristic into unified ScanReport
-- Configurable depth: fast (signatures only), standard (sig + heuristic), thorough (sig + heuristic + emulated)
+- Configurable depth: fast (signatures only), standard (sig + heuristic), thorough (currently the same as standard; the policy's `emulatedScan` and `checksumLookup` flags are not read by `scanPackage`)
 - Batch processing with auto-quarantine for infected packages
 - YAML-based scan policy with Zod validation
 
@@ -62,7 +62,7 @@ Provides multi-layer virus scanning for Aminet packages targeting the Amiga malw
 | `src/aminet/heuristic-scanner.ts` | 8 heuristic rules for hunk and boot block analysis |
 | `src/aminet/quarantine.ts` | Atomic file isolation with metadata sidecars and restore |
 | `src/aminet/scan-orchestrator.ts` | Coordinates all scan layers into unified ScanReport |
-| `src/aminet/emulated-scanner.ts` | FS-UAE + CheckX emulated scanning with timeout control |
+| `src/aminet/emulated-scanner.ts` | FS-UAE + CheckX stub and checksum lookup helpers (not wired into scanPackage) |
 
 ## Usage Examples
 
