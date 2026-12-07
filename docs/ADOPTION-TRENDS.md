@@ -2,7 +2,7 @@
 
 > **Auto-generated** by `tools/adoption-trends.mjs` from `docs/ADOPTION-BASELINE-v*.json`. Run `node tools/adoption-trends.mjs --write` to refresh.
 
-**Snapshots considered:** 152 (`v1.49.787` → `v1.49.1134`)
+**Snapshots considered:** 153 (`v1.49.787` → `v1.49.1135`)
 **Shelfware threshold:** 6 consecutive non-living snapshots (override via `SC_ADOPTION_STALE_SHIPS`)
 **New-module watch window:** last 10 snapshots (override via `SC_NEW_MODULE_WATCH_SHIPS`)
 
@@ -162,6 +162,7 @@
 | v1.49.1132 | 154 | 109 | 39 | 6 | 27 |
 | v1.49.1133 | 154 | 109 | 39 | 6 | 27 |
 | v1.49.1134 | 154 | 109 | 39 | 6 | 27 |
+| v1.49.1135 | 154 | 109 | 39 | 6 | 27 |
 
 ## Status changes
 
@@ -192,40 +193,40 @@
 
 | module | consecutive non-living | current status | non-living since |
 |---|---|---|---|
-| `activation-steering` | 6 | test-only | v1.49.1129 |
-| `agc` | 6 | test-only | v1.49.1129 |
-| `alternative-discoverer` | 6 | test-only | v1.49.1129 |
-| `aminet` | 6 | test-only | v1.49.1129 |
-| `artifactnet-provenance` | 6 | test-only | v1.49.1129 |
-| `bounded-learning-empirical` | 6 | test-only | v1.49.1129 |
-| `brainstorm` | 6 | test-only | v1.49.1129 |
-| `catalog` | 6 | test-only | v1.49.1129 |
-| `cloud-ops` | 6 | test-only | v1.49.1129 |
-| `code-absorber` | 6 | test-only | v1.49.1129 |
-| `compression-spectrum` | 6 | test-only | v1.49.1129 |
-| `convergent` | 6 | test-only | v1.49.1129 |
-| `dependency-resolver` | 6 | test-only | v1.49.1129 |
-| `fl-threat-model` | 6 | test-only | v1.49.1129 |
-| `hardware-infrastructure` | 6 | test-only | v1.49.1129 |
-| `heuristics-free-skill-space` | 6 | test-only | v1.49.1129 |
-| `hooks` | 6 | isolated | v1.49.1129 |
+| `activation-steering` | 6 | test-only | v1.49.1130 |
+| `agc` | 6 | test-only | v1.49.1130 |
+| `alternative-discoverer` | 6 | test-only | v1.49.1130 |
+| `aminet` | 6 | test-only | v1.49.1130 |
+| `artifactnet-provenance` | 6 | test-only | v1.49.1130 |
+| `bounded-learning-empirical` | 6 | test-only | v1.49.1130 |
+| `brainstorm` | 6 | test-only | v1.49.1130 |
+| `catalog` | 6 | test-only | v1.49.1130 |
+| `cloud-ops` | 6 | test-only | v1.49.1130 |
+| `code-absorber` | 6 | test-only | v1.49.1130 |
+| `compression-spectrum` | 6 | test-only | v1.49.1130 |
+| `convergent` | 6 | test-only | v1.49.1130 |
+| `dependency-resolver` | 6 | test-only | v1.49.1130 |
+| `fl-threat-model` | 6 | test-only | v1.49.1130 |
+| `hardware-infrastructure` | 6 | test-only | v1.49.1130 |
+| `heuristics-free-skill-space` | 6 | test-only | v1.49.1130 |
+| `hooks` | 6 | isolated | v1.49.1130 |
 | `intrinsic-telemetry` | 6 | test-only | v1.49.966 |
-| `launcher` | 6 | test-only | v1.49.1129 |
-| `mcp-defense` | 6 | test-only | v1.49.1129 |
-| `mission-world-model` | 6 | test-only | v1.49.1129 |
-| `promptcluster-batcheffect` | 6 | test-only | v1.49.1129 |
-| `random` | 6 | test-only | v1.49.1129 |
-| `reasoning-graphs` | 6 | test-only | v1.49.1129 |
-| `rumor-delay-model` | 6 | test-only | v1.49.1129 |
-| `runtime-hal` | 6 | test-only | v1.49.1129 |
-| `sigreg` | 6 | test-only | v1.49.1129 |
-| `skill-creator` | 6 | test-only | v1.49.1129 |
-| `skilldex-auditor` | 6 | test-only | v1.49.1129 |
-| `spatial-awareness` | 6 | test-only | v1.49.1129 |
-| `stackelberg-pricing` | 6 | test-only | v1.49.1129 |
-| `token-budget` | 6 | test-only | v1.49.1129 |
-| `trust-tiers` | 6 | test-only | v1.49.1129 |
-| `utils` | 6 | test-only | v1.49.1129 |
+| `launcher` | 6 | test-only | v1.49.1130 |
+| `mcp-defense` | 6 | test-only | v1.49.1130 |
+| `mission-world-model` | 6 | test-only | v1.49.1130 |
+| `promptcluster-batcheffect` | 6 | test-only | v1.49.1130 |
+| `random` | 6 | test-only | v1.49.1130 |
+| `reasoning-graphs` | 6 | test-only | v1.49.1130 |
+| `rumor-delay-model` | 6 | test-only | v1.49.1130 |
+| `runtime-hal` | 6 | test-only | v1.49.1130 |
+| `sigreg` | 6 | test-only | v1.49.1130 |
+| `skill-creator` | 6 | test-only | v1.49.1130 |
+| `skilldex-auditor` | 6 | test-only | v1.49.1130 |
+| `spatial-awareness` | 6 | test-only | v1.49.1130 |
+| `stackelberg-pricing` | 6 | test-only | v1.49.1130 |
+| `token-budget` | 6 | test-only | v1.49.1130 |
+| `trust-tiers` | 6 | test-only | v1.49.1130 |
+| `utils` | 6 | test-only | v1.49.1130 |
 
 ## New-module watch
 
@@ -233,9 +234,9 @@
 
 | module | first observed | snapshots since | current status | real callers |
 |---|---|---|---|---|
-| `college` | v1.49.1128 | 7 | living | 1 |
-| `flywheel` | v1.49.1128 | 7 | living | 1 |
-| `source-ledger` | v1.49.1128 | 7 | living | 9 |
+| `college` | v1.49.1128 | 8 | living | 1 |
+| `flywheel` | v1.49.1128 | 8 | living | 1 |
+| `source-ledger` | v1.49.1128 | 8 | living | 9 |
 
 ---
 

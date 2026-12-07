@@ -348,7 +348,7 @@ export async function generate(options) {
     try {
         const projectRoot = join(options.planningDir, '..');
         topologySource = await collectTopologyData({
-            commandsDir: join(projectRoot, '.claude', 'commands'),
+            skillsDir: join(projectRoot, '.claude', 'skills'),
             agentsDir: join(projectRoot, '.claude', 'agents'),
             teamsDir: join(projectRoot, '.claude', 'teams'),
         });
@@ -372,7 +372,7 @@ export async function generate(options) {
     let budgetSiliconHtml = '';
     try {
         const bsData = await collectBudgetSiliconData({
-            skillsDir: join(process.cwd(), '.claude', 'commands'),
+            skillsDir: join(options.planningDir, '..', '.claude', 'skills'),
             configPath: join(options.planningDir, 'skill-creator.json'),
         });
         const gaugeHtml = renderBudgetGauge(bsData.gauge);
