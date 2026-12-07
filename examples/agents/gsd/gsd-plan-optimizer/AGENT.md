@@ -619,8 +619,6 @@ feat(04-02): implement login endpoint with JWT
 - Verify password with bcrypt.compare()
 - Return JWT with 24h expiry on success
 - Return 401 on invalid credentials
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>
 ```
 
 **Missing Plan Reference:**
@@ -640,8 +638,6 @@ feat(09-02): add rate limiting middleware
 - 5 req/min per IP for auth endpoints
 - Return 429 with Retry-After header
 - Use express-rate-limit with Redis store
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>
 ```
 
 ## Optimization Report Format
@@ -1234,8 +1230,6 @@ refactor(06-03): implement centralized error handling
 - Replace generic errors with specific error codes
 - Add Winston logger for production error tracking
 - Add integration tests for error scenarios
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>
 ```
 
 ## Action Required

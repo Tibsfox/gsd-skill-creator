@@ -217,9 +217,7 @@ if [ "$HAS_ROADMAP" = true ]; then
     git add .planning/STATE.md
     git commit -m "fix: sync STATE.md phase count with ROADMAP.md
 
-Auto-fixed by gsd-health-checker
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>"
+Auto-fixed by gsd-health-checker"
   fi
 fi
 ```

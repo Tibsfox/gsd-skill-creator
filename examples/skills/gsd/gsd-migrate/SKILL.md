@@ -487,9 +487,7 @@ Current work (Phase 4: Notifications) in progress.
 Remaining work (Phase 5: Teams) planned in ROADMAP.
 
 All existing commits preserved.
-GSD structure added for future development.
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>"
+GSD structure added for future development."
 ```
 
 ## Migration Strategies
