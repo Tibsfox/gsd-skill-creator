@@ -24,7 +24,7 @@ Commands:
   sync-reserved     Show/update reserved skill names list
   test, t           Manage skill test cases
   test-triggering   Test skill activation via subagent + naive prompt
-  skill             Skill-namespaced subcommands (test-triggering)
+  skill             Skill-namespaced subcommands (test-triggering, ship, retire, restore)
   simulate, sim     Predict which skill would activate for a prompt
   predict-next, pn  Predict next-likely skill activation + record calibration event
   activations, act  Show skill activation history and reports

@@ -1,5 +1,5 @@
 /**
- * critique.ts — CLI handler for `gsd skill critique <name>`
+ * critique.ts — CLI handler for `skill-creator critique <name>`
  *
  * Runs: draft → [spec-compliance, code-quality, link-check, cso-description,
  * triggering-structure] once, on SKILL.md as it is on disk. Nothing is rewritten.
@@ -7,7 +7,7 @@
  * Exit: 0 when no stage reports an error-severity finding, 1 otherwise
  *
  * Flags:
- *   --user              Use user scope (~/.claude/skills) instead of project scope
+ *   --project, -p       Use project scope (.claude/skills) instead of user scope
  *   --check-external    Enable external HEAD checks in link-check stage
  *   --mock              Use MockSubagentClient (all stages return []); a mock
  *                       run makes no model call and writes no status file
@@ -58,10 +58,10 @@ skill-creator critique - Review a skill once against the skill-authoring rules
 
 Usage:
   skill-creator critique <skill-name> [options]
-  skill-creator skill critique <skill-name> [options]
 
 Options:
-  --user                Read from user scope (~/.claude/skills/)
+  --project, -p         Read from project scope (.claude/skills/); the default
+                        is user scope (~/.claude/skills/)
   --check-external      Enable external HEAD checks in link-check stage
   --mock                Dry run with a mock reviewer (no model calls, CI-safe);
                         writes no status file, so it never satisfies the publish gate
