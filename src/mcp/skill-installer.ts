@@ -6,23 +6,37 @@
  * size limits, and content safety validation (strict for remote, standard for local).
  */
 
-import { mkdtemp, readFile, readdir, cp, rm, writeFile as writeFileFn } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, cp, rm, lstat, writeFile as writeFileFn } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { join, resolve, relative, sep, isAbsolute } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pipeline } from 'node:stream/promises';
 import { createGunzip } from 'node:zlib';
 import matter from 'gray-matter';
+import { z } from 'zod';
 import { unpackTar } from 'modern-tar/fs';
 import { validateContentSafety } from './content-validator.js';
 import type { SkillPackageManifest } from './skill-packager.js';
 import { safeParseFrontmatter } from '../validation/yaml-safety.js';
-import { SkillMetadataSchema } from '../validation/skill-validation.js';
+import { SkillMetadataSchema, validateSkillNameStrict } from '../validation/skill-validation.js';
+import { assertSafePath } from '../validation/path-safety.js';
 import {
   ensureEgressAllowed,
   EgressContextDenied,
   type EgressContext,
 } from '../security/egress-context.js';
+
+/**
+ * Shape check for an archive's manifest.json. Only the fields the installer
+ * relies on are checked; extra fields (description, createdAt) pass through.
+ */
+const ManifestSchema = z
+  .object({
+    formatVersion: z.unknown(),
+    name: z.string(),
+    files: z.array(z.string()),
+  })
+  .passthrough();
 
 /** Default maximum download size: 10 MB */
 const DEFAULT_MAX_DOWNLOAD_BYTES = 10 * 1024 * 1024;
@@ -240,7 +254,7 @@ async function validateAndInstall(
   let manifest: SkillPackageManifest;
   try {
     const manifestRaw = await readFile(manifestPath, 'utf-8');
-    manifest = JSON.parse(manifestRaw);
+    manifest = ManifestSchema.parse(JSON.parse(manifestRaw)) as unknown as SkillPackageManifest;
   } catch {
     return {
       success: false,
@@ -261,6 +275,31 @@ async function validateAndInstall(
   }
 
   const skillName = manifest.name;
+
+  // 2b. manifest.name becomes a path component under targetDir: it must be a
+  // strict skill name ('.', 'a/b', 'Foo' and the like are refused).
+  const nameCheck = validateSkillNameStrict(skillName);
+  if (!nameCheck.valid) {
+    return {
+      success: false,
+      skillName,
+      error: `Invalid skill name in manifest: "${skillName}": ${nameCheck.errors.join('; ')}`,
+      warnings: [],
+    };
+  }
+  const sourcePath = join(extractDir, skillName);
+  const installedPath = join(targetDir, skillName);
+  try {
+    assertSafePath(sourcePath, extractDir);
+    assertSafePath(installedPath, targetDir);
+  } catch (err) {
+    return {
+      success: false,
+      skillName,
+      error: `Path traversal detected: manifest name "${skillName}": ${err instanceof Error ? err.message : String(err)}`,
+      warnings: [],
+    };
+  }
 
   // 3. Path traversal validation on manifest file list
   for (const filePath of manifest.files) {
@@ -360,6 +399,16 @@ async function validateAndInstall(
   }
   const body = parseResult.body;
 
+  // 5c. The frontmatter name must match the manifest name
+  if (metadata.name !== skillName) {
+    return {
+      success: false,
+      skillName,
+      error: `Skill name mismatch: manifest name "${skillName}" but SKILL.md frontmatter name "${String(metadata.name)}"`,
+      warnings: [],
+    };
+  }
+
   // 6. Run content safety validation
   const safetyResult = validateContentSafety(
     body,
@@ -376,10 +425,16 @@ async function validateAndInstall(
     };
   }
 
-  // 7. Copy skill directory to target
-  const sourcePath = join(extractDir, skillName);
-  const installedPath = join(targetDir, skillName);
-  await cp(sourcePath, installedPath, { recursive: true });
+  // 7. Copy skill directory to target, never replacing an installed skill
+  if (await pathExists(installedPath)) {
+    return {
+      success: false,
+      skillName,
+      error: `Skill "${skillName}" is already installed at ${installedPath}; remove it first to reinstall`,
+      warnings: safetyResult.warnings,
+    };
+  }
+  await cp(sourcePath, installedPath, { recursive: true, force: false, errorOnExist: true });
 
   return {
     success: true,
@@ -387,6 +442,16 @@ async function validateAndInstall(
     installedPath,
     warnings: safetyResult.warnings,
   };
+}
+
+/** True when a path exists (a dangling symlink counts as existing). */
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await lstat(path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
