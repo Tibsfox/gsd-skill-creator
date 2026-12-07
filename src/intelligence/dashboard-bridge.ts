@@ -126,6 +126,14 @@ async function queueConsoleRequest(
   type: string,
   payload: Record<string, unknown>,
 ): Promise<{ id: string }> {
+  // console-request.schema.json: `project` is a non-empty string and
+  // `payload` an object. Refuse before writing anything to the inbox.
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
+    throw new Error(`${type}: args must be an object`);
+  }
+  if (typeof payload.projectId !== 'string' || payload.projectId.length === 0) {
+    throw new Error(`${type}: projectId (non-empty string) is required`);
+  }
   const fs = await import('node:fs/promises');
   const path = await import('node:path');
   const crypto = await import('node:crypto');
@@ -138,7 +146,7 @@ async function queueConsoleRequest(
     {
       id,
       type,
-      project: payload.projectId ?? null,
+      project: payload.projectId,
       payload,
       respond_to: `.planning/console/outbox/status/${id}.json`,
       timeout_hint_ms: 30_000,
@@ -156,12 +164,34 @@ async function queueConsoleRequest(
   return { id };
 }
 
+// ─── Request gating helpers ────────────────────────────────────────────────────
+
+function headerValue(v: string | string[] | undefined): string | undefined {
+  return Array.isArray(v) ? v[0] : v;
+}
+
+/** True when the Origin header names the same host:port the request was sent to. */
+function isSameOrigin(origin: string, host: string | undefined): boolean {
+  if (!host) return false;
+  let originHost: string;
+  try {
+    originHost = new URL(origin).host; // throws on "null" and other opaque origins
+  } catch {
+    return false;
+  }
+  return originHost.toLowerCase() === host.toLowerCase();
+}
+
 // ─── Public router factory ─────────────────────────────────────────────────────
 
 interface BridgeRouter {
   /** Try to handle a request. Returns true if handled, false if not. */
   handle: (
-    req: { method?: string; url?: string },
+    req: {
+      method?: string;
+      url?: string;
+      headers?: Record<string, string | string[] | undefined>;
+    },
     res: { writeHead: (status: number, headers?: Record<string, string>) => unknown; end: (body?: string) => unknown },
     body: string,
   ) => Promise<boolean>;
@@ -208,6 +238,27 @@ export function createIntelligenceBridge(
         return false;
       }
 
+      // Cross-site gate. A text/plain POST from any page is a CORS "simple
+      // request" that reaches us with no preflight, so refuse it here: the
+      // dashboard client (ipc.ts) always sends application/json from the
+      // dashboard's own origin. A request with no headers fails closed.
+      const headers = req.headers ?? {};
+      const origin = headerValue(headers.origin);
+      if (origin !== undefined && !isSameOrigin(origin, headerValue(headers.host))) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'cross-origin request refused' }));
+        return true;
+      }
+      const mediaType = (headerValue(headers['content-type']) ?? '')
+        .split(';')[0]
+        .trim()
+        .toLowerCase();
+      if (mediaType !== 'application/json') {
+        res.writeHead(415, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Content-Type must be application/json' }));
+        return true;
+      }
+
       let parsed: { cmd: string; args?: Record<string, unknown> };
       try {
         parsed = JSON.parse(body || '{}');
@@ -218,7 +269,11 @@ export function createIntelligenceBridge(
         return true;
       }
 
-      const handler = COMMANDS[parsed.cmd];
+      // Own properties only: an inherited name such as "constructor" is not a command.
+      const handler =
+        typeof parsed?.cmd === 'string' && Object.prototype.hasOwnProperty.call(COMMANDS, parsed.cmd)
+          ? COMMANDS[parsed.cmd]
+          : undefined;
       if (!handler) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: `unknown command: ${parsed.cmd}` }));

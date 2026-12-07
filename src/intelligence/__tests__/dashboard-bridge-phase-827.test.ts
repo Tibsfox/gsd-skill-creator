@@ -127,7 +127,7 @@ describe('Phase 827 / C03 — bridge wiring (3 previously-stubbed commands)', ()
     });
 
     const handled = await bridge.handle(
-      { method: 'POST', url: '/api/intelligence/invoke' },
+      { method: 'POST', url: '/api/intelligence/invoke', headers: { 'content-type': 'application/json' } },
       res,
       body,
     );
@@ -148,7 +148,7 @@ describe('Phase 827 / C03 — bridge wiring (3 previously-stubbed commands)', ()
     });
 
     const handled = await bridge.handle(
-      { method: 'POST', url: '/api/intelligence/invoke' },
+      { method: 'POST', url: '/api/intelligence/invoke', headers: { 'content-type': 'application/json' } },
       res,
       body,
     );
@@ -169,7 +169,7 @@ describe('Phase 827 / C03 — bridge wiring (3 previously-stubbed commands)', ()
     });
 
     const handled = await bridge.handle(
-      { method: 'POST', url: '/api/intelligence/invoke' },
+      { method: 'POST', url: '/api/intelligence/invoke', headers: { 'content-type': 'application/json' } },
       res,
       body,
     );
@@ -192,7 +192,7 @@ describe('Phase 827 / C03 — bridge wiring (3 previously-stubbed commands)', ()
     });
 
     const handled = await bridge.handle(
-      { method: 'POST', url: '/api/intelligence/invoke' },
+      { method: 'POST', url: '/api/intelligence/invoke', headers: { 'content-type': 'application/json' } },
       res,
       body,
     );

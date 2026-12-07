@@ -64,7 +64,7 @@ async function callBridge(
 ): Promise<MockResponse> {
   const res = makeRes();
   await bridge.handle(
-    { method: 'POST', url: '/api/intelligence/invoke' },
+    { method: 'POST', url: '/api/intelligence/invoke', headers: { 'content-type': 'application/json' } },
     res,
     JSON.stringify({ cmd, args }),
   );

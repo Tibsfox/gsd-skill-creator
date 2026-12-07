@@ -259,7 +259,7 @@ async function listProvenanceForLine(
  */
 async function requestIndexSnapshot(
   kb: KBStore,
-  args: { snapshotId: string; projectId?: string; projectPath?: string },
+  args: { snapshotId: string; projectId?: string },
 ): Promise<void> {
   if (!args.snapshotId) {
     throw new Error('atlas_request_index_snapshot: snapshotId is required');
@@ -276,14 +276,13 @@ async function requestIndexSnapshot(
     runAtlasIndexer: typeof import('./atlas-indexer/runner.js').runAtlasIndexer;
   };
 
-  let projectPath = args.projectPath;
-  if (!projectPath) {
-    const project = await kb.getProject(args.projectId);
-    if (!project) {
-      throw new Error(`atlas_request_index_snapshot: project "${args.projectId}" not found`);
-    }
-    projectPath = project.path;
+  // Always index the registered project path; a caller-supplied path is not
+  // honoured (the HTTP bridge must not start the indexer on arbitrary dirs).
+  const project = await kb.getProject(args.projectId);
+  if (!project) {
+    throw new Error(`atlas_request_index_snapshot: project "${args.projectId}" not found`);
   }
+  const projectPath = project.path;
 
   await kb.ensureProjectDB(args.projectId);
   const db = await kb.getProjectRawDB(args.projectId);
