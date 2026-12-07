@@ -56,6 +56,7 @@ import { SkillStore } from '../storage/skill-store.js';
 import type { SkillStore as SkillStoreType } from '../storage/skill-store.js';
 import { SkillIndex } from '../storage/skill-index.js';
 import type { SkillIndex as SkillIndexType } from '../storage/skill-index.js';
+import { getFlagValue } from './lib/flag-lookup.js';
 import * as p from '@clack/prompts';
 import pc from 'picocolors';
 
@@ -450,13 +451,24 @@ export const REGISTRY: readonly CommandEntry[] = [
       console.log(simulateHelp());
       return;
     }
-    const scope = ctx.parseScope(ctx.args);
-    const thresholdArg = ctx.args.find((a) => a.startsWith('--threshold='));
-    const threshold = thresholdArg ? parseFloat(thresholdArg.split('=')[1]) : undefined;
-    const batchArg = ctx.args.find((a) => a.startsWith('--batch='));
-    const batch = batchArg?.split('=')[1];
+    // Accept both the documented `--flag value` form and `--flag=value`; a
+    // consumed value is removed from the prompt words by index.
+    const consumed = new Set<number>();
+    const flagValue = (flag: string): string | undefined => {
+      const eq = ctx.args.find((a) => a.startsWith(`${flag}=`));
+      if (eq !== undefined) return eq.slice(flag.length + 1);
+      const found = getFlagValue(ctx.args, flag);
+      if (!found.present || found.value === null || found.value.startsWith('-')) return undefined;
+      consumed.add(ctx.args.indexOf(flag) + 1);
+      return found.value;
+    };
+    const scopeValue = flagValue('--scope');
+    const scope = scopeValue === 'project' || scopeValue === 'user' ? scopeValue : ctx.parseScope(ctx.args);
+    const thresholdValue = flagValue('--threshold');
+    const threshold = thresholdValue !== undefined ? parseFloat(thresholdValue) : undefined;
+    const batch = flagValue('--batch');
     const promptArgs = ctx.args.filter(
-      (a) => !a.startsWith('--') && !a.startsWith('-') && a !== 'simulate' && a !== 'sim',
+      (a, i) => !consumed.has(i) && !a.startsWith('--') && !a.startsWith('-') && a !== 'simulate' && a !== 'sim',
     );
     await simulateCommand(promptArgs, {
       scope,

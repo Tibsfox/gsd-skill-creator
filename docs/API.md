@@ -1080,7 +1080,7 @@ if (success) {
 }
 ```
 
-**CLI command:** Use `gsd-skill reload-embeddings` to attempt model reload.
+**CLI command:** Use `skill-creator reload-embeddings` to attempt model reload.
 
 ### cosineSimilarity()
 

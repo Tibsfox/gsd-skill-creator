@@ -654,7 +654,7 @@ async function handleGenerate(args: string[], scope: SkillScope): Promise<number
   const skillName = nonFlagArgs[1];
 
   if (!skillName) {
-    p.log.error('Usage: gsd-skill test generate <skill-name> [options]');
+    p.log.error('Usage: skill-creator test generate <skill-name> [options]');
     p.log.message('');
     p.log.message('Options:');
     p.log.message('  --count=N       Number of tests to generate per type (default: 5)');
@@ -855,8 +855,8 @@ async function handleRun(args: string[], scope: SkillScope): Promise<number> {
 
   // Validate args
   if (!skillName && !runAll) {
-    p.log.error('Usage: gsd-skill test run <skill-name> [options]');
-    p.log.message('       gsd-skill test run --all [options]');
+    p.log.error('Usage: skill-creator test run <skill-name> [options]');
+    p.log.message('       skill-creator test run --all [options]');
     p.log.message('');
     p.log.message('Options:');
     p.log.message('  --all, -a                Run tests for all skills');
@@ -1031,10 +1031,10 @@ async function handleRun(args: string[], scope: SkillScope): Promise<number> {
  */
 function showTestHelp(): void {
   console.log(`
-gsd-skill test - Manage skill test cases
+skill-creator test - Manage skill test cases
 
 Usage:
-  gsd-skill test <subcommand> [options]
+  skill-creator test <subcommand> [options]
 
 Subcommands:
   add <skill>            Add a test case (interactive or flags)
@@ -1084,19 +1084,19 @@ Scope Options:
                          Default is user scope (~/.claude/skills/)
 
 Examples:
-  gsd-skill test add my-skill
-  gsd-skill test add my-skill --prompt="commit changes" --expected=positive
-  gsd-skill test list my-skill
-  gsd-skill test list my-skill --expected=negative --json
-  gsd-skill test run my-skill
-  gsd-skill test run my-skill --verbose
-  gsd-skill test run --all --json=compact
-  gsd-skill test run my-skill --min-accuracy=90 --max-false-positive=5
+  skill-creator test add my-skill
+  skill-creator test add my-skill --prompt="commit changes" --expected=positive
+  skill-creator test list my-skill
+  skill-creator test list my-skill --expected=negative --json
+  skill-creator test run my-skill
+  skill-creator test run my-skill --verbose
+  skill-creator test run --all --json=compact
+  skill-creator test run my-skill --min-accuracy=90 --max-false-positive=5
   skill-creator test edit my-skill abc123
   skill-creator test delete my-skill abc123 --force
-  gsd-skill test generate my-skill
-  gsd-skill test generate my-skill --count=10
-  gsd-skill test generate my-skill --no-review
+  skill-creator test generate my-skill
+  skill-creator test generate my-skill --count=10
+  skill-creator test generate my-skill --no-review
 `);
 }
 

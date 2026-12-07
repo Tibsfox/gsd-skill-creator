@@ -186,7 +186,7 @@ async function handleHistory(): Promise<number> {
   if (snapshots.length === 0) {
     p.log.info('No threshold history found.');
     p.log.message(pc.dim(`Default threshold: ${DEFAULT_THRESHOLD}`));
-    p.log.message('Run gsd-skill calibrate to optimize threshold.');
+    p.log.message('Run skill-creator calibrate to optimize threshold.');
     return 0;
   }
 
@@ -288,12 +288,12 @@ async function handleBenchmark(args: string[]): Promise<number> {
  */
 export function calibrateHelp(): string {
   return `
-gsd-skill calibrate - Optimize activation threshold
+skill-creator calibrate - Optimize activation threshold
 
 Usage:
-  gsd-skill calibrate [options]
-  gsd-skill calibrate rollback
-  gsd-skill calibrate history
+  skill-creator calibrate [options]
+  skill-creator calibrate rollback
+  skill-creator calibrate history
 
 Options:
   --preview        Show proposed changes without applying
@@ -304,31 +304,31 @@ Subcommands:
   history          Show threshold history
 
 Examples:
-  gsd-skill calibrate                # Optimize and confirm
-  gsd-skill calibrate --preview      # Preview only
-  gsd-skill calibrate rollback       # Undo last calibration
-  gsd-skill calibrate history        # View all thresholds
+  skill-creator calibrate                # Optimize and confirm
+  skill-creator calibrate --preview      # Preview only
+  skill-creator calibrate rollback       # Undo last calibration
+  skill-creator calibrate history        # View all thresholds
 
-gsd-skill benchmark - Measure simulator accuracy
+skill-creator benchmark - Measure simulator accuracy
 
 Usage:
-  gsd-skill benchmark [options]
+  skill-creator benchmark [options]
 
 Options:
   --verbose, -v    Show per-skill breakdown
   --json           Output JSON only
 
 Examples:
-  gsd-skill benchmark               # Summary view
-  gsd-skill benchmark --verbose     # Detailed breakdown
-  gsd-skill benchmark --json        # JSON output
+  skill-creator benchmark               # Summary view
+  skill-creator benchmark --verbose     # Detailed breakdown
+  skill-creator benchmark --json        # JSON output
 
 Calibration Workflow:
   1. Use skills normally - activation events are recorded automatically
   2. Wait until you have at least ${MIN_SAMPLES} events with known outcomes
-  3. Run 'gsd-skill calibrate' to find optimal threshold
+  3. Run 'skill-creator calibrate' to find optimal threshold
   4. Review the preview and confirm to apply
-  5. Run 'gsd-skill benchmark' to verify improvement
+  5. Run 'skill-creator benchmark' to verify improvement
 
 Target correlation: ${CORRELATION_TARGET}%
 Exit code 1 if benchmark correlation is below target.

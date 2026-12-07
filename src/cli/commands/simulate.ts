@@ -42,7 +42,7 @@ export async function simulateCommand(args: string[], options: SimulateOptions):
   // Single prompt mode
   const prompt = args.join(' ').trim();
   if (!prompt) {
-    p.log.error('Please provide a prompt to simulate. Usage: gsd-skill simulate "your prompt here"');
+    p.log.error('Please provide a prompt to simulate. Usage: skill-creator simulate "your prompt here"');
     process.exit(1);
   }
 
@@ -276,11 +276,11 @@ function displayBatchResult(result: BatchResult, verbose: boolean): void {
  */
 export function simulateHelp(): string {
   return `
-${pc.bold('gsd-skill simulate')} - Predict which skill would activate for a prompt
+${pc.bold('skill-creator simulate')} - Predict which skill would activate for a prompt
 
 ${pc.bold('Usage:')}
-  gsd-skill simulate <prompt>           Simulate single prompt
-  gsd-skill simulate --batch <file>     Simulate prompts from file
+  skill-creator simulate <prompt>           Simulate single prompt
+  skill-creator simulate --batch <file>     Simulate prompts from file
 
 ${pc.bold('Options:')}
   --scope <scope>     Skill scope: user (default) or project
@@ -290,10 +290,10 @@ ${pc.bold('Options:')}
   --batch <file>      Read prompts from file (one per line)
 
 ${pc.bold('Examples:')}
-  gsd-skill simulate "commit my changes"
-  gsd-skill simulate "run database migrations" --verbose
-  gsd-skill simulate --batch prompts.txt --json
-  gsd-skill simulate "test prompt" --scope project --threshold 0.8
+  skill-creator simulate "commit my changes"
+  skill-creator simulate "run database migrations" --verbose
+  skill-creator simulate --batch prompts.txt --json
+  skill-creator simulate "test prompt" --scope project --threshold 0.8
 
 ${pc.bold('File format for batch mode:')}
   One prompt per line. Lines starting with # are ignored.
