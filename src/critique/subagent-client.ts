@@ -15,13 +15,36 @@ import type { CritiqueFinding, SubagentClient } from './types.js';
 // Shared helpers (used by every SubagentClient that calls a model)
 // ============================================================================
 
+/** Zero-width characters a reader may not see between the parts of a tag. */
+const ZERO_WIDTH = '\\u200B-\\u200D\\u2060\\uFEFF';
+
+/** An ASCII character or its full-width form (U+FF01..U+FF5E), either case. */
+function fullWidthClass(c: string): string {
+  const forms = new Set([c.toLowerCase(), c.toUpperCase()]);
+  for (const f of [...forms]) forms.add(String.fromCharCode(f.charCodeAt(0) + 0xfee0));
+  return `[${[...forms].map((f) => `\\u${f.charCodeAt(0).toString(16).padStart(4, '0')}`).join('')}]`;
+}
+
+/**
+ * A copy of the delimiter in any form a reader could take for it: ASCII,
+ * small or full-width "<", full-width "/" or letters, and zero-width
+ * characters or whitespace between the parts. Group 1 is everything after "<".
+ */
+const UNTRUSTED_DELIMITER = new RegExp(
+  `[<\\uFF1C\\uFE64]((?:\\s|[${ZERO_WIDTH}])*[/\\uFF0F]?(?:\\s|[${ZERO_WIDTH}])*` +
+    [...'untrusted_skill_content'].map(fullWidthClass).join(`[${ZERO_WIDTH}]*`) +
+    ')',
+  'g',
+);
+
 /**
  * Wrap skill content in untrusted delimiters (T-CRIT-06). Any copy of the
  * delimiter inside the content is defanged first (its "<" becomes "&lt;"), so
- * the content cannot close the block early and place text after it.
+ * the content cannot close the block early and place text after it. Copies
+ * written with zero-width characters or full-width forms are defanged too.
  */
 export function wrapUntrusted(content: string): string {
-  const inert = content.replace(/<(\s*\/?\s*untrusted_skill_content)/gi, '&lt;$1');
+  const inert = content.replace(UNTRUSTED_DELIMITER, '&lt;$1');
   return ['<untrusted_skill_content>', inert, '</untrusted_skill_content>'].join('\n');
 }
 
