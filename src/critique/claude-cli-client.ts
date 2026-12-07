@@ -8,10 +8,11 @@
  * ANTHROPIC_API_KEY the reviewers run through the CLI, which uses the login.
  *
  * Isolation: no built-in tools (`--tools ""`), `--safe-mode` (no CLAUDE.md,
- * hooks, skills, plugins or MCP servers), `--strict-mcp-config`, no saved
- * session, nobody to answer a permission prompt, and a neutral working
- * directory (the OS temp dir). The prompt and the skill content go on stdin,
- * never in argv.
+ * skills, installed plugins, user or project hooks, or MCP servers; admin-managed
+ * policy settings, managed hooks and built-in plugins still apply),
+ * `--strict-mcp-config`, no saved session, nobody to answer a permission
+ * prompt, and a neutral working directory (the OS temp dir). The prompt and
+ * the skill content go on stdin, never in argv.
  *
  * Failure is closed: a start failure, a timeout, a non-zero exit, an error
  * result or a reply without a `findings` array each become one error finding.
