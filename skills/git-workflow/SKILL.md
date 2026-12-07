@@ -191,7 +191,7 @@ These rules are non-negotiable. Violating any of them is a critical error.
 
 ## 10. Scripts
 
-Four shell scripts handle deterministic operations outside the TypeScript runtime:
+Four shell scripts in `src/git/scripts/` handle deterministic operations outside the TypeScript runtime:
 
 | Script | Purpose |
 |---|---|
@@ -200,7 +200,7 @@ Four shell scripts handle deterministic operations outside the TypeScript runtim
 | `pr-bundle.sh` | Generate diff summary and PR description |
 | `worktree-setup.sh` | Create worktree with branch tracking |
 
-All scripts use `set -euo pipefail`, output JSON to stdout, and use exit code 0 (success), 1 (failure), or 2 (error). @scripts/ for implementations.
+All scripts use `set -euo pipefail`, output JSON to stdout, and use exit code 0 (success), 1 (failure), or 2 (error). The implementations live in `src/git/scripts/`; the skill's own `scripts/` directory ships only `validate.sh`.
 
 ## 11. Validation
 
