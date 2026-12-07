@@ -71,7 +71,7 @@ describe('renderRunReport', () => {
   it('renders the H1 title and all required section headers', () => {
     const md = renderRunReport(makeRun());
 
-    expect(md).toContain('# arxiv-may-funnel — Run Report');
+    expect(md).toContain('# scan-arxiv — Run Report');
     expect(md).toContain('## Per-category counts');
     expect(md).toContain('## Per-domain candidate counts');
     expect(md).toContain('## Top-K queue');

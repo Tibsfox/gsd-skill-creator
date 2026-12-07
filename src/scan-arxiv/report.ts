@@ -14,21 +14,23 @@ export function renderRunReport(run: RunOutput): string {
   const lines: string[] = [];
 
   // === Header ===
-  lines.push('# arxiv-may-funnel — Run Report');
+  lines.push('# scan-arxiv — Run Report');
   lines.push('');
   lines.push(`**Run ID:** ${run.runId}`);
   lines.push(`**Invoked:** ${run.invokedAt}`);
   lines.push(`**Month:** ${run.options.month}`);
   lines.push(`**Runtime:** ${run.runtimeMs} ms`);
   lines.push(`**Fetched:** ${run.fetchedCount} papers`);
-  lines.push(`**Ranked:** ${run.rankedCount} papers (above min-score)`);
+  lines.push(`**Ranked:** ${run.rankedCount} papers (before the min-score filter)`);
   lines.push(`**Dedup skipped:** ${run.dedupSkipCount} papers (already in seen-ids.json)`);
   lines.push('');
 
   // === Per-category counts ===
   lines.push('## Per-category counts');
   lines.push('');
-  lines.push('| Category | Fetched |');
+  lines.push('(Ranked papers per category, before the min-score filter.)');
+  lines.push('');
+  lines.push('| Category | Ranked |');
   lines.push('|---|---|');
   for (const [category, count] of Object.entries(run.totalsByCategory)) {
     lines.push(`| ${escapeCell(category)} | ${count} |`);

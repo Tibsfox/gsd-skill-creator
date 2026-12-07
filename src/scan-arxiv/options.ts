@@ -237,12 +237,14 @@ export function formatHelpText(): string {
 scan-arxiv — fetch and rank arxiv papers for sc:learn ingestion
 
 USAGE
+  skill-creator arxiv [options]
   npx tsx src/commands/scan-arxiv.ts [options]
 
 OPTIONS
   --month <YYYY-MM>       Target month to scan (default: previous completed month)
   --top <N>               Number of top-ranked papers to queue (default: 30)
-  --dry-run               Skip LLM fine-ranking; only fetch + embed pre-rank
+  --dry-run               Fetch only and print per-category counts; no embedding
+                          pre-rank, no LLM ranking, no run artifacts
   --categories <list>     Comma-separated arxiv categories (default: cs.AI,cs.CL,cs.LG,cs.MA,cs.SE)
   --min-score <float>     Drop candidates with aggregate score below this threshold (default: 0.5)
   --no-cache              Bypass the arxiv API response, embedding and score caches

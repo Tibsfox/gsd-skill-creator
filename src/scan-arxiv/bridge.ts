@@ -277,7 +277,8 @@ export async function buildBridge(
 
 // === ingestQueue ===
 //
-// Convenience helper used by --auto flag (not the default HITL flow).
+// Convenience helper for a non-interactive ingest (not the default HITL flow).
+// No CLI flag calls it yet; only tests do.
 // Reads queue.json, optionally prompts the user per entry, calls scLearn,
 // and updates seen-ids.json on each success.
 
