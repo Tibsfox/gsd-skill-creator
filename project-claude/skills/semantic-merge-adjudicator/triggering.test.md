@@ -1,5 +1,29 @@
 # triggering.test.md — semantic-merge-adjudicator
 
+## Naive Prompt
+Two convoy agents both edited the same file and refinery-merge marked the MR conflicted. Just
+resolve it so the queue moves.
+
+## Expected Baseline Failure
+Agent takes both sides of every hunk because the edits sit on different lines, pushes the
+result, and skips the test stage. One pair of hunks inverted the same guard in incompatible
+ways, so a real semantic collision lands silently.
+
+## Expected Skill Activation
+semantic-merge-adjudicator activates downstream of the conflicted MR. It path-gates first and
+escalates unread if any hunk touches `.planning/`, config, credentials or a safety-critical
+path. Otherwise it labels each hunk independent, redundant or clash with a one-sentence reason,
+escalates the whole MR if any hunk is a clash or uncertain, and hands a composed tree back to
+refinery-merge for its test gate. It never pushes.
+
+## Rationalization Table
+| Rationalization | Counter |
+|----------------|---------|
+| "The diffs are on different lines, so they are independent" | Adjacent, non-overlapping edits can still collide; judge by effect, not position |
+| "Most hunks are clean, merge those and escalate the rest" | All-or-escalate; a partial merge can hide a real clash |
+| "The conflict is only in .planning/STATE.md, it is just notes" | Path-gated paths escalate unread, never classified |
+| "The composed tree looks right, push it" | The skill never pushes; the composed tree goes back through refinery-merge's tests |
+
 ## SHOULD trigger
 
 1. "Two convoy polecats both edited `src/knowledge/index.ts` this rebase and
