@@ -186,7 +186,8 @@ export class MemoryService {
       });
       this.stores.set(LodLevel.DETAILED, arenaStore);
     } else {
-      const fileStore = new FileStore(config.memoryDir);
+      // MEMORY.md (LOD 200) shares this directory: keep it out of LOD 300.
+      const fileStore = new FileStore(config.memoryDir, undefined, config.indexFile ?? 'MEMORY.md');
       this.stores.set(LodLevel.DETAILED, fileStore);
     }
 
@@ -407,6 +408,9 @@ export class MemoryService {
       result.record.accessCount += 1;
       result.record.lastAccessed = accrualAt;
       const tier = resultTier.get(result.record.id);
+      // LOD-200 hits are index stubs (empty content): writing one back would
+      // rewrite MEMORY.md and empty the linked file. Count in memory only.
+      if (tier === LodLevel.SCHEMATIC) continue;
       const store = tier !== undefined ? this.stores.get(tier) : undefined;
       if (store) {
         try {

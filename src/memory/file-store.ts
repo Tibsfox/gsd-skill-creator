@@ -309,8 +309,15 @@ export class FileStore implements MemoryStore {
    */
   private readonly ctx?: LoaderContext;
 
-  constructor(private readonly memoryDir: string, ctx?: LoaderContext) {
+  /**
+   * Name of a LOD-200 index file sharing this directory (e.g. MEMORY.md).
+   * It is owned by IndexManager and is never read or written as a memory.
+   */
+  private readonly indexFile?: string;
+
+  constructor(private readonly memoryDir: string, ctx?: LoaderContext, indexFile?: string) {
     this.ctx = ctx;
+    this.indexFile = indexFile;
   }
 
   // ─── Public API ──────────────────────────────────────────────────────────
@@ -482,11 +489,11 @@ export class FileStore implements MemoryStore {
     }
   }
 
-  /** List all `.md` files in the memory directory. */
+  /** List all `.md` files in the memory directory, except the index file. */
   private async listMdFiles(): Promise<string[]> {
     try {
       const entries = await readdir(this.memoryDir);
-      return entries.filter((f) => f.endsWith('.md'));
+      return entries.filter((f) => f.endsWith('.md') && f !== this.indexFile);
     } catch {
       return [];
     }
