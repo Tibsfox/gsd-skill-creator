@@ -144,3 +144,17 @@ describe('pullContent frontmatter round-trip and slug safety', () => {
     expect(writeFn).not.toHaveBeenCalled();
   });
 });
+
+describe('pullContent slug validation happens before any write', () => {
+  it('writes nothing when a later post in the batch has an unsafe slug', async () => {
+    const posts: WpPost[] = [
+      { ...samplePost, id: 1, slug: 'ok-one' },
+      { ...samplePost, id: 2, slug: 'ok-two' },
+      { ...samplePost, id: 3, slug: '../x' },
+    ];
+    const api: WpApiAdapter = { fetchPosts: vi.fn().mockResolvedValue(posts) };
+    const writeFn = vi.fn(async () => {});
+    await expect(pullContent(api, '/output', { writeFn })).rejects.toThrow();
+    expect(writeFn).not.toHaveBeenCalled();
+  });
+});

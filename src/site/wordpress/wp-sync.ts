@@ -69,11 +69,16 @@ export async function pullContent(
   const writeFn = options.writeFn ?? defaultWrite;
   const files: string[] = [];
 
+  // Validate every slug before the first write, so an unsafe slug later in
+  // the list cannot leave a half-pulled output directory behind.
   for (const post of posts) {
     const slugCheck = validateSafeName(post.slug);
     if (!slugCheck.valid) {
       throw new Error(`Refusing to write post ${post.id}: unsafe slug (${slugCheck.error})`);
     }
+  }
+
+  for (const post of posts) {
     const md = htmlToMarkdown(post.content);
     const frontmatter = buildFrontmatter(post);
     const filePath = `${outputDir}/${post.slug}.md`;
