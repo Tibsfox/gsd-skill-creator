@@ -18,9 +18,10 @@
  * a coherent sub-surface (read methods + indexer dispatch + cache invalidation) and
  * are large enough to merit their own file.
  *
- * Browser-mode invariant: this file imports nothing from `@tauri-apps/api`. The
- * `intelligenceIpc` shim in `src/intelligence/ipc.ts` is the only file that does;
- * its HTTP fallback path lands here.
+ * Browser-mode invariant: this file imports nothing from `@tauri-apps/api`, and
+ * neither does any other file under src/. The `intelligenceIpc` shim in
+ * `src/intelligence/ipc.ts` reaches Tauri by feature-detecting the injected
+ * `__TAURI__` / `__TAURI_INTERNALS__` globals; its HTTP fallback path lands here.
  */
 
 import type Database from 'better-sqlite3';

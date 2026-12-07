@@ -1,11 +1,11 @@
 /**
  * Intelligence Dashboard — IPC client library.
  *
- * ALLOWED EXCEPTION: this is the ONLY file under `src/intelligence/` that talks
- * to the Tauri IPC layer. It does not import `@tauri-apps/api` (src/ must not);
- * it reaches the same primitives through the globals the shell injects. All
- * other files in `src/intelligence/` and `desktop/intelligence/` route through
- * this module. Documented exception per D-24-02.
+ * This is the ONLY file under `src/intelligence/` that talks to the Tauri IPC
+ * layer. It imports nothing from `@tauri-apps/api` (src/ must not, and this
+ * file is no exception); it reaches the same primitives at runtime through the
+ * globals the Tauri shell injects. All other files in `src/intelligence/` and
+ * `desktop/intelligence/` route through this module (D-24-02).
  *
  * Dual-mode: works in both the Tauri shell (native invoke/listen) and browser-tab
  * mode (HTTP bridge + SSE served by scripts/serve-dashboard.mjs). Feature-detects
@@ -187,9 +187,11 @@ export function setIpcEgressContext(ctx: EgressContext | undefined): void {
   ipcEgressContext = ctx;
 }
 
-// ─── Tauri API imports (guarded) ────────────────────────────────────────────────
+// ─── Tauri runtime bridge (feature-detected) ────────────────────────────────────
 
-// Lazily imported to avoid crashes in non-Tauri environments (tests, SSR).
+// Nothing is imported from @tauri-apps/api. invoke/listen are looked up on the
+// injected globals at call time, so non-Tauri environments (tests, SSR, a
+// browser tab) fall through to the HTTP/SSE path instead of crashing.
 type InvokeFn = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
 type ListenFn = <T>(event: string, cb: (e: { payload: T }) => void) => Promise<() => void>;
 
