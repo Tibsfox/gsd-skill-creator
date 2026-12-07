@@ -67,7 +67,12 @@ function makeMockArena() {
 
 // ─── Test suite ───────────────────────────────────────────────────────────
 
-describe('Multi-Hop Retrieval Benchmark', () => {
+// These benchmarks read the operator's local grove (.grove/arena.json, gitignored).
+// On a clean checkout it is absent, so the suite is skipped instead of crashing on
+// state that beforeAll never set up.
+const GROVE_AVAILABLE = existsSync(join(process.cwd(), '.grove', 'arena.json'));
+
+describe.skipIf(!GROVE_AVAILABLE)('Multi-Hop Retrieval Benchmark', () => {
   let store: ContentAddressedSetStore;
   let ns: GroveNamespace;
   let tripleStore: TripleStore;

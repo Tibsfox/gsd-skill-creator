@@ -68,6 +68,11 @@ function makeMockArena() {
   return { arena: new RustArenaSet(invoke), chunks };
 }
 
+// These benchmarks read the operator's local grove (.grove/arena.json, gitignored).
+// On a clean checkout it is absent, so the suite is skipped instead of crashing on
+// state that beforeAll never set up.
+const GROVE_AVAILABLE = existsSync(join(process.cwd(), '.grove', 'arena.json'));
+
 // ─── Shared state across all three evaluations ────────────────────────────
 
 let store: ContentAddressedSetStore;
@@ -145,7 +150,7 @@ beforeAll(async () => {
 // R@K = "is the correct answer in the top K results?"
 // ============================================================================
 
-describe('Eval 1: LongMemEval — R@K Recall', () => {
+describe.skipIf(!GROVE_AVAILABLE)('Eval 1: LongMemEval — R@K Recall', () => {
 
   /**
    * Generate probing questions from known grove data.
@@ -319,7 +324,7 @@ describe('Eval 1: LongMemEval — R@K Recall', () => {
 // accuracy of tier-restricted retrieval vs full retrieval.
 // ============================================================================
 
-describe('Eval 2: Token Efficiency — LOD Tier Cost', () => {
+describe.skipIf(!GROVE_AVAILABLE)('Eval 2: Token Efficiency — LOD Tier Cost', () => {
 
   it('measures tier distribution of grove records', () => {
     const hotCount = tierDistribution.hot.length;
@@ -444,7 +449,7 @@ describe('Eval 2: Token Efficiency — LOD Tier Cost', () => {
 // retrievable after many subsequent mutations.
 // ============================================================================
 
-describe('Eval 3: Cross-Session Memory Quality', () => {
+describe.skipIf(!GROVE_AVAILABLE)('Eval 3: Cross-Session Memory Quality', () => {
 
   it('measures namespace chain depth (session count)', async () => {
     const depth = await ns.chainLength();
