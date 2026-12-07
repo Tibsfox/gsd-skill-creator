@@ -82,27 +82,39 @@ export function extractSection(content: string, sectionName: string): string {
   const lines = content.split(/\r?\n/);
   // heading[i]: line i is a level-2 heading outside any fenced code block.
   const heading: boolean[] = new Array<boolean>(lines.length).fill(false);
-  // Openers of fences that never close: read as plain text on a rescan.
-  const unclosed = new Set<number>();
-  let fence: { char: string; len: number; at: number } | null = null;
-  let i = 0;
-  while (i < lines.length) {
+  // A fence opens only if a matching closer follows it; a fence that never
+  // closes is read as plain text. closeLen[c][i]: the longest bare closing
+  // fence of char c on line i or later (one backward pass, so linear time).
+  const fenceAt = lines.map((l) => /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(l));
+  const closeLen: Record<string, number[]> = {
+    '`': new Array<number>(lines.length + 1).fill(0),
+    '~': new Array<number>(lines.length + 1).fill(0),
+  };
+  for (let j = lines.length - 1; j >= 0; j--) {
+    closeLen['`']![j] = closeLen['`']![j + 1]!;
+    closeLen['~']![j] = closeLen['~']![j + 1]!;
+    const f = fenceAt[j];
+    if (f && f[2]!.trim() === '') {
+      const c = f[1]![0]!;
+      closeLen[c]![j] = Math.max(closeLen[c]![j]!, f[1]!.length);
+    }
+  }
+  let fence: { char: string; len: number } | null = null;
+  for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
-    const m = unclosed.has(i) ? null : /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    const m = fenceAt[i];
     if (fence) {
       if (m && m[1]![0] === fence.char && m[1]!.length >= fence.len && m[2]!.trim() === '') fence = null;
       heading[i] = false;
-    } else if (m && !(m[1]![0] === '`' && m[2]!.includes('`'))) {
-      fence = { char: m[1]![0]!, len: m[1]!.length, at: i };
+    } else if (
+      m &&
+      !(m[1]![0] === '`' && m[2]!.includes('`')) &&
+      closeLen[m[1]![0]!]![i + 1]! >= m[1]!.length
+    ) {
+      fence = { char: m[1]![0]!, len: m[1]!.length };
       heading[i] = false;
     } else {
       heading[i] = /^##\s/.test(line);
-    }
-    i++;
-    if (i === lines.length && fence) {
-      unclosed.add(fence.at);
-      i = fence.at;
-      fence = null;
     }
   }
   const want = sectionName.trim().toLowerCase();
