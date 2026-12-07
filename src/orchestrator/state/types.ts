@@ -154,11 +154,16 @@ export const GsdConfigSchema = z.object({
     }).passthrough(),
   ]).default(false),
   commit_docs: z.boolean().default(true),
-  workflow: z.object({
-    research: z.boolean().default(true),
-    plan_check: z.boolean().default(true),
-    verifier: z.boolean().default(true),
-  }).passthrough().default(() => ({ research: true, plan_check: true, verifier: true })),
+  // Upstream treats `workflow: null` as a section barrier, not a malformed
+  // config: read it as an absent section so the rest of the config survives.
+  workflow: z.preprocess(
+    (v) => (v === null ? undefined : v),
+    z.object({
+      research: z.boolean().default(true),
+      plan_check: z.boolean().default(true),
+      verifier: z.boolean().default(true),
+    }).passthrough().default(() => ({ research: true, plan_check: true, verifier: true })),
+  ),
   gates: z.object({
     require_plan_approval: z.boolean().default(false),
     require_checkpoint_approval: z.boolean().default(true),

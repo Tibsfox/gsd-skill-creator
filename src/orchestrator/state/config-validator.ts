@@ -59,8 +59,8 @@ type FieldType = 'string' | 'number' | 'boolean' | 'object';
 interface FieldDescriptor {
   /** Dot-path to the field (e.g., "safety.max_files_per_commit"). */
   path: string;
-  /** Expected TypeScript type. */
-  type: FieldType;
+  /** Expected TypeScript type, or a list of accepted types. */
+  type: FieldType | readonly FieldType[];
   /** Minimum value (numeric fields only). */
   min?: number;
   /** Maximum value (numeric fields only). */
@@ -124,9 +124,11 @@ const CONFIG_FIELD_REGISTRY: readonly FieldDescriptor[] = [
   {
     // Upstream gsd-core effort dial (values range minimal…max). Accept any
     // string rather than a closed enum so a valid upstream value is never
-    // rejected by the co-management path.
+    // rejected by the co-management path. Upstream also writes effort as a
+    // section (effort.default, effort.routing_tier_defaults.*,
+    // effort.agent_overrides.*), so an object value is accepted too.
     path: 'effort',
-    type: 'string',
+    type: ['string', 'object'],
   },
   {
     path: 'model_profile',
@@ -135,7 +137,7 @@ const CONFIG_FIELD_REGISTRY: readonly FieldDescriptor[] = [
     validValues: ['quality', 'balanced', 'budget', 'adaptive', 'inherit'],
   },
 
-  // ---- Safety section ----
+  // ---- Safety section (legacy: not part of the upstream gsd-core schema) ----
   {
     path: 'safety.max_files_per_commit',
     type: 'number',
@@ -167,7 +169,7 @@ const CONFIG_FIELD_REGISTRY: readonly FieldDescriptor[] = [
     ],
   },
 
-  // ---- Gates section ----
+  // ---- Gates section (legacy: upstream gsd-core lists no gates.require_* key) ----
   {
     path: 'gates.require_plan_approval',
     type: 'boolean',
@@ -278,9 +280,13 @@ function getByPath(obj: Record<string, unknown>, path: string): unknown {
 }
 
 /**
- * Check if the JavaScript typeof matches the expected field type.
+ * Check if the JavaScript typeof matches the expected field type (or any of
+ * the accepted types when a list is given).
  */
-function matchesType(value: unknown, expected: FieldType): boolean {
+function matchesType(value: unknown, expected: FieldType | readonly FieldType[]): boolean {
+  if (typeof expected !== 'string') {
+    return expected.some((t) => matchesType(value, t));
+  }
   if (expected === 'object') {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
   }
@@ -331,7 +337,7 @@ export function validateConfig(rawInput: unknown): ConfigValidationResult {
     if (!matchesType(value, descriptor.type)) {
       errors.push({
         field: descriptor.path,
-        message: `Type mismatch: expected ${descriptor.type}, got ${typeof value}`,
+        message: `Type mismatch: expected ${typeof descriptor.type === 'string' ? descriptor.type : descriptor.type.join(' or ')}, got ${typeof value}`,
         severity: 'error',
         currentValue: value,
         expectedRange: buildExpectedRange(descriptor),
