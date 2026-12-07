@@ -127,6 +127,9 @@ data-data-sources
 - data-science-interventional-mediation-effects -- Direct and indirect effects that draw the mediator from its distribution under an arm stay identified under treatment-induced confounding, with no cross-world assumption (arXiv:2611.11903)
 - data-science-causal-tail-coefficient-ancestry -- A tail coefficient equals one exactly when one variable is another's ancestor in heavy-tailed linear and recursive max-linear models, giving ancestry confidence graphs (arXiv:2611.18225)
 
+### December-2026 arXiv (1 concept)
+- data-science-bayesian-representer-theorem -- A Gaussian process posterior splits into an updated kernel-span part at the design points and an independent residual left at its prior; its mean is the representer fit (arXiv:2612.00717)
+
 ## Calibration Models
 
 - Statistical models -- quantitative domains require precision calibration

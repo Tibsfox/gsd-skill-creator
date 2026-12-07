@@ -100,3 +100,6 @@ export { walshSystemDyadicHarmonicAnalysis } from './walsh-system-dyadic-harmoni
 export { yaglomLimitsOpenDynamicalSystems } from './yaglom-limits-open-dynamical-systems.js';
 export { gaussianSmallBallProbabilities } from './gaussian-small-ball-probabilities.js';
 export { brownMeasureFreeProbability } from './brown-measure-free-probability.js';
+
+// December-2026 arXiv (1 concepts)
+export { multipleTimeScalesMethod } from './multiple-time-scales-method.js';

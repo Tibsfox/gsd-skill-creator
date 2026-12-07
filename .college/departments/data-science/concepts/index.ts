@@ -78,3 +78,6 @@ export { causalGraphConfidenceRegions } from './causal-graph-confidence-regions.
 export { generalizedHamiltonianMonteCarlo } from './generalized-hamiltonian-monte-carlo.js';
 export { interventionalMediationEffects } from './interventional-mediation-effects.js';
 export { causalTailCoefficientAncestry } from './causal-tail-coefficient-ancestry.js';
+
+// December-2026 arXiv (1 concepts)
+export { bayesianRepresenterTheorem } from './bayesian-representer-theorem.js';

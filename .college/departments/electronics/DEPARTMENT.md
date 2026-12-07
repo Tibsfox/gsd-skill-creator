@@ -96,6 +96,9 @@ elec-ohms-law-fundamentals
 - elec-power-delivery-network-impedance -- A PDN is judged by the impedance the load sees versus frequency: regulator, decoupling stages and planes each cover a band, limited by loop inductance and anti-resonance (arXiv:2611.21982)
 - elec-cic-decimator-passband-droop -- A CIC decimator cuts the sample rate by M with only integrators and combs, at the price of a pass-band droop set by N and M that a low-rate compensator corrects (arXiv:2611.38618)
 
+### December-2026 arXiv (1 concept)
+- elec-modulo-sampling-folding-adc -- A folding ADC wraps the input into [-lambda, lambda) instead of clipping, then recovers the folded multiples of 2*lambda from oversampled finite differences (arXiv:2612.07593)
+
 ## Calibration Models
 
 - Electronics domain: circuit simulation parameters, MNA convergence tolerances, safety voltage thresholds

@@ -9,3 +9,4 @@ export { vernierTimeToDigitalConverter } from './vernier-time-to-digital-convert
 export { timeInterleavedAdcTimingSkew } from './time-interleaved-adc-timing-skew.js';
 export { integrateAndFireTimeEncoding } from './integrate-and-fire-time-encoding.js';
 export { cicDecimatorPassbandDroop } from './cic-decimator-passband-droop.js';
+export { moduloSamplingFoldingAdc } from './modulo-sampling-folding-adc.js';

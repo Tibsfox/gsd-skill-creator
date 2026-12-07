@@ -2,7 +2,7 @@
 
 **Domain:** mathematics
 **Source:** "The Space Between" mathematical foundations
-**Status:** Active -- 77 concepts across 4 wings
+**Status:** Active -- 78 concepts across 4 wings
 
 ## Wings
 
@@ -92,6 +92,7 @@
 | Yaglom Limits Open Dynamical Systems | Calculus | Python, C++, Lisp | math-perron-frobenius-flow-semigroup, math-kemeny-constant, math-thermodynamic-formalism-birkhoff-spectrum · November-2026 arXiv 2611.23662 |
 | Gaussian Small Ball Probabilities | Geometry | Python, C++, Lisp | math-generic-chaining-majorizing-measures, math-tail-integral-moment-representation, math-measure-quantization · November-2026 arXiv 2611.17071 |
 | Brown Measure Free Probability | Complex Analysis | Python, C++, Lisp | math-marchenko-pastur-law, math-complex-step-harmonic-reconstruction, math-sylvester-product-spectrum-reduction · November-2026 arXiv 2611.12785 |
+| Multiple Time Scales Method | Calculus | Python, C++, Lisp | math-equivariant-hopf-wave-selection, math-euler-formula, math-exponential-decay · December-2026 arXiv 2612.01562 |
 
 > **ID-prefix note (intentional):** most concept IDs use the `math-` prefix, but the Phase-744 additions (Coherent Functor, Ollivier-Ricci Curvature, Hourglass Persistence, Tonnetz Lattice) and Cramér-Wold Slicing carry `mathematics-` IDs. Cross-reference resolution treats both prefixes as dept-local — the split is expected, not a defect.
 

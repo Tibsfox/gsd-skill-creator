@@ -111,6 +111,10 @@ log-propositions-truth-values
 - logic-provability-logic-arithmetical-completeness -- GL reads box as 'provable in arithmetic'; Solovay's theorem says it derives exactly the formulas provable under every such reading, shown here via failed proof searches (arXiv:2611.17165)
 - logic-positive-disquotational-truth-theory -- A truth predicate governed by the T-schema restricted to positive sentences, with the least fixed-point model as its intended meaning and the test of an axiomatisation (arXiv:2611.16597)
 
+### December-2026 arXiv (2 concepts)
+- logic-kamp-temporal-expressive-completeness -- Kamp's theorem: LTL with past and future operators defines exactly the first-order properties of words; weighted versions depend on whether the semiring commutes (arXiv:2612.07264)
+- logic-type-theory-internal-language -- A type theory is the internal language of a class of categories when its models and those categories correspond exactly, as for HoTT and elementary infinity-toposes (arXiv:2612.00624)
+
 ## Calibration Models
 
 None currently -- future phases will add argument quality assessment models.

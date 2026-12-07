@@ -63,3 +63,7 @@ export { formulaSizeGamesSuccinctness } from './formula-size-games-succinctness.
 export { omittingTypesTheorem } from './omitting-types-theorem.js';
 export { provabilityLogicArithmeticalCompleteness } from './provability-logic-arithmetical-completeness.js';
 export { positiveDisquotationalTruthTheory } from './positive-disquotational-truth-theory.js';
+
+// December-2026 arXiv (2 concepts)
+export { kampTemporalExpressiveCompleteness } from './kamp-temporal-expressive-completeness.js';
+export { typeTheoryInternalLanguage } from './type-theory-internal-language.js';
