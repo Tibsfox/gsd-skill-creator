@@ -152,4 +152,10 @@ describe('C12 / T9 — verify-briefing', () => {
     const violations = verify(bad);
     expect(violations.some((v) => v.field === 'body')).toBe(true);
   });
+  it('causal and uncertainty words must stand alone, not inside other words', () => {
+    // "Unlikely" states no hypothesis and "mayor" states no uncertainty (D-25-28).
+    const bad = { ...GOOD_BRIEFING, body: 'Unlikely. The mayor approved.' };
+    const bodyViolations = verify(bad).filter((v) => v.field === 'body');
+    expect(bodyViolations).toHaveLength(2);
+  });
 });

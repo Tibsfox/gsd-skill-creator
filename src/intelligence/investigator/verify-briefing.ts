@@ -32,9 +32,9 @@ export interface Violation {
 }
 
 export const CAUSAL_HYPOTHESIS_RE =
-  /(probably|likely|because|seems to|suggests|appears to)/i;
+  /\b(probably|likely|because|seems to|suggests|appears to)\b/i;
 export const UNCERTAINTY_RE =
-  /(unclear|don'?t (yet )?know|unknown|whether|might|may|could)/i;
+  /\b(unclear|don'?t (yet )?know|unknown|whether|might|may|could)\b/i;
 export const VALID_CONFIDENCE = new Set(['low', 'medium', 'high']);
 export const NO_PRIOR_EVIDENCE_RE = /no prior evidence/i;
 
