@@ -88,6 +88,26 @@ describe('nonInteractiveCreate', () => {
       expect(config.leadAgentId).toBe('research-swarm-lead');
       expect(config.members).toHaveLength(4);
     });
+
+    it('writes the peer protocol into swarm worker agent files', async () => {
+      await nonInteractiveCreate(
+        { name: 'peer-swarm', pattern: 'swarm' },
+        paths
+      );
+
+      const worker = fs.readFileSync(path.join(agentsDir, 'peer-swarm-worker-1.md'), 'utf-8');
+      expect(worker).toContain('## Peer protocol');
+    });
+
+    it('does not add the peer protocol to leader-worker teams', async () => {
+      await nonInteractiveCreate(
+        { name: 'plain-team', pattern: 'leader-worker' },
+        paths
+      );
+
+      const worker = fs.readFileSync(path.join(agentsDir, 'plain-team-worker-1.md'), 'utf-8');
+      expect(worker).not.toContain('## Peer protocol');
+    });
   });
 
   // ==========================================================================

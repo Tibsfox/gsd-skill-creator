@@ -328,7 +328,9 @@ async function interactiveWizard(opts?: WizardOptions): Promise<void> {
 
   // Generate agent files
   const agentInputs = toAgentMemberInputs(templateResult.config.members, validPattern);
-  const agentResult = writeTeamAgentFiles(agentInputs, templateResult.config.name, agentsDir);
+  const agentResult = writeTeamAgentFiles(agentInputs, templateResult.config.name, agentsDir, {
+    topology: validPattern,
+  });
 
   s.stop('Team created!');
 
@@ -417,7 +419,9 @@ export async function nonInteractiveCreate(
 
   // Generate agent files
   const agentInputs = toAgentMemberInputs(templateResult.config.members, validPattern);
-  const agentResult = writeTeamAgentFiles(agentInputs, templateResult.config.name, agentsDir);
+  const agentResult = writeTeamAgentFiles(agentInputs, templateResult.config.name, agentsDir, {
+    topology: validPattern,
+  });
 
   // Display summary (non-interactive still outputs for CLI feedback)
   p.log.success(`Team "${opts.name}" created at ${configPath}`);

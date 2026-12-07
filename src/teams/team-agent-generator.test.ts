@@ -5,9 +5,10 @@ import * as os from 'os';
 import {
   generateAgentContent,
   writeTeamAgentFiles,
+  SWARM_LEAD_GUIDELINE,
   type AgentMemberInput,
 } from './team-agent-generator.js';
-import { LEADER_TOOLS, WORKER_TOOLS } from './templates.js';
+import { LEADER_TOOLS, WORKER_TOOLS, SWARM_WORKER_TOOLS } from './templates.js';
 
 describe('generateAgentContent', () => {
   // ==========================================================================
@@ -282,5 +283,65 @@ describe('writeTeamAgentFiles', () => {
       expect(content).toContain('#50C878');
       expect(content).toContain('execute tasks');
     });
+  });
+});
+
+// ============================================================================
+// Swarm topology: peer protocol
+// ============================================================================
+
+describe('swarm peer protocol', () => {
+  const worker: AgentMemberInput = {
+    agentId: 'sw-worker-1',
+    name: 'Worker 1',
+    agentType: 'worker',
+    tools: SWARM_WORKER_TOOLS,
+  };
+  const lead: AgentMemberInput = {
+    agentId: 'sw-lead',
+    name: 'Lead',
+    agentType: 'coordinator',
+    tools: LEADER_TOOLS,
+  };
+
+  it('adds the peer protocol to workers of a swarm team', () => {
+    const content = generateAgentContent(worker, 'sw', SWARM_WORKER_TOOLS, { topology: 'swarm' });
+    expect(content).toContain('## Peer protocol');
+    // the protocol's obligations: read claims first, claim then confirm, report coverage
+    expect(content).toMatch(/Before taking work, read TaskList/);
+    expect(content).toMatch(/check it again with TaskGet/);
+    expect(content).toMatch(/list what you actually covered/);
+    expect(content).toMatch(/verified .* or as a guess/);
+  });
+
+  it('leaves workers of other topologies unchanged', () => {
+    const plain = generateAgentContent(worker, 'sw', WORKER_TOOLS);
+    for (const topology of ['leader-worker', 'pipeline', 'map-reduce'] as const) {
+      expect(generateAgentContent(worker, 'sw', WORKER_TOOLS, { topology })).toBe(plain);
+    }
+    expect(plain).not.toContain('## Peer protocol');
+  });
+
+  it('adds the coverage guideline to the lead of a swarm team only', () => {
+    expect(generateAgentContent(lead, 'sw', LEADER_TOOLS, { topology: 'swarm' })).toContain(SWARM_LEAD_GUIDELINE);
+    expect(generateAgentContent(lead, 'sw', LEADER_TOOLS, { topology: 'leader-worker' })).not.toContain(SWARM_LEAD_GUIDELINE);
+  });
+
+  it('keeps the generated file ASCII-only and frontmatter intact', () => {
+    const content = generateAgentContent(worker, 'sw', SWARM_WORKER_TOOLS, { topology: 'swarm' });
+    expect(/^[\x00-\x7F]*$/.test(content)).toBe(true);
+    expect(content.startsWith('---\nname: sw-worker-1\n')).toBe(true);
+  });
+
+  it('writeTeamAgentFiles passes the topology through', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'swarm-agents-'));
+    try {
+      const res = writeTeamAgentFiles([lead, worker], 'sw', tmp, { topology: 'swarm' });
+      expect(res.created).toEqual(['sw-lead', 'sw-worker-1']);
+      expect(fs.readFileSync(path.join(tmp, 'sw-worker-1.md'), 'utf-8')).toContain('## Peer protocol');
+      expect(fs.readFileSync(path.join(tmp, 'sw-lead.md'), 'utf-8')).toContain(SWARM_LEAD_GUIDELINE);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });

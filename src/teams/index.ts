@@ -43,7 +43,7 @@ export type { TeamScope } from './team-store.js';
 
 // Agent file generation
 export { writeTeamAgentFiles, generateAgentContent } from './team-agent-generator.js';
-export type { AgentFileResult, AgentMemberInput } from './team-agent-generator.js';
+export type { AgentFileResult, AgentMemberInput, AgentContentOptions } from './team-agent-generator.js';
 
 // Team creation wizard
 export { teamCreationWizard, nonInteractiveCreate } from './team-wizard.js';

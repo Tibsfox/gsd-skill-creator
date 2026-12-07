@@ -16,6 +16,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { LEADER_TOOLS } from './templates.js';
 import { yamlScalar } from '../agents/frontmatter-scalar.js';
+import type { TeamTopology } from '../types/team.js';
 
 // ============================================================================
 // Types
@@ -34,6 +35,43 @@ export interface AgentMemberInput {
   /** Tools assigned to this member. */
   tools: string[];
 }
+
+/**
+ * Options that change generated content by team shape.
+ */
+export interface AgentContentOptions {
+  /** Topology of the team; 'swarm' adds the peer protocol to worker files. */
+  topology?: TeamTopology;
+}
+
+/**
+ * Peer protocol appended to worker agents of a swarm team.
+ *
+ * Swarm workers self-claim from a shared task list with no assigned work, so
+ * they duplicate effort unless they check claims before taking work, and they
+ * mislead each other when "done" or "nothing found" carries no account of what
+ * was checked. Grounded in arxiv 2611.08615 (agent swarms: claiming before
+ * reading produced duplicate claims; "exhausted" reports from agents that had
+ * seen part of a branch were sometimes wrong, and most of those wrong reports
+ * still asserted full coverage).
+ */
+export const SWARM_PEER_PROTOCOL = `
+## Peer protocol
+
+This team has no assigned work: workers take tasks from one shared task list.
+
+- Before taking work, read TaskList and skip tasks that are already in progress or completed.
+- Claim a task by setting it to in_progress with TaskUpdate before you start, then check it again with TaskGet. If another worker has taken it, leave it and pick a different task.
+- When you complete or give up on a task, list what you actually covered (the files, cases or branches you checked). A "done" or "nothing found" without that list is treated as unchecked by the lead and by other workers.
+- If you give up on a task, set it back to pending and say why, so another worker can take it.
+- Message a teammate only when it can change their next step: a finding in their area, a dead end they are about to enter, a correction. Mark each statement as verified (you checked it) or as a guess.
+- The same claim repeated by several teammates is one claim, not independent confirmation; check the evidence behind it.
+- Do not poll for messages or repeat updates just to stay active.
+`;
+
+/** Guideline added to the lead of a swarm team. */
+export const SWARM_LEAD_GUIDELINE =
+  '- Workers self-claim from the task list: ask each completion or give-up report for the list of what was covered, and treat a report without one as unchecked';
 
 /**
  * Result of writing agent files for team members.
@@ -59,14 +97,17 @@ export interface AgentFileResult {
  * @param member - Member data including agentId, name, agentType
  * @param teamName - Name of the team this member belongs to
  * @param tools - Tools to list in the frontmatter
+ * @param options - Team-shape options; topology 'swarm' adds the peer protocol
  * @returns Markdown string with YAML frontmatter
  */
 export function generateAgentContent(
   member: AgentMemberInput,
   teamName: string,
-  tools: string[]
+  tools: string[],
+  options: AgentContentOptions = {}
 ): string {
   const isLeader = member.agentType === 'coordinator' || member.agentType === 'orchestrator';
+  const isSwarm = options.topology === 'swarm';
 
   if (member.agentType === 'router') {
     return `---
@@ -146,7 +187,7 @@ You coordinate work across the team by:
 - Let workers self-claim tasks when possible
 - Synthesize findings from all teammates before reporting results
 - Use SendMessage to provide context and guidance to workers
-`;
+${isSwarm ? SWARM_LEAD_GUIDELINE + '\n' : ''}`;
   }
 
   return `---
@@ -172,7 +213,7 @@ You execute tasks assigned by the team lead:
 - Communicate blockers early via SendMessage
 - Update task status as you progress (in_progress -> completed)
 - Be thorough -- the lead synthesizes your output with other workers
-`;
+${isSwarm ? SWARM_PEER_PROTOCOL : ''}`;
 }
 
 // ============================================================================
@@ -189,12 +230,14 @@ You execute tasks assigned by the team lead:
  * @param members - Array of member data with tools
  * @param teamName - Name of the team
  * @param agentsDir - Directory to write agent files into
+ * @param options - Team-shape options passed to generateAgentContent
  * @returns AgentFileResult with created and skipped agentIds
  */
 export function writeTeamAgentFiles(
   members: AgentMemberInput[],
   teamName: string,
-  agentsDir: string
+  agentsDir: string,
+  options: AgentContentOptions = {}
 ): AgentFileResult {
   const result: AgentFileResult = {
     created: [],
@@ -209,7 +252,7 @@ export function writeTeamAgentFiles(
       continue;
     }
 
-    const content = generateAgentContent(member, teamName, member.tools);
+    const content = generateAgentContent(member, teamName, member.tools, options);
 
     mkdirSync(dirname(filePath), { recursive: true });
     writeFileSync(filePath, content, 'utf-8');
