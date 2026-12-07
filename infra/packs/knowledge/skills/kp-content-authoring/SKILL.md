@@ -13,11 +13,11 @@ metadata:
           - "activit.*json"
           - "assessment.*framework"
         files:
-          - "src/knowledge/packs/**/vision.md"
-          - "src/knowledge/packs/**/modules.yaml"
-          - "src/knowledge/packs/**/activities.json"
-          - "src/knowledge/packs/**/assessment.md"
-          - "src/knowledge/packs/**/resources.md"
+          - "src/knowledge/packs/**/*-vision.md"
+          - "src/knowledge/packs/**/*-modules.yaml"
+          - "src/knowledge/packs/**/*-activities.json"
+          - "src/knowledge/packs/**/*-assessment.md"
+          - "src/knowledge/packs/**/*-resources.md"
           - "src/knowledge/packs/**/.skillmeta"
         contexts:
           - "knowledge pack authoring"

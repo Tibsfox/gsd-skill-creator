@@ -11,8 +11,8 @@ metadata:
           - "syncmatica.*share"
           - "build.*spec"
         files:
-          - "minecraft/schematics/catalog.yaml"
-          - "minecraft/schematics/**/*.yaml"
+          - "infra/minecraft/schematics/catalog.yaml"
+          - "infra/minecraft/schematics/**/*.yaml"
           - "infra/world/spawn/*.yaml"
           - "infra/world/schematics/**/*.yaml"
         contexts:

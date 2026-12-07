@@ -12,7 +12,7 @@ metadata:
           - "accessibility.*check"
         files:
           - "src/knowledge/packs/**/.skillmeta"
-          - "src/knowledge/packs/**/vision.md"
+          - "src/knowledge/packs/**/*-vision.md"
         contexts:
           - "pack quality review"
           - "educational review"

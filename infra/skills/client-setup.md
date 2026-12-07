@@ -12,9 +12,9 @@ metadata:
           - "fabric.*client"
           - "troubleshoot.*connect"
         files:
-          - "minecraft/client/*.yaml"
-          - "minecraft/client/prism-instance/*"
-          - "minecraft/client/README.md"
+          - "infra/minecraft/client/*.yaml"
+          - "infra/minecraft/client/prism-instance/*"
+          - "infra/minecraft/client/README.md"
         contexts:
           - "client installation"
           - "player onboarding"
