@@ -5,7 +5,7 @@
  * using static pricing tables and per-topology token heuristics.
  *
  * Estimates include min/expected/max ranges to communicate uncertainty.
- * Leader, router, and orchestrator roles get a 1.5x token multiplier
+ * Leader, coordinator, router, and orchestrator roles get a 1.5x token multiplier
  * since they handle delegation and synthesis in addition to their own work.
  */
 
@@ -73,7 +73,7 @@ export interface CostEstimate {
 // ============================================================================
 
 /** Roles that do extra coordination work (delegation + synthesis). */
-const COORDINATION_ROLES = new Set(['leader', 'router', 'orchestrator']);
+const COORDINATION_ROLES = new Set(['leader', 'coordinator', 'router', 'orchestrator']);
 
 /** Multiplier for coordination roles (1.5x more tokens). */
 const COORDINATION_MULTIPLIER = 1.5;

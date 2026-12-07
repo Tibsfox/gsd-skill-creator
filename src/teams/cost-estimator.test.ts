@@ -14,6 +14,7 @@ import {
   PRICING_LAST_UPDATED,
 } from './cost-estimator.js';
 import type { TeamConfig } from '../types/team.js';
+import { generateLeaderWorkerTemplate, generateSwarmTemplate } from './templates.js';
 
 // ============================================================================
 // Helper: create minimal TeamConfig
@@ -267,6 +268,28 @@ describe('CostEstimator', () => {
       expect(result.totalEstimatedCost).toBeGreaterThan(0);
       expect(result.totalEstimatedTokens).toBeGreaterThan(0);
       expect(result.pricingDate).toBe(PRICING_LAST_UPDATED);
+    });
+  });
+
+  // a05-skill-artifact-code-12: the shipped templates mark their lead with
+  // agentType 'coordinator'. The lead does the delegation and synthesis the
+  // header describes, so it gets the coordination multiplier.
+  describe('generated template leads', () => {
+    it('applies the coordination multiplier to the leader-worker lead', () => {
+      const { config } = generateLeaderWorkerTemplate({ name: 'lw', workerCount: 2 });
+      const result = estimator.estimate(config);
+      const lead = result.members.find((m) => m.agentId === config.leadAgentId)!;
+      expect(lead.estimatedInputTokens).toBe(8000 * 1.5);
+      expect(lead.estimatedOutputTokens).toBe(4000 * 1.5);
+      const worker = result.members.find((m) => m.agentId !== config.leadAgentId)!;
+      expect(worker.estimatedInputTokens).toBe(8000);
+    });
+
+    it('applies the coordination multiplier to the swarm lead', () => {
+      const { config } = generateSwarmTemplate({ name: 'sw', workerCount: 2 });
+      const result = estimator.estimate(config);
+      const lead = result.members.find((m) => m.agentId === config.leadAgentId)!;
+      expect(lead.estimatedInputTokens).toBe(10000 * 1.5);
     });
   });
 });
