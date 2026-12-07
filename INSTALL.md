@@ -95,11 +95,7 @@ npm run build
 npm test
 ```
 
-**Expected test output:**
-```
-Test Files  15 passed (15)
-Tests       202 passed (202)
-```
+**Expected test output:** every test file and every test passes (the summary lines read `Test Files  N passed (N)` and `Tests  M passed (M)`; the counts grow with each release).
 
 ### Method 2: Global Installation
 
@@ -282,12 +278,10 @@ skill-creator agents suggest
 ### Step 1: Run Tests
 
 ```bash
-# Run the full test suite (202 tests)
+# Run the full test suite
 npm test
 
-# Expected output:
-# Test Files  15 passed (15)
-# Tests       202 passed (202)
+# Expected output: no failed test files and no failed tests
 ```
 
 ### Step 2: Verify CLI
@@ -314,8 +308,10 @@ npx tsc --noEmit
 ### Step 4: Create a Test Skill
 
 ```bash
-# Start the creation wizard
-skill-creator create
+# Start the creation wizard. --project writes the skill to .claude/skills/
+# in this project; without it the skill goes to ~/.claude/skills/ and
+# applies to every project on the machine.
+skill-creator create --project
 
 # Follow the prompts:
 # 1. Enter skill name: test-skill
@@ -393,15 +389,15 @@ your-project/
 
 **Solutions:**
 ```bash
-# Check npm global bin directory
-npm bin -g
+# Check npm global bin directory (npm 9+ has no bin subcommand)
+echo "$(npm prefix -g)/bin"
 # Example output: /usr/local/bin
 
 # Verify it's in PATH
 echo $PATH | grep -o '[^:]*npm[^:]*'
 
 # If not in PATH, add to ~/.bashrc or ~/.zshrc:
-export PATH="$PATH:$(npm bin -g)"
+export PATH="$PATH:$(npm prefix -g)/bin"
 
 # Alternative: Use npx
 npx skill-creator help
