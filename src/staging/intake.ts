@@ -10,6 +10,7 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ensureStagingDirectory } from './directory.js';
+import { validateSafeName } from '../validation/path-safety.js';
 import { StagingMetadataSchema } from './schema.js';
 import { STAGING_DIRS } from './types.js';
 import type { StagingMetadata } from './types.js';
@@ -34,6 +35,7 @@ export interface StageDocumentResult {
  * @param options.content - Document content to save
  * @param options.source - Origin of the document (e.g., 'console', 'cli', 'api')
  * @returns Paths to both the document and metadata files
+ * @throws Error if filename is not a single path component (separator, `..`, null byte)
  */
 export async function stageDocument(options: {
   basePath: string;
@@ -41,6 +43,12 @@ export async function stageDocument(options: {
   content: string;
   source: string;
 }): Promise<StageDocumentResult> {
+  // Filename must be one path component so the files stay inside the inbox
+  const nameCheck = validateSafeName(options.filename);
+  if (!nameCheck.valid) {
+    throw new Error(`Invalid staging filename "${options.filename}": ${nameCheck.error}`);
+  }
+
   // Create staging directories on first use
   await ensureStagingDirectory(options.basePath);
 

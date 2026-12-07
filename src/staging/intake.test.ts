@@ -259,3 +259,26 @@ End of document.
     }
   });
 });
+
+describe('stageDocument: filename containment', () => {
+  const tempDirs: string[] = [];
+
+  afterEach(() => {
+    for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true });
+    tempDirs.length = 0;
+  });
+
+  it.each(['../ready/x.md', 'sub/x.md', '..', '../../escape.md'])(
+    'rejects filename %s and writes nothing outside the inbox',
+    async (filename) => {
+      const base = mkdtempSync(join(tmpdir(), 'intake-test-'));
+      tempDirs.push(base);
+
+      await expect(
+        stageDocument({ basePath: base, filename, content: 'x', source: 'test' }),
+      ).rejects.toThrow();
+      expect(existsSync(join(base, STAGING_DIRS.ready, 'x.md'))).toBe(false);
+      expect(existsSync(join(base, STAGING_DIRS.inbox, 'sub'))).toBe(false);
+    },
+  );
+});

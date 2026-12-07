@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { STAGING_DIRS } from './types.js';
 import type { StagingState } from './types.js';
 import { StagingMetadataSchema } from './schema.js';
+import { validateSafeName } from '../validation/path-safety.js';
 
 /**
  * Allowed state transitions in the staging pipeline.
@@ -81,9 +82,16 @@ function dirForState(basePath: string, state: StagingState): string {
  * @throws Error if fromState === toState (same-state move)
  * @throws Error if transition is not in VALID_TRANSITIONS
  * @throws Error if source document does not exist
+ * @throws Error if filename is not a single path component (separator, `..`, null byte)
  */
 export async function moveDocument(options: MoveDocumentOptions): Promise<MoveDocumentResult> {
   const { basePath, filename, fromState, toState } = options;
+
+  // Validate: filename is one path component, so both paths stay in the state dirs
+  const nameCheck = validateSafeName(filename);
+  if (!nameCheck.valid) {
+    throw new Error(`Invalid staging filename "${filename}": ${nameCheck.error}`);
+  }
 
   // Validate: same-state move
   if (fromState === toState) {

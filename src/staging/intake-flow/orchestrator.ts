@@ -29,6 +29,7 @@ import { classifyFamiliarity as realClassifyFamiliarity } from '../hygiene/famil
 import { generateHygieneReport as realGenerateHygieneReport } from '../hygiene/report.js';
 import { assessClarity as realAssessClarity } from './clarity-assessor.js';
 import { moveDocument as realMoveDocument } from '../state-machine.js';
+import { validateSafeName } from '../../validation/path-safety.js';
 import { recordStep as realRecordStep, getResumePoint as realGetResumePoint, readFlowState as realReadFlowState } from './step-tracker.js';
 
 /** Dependency injection interface for testability. */
@@ -82,6 +83,33 @@ function defaultDeps(): IntakeDependencies {
 function resolveDeps(partial?: Partial<IntakeDependencies>): IntakeDependencies {
   if (!partial) return defaultDeps();
   return { ...defaultDeps(), ...partial };
+}
+
+/** Reject a filename that is not a single path component (separator, `..`, null byte). */
+function assertSafeFilename(filename: string): void {
+  const check = validateSafeName(filename);
+  if (!check.valid) {
+    throw new Error(`Invalid staging filename "${filename}": ${check.error}`);
+  }
+}
+
+/**
+ * Hygiene report for a result whose scan ran at an earlier step.
+ *
+ * Findings are not re-evaluated here, so the list is empty; overallRisk and
+ * totalFindings come from the summary recorded at the hygiene step.
+ */
+function reportFromStoredSummary(
+  deps: IntakeDependencies,
+  stored: IntakeFlowState['hygieneReport'],
+): HygieneReport {
+  const report = deps.generateHygieneReport({ findings: [], tier: 'stranger' });
+  if (!stored) return report;
+  return {
+    ...report,
+    overallRisk: stored.overallRisk as HygieneReport['overallRisk'],
+    totalFindings: stored.findingCount,
+  };
 }
 
 /** Build the metadata path for a document in the inbox. */
@@ -212,6 +240,7 @@ export async function runIntakeFlow(options: {
   deps?: Partial<IntakeDependencies>;
 }): Promise<IntakeFlowResult> {
   const { basePath, filename, source } = options;
+  assertSafeFilename(filename);
   const deps = resolveDeps(options.deps);
   const metadataPath = buildMetadataPath(basePath, filename);
 
@@ -262,12 +291,15 @@ export async function runIntakeFlow(options: {
  * Must be called after runIntakeFlow returns a clear route with
  * needsConfirmation=true. Records the confirmed step, moves the
  * document from checking to ready, and returns the updated result.
+ * A document whose recorded route is gaps or confused is confirmed only
+ * when additionalContext is supplied (the user answered the gaps).
  *
  * @param options.basePath - Project root (parent of .planning/)
  * @param options.filename - Document filename
  * @param options.additionalContext - Optional extra context from user
  * @param options.deps - Optional dependency overrides for testing
  * @returns Updated result with step='confirmed'
+ * @throws Error if the recorded route is not clear and no additionalContext is given
  */
 export async function confirmIntake(options: {
   basePath: string;
@@ -276,12 +308,21 @@ export async function confirmIntake(options: {
   deps?: Partial<IntakeDependencies>;
 }): Promise<IntakeFlowResult> {
   const { basePath, filename, additionalContext } = options;
+  assertSafeFilename(filename);
   const deps = resolveDeps(options.deps);
   const metadataPath = buildCheckingMetadataPath(basePath, filename);
 
   // Read flow state to get assessment
   const flowState = await deps.readFlowState(metadataPath);
   const assessment = (flowState.assessment as ClarityAssessment) ?? deps.assessClarity('');
+
+  // Only a clear document is confirmed as-is; gaps/confused need the user's added context
+  if (assessment.route !== 'clear' && !additionalContext?.trim()) {
+    throw new Error(
+      `Cannot confirm "${filename}": recorded route is '${assessment.route}', not 'clear'. ` +
+      'Supply additionalContext to confirm it.',
+    );
+  }
 
   // Record confirmed step
   await deps.recordStep('confirmed', metadataPath, {
@@ -292,11 +333,8 @@ export async function confirmIntake(options: {
   // Move from checking to ready
   await deps.moveDocument({ basePath, filename, fromState: 'checking', toState: 'ready' });
 
-  // Build hygiene report from stored data
-  const hygieneReport = deps.generateHygieneReport({
-    findings: [],
-    tier: 'stranger',
-  });
+  // Build hygiene report from the summary recorded at the hygiene step
+  const hygieneReport = reportFromStoredSummary(deps, flowState.hygieneReport);
 
   return {
     route: assessment.route,
@@ -329,6 +367,7 @@ export async function resumeIntakeFlow(options: {
   deps?: Partial<IntakeDependencies>;
 }): Promise<IntakeFlowResult | null> {
   const { basePath, filename, source } = options;
+  assertSafeFilename(filename);
   const deps = resolveDeps(options.deps);
   const metadataPath = buildCheckingMetadataPath(basePath, filename);
 
@@ -398,10 +437,7 @@ export async function resumeIntakeFlow(options: {
   }
 
   // For assessed and confirmed resume points, rebuild report from stored data
-  hygieneReport = deps.generateHygieneReport({
-    findings: [],
-    tier: 'stranger',
-  });
+  hygieneReport = reportFromStoredSummary(deps, flowState.hygieneReport);
 
   if (resumeStep === 'assessed') {
     // Run assessment

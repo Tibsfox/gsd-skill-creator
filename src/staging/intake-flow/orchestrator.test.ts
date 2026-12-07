@@ -412,3 +412,78 @@ describe('resumeIntakeFlow', () => {
     expect(result).toBeNull();
   });
 });
+
+describe('confirmIntake: route and stored hygiene summary', () => {
+  const basePath = '/project';
+  const filename = 'gaps-doc.md';
+
+  function gapsState(): IntakeFlowState {
+    return {
+      currentStep: 'assessed',
+      completedSteps: ['staged', 'hygiene', 'assessed'],
+      assessment: confusedAssessment({ route: 'gaps', reason: 'missing sections' }),
+      hygieneReport: { overallRisk: 'notice', findingCount: 2 },
+    };
+  }
+
+  it('refuses to confirm a non-clear document without additional context', async () => {
+    const deps = createMockDeps({ readFlowState: vi.fn().mockResolvedValue(gapsState()) });
+
+    await expect(confirmIntake({ basePath, filename, deps })).rejects.toThrow(/gaps/);
+    expect(deps.moveDocument).not.toHaveBeenCalled();
+    expect(deps.recordStep).not.toHaveBeenCalled();
+  });
+
+  it('confirms a non-clear document when additional context is supplied', async () => {
+    const deps = createMockDeps({ readFlowState: vi.fn().mockResolvedValue(gapsState()) });
+
+    const result = await confirmIntake({ basePath, filename, additionalContext: 'companion docs cover it', deps });
+
+    expect(result.step).toBe('confirmed');
+    expect(deps.moveDocument).toHaveBeenCalledWith(
+      expect.objectContaining({ fromState: 'checking', toState: 'ready' }),
+    );
+  });
+
+  it('returns the hygiene summary recorded at the hygiene step', async () => {
+    const deps = createMockDeps({ readFlowState: vi.fn().mockResolvedValue(gapsState()) });
+
+    const result = await confirmIntake({ basePath, filename, additionalContext: 'ok', deps });
+
+    expect(result.hygieneReport.overallRisk).toBe('notice');
+    expect(result.hygieneReport.totalFindings).toBe(2);
+  });
+
+  it('resumeIntakeFlow at confirmed returns the recorded hygiene summary', async () => {
+    const deps = createMockDeps({
+      getResumePoint: vi.fn().mockResolvedValue('confirmed'),
+      readFlowState: vi.fn().mockResolvedValue({ ...gapsState(), assessment: clearAssessment() }),
+    });
+
+    const result = await resumeIntakeFlow({ basePath, filename, source: 'console', deps });
+
+    expect(result!.hygieneReport.overallRisk).toBe('notice');
+    expect(result!.hygieneReport.totalFindings).toBe(2);
+  });
+});
+
+describe('intake flow: filename containment', () => {
+  it('runIntakeFlow rejects a filename with a path separator before touching the filesystem', async () => {
+    const deps = createMockDeps();
+
+    await expect(
+      runIntakeFlow({ basePath: '/project', filename: '../ready/x.md', source: 'console', deps }),
+    ).rejects.toThrow();
+    expect(deps.readFile).not.toHaveBeenCalled();
+    expect(deps.recordStep).not.toHaveBeenCalled();
+  });
+
+  it('confirmIntake rejects a traversal filename before moving anything', async () => {
+    const deps = createMockDeps();
+
+    await expect(
+      confirmIntake({ basePath: '/project', filename: '../../outside.md', additionalContext: 'x', deps }),
+    ).rejects.toThrow();
+    expect(deps.moveDocument).not.toHaveBeenCalled();
+  });
+});

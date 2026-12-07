@@ -329,3 +329,24 @@ describe('moveDocument', () => {
     expect(existsSync(join(base, '.planning/staging/checking'))).toBe(true);
   });
 });
+
+describe('moveDocument: filename containment', () => {
+  const tempDirs: string[] = [];
+
+  afterEach(() => {
+    for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true });
+    tempDirs.length = 0;
+  });
+
+  it('rejects a filename that would resolve outside the state directories', async () => {
+    const base = mkdtempSync(join(tmpdir(), 'state-machine-test-'));
+    tempDirs.push(base);
+    // A document sitting outside the inbox that a traversal name could reach
+    createTestDocument(base, 'elsewhere', 'doc.md');
+
+    await expect(
+      moveDocument({ basePath: base, filename: '../elsewhere/doc.md', fromState: 'inbox', toState: 'checking' }),
+    ).rejects.toThrow();
+    expect(existsSync(join(base, '.planning/staging/elsewhere/doc.md'))).toBe(true);
+  });
+});
