@@ -5,7 +5,7 @@ import { SDK_SONNET_MODEL } from '../chips/claude-sdk-models.js';
 
 export class TokenCounter {
   private client: Anthropic | null = null;
-  private cache = new Map<string, number>();
+  private cache = new Map<string, TokenCountResult>();
 
   /**
    * @param apiKey Messages API key for exact counts via `countTokens`.
@@ -31,7 +31,7 @@ export class TokenCounter {
     const cacheKey = this.hashContent(text);
     const cached = this.cache.get(cacheKey);
     if (cached !== undefined) {
-      return { count: cached, source: 'estimate', confidence: 'high' };
+      return { ...cached };
     }
 
     // Try API if requested and available
@@ -41,8 +41,9 @@ export class TokenCounter {
           model: SDK_SONNET_MODEL,
           messages: [{ role: 'user', content: text }]
         });
-        this.cache.set(cacheKey, response.input_tokens);
-        return { count: response.input_tokens, source: 'api', confidence: 'high' };
+        const result: TokenCountResult = { count: response.input_tokens, source: 'api', confidence: 'high' };
+        this.cache.set(cacheKey, result);
+        return { ...result };
       } catch {
         // Fall through to offline estimation
       }
@@ -50,8 +51,9 @@ export class TokenCounter {
 
     // Offline estimation using gpt-tokenizer
     const tokens = encode(text);
-    this.cache.set(cacheKey, tokens.length);
-    return { count: tokens.length, source: 'estimate', confidence: 'medium' };
+    const result: TokenCountResult = { count: tokens.length, source: 'estimate', confidence: 'medium' };
+    this.cache.set(cacheKey, result);
+    return { ...result };
   }
 
   // Count multiple texts efficiently
