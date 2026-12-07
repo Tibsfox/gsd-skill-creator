@@ -177,8 +177,8 @@ export interface ConsoleCollectorOptions {
 
 /** Topology-specific collector options. */
 export interface TopologyCollectorOptions extends CollectorOptions {
-  /** Path to commands directory (default: .claude/commands). */
-  commandsDir?: string;
+  /** Path to skills directory holding <name>/SKILL.md (default: .claude/skills). */
+  skillsDir?: string;
   /** Path to agents directory (default: .claude/agents). */
   agentsDir?: string;
   /** Path to teams directory (default: .claude/teams). */

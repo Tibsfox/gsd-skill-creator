@@ -15,19 +15,19 @@ async function createTempDir(): Promise<string> {
   return mkdtemp(join(tmpdir(), 'topo-collector-'));
 }
 
-/** Write a skill file with YAML frontmatter. */
+/** Write a skill file (.claude/skills/<name>/SKILL.md) with YAML frontmatter. */
 async function writeSkillFile(
   baseDir: string,
   name: string,
   frontmatter: Record<string, string>,
   body = '',
 ): Promise<void> {
-  const dir = join(baseDir, '.claude', 'commands');
+  const dir = join(baseDir, '.claude', 'skills', name);
   await mkdir(dir, { recursive: true });
   const yaml = Object.entries(frontmatter)
     .map(([k, v]) => `${k}: ${v}`)
     .join('\n');
-  await writeFile(join(dir, `${name}.md`), `---\n${yaml}\n---\n${body}`);
+  await writeFile(join(dir, 'SKILL.md'), `---\n${yaml}\n---\n${body}`);
 }
 
 /** Write an agent file with YAML frontmatter. */
@@ -170,9 +170,10 @@ describe('collectTopologyData', () => {
       description: 'A valid skill',
     });
 
-    // Write a malformed file (no frontmatter delimiters)
-    const dir = join(tempDir, '.claude', 'commands');
-    await writeFile(join(dir, 'broken.md'), 'no frontmatter here at all');
+    // Write a malformed skill (no frontmatter delimiters)
+    const dir = join(tempDir, '.claude', 'skills', 'broken');
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, 'SKILL.md'), 'no frontmatter here at all');
 
     const result = await collectTopologyData({ cwd: tempDir });
 
@@ -247,10 +248,10 @@ describe('collectTopologyData', () => {
   // 9. Handles skill files without name in frontmatter (uses filename)
   // -------------------------------------------------------------------------
   it('handles skill files without name in frontmatter by using filename', async () => {
-    const dir = join(tempDir, '.claude', 'commands');
+    const dir = join(tempDir, '.claude', 'skills', 'unnamed-skill');
     await mkdir(dir, { recursive: true });
     await writeFile(
-      join(dir, 'unnamed-skill.md'),
+      join(dir, 'SKILL.md'),
       '---\ndescription: A skill without a name field\n---\nContent here',
     );
 
@@ -278,14 +279,15 @@ describe('collectTopologyData', () => {
   });
 
   // -------------------------------------------------------------------------
-  // 11. Only processes .md files from commands/agents dirs
+  // 11. Only processes <name>/SKILL.md entries from the skills dir
   // -------------------------------------------------------------------------
-  it('only processes .md files from commands and agents dirs', async () => {
-    const cmdsDir = join(tempDir, '.claude', 'commands');
-    await mkdir(cmdsDir, { recursive: true });
-    await writeFile(join(cmdsDir, 'valid.md'), '---\nname: valid\ndescription: test\n---\n');
-    await writeFile(join(cmdsDir, 'readme.txt'), 'not a skill file');
-    await writeFile(join(cmdsDir, 'data.json'), '{}');
+  it('only processes <name>/SKILL.md entries from the skills dir', async () => {
+    const skillsDir = join(tempDir, '.claude', 'skills');
+    await mkdir(join(skillsDir, 'valid'), { recursive: true });
+    await writeFile(join(skillsDir, 'valid', 'SKILL.md'), '---\nname: valid\ndescription: test\n---\n');
+    await writeFile(join(skillsDir, 'readme.txt'), 'not a skill file');
+    await writeFile(join(skillsDir, 'data.json'), '{}');
+    await writeFile(join(skillsDir, 'legacy.md'), '---\nname: legacy\ndescription: test\n---\n');
 
     const result = await collectTopologyData({ cwd: tempDir });
 

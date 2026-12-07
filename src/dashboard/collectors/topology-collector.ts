@@ -60,24 +60,24 @@ async function parseFrontmatter(
 // ============================================================================
 
 /**
- * Collect skill entries from .claude/commands/*.md files.
+ * Collect skill entries from .claude/skills/<name>/SKILL.md files.
  */
 async function collectSkills(
-  commandsDir: string,
+  skillsDir: string,
 ): Promise<TopologySource['skills']> {
-  const entries = await safeReaddir(commandsDir);
+  const entries = await safeReaddir(skillsDir);
   const skills: TopologySource['skills'] = [];
 
   for (const entry of entries) {
     const name = typeof entry === 'string' ? entry : entry.name;
-    if (!name.endsWith('.md')) continue;
+    if (name.startsWith('.')) continue;
 
-    const filePath = join(commandsDir, name);
+    // Entries without a readable SKILL.md (plain files, other dirs) are skipped.
+    const filePath = join(skillsDir, name, 'SKILL.md');
     const fm = await parseFrontmatter(filePath);
     if (!fm) continue;
 
-    const skillName =
-      typeof fm.name === 'string' ? fm.name : basename(name, '.md');
+    const skillName = typeof fm.name === 'string' ? fm.name : name;
     const description =
       typeof fm.description === 'string' ? fm.description : '';
     const domain = inferDomain(description);
@@ -212,7 +212,7 @@ function associateSkillsWithAgents(
 /**
  * Collect topology data from the project filesystem.
  *
- * Reads skill files from .claude/commands/, agent files from .claude/agents/,
+ * Reads skill files from .claude/skills/<name>/SKILL.md, agent files from .claude/agents/,
  * and team configs from .claude/teams/. Returns a TopologySource suitable
  * for the topology renderer pipeline.
  *
@@ -223,12 +223,12 @@ export async function collectTopologyData(
   options: TopologyCollectorOptions = {},
 ): Promise<TopologySource> {
   const cwd = options.cwd ?? process.cwd();
-  const commandsDir = options.commandsDir ?? join(cwd, '.claude', 'commands');
+  const skillsDir = options.skillsDir ?? join(cwd, '.claude', 'skills');
   const agentsDir = options.agentsDir ?? join(cwd, '.claude', 'agents');
   const teamsDir = options.teamsDir ?? join(cwd, '.claude', 'teams');
 
   const [skills, agents, teams] = await Promise.all([
-    collectSkills(commandsDir),
+    collectSkills(skillsDir),
     collectAgents(agentsDir),
     collectTeams(teamsDir),
   ]);
