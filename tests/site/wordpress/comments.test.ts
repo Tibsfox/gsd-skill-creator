@@ -87,3 +87,12 @@ describe('generateCommentSection', () => {
     expect(result).toContain('data-wp-api="https://custom.api.com/wp/v2"');
   });
 });
+
+describe('comment script path', () => {
+  it('loads comments.js from where the build copies static assets', () => {
+    // build.ts copies src/site/static/ to <outputDir>/assets/, so
+    // static/js/comments.js is served at /assets/js/comments.js.
+    const result = generateCommentSection(makePage(), wpConfig)!;
+    expect(result).toContain('<script src="/assets/js/comments.js" defer></script>');
+  });
+});

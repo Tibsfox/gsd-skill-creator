@@ -88,3 +88,15 @@ describe('HTML Templates', () => {
     expect(home).not.toContain('{{>toc}}');
   });
 });
+
+describe('client scripts match the templates', () => {
+  it('base.html provides every element id that search.js looks up', () => {
+    const base = readTemplate('base.html');
+    const searchJs = readFileSync(resolve(__dirname, '../../src/site/static/js/search.js'), 'utf-8');
+    const ids = [...searchJs.matchAll(/getElementById\('([^']+)'\)/g)].map((m) => m[1]);
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) {
+      expect(base).toContain(`id="${id}"`);
+    }
+  });
+});

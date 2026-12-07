@@ -32,7 +32,7 @@ export function generateCommentSection(
     '  <div id="wp-comment-list"></div>',
     '  <div id="wp-comment-form"></div>',
     '</section>',
-    `<script src="/js/comments.js" defer></script>`,
+    `<script src="/assets/js/comments.js" defer></script>`,
     '<noscript>',
     `  <p>Comments require JavaScript. <a href="${wpUrl}/?p=${postId}#respond">Leave a comment on WordPress</a>.</p>`,
     '</noscript>',
