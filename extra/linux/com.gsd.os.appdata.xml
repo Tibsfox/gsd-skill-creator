@@ -4,7 +4,7 @@
   <name>GSD-OS</name>
   <summary>AI-powered project management desktop</summary>
   <metadata_license>MIT</metadata_license>
-  <project_license>MIT</project_license>
+  <project_license>BUSL-1.1</project_license>
   <description>
     <p>
       GSD-OS is a desktop application for the Get Shit Done project management
@@ -22,8 +22,6 @@
   <launchable type="desktop-id">com.gsd.os.desktop</launchable>
   <provides>
     <binary>gsd-os</binary>
-    <binary>skill-creator</binary>
-    <binary>sc</binary>
   </provides>
   <content_rating type="oars-1.1" />
   <releases>

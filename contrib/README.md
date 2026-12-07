@@ -6,13 +6,10 @@ Collaboration zone for upstream contributions (PRs we send), downstream contribu
 
 ```bash
 # Check contribution status
-sc contrib status
+skill-creator contrib status
 
-# Stage an upstream PR
-sc contrib upstream stage <project>
-
-# Review a downstream contribution
-sc contrib downstream review <pr-id>
+# List contributions grouped by direction
+skill-creator contrib list
 ```
 
 ## Structure

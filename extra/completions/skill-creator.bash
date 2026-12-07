@@ -1,4 +1,4 @@
-# Bash completion for skill-creator (sc)
+# Bash completion for skill-creator
 # Install: source this file or copy to /usr/share/bash-completion/completions/
 
 _skill_creator() {
@@ -7,10 +7,10 @@ _skill_creator() {
     cur="${COMP_WORDS[COMP_CWORD]}"
     prev="${COMP_WORDS[COMP_CWORD-1]}"
 
-    commands="project pack contrib www learn unlearn orchestrator"
+    commands="project pack contrib www learn orchestrator"
 
     case "${prev}" in
-        sc|skill-creator)
+        skill-creator)
             COMPREPLY=($(compgen -W "${commands} --version --help --verbose" -- "${cur}"))
             return 0
             ;;
@@ -36,5 +36,4 @@ _skill_creator() {
             ;;
     esac
 }
-complete -F _skill_creator sc
 complete -F _skill_creator skill-creator

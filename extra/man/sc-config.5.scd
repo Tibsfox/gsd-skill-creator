@@ -6,71 +6,82 @@ sc-config - GSD Skill Creator configuration file format
 
 # DESCRIPTION
 
-The GSD Skill Creator uses JSON configuration files at two levels:
+The *skill-creator* commands that work on the repository zones (*project*,
+*contrib*, *www*) read one JSON configuration file, _.sc-config.json_, in
+the directory they run from. When the file is absent, every field takes its
+default. There is no user-level configuration file.
 
-- Project-level: _.sc-config.json_ in the project root
-- User-level: _~/.config/gsd-os/config.json_
-
-Project-level settings override user-level defaults.
+The file is validated strictly: a key not listed below, a value of the
+wrong type or invalid JSON makes the command fail with a message naming
+the field.
 
 # SCHEMA
 
-The configuration file is a JSON object with the following fields:
+The configuration file is a JSON object with the following fields, all
+optional:
 
-*name* (string)
-	Project name.
+*home* (string)
+	Directory that holds local projects. A relative path is resolved
+	against the directory holding _.sc-config.json_. Default: "projects".
 
-*version* (string)
-	Project version following semver.
+*external_projects* (array of objects)
+	Projects kept outside *home*, listed by *skill-creator project list*.
+	Each entry has:
 
-*profile* (string)
-	Execution profile: "quality", "balanced", or "speed". Controls which
-	model is used for executor agents.
+	*name* (string): lowercase letters, digits and hyphens, starting with
+	a letter or digit.
 
-*mode* (string)
-	Interaction mode: "yolo" (autonomous) or "interactive" (with
-	checkpoints).
+	*path* (string): absolute path to the project directory.
 
-*verbosity* (integer, 1-5)
-	Output verbosity level. 1 = silent, 3 = standard, 5 = transparent.
+	Default: [].
 
-*commit_docs* (boolean)
-	Whether to commit .planning/ files. Default: false.
+*upstream_forks* (object of strings)
+	Map from a fork name to the path of its local checkout, listed by
+	*skill-creator contrib list* as upstream contributions. Default: {}.
+
+*www* (object)
+	Website staging layout under _www/_, with two fields:
+
+	*build_dir* (string): built site directory. Default: "site".
+
+	*tools_dir* (string): tools directory. Default: "tools".
 
 # DEFAULTS
 
 ```
 {
-  "name": "my-project",
-  "version": "0.1.0",
-  "profile": "balanced",
-  "mode": "interactive",
-  "verbosity": 3,
-  "commit_docs": false
+  "home": "projects",
+  "external_projects": [],
+  "upstream_forks": {},
+  "www": {
+    "build_dir": "site",
+    "tools_dir": "tools"
+  }
 }
 ```
 
 # EXAMPLES
 
-Minimal configuration:
+Minimal configuration (all defaults):
+
+```
+{}
+```
+
+Projects in another directory, one external project and one upstream fork:
 
 ```
 {
-  "name": "my-app",
-  "version": "1.0.0"
-}
-```
-
-Full configuration with quality profile:
-
-```
-{
-  "name": "my-app",
-  "version": "2.0.0",
-  "profile": "quality",
-  "mode": "yolo",
-  "verbosity": 4,
-  "commit_docs": true
+  "home": "workspace",
+  "external_projects": [
+    { "name": "my-app", "path": "/home/user/code/my-app" }
+  ],
+  "upstream_forks": {
+    "some-library": "/home/user/forks/some-library"
+  },
+  "www": {
+    "build_dir": "public"
+  }
 }
 ```
 

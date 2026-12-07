@@ -6,8 +6,7 @@ skill-creator - GSD Skill Creator CLI
 
 # SYNOPSIS
 
-*skill-creator* <command> [OPTIONS]++
-*sc* <command> [OPTIONS]
+*skill-creator* <command> [OPTIONS]
 
 # DESCRIPTION
 
@@ -31,9 +30,6 @@ management, contribution workflows, website staging, and adaptive learning.
 
 *learn*
 	Adaptive learning — ingest external resources into skills.
-
-*unlearn*
-	Remove previously learned material from skills.
 
 *orchestrator*
 	GSD orchestrator commands for discovery, classification, and lifecycle.
@@ -66,10 +62,7 @@ management, contribution workflows, website staging, and adaptive learning.
 # FILES
 
 _.sc-config.json_
-	Project-level configuration file (in project root).
-
-_~/.config/gsd-os/config.json_
-	User-level configuration file.
+	Configuration file read from the working directory; see *sc-config*(5).
 
 # SEE ALSO
 
