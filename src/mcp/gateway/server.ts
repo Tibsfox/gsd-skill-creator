@@ -197,35 +197,26 @@ function bufferBody(req: IncomingMessage): Promise<Buffer> {
 }
 
 /**
- * Extract the tool name from a JSON-RPC request body if it is a tools/call.
- * Returns null if the body is not a tools/call or cannot be parsed.
- * For batch requests, returns the first tools/call tool name found.
+ * Extract the tool names from a JSON-RPC request body for every tools/call.
+ * Returns an empty list if the body holds no tools/call or cannot be parsed.
+ * For batch requests, returns every tools/call in the batch, in order, so
+ * that each one is scope-checked (the transport dispatches every message).
  */
-function extractToolCallName(body: Buffer): { id: string | number | null; toolName: string } | null {
+function extractToolCalls(body: Buffer): Array<{ id: string | number | null; toolName: string }> {
   try {
     const parsed = JSON.parse(body.toString('utf-8'));
-
-    // Single request
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      if (parsed.method === 'tools/call' && parsed.params?.name) {
-        return { id: parsed.id ?? null, toolName: parsed.params.name };
-      }
-      return null;
-    }
-
-    // Batch request -- check each item
-    if (Array.isArray(parsed)) {
-      for (const item of parsed) {
-        if (item && typeof item === 'object' && item.method === 'tools/call' && item.params?.name) {
-          return { id: item.id ?? null, toolName: item.params.name };
-        }
+    const items: unknown[] = Array.isArray(parsed) ? parsed : [parsed];
+    const calls: Array<{ id: string | number | null; toolName: string }> = [];
+    for (const item of items) {
+      const msg = item as { method?: unknown; id?: string | number | null; params?: { name?: unknown } } | null;
+      if (msg && typeof msg === 'object' && msg.method === 'tools/call' && msg.params?.name) {
+        calls.push({ id: msg.id ?? null, toolName: msg.params.name as string });
       }
     }
-
-    return null;
+    return calls;
   } catch {
     // If JSON parsing fails, let it pass through -- MCP server handles protocol errors
-    return null;
+    return [];
   }
 }
 
@@ -290,22 +281,24 @@ async function handleRequest(
     const body = await bufferBody(req);
     (req as IncomingMessageWithRawBody).rawBody = body;
 
-    // Per-tool scope enforcement: check canInvokeTool for tools/call requests
-    const toolCall = extractToolCallName(body);
-    if (toolCall && authResult.authInfo) {
-      if (!canInvokeTool(authResult.authInfo, toolCall.toolName)) {
-        const requiredScope = getToolScope(toolCall.toolName);
-        const grantedScopes = authResult.authInfo.scopes.join(', ');
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify(
-          formatJsonRpcError(
-            toolCall.id,
-            PERMISSION_DENIED,
-            `Insufficient scope for tool "${toolCall.toolName}". Required: ${requiredScope}, granted: ${grantedScopes}`,
-          ),
-        ));
-        return;
-      }
+    // Per-tool scope enforcement: check canInvokeTool for every tools/call
+    // in the body (a batch is refused if any one of its calls is denied).
+    const authInfo = authResult.authInfo;
+    const denied = authInfo
+      ? extractToolCalls(body).find((c) => !canInvokeTool(authInfo, c.toolName))
+      : undefined;
+    if (denied && authInfo) {
+      const requiredScope = getToolScope(denied.toolName);
+      const grantedScopes = authInfo.scopes.join(', ');
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(
+        formatJsonRpcError(
+          denied.id,
+          PERMISSION_DENIED,
+          `Insufficient scope for tool "${denied.toolName}". Required: ${requiredScope}, granted: ${grantedScopes}`,
+        ),
+      ));
+      return;
     }
   }
 
