@@ -207,7 +207,12 @@ function handleLoad(args: string[], io: CartridgeCommandIO): number {
   return 0;
 }
 
-const VALIDATION_DEBT_MARKERS = ['agent_affinity', 'domains_covered'];
+// Known validation debt is identified by the rule that raised the issue, not
+// by path text: paths embed cartridge-supplied skill, agent and team names.
+const VALIDATION_DEBT_RULES: ReadonlySet<string> = new Set([
+  'department-agent-affinity',
+  'evaluation-domains-covered',
+]);
 
 function handleValidate(args: string[], io: CartridgeCommandIO): number {
   const positional = positionalArgs(args);
@@ -218,8 +223,8 @@ function handleValidate(args: string[], io: CartridgeCommandIO): number {
   const raw = isResearchOutputCartridge(cartridge)
     ? validateResearchOutputCartridge(cartridge)
     : validateCartridge(cartridge);
-  const debtErrors = raw.errors.filter((e) =>
-    VALIDATION_DEBT_MARKERS.some((m) => e.path.includes(m)),
+  const debtErrors = raw.errors.filter(
+    (e) => 'rule' in e && typeof e.rule === 'string' && VALIDATION_DEBT_RULES.has(e.rule),
   );
   const hardErrors = raw.errors.filter((e) => !debtErrors.includes(e));
   const effective = allowDebt

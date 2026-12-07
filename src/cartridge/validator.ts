@@ -38,7 +38,16 @@ export interface CartridgeValidationIssue {
   path: string;
   chipsetKind?: string;
   message: string;
+  /**
+   * Identifier of the cross-reference rule that raised the issue, when one
+   * did. Callers classify issues by rule, never by path text (paths embed
+   * cartridge-supplied names).
+   */
+  rule?: CartridgeValidationRule;
 }
+
+/** Rule ids for the cross-reference checks that can be tolerated as known debt. */
+export type CartridgeValidationRule = 'department-agent-affinity' | 'evaluation-domains-covered';
 
 export interface CartridgeValidationResult {
   valid: boolean;
@@ -173,6 +182,7 @@ function checkDepartmentAgentAffinity(
           errors.push({
             chipsetKind: 'department',
             path: `chipsets[${chipsetIndex(cartridge, dept)}].skills.${skillKey}.agent_affinity`,
+            rule: 'department-agent-affinity',
             message: `skill '${skillKey}' has agent_affinity '${affinity}' but no agent with that name is defined in department[${deptIndex}]`,
           });
         }
@@ -215,6 +225,7 @@ function checkEvaluationDomainsCovered(
         errors.push({
           chipsetKind: 'evaluation',
           path: `chipsets[${chipsetIndex(cartridge, ev)}].benchmark.domains_covered`,
+          rule: 'evaluation-domains-covered',
           message: `evaluation domain '${domain}' is not mentioned by any department skill key or description`,
         });
       }

@@ -259,6 +259,41 @@ teams: {}
     expect(joined).toContain('known-validation-debt');
   });
 
+  it('CL-15b --allow-validation-debt keeps an unsafe skill name a hard error even when the name contains a debt marker', async () => {
+    // a04-cartridge-chipset-5: debt is a property of the rule that raised the
+    // issue (agent_affinity cross-reference, domains_covered coverage), not of
+    // text in its path, which embeds cartridge-supplied names.
+    const io = makeIO();
+    await scaffold(io);
+    const yamlPath = join(scaffoldDir, 'chipsets', 'department.yaml');
+    const unsafe = `skills:
+  "../../x-agent_affinity":
+    domain: cli-test
+    description: cli-test skill whose key is not filesystem-safe
+    agent_affinity: placeholder-agent
+agents:
+  topology: router
+  router_agent: placeholder-agent
+  agents:
+    - name: placeholder-agent
+      role: lead
+teams: {}
+`;
+    writeFileSync(yamlPath, unsafe, 'utf8');
+
+    const allowIO = makeIO();
+    const code = await cartridgeCommand(
+      ['validate', join(scaffoldDir, 'cartridge.yaml'), '--json', '--allow-validation-debt'],
+      allowIO,
+    );
+    expect(code).toBe(1);
+    const parsed = JSON.parse(allowIO.out.join('\n'));
+    expect(parsed.valid).toBe(false);
+    expect(
+      parsed.errors.some((e: { message: string }) => e.message.includes('not filesystem-safe')),
+    ).toBe(true);
+  });
+
   it('CL-16 validate accepts a kind:research-output cartridge', async () => {
     // Regression: handleValidate used loadCartridge(), which throws for
     // research-output cartridges. It now uses loadAnyCartridge() + dispatches
