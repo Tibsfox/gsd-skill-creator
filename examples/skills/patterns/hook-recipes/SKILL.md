@@ -12,34 +12,44 @@ superseded_by: null
 ---
 # Hook Recipes
 
-A curated collection of ready-to-use Claude Code hook configurations. Each recipe is a complete JSON snippet you can add to your `.claude/settings.json` or project-level `.claude/settings.local.json`.
+Ready-to-use Claude Code hook configurations. Each recipe is a complete JSON snippet for `.claude/settings.json`, `.claude/settings.local.json` or `~/.claude/settings.json`. The recipes need `bash` and `jq` on the PATH.
 
-## Hook Types Reference
+## How a command hook works
 
-| Hook Type | Fires When | Common Use |
-|-----------|-----------|------------|
-| `PreToolUse` | Before any tool executes | Block dangerous commands, inject context |
-| `PostToolUse` | After any tool executes | Log actions, format output, validate results |
-| `Notification` | Claude wants to notify the user | Custom notification routing |
-| `Stop` | Claude is about to stop responding | Enforce checklists, add summaries |
+| Rule | Detail |
+|------|--------|
+| Handler type | Every recipe here uses `"type": "command"`. The other handler types are `http`, `mcp_tool`, `prompt` and `agent`. |
+| Input | Claude Code sends one JSON object on **stdin**: `session_id`, `cwd`, `hook_event_name` and the event's fields, such as `tool_name` and `tool_input` for the tool events. Read it with `jq`. There is no environment variable that carries the tool input. |
+| Tool fields | `tool_input.command` for Bash; `tool_input.file_path` (always absolute) for Read, Write and Edit. |
+| Exit 0 | Success. Silence is no decision. Plain stdout is added to Claude's context on a few events, such as SessionStart and UserPromptSubmit; on the tool events and Stop, return JSON (`additionalContext`, `decision`) instead. |
+| Exit 2 | Blocks on events that can block (PreToolUse, Stop, UserPromptSubmit and others). stderr is the reason Claude sees. |
+| Any other exit | A non-blocking error: the action proceeds. **A guard that exits 1 does not block.** |
+| `timeout` | In **seconds**. The default is 600 for command hooks. A hook that times out makes no decision, so the tool call proceeds. |
+| `onFailure: "block"` | Treats a crash, a timeout or any exit other than 0 and 2 as exit 2 (Claude Code v2.1.295 or later). It cannot see a script that exits 0 after a failed step, so each guard below also exits 2 itself when it cannot read its input (no `jq`, or input that is not JSON). |
+| `$CLAUDE_PROJECT_DIR` | The project root. Use it for paths; the hook's working directory can differ. |
 
-### Tool Names for Matching
+## Events used here
 
-| Tool Name | What It Does |
-|-----------|-------------|
-| `Bash` | Shell command execution |
-| `Read` | File reading |
-| `Write` | File writing (full file) |
-| `Edit` | File editing (partial) |
-| `Glob` | File pattern matching |
-| `Grep` | Content searching |
-| `WebFetch` | HTTP requests |
+| Event | Fires | Used for |
+|-------|-------|----------|
+| `PreToolUse` | Before a tool call; can block it | Guards, context before edits |
+| `PostToolUse` | After a tool call succeeds | Formatting, logging |
+| `PostToolUseFailure` | After a tool call fails | Logging |
+| `SessionStart` | At startup, resume, `/clear` and compaction | Injecting context |
+| `Stop` | When Claude is about to finish its turn; can make it continue | Checklists, notifications |
 
-## Safety Hooks
+A tool matcher is an exact tool name or a `|`-separated list (`Read|Write|Edit`); `*` matches every tool. Matchers are case-sensitive.
+
+## Safety hooks
+
+These guards are best-effort text matches on the command or path. Claude Code's permission rules (`permissions.deny`) are the stronger control; use the hooks for patterns those rules cannot express. Known gaps:
+- Shell text can say the same thing in other ways: aliases, variables, scripts, `sh -c`, other spellings (`git push origin +main` force-pushes without `--force`).
+- A Read/Write/Edit guard does not see files that a Bash command reads or writes, nor files attached with an `@` mention.
+- The Bash guards do not see PowerShell tool calls; add a `PowerShell` matcher where that tool is in use.
 
 ### Block Destructive Git Commands
 
-Prevents accidental force pushes, hard resets, and branch deletions.
+Blocks force pushes (`--force`, `-f`; `--force-with-lease` is allowed), `reset --hard`, `clean -f`, and `checkout`/`restore` of the whole tree.
 
 ```json
 {
@@ -49,10 +59,10 @@ Prevents accidental force pushes, hard resets, and branch deletions.
         "matcher": "Bash",
         "hooks": [
           {
-            "type": "intercept",
-            "command": "bash -c '[[ \"$CLAUDE_TOOL_INPUT\" =~ (git\\s+push\\s+--force|git\\s+push\\s+-f|git\\s+reset\\s+--hard|git\\s+clean\\s+-f|git\\s+checkout\\s+\\.|git\\s+restore\\s+\\.) ]]'",
-            "timeout": 5000,
-            "description": "Block destructive git commands"
+            "type": "command",
+            "command": "cmd=$(jq -r '.tool_input.command // empty') || { echo 'Blocked by hook: could not read the hook input (is jq installed?)' >&2; exit 2; }; if printf '%s' \"$cmd\" | grep -Eq 'git[[:space:]]+(push[[:space:]]+([^;&|]*[[:space:]])?(--force|-f)([[:space:]]|$)|reset[[:space:]]+--hard|clean[[:space:]]+([^;&|]*[[:space:]])?-[a-zA-Z]*f|checkout[[:space:]]+(--[[:space:]]+)?\\.([[:space:]]|$)|restore[[:space:]]+([^;&|]*[[:space:]])?\\.([[:space:]]|$))'; then echo 'Blocked by hook: destructive git command (force push, hard reset, clean -f, or checkout/restore of the whole tree). Ask the user to run it.' >&2; exit 2; fi",
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }
@@ -61,13 +71,11 @@ Prevents accidental force pushes, hard resets, and branch deletions.
 }
 ```
 
-**What it does:** Intercepts Bash tool calls and blocks commands matching force push, hard reset, clean, and restore patterns. The hook exits 0 (block) if a destructive pattern is found, exit non-zero (allow) otherwise.
-
-**When to use:** Always. This is a foundational safety hook for any project.
+**When to use:** Almost always. A foundational guard for any repository.
 
 ### Block Database Destructive Operations
 
-Prevents DROP TABLE, TRUNCATE, and DELETE without WHERE.
+Blocks `DROP TABLE|DATABASE|SCHEMA`, `TRUNCATE` of a table, and `DELETE FROM <table>` with no `WHERE`, in Bash commands (case-insensitive).
 
 ```json
 {
@@ -77,10 +85,10 @@ Prevents DROP TABLE, TRUNCATE, and DELETE without WHERE.
         "matcher": "Bash",
         "hooks": [
           {
-            "type": "intercept",
-            "command": "bash -c '[[ \"$CLAUDE_TOOL_INPUT\" =~ (DROP\\s+TABLE|DROP\\s+DATABASE|TRUNCATE|DELETE\\s+FROM\\s+\\w+\\s*;) ]]'",
-            "timeout": 5000,
-            "description": "Block destructive SQL operations"
+            "type": "command",
+            "command": "cmd=$(jq -r '.tool_input.command // empty') || { echo 'Blocked by hook: could not read the hook input (is jq installed?)' >&2; exit 2; }; if printf '%s' \"$cmd\" | grep -Eiq 'drop[[:space:]]+(table|database|schema)[[:space:]]|truncate[[:space:]]+table[[:space:]]|truncate[[:space:]]+[[:alnum:]_.\"]+[[:space:]]*;|delete[[:space:]]+from[[:space:]]+[[:alnum:]_.\"]+[[:space:]]*([^[:alpha:][:space:]]|$)'; then echo 'Blocked by hook: destructive SQL (DROP, TRUNCATE, or DELETE without WHERE).' >&2; exit 2; fi",
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }
@@ -89,13 +97,11 @@ Prevents DROP TABLE, TRUNCATE, and DELETE without WHERE.
 }
 ```
 
-**What it does:** Blocks SQL commands that would destroy data. Catches `DELETE FROM table;` (no WHERE clause) but allows `DELETE FROM table WHERE ...`.
-
-**When to use:** Any project that interacts with databases.
+**When to use:** Projects whose shell commands reach a database (`psql -c`, `sqlite3`, migration tools).
 
 ### Block Secret File Access
 
-Prevents reading or writing sensitive files.
+Blocks Read, Write and Edit on `.env` files (including `.env.example`), `credentials`, `secrets.json`, private keys and `.pem`/`.key` files.
 
 ```json
 {
@@ -105,10 +111,10 @@ Prevents reading or writing sensitive files.
         "matcher": "Read|Write|Edit",
         "hooks": [
           {
-            "type": "intercept",
-            "command": "bash -c '[[ \"$CLAUDE_TOOL_INPUT\" =~ (\\.env|\\.env\\.local|credentials|secrets\\.json|private[_-]?key|\\.pem$|\\.key$) ]]'",
-            "timeout": 5000,
-            "description": "Block access to secret files"
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // empty') || { echo 'Blocked by hook: could not read the hook input (is jq installed?)' >&2; exit 2; }; if printf '%s' \"$f\" | grep -Eiq '(^|/)\\.env(\\.[^/]*)?$|(^|/)credentials(\\.[^/]*)?$|(^|/)secrets\\.json$|private[_-]?key|\\.(pem|key)$'; then echo \"Blocked by hook: $f looks like a secrets file.\" >&2; exit 2; fi",
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }
@@ -117,13 +123,11 @@ Prevents reading or writing sensitive files.
 }
 ```
 
-**What it does:** Intercepts Read, Write, and Edit operations targeting files that commonly contain secrets.
-
-**When to use:** Projects with sensitive configuration files.
+**When to use:** Projects with secrets on disk. Pair it with `permissions.deny` rules for the same paths, since Bash can still read them.
 
 ### Block Force Install and Audit Fix
 
-Prevents potentially dangerous package manager operations.
+Blocks `npm audit fix --force`, `npm install|i|ci|update --force` and `--legacy-peer-deps`.
 
 ```json
 {
@@ -133,10 +137,10 @@ Prevents potentially dangerous package manager operations.
         "matcher": "Bash",
         "hooks": [
           {
-            "type": "intercept",
-            "command": "bash -c '[[ \"$CLAUDE_TOOL_INPUT\" =~ (npm\\s+audit\\s+fix\\s+--force|npm\\s+install\\s+--force|--legacy-peer-deps) ]]'",
-            "timeout": 5000,
-            "description": "Block force install and audit fix --force"
+            "type": "command",
+            "command": "cmd=$(jq -r '.tool_input.command // empty') || { echo 'Blocked by hook: could not read the hook input (is jq installed?)' >&2; exit 2; }; if printf '%s' \"$cmd\" | grep -Eq 'npm[[:space:]]+(audit[[:space:]]+fix|install|i|ci|update)([[:space:]][^;&|]*)?[[:space:]]--force([[:space:]]|$)|--legacy-peer-deps'; then echo 'Blocked by hook: npm --force or --legacy-peer-deps.' >&2; exit 2; fi",
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }
@@ -145,15 +149,13 @@ Prevents potentially dangerous package manager operations.
 }
 ```
 
-**What it does:** Blocks `npm audit fix --force` (can introduce breaking changes), `npm install --force` (bypasses version checks), and `--legacy-peer-deps` (ignores peer dependency conflicts).
+**When to use:** Node.js projects where dependency integrity matters.
 
-**When to use:** Any Node.js project where dependency integrity matters.
-
-## Formatting Hooks
+## Formatting hooks
 
 ### Auto-Format on File Write
 
-Runs Prettier on files after Claude writes or edits them.
+Runs Prettier on a file after Claude writes or edits it. Errors are ignored.
 
 ```json
 {
@@ -164,9 +166,8 @@ Runs Prettier on files after Claude writes or edits them.
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'FILE=$(echo \"$CLAUDE_TOOL_INPUT\" | jq -r \".file_path // .filePath // empty\"); if [[ -n \"$FILE\" && \"$FILE\" =~ \\.(ts|tsx|js|jsx|json|css|md)$ ]]; then npx prettier --write \"$FILE\" 2>/dev/null; fi'",
-            "timeout": 10000,
-            "description": "Auto-format files with Prettier after write/edit"
+            "command": "f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *.ts|*.tsx|*.js|*.jsx|*.json|*.css|*.md) npx prettier --write \"$f\" >/dev/null 2>&1 ;; esac; exit 0",
+            "timeout": 60
           }
         ]
       }
@@ -175,13 +176,11 @@ Runs Prettier on files after Claude writes or edits them.
 }
 ```
 
-**What it does:** After every Write or Edit, extracts the file path and runs Prettier if the file matches supported extensions. Fails silently if Prettier is not installed.
-
-**When to use:** Projects with Prettier configured. Ensures Claude's output matches project formatting.
+**When to use:** Projects with Prettier configured.
 
 ### Auto-Lint on File Write
 
-Runs ESLint fix on written files.
+Runs `eslint --fix` on a written file.
 
 ```json
 {
@@ -192,9 +191,8 @@ Runs ESLint fix on written files.
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'FILE=$(echo \"$CLAUDE_TOOL_INPUT\" | jq -r \".file_path // .filePath // empty\"); if [[ -n \"$FILE\" && \"$FILE\" =~ \\.(ts|tsx|js|jsx)$ ]]; then npx eslint --fix \"$FILE\" 2>/dev/null; fi'",
-            "timeout": 15000,
-            "description": "Auto-lint files with ESLint after write/edit"
+            "command": "f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *.ts|*.tsx|*.js|*.jsx) npx eslint --fix \"$f\" >/dev/null 2>&1 ;; esac; exit 0",
+            "timeout": 60
           }
         ]
       }
@@ -203,39 +201,37 @@ Runs ESLint fix on written files.
 }
 ```
 
-**When to use:** Projects with ESLint configured. Pairs well with the Prettier hook above.
+**When to use:** Projects with ESLint configured. Pairs with the Prettier hook; both run in parallel when they share an event, so put them in one script if their order matters.
 
-## Logging Hooks
+## Logging hooks
 
 ### Audit Log of All Tool Usage
 
-Logs every tool invocation to a file for review.
+Appends one JSON line per tool call, and one per failed call, to `.claude/tool-audit.jsonl`. Input is cut to 200 characters.
 
 ```json
 {
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": ".*",
+        "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'echo \"$(date -u +\"%Y-%m-%dT%H:%M:%SZ\") [PRE] $CLAUDE_TOOL_NAME: $(echo $CLAUDE_TOOL_INPUT | head -c 200)\" >> /tmp/claude-audit.log'",
-            "timeout": 3000,
-            "description": "Log all tool usage to audit file"
+            "command": "jq -c '{ts: (now | todate), event: .hook_event_name, tool: .tool_name, input: (.tool_input | tostring | .[0:200])}' >> \"$CLAUDE_PROJECT_DIR/.claude/tool-audit.jsonl\"; exit 0",
+            "timeout": 5
           }
         ]
       }
     ],
-    "PostToolUse": [
+    "PostToolUseFailure": [
       {
-        "matcher": ".*",
+        "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'echo \"$(date -u +\"%Y-%m-%dT%H:%M:%SZ\") [POST] $CLAUDE_TOOL_NAME: exit=$CLAUDE_TOOL_EXIT_CODE\" >> /tmp/claude-audit.log'",
-            "timeout": 3000,
-            "description": "Log tool completion to audit file"
+            "command": "jq -c '{ts: (now | todate), event: .hook_event_name, tool: .tool_name, interrupted: (.is_interrupt // false)}' >> \"$CLAUDE_PROJECT_DIR/.claude/tool-audit.jsonl\"; exit 0",
+            "timeout": 5
           }
         ]
       }
@@ -244,13 +240,11 @@ Logs every tool invocation to a file for review.
 }
 ```
 
-**What it does:** Creates a timestamped audit trail of every tool call (before and after) in `/tmp/claude-audit.log`. Truncates input to 200 chars to keep logs manageable.
-
-**When to use:** During development and debugging of hook configurations. Also useful for compliance and audit trails.
+**When to use:** Debugging hook setups, or keeping an audit trail. Add the log file to `.gitignore`.
 
 ### Log Only Write Operations
 
-Lighter logging focused on mutations.
+Appends the target of each Write, Edit and Bash call to `.claude/mutations.jsonl`.
 
 ```json
 {
@@ -261,9 +255,8 @@ Lighter logging focused on mutations.
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'echo \"$(date -u +\"%Y-%m-%dT%H:%M:%SZ\") [$CLAUDE_TOOL_NAME] $(echo $CLAUDE_TOOL_INPUT | jq -r \".file_path // .filePath // .command // empty\" 2>/dev/null | head -c 200)\" >> .claude/mutations.log'",
-            "timeout": 3000,
-            "description": "Log write operations for change tracking"
+            "command": "jq -c '{ts: (now | todate), tool: .tool_name, target: ((.tool_input.file_path // .tool_input.command // \"\") | .[0:200])}' >> \"$CLAUDE_PROJECT_DIR/.claude/mutations.jsonl\"; exit 0",
+            "timeout": 5
           }
         ]
       }
@@ -272,26 +265,25 @@ Lighter logging focused on mutations.
 }
 ```
 
-**When to use:** When you want to track what Claude changed without the noise of read operations.
+**When to use:** Tracking what changed without the noise of reads.
 
-## Context Injection Hooks
+## Context injection hooks
 
 ### Inject Project Context on Session Start
 
-Automatically load project context when a Claude session begins.
+Prints a project context file at session start; SessionStart stdout is added to Claude's context. Keep the file under 10,000 characters (longer output is replaced by a file path and a preview) and write it as facts, not commands.
 
 ```json
 {
   "hooks": {
-    "PreToolUse": [
+    "SessionStart": [
       {
-        "matcher": "Bash|Read|Write|Edit",
+        "matcher": "startup|resume|clear|compact",
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'if [ ! -f /tmp/.claude-context-loaded ]; then cat .claude/project-context.md 2>/dev/null; touch /tmp/.claude-context-loaded; fi'",
-            "timeout": 5000,
-            "description": "Inject project context on first tool use"
+            "command": "cat \"$CLAUDE_PROJECT_DIR/.claude/project-context.md\" 2>/dev/null; exit 0",
+            "timeout": 10
           }
         ]
       }
@@ -300,13 +292,11 @@ Automatically load project context when a Claude session begins.
 }
 ```
 
-**What it does:** On the first tool invocation of a session, outputs the contents of a project context file. Uses a flag file to avoid repeating. Output is included in Claude's context.
+**When to use:** Conventions Claude should always know about.
 
-**When to use:** Projects with important conventions or context that Claude should always know about.
+### Inject Recent Git Context Before Edits
 
-### Inject Recent Git Context
-
-Provides recent commit context before writes.
+Before Write or Edit on an existing file, adds its last three commits to Claude's context through `additionalContext`.
 
 ```json
 {
@@ -317,9 +307,8 @@ Provides recent commit context before writes.
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'FILE=$(echo \"$CLAUDE_TOOL_INPUT\" | jq -r \".file_path // .filePath // empty\" 2>/dev/null); if [[ -n \"$FILE\" && -f \"$FILE\" ]]; then echo \"Recent changes to $FILE:\"; git log --oneline -3 -- \"$FILE\" 2>/dev/null; fi'",
-            "timeout": 5000,
-            "description": "Show recent git history for files being modified"
+            "command": "f=$(jq -r '.tool_input.file_path // empty'); [ -f \"$f\" ] || exit 0; log=$(git -C \"$CLAUDE_PROJECT_DIR\" log --oneline -3 -- \"$f\" 2>/dev/null); [ -n \"$log\" ] || exit 0; jq -n --arg c \"Recent commits touching $f: $log\" '{hookSpecificOutput: {hookEventName: \"PreToolUse\", additionalContext: $c}}'",
+            "timeout": 10
           }
         ]
       }
@@ -328,13 +317,15 @@ Provides recent commit context before writes.
 }
 ```
 
-**When to use:** When you want Claude to be aware of recent changes to files it's about to modify.
+**When to use:** When Claude should see recent changes to a file before modifying it.
 
-## Stop Criteria Hooks
+## Stop hooks
+
+A Stop hook that blocks makes Claude continue. Each recipe returns early when `stop_hook_active` is `true` (Claude is already continuing because of a Stop hook), so it asks at most once per stop. Claude Code also caps Stop blocks at eight in a row.
 
 ### Enforce Checklist Before Stopping
 
-Reminds Claude to verify its work before finishing.
+Asks Claude once to run through a checklist before finishing.
 
 ```json
 {
@@ -344,9 +335,8 @@ Reminds Claude to verify its work before finishing.
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'echo \"Before stopping, verify: 1) All tests pass 2) No lint errors 3) Changes committed 4) Summary provided\"'",
-            "timeout": 3000,
-            "description": "Remind Claude to verify work before stopping"
+            "command": "[ \"$(jq -r '.stop_hook_active')\" = true ] && exit 0; jq -n '{decision: \"block\", reason: \"Before finishing, check: 1) the tests pass 2) there are no lint errors 3) the changes are committed or listed 4) a summary is given.\"}'",
+            "timeout": 10
           }
         ]
       }
@@ -355,27 +345,34 @@ Reminds Claude to verify its work before finishing.
 }
 ```
 
-**What it does:** When Claude is about to stop, injects a checklist reminder into the context. Claude will see this and either confirm or address missing items.
-
-**IMPORTANT WARNING about Stop hooks:** A Stop hook that causes Claude to continue, combined with conditions that always re-trigger the Stop hook, creates an infinite loop. Always ensure Stop hooks have a termination condition or are purely informational (exit non-zero to allow stopping).
-
-**When to use:** When you want consistent completion behavior.
+**When to use:** When you want consistent completion behaviour.
 
 ### Enforce Test Run Before Stopping
 
-Blocks Claude from stopping until tests pass.
+Asks Claude to confirm the tests before finishing, unless `.claude/tests-passed` exists. The SessionStart hook deletes the flag at the start of each session, so a pass from an earlier session does not count. Claude creates the flag itself (for example `npm test && touch .claude/tests-passed`), so this is a reminder with a record, not proof that the tests ran.
 
 ```json
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "rm -f \"$CLAUDE_PROJECT_DIR/.claude/tests-passed\"; exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
           {
-            "type": "intercept",
-            "command": "bash -c 'if [ -f /tmp/.claude-tests-passed ]; then exit 1; fi; echo \"Tests have not been verified. Run tests before completing.\"; exit 0'",
-            "timeout": 5000,
-            "description": "Require tests to pass before stopping"
+            "type": "command",
+            "command": "[ \"$(jq -r '.stop_hook_active')\" = true ] && exit 0; [ -f \"$CLAUDE_PROJECT_DIR/.claude/tests-passed\" ] && exit 0; echo 'The tests have not been confirmed this session. Run them, and when they pass create .claude/tests-passed, before finishing.' >&2; exit 2",
+            "timeout": 10
           }
         ]
       }
@@ -384,17 +381,13 @@ Blocks Claude from stopping until tests pass.
 }
 ```
 
-**What it does:** Blocks Claude from stopping unless a flag file exists. Claude must run tests and create the flag (e.g., `npm test && touch /tmp/.claude-tests-passed`) before it can complete.
+**When to use:** TDD workflows where the tests should be green before a session ends.
 
-**IMPORTANT:** This hook has a built-in escape via the flag file. Without an escape condition, Stop intercept hooks create infinite loops.
-
-**When to use:** Strict TDD workflows where tests must always be green before session ends.
-
-## Notification Hooks
+## Notification hooks
 
 ### Desktop Notification on Completion
 
-Sends a system notification when Claude finishes a task.
+Sends a desktop notification each time Claude finishes a turn, with `notify-send` (Linux) or `osascript` (macOS).
 
 ```json
 {
@@ -404,9 +397,8 @@ Sends a system notification when Claude finishes a task.
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'notify-send \"Claude Code\" \"Task completed\" 2>/dev/null || osascript -e \"display notification \\\"Task completed\\\" with title \\\"Claude Code\\\"\" 2>/dev/null || true'",
-            "timeout": 5000,
-            "description": "Send desktop notification on task completion"
+            "command": "notify-send 'Claude Code' 'Task completed' 2>/dev/null || osascript -e 'display notification \"Task completed\" with title \"Claude Code\"' 2>/dev/null || true",
+            "timeout": 10
           }
         ]
       }
@@ -415,13 +407,11 @@ Sends a system notification when Claude finishes a task.
 }
 ```
 
-**What it does:** Sends a desktop notification using `notify-send` (Linux) or `osascript` (macOS). Falls back silently if neither is available.
+**When to use:** Long tasks you are not watching. For permission prompts and idle waits, the `Notification` event (matchers such as `permission_prompt` and `idle_prompt`) is the more targeted choice.
 
-**When to use:** When running long tasks and you want to be notified upon completion.
+## Composing hooks
 
-## Composing Hooks
-
-You can combine multiple hooks on the same event. They execute in order.
+Several handlers can share an event and matcher:
 
 ```json
 {
@@ -431,14 +421,16 @@ You can combine multiple hooks on the same event. They execute in order.
         "matcher": "Bash",
         "hooks": [
           {
-            "type": "intercept",
-            "command": "...",
-            "description": "Safety: block destructive commands"
+            "type": "command",
+            "command": "…git guard command…",
+            "timeout": 10,
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "...",
-            "description": "Logging: audit all bash commands"
+            "command": "…npm guard command…",
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }
@@ -449,13 +441,13 @@ You can combine multiple hooks on the same event. They execute in order.
         "hooks": [
           {
             "type": "command",
-            "command": "...",
-            "description": "Format: auto-prettier"
+            "command": "…prettier command…",
+            "timeout": 60
           },
           {
             "type": "command",
-            "command": "...",
-            "description": "Logging: track mutations"
+            "command": "…mutation log command…",
+            "timeout": 5
           }
         ]
       }
@@ -464,62 +456,46 @@ You can combine multiple hooks on the same event. They execute in order.
 }
 ```
 
-**Execution order:** Hooks within the same matcher run in array order. An `intercept` hook that blocks (exit 0) prevents subsequent hooks from running.
+**Execution:** Hooks that match the same event run **in parallel**, not in array order. When several PreToolUse hooks decide, the strictest wins (`deny` over `ask` over `allow`), but the side effects of the others still happen. A handler that appears in more than one settings file runs once.
 
-## Testing and Debugging
+## Testing hooks
 
-### Debug Flag
-
-Test hooks by running Claude Code with the `--debug` flag:
+Pipe a sample event into the command and read the exit code:
 
 ```bash
-claude --debug
+echo '{"tool_name":"Bash","tool_input":{"command":"git status"}}' | bash -c "$HOOK_COMMAND"
+echo "exit: $?"   # 2 = blocked, 0 = allowed
 ```
 
-This prints hook execution details including matched hooks, exit codes, and output.
+Copy the command from the recipe into `HOOK_COMMAND` (single-quote it in your shell). Test each guard with a blocked input and a harmless one; a guard tested only on the harmless case proves nothing.
 
-### Manual Hook Testing
+### Common problems
 
-Test hook commands directly in your terminal:
+| Problem | Cause | Fix |
+|---------|-------|-----|
+| Hook never fires | Matcher does not match the tool name | Check spelling and case; try `*` |
+| Guard never blocks | It exits 1, or reads an environment variable instead of stdin | Exit 2 on a match; read the input with `jq` from stdin |
+| Hook blocks everything | Pattern too broad, or `jq` missing (the guards then block every call) | Narrow the pattern; install `jq` |
+| Stop loop | No `stop_hook_active` check | Return early when it is `true` |
+| Timeouts | Command too slow, or `timeout` written in milliseconds | Timeouts are seconds; keep hooks under a second or two |
+| Output not seen by Claude | Plain stdout on an event that does not read it | Use `additionalContext` JSON, or SessionStart |
 
-```bash
-# Simulate the environment variables Claude sets
-export CLAUDE_TOOL_NAME="Bash"
-export CLAUDE_TOOL_INPUT='{"command": "git push --force"}'
+## Anti-patterns
 
-# Run your hook command
-bash -c '[[ "$CLAUDE_TOOL_INPUT" =~ (git\s+push\s+--force) ]]'
-echo "Exit code: $?"  # 0 = blocked, 1 = allowed
-```
-
-### Common Debugging Issues
-
-| Issue | Cause | Fix |
-|-------|-------|-----|
-| Hook never fires | Wrong matcher pattern | Check tool name spelling, use `.*` to test |
-| Hook blocks everything | Regex too broad | Narrow the pattern, test with real inputs |
-| Infinite loop on Stop | Stop hook always exits 0 | Add escape condition (flag file, counter) |
-| Timeout errors | Command too slow | Increase `timeout` or optimize command |
-| Hook output not visible | Using `intercept` type | Switch to `command` type for output |
-
-## Anti-Patterns
-
-| Anti-Pattern | Problem | Fix |
+| Anti-pattern | Problem | Fix |
 |--------------|---------|-----|
-| Stop hook with no escape | Infinite loop | Always include termination condition |
-| Overly broad interceptors | Blocks legitimate operations | Use specific regex patterns |
-| No timeout on hooks | Hung hook blocks all tool use | Always set `timeout` (5000ms default) |
-| Secrets in hook commands | Exposed in config files | Use environment variables |
-| Heavy computation in hooks | Slows every tool call | Keep hooks fast (<1s), offload work |
-| Modifying files in PreToolUse | Unexpected side effects | Use PostToolUse for mutations |
-| No description field | Hard to debug which hook fired | Always add `description` |
+| Exit 1 to block | Non-blocking error; the call proceeds | Exit 2, or `permissionDecision: "deny"` |
+| Stop hook with no escape | Repeated continuation | Check `stop_hook_active` |
+| Overly broad guards | Blocks legitimate work | Specific patterns, tested both ways |
+| Hooks as the only control | Text matching can be evaded | Permission deny rules first |
+| Secrets in hook commands | Exposed in config files | Environment variables |
+| Heavy work in hooks | Slows every tool call | Keep hooks fast; move work elsewhere |
+| Writing files in PreToolUse | Side effects before the call is decided | Use PostToolUse |
 
-## Recommended Starter Set
+## Recommended starter set
 
-For most projects, start with these three hooks:
+1. **Block destructive git commands** (safety)
+2. **Auto-format on file write** (consistency)
+3. **Audit log of all tool usage** (visibility)
 
-1. **Block destructive git commands** (Safety)
-2. **Auto-format on file write** (Consistency)
-3. **Audit log of all tool usage** (Visibility)
-
-Add more hooks as specific needs arise. Fewer well-tested hooks are better than many untested ones.
+Fewer well-tested hooks are better than many untested ones.

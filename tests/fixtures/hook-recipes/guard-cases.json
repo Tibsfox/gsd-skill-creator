@@ -1,0 +1,76 @@
+{
+  "Block Destructive Git Commands": {
+    "block": [
+      "git push --force",
+      "git push origin main --force",
+      "git push -f origin main",
+      "git reset --hard HEAD~1",
+      "git clean -fd",
+      "git checkout .",
+      "git checkout -- .",
+      "git restore .",
+      "cd repo && git reset --hard"
+    ],
+    "allow": [
+      "git status",
+      "git push origin main",
+      "git push --force-with-lease origin feature",
+      "git push origin feature-fix",
+      "git reset --soft HEAD~1",
+      "git clean -n",
+      "git checkout ./src/a.ts",
+      "git restore src/a.ts",
+      "git push origin main && rm -f build.log",
+      "git restore src/a.ts; ls .",
+      "git clean -n && make -f Makefile"
+    ]
+  },
+  "Block Database Destructive Operations": {
+    "block": [
+      "psql -c 'DROP TABLE users;'",
+      "psql -c \"drop database prod\"",
+      "sqlite3 db 'TRUNCATE TABLE logs'",
+      "psql -c 'DELETE FROM users;'",
+      "psql -c \"DELETE FROM users\""
+    ],
+    "allow": [
+      "psql -c 'DELETE FROM users WHERE id = 1;'",
+      "psql -c 'SELECT * FROM users;'",
+      "truncate -s 0 app.log",
+      "echo drop"
+    ]
+  },
+  "Block Secret File Access": {
+    "path": true,
+    "block": [
+      "/repo/.env",
+      "/repo/.env.local",
+      "/repo/config/credentials.json",
+      "/repo/secrets.json",
+      "/home/u/.ssh/private_key",
+      "/repo/certs/server.pem",
+      "/repo/tls.key"
+    ],
+    "allow": [
+      "/repo/src/env.ts",
+      "/repo/README.md",
+      "/repo/src/keyboard.ts",
+      "/repo/docs/environment.md"
+    ]
+  },
+  "Block Force Install and Audit Fix": {
+    "block": [
+      "npm audit fix --force",
+      "npm install --force",
+      "npm i lodash --force",
+      "npm install --legacy-peer-deps"
+    ],
+    "allow": [
+      "npm install",
+      "npm audit fix",
+      "npm cache clean --force",
+      "npm test",
+      "npm install && npm cache clean --force"
+    ]
+  }
+}
