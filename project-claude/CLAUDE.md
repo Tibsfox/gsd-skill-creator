@@ -7,7 +7,7 @@ Adaptive learning layer for Claude Code that creates, validates, and manages ski
 - **Languages:** TypeScript (src/), Rust (src-tauri/), GLSL (shaders)
 - **Build:** `npm run build`
 - **Test:** `npm test` (Vitest)
-- **Lint:** `npm run lint`
+- **Typecheck:** `npx tsc --noEmit` (there is no lint script)
 - **Key deps:** Tauri v2, xterm.js, Vite v6, Vitest
 - **Desktop frontend:** `desktop/` (Vite webview)
 

@@ -12,8 +12,8 @@ npm test src/agents/cluster-detector.test.ts
 # Run tests in watch mode
 npm run test:watch
 
-# Run tests with coverage
-npm run test:coverage
+# Run tests with coverage (v8; vitest.config.ts limits the include list to .college/)
+npx vitest run --coverage
 ```
 
 ## Building
