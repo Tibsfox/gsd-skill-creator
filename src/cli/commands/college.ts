@@ -466,7 +466,9 @@ async function handleExplore(pathArg: string | undefined): Promise<number> {
     const registry = new ConceptRegistry();
 
     // Populate the registry from the target department's wings. loadWing
-    // parses concept files directly (no dynamic eval), so this is a light
+    // parses concept files as text (only the Complex Plane position is
+    // evaluated, restricted to arithmetic over Math members and local
+    // consts), so this is a light
     // inline populator sufficient for exploration until the dedicated
     // loader->registry populator lands.
     const deptId = pathArg.split('/').filter(Boolean)[0]!;

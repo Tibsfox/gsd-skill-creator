@@ -46,13 +46,34 @@ const FORBIDDEN_TOKEN =
   /\b(require|process|globalThis|global|eval|Function|import|module|exports|constructor|prototype|window|self|document|arguments|__proto__|await|async|new|delete|void|typeof|class|function|return|const|let|var|do|while|for|if|else|switch|throw|try|with)\b/;
 const SAFE_RHS = /^[\sA-Za-z0-9_.+\-*/(),]+$/;
 const SAFE_BLOCK = /^[\sA-Za-z0-9_.+\-*/(),:]+$/;
+const MATH_MEMBERS = new Set(Object.getOwnPropertyNames(Math));
+const NAME_RE = /(?<![\w$.])[A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*)*/g;
+const OBJECT_KEY_RE = /(?<![\w$.])[A-Za-z_$][\w$]*\s*:/g;
 
 /**
- * Extract the Complex Plane position by safely evaluating the numeric
- * `complexPlanePosition` object literal in a `Math`-only sandbox. Handles both
- * inline-literal positions and positions computed from top-level `const`
- * declarations (e.g. `const real = radius * Math.cos(theta)`). Returns
- * undefined when the source cannot be parsed within the allow-listed grammar.
+ * True when every name in `expr` is an earlier local const or a direct
+ * `Math.<member>` reference. Anything else (another global, a property chain
+ * off a Math member) is outside the arithmetic grammar.
+ */
+function usesOnlyKnownNames(expr: string, locals: ReadonlySet<string>): boolean {
+  for (const m of expr.matchAll(NAME_RE)) {
+    const parts = m[0].split('.').map((s) => s.trim());
+    if (parts.length === 1 && locals.has(parts[0])) continue;
+    if (parts.length === 2 && parts[0] === 'Math' && MATH_MEMBERS.has(parts[1])) continue;
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Extract the Complex Plane position by evaluating the numeric
+ * `complexPlanePosition` object literal. Handles both inline-literal positions
+ * and positions computed from top-level `const` declarations (e.g.
+ * `const real = radius * Math.cos(theta)`). Before evaluation every expression
+ * must pass the character allow-list and may name only `Math.<member>` and
+ * earlier accepted local consts; a const outside that grammar is dropped
+ * unevaluated. Returns undefined when the source cannot be parsed within the
+ * allow-listed grammar.
  */
 function extractComplexPlanePosition(content: string): ComplexPosition | undefined {
   const blockMatch = content.match(/complexPlanePosition:\s*\{([^{}]*)\}/);
@@ -61,14 +82,18 @@ function extractComplexPlanePosition(content: string): ComplexPosition | undefin
   if (!SAFE_BLOCK.test(block) || FORBIDDEN_TOKEN.test(block)) return undefined;
 
   const constLines: string[] = [];
+  const locals = new Set<string>();
   const constRe = /const\s+([A-Za-z_$][\w$]*)\s*=\s*([^;]+);/g;
   let cm: RegExpExecArray | null;
   while ((cm = constRe.exec(content)) !== null) {
     const name = cm[1];
     const rhs = cm[2].trim();
     if (!SAFE_RHS.test(rhs) || FORBIDDEN_TOKEN.test(rhs)) continue;
+    if (!usesOnlyKnownNames(rhs, locals)) continue;
     constLines.push(`const ${name} = ${rhs};`);
+    locals.add(name);
   }
+  if (!usesOnlyKnownNames(block.replace(OBJECT_KEY_RE, ' '), locals)) return undefined;
 
   try {
     const body = `"use strict";\n${constLines.join('\n')}\nreturn ({${block}});`;
