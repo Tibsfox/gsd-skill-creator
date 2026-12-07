@@ -57,9 +57,10 @@ const STEPS = [
 // Advisory (non-fatal) step exits — these report a CONDITION, not a failure,
 // and must NOT abort the pipeline:
 //   scan        exits 2 on filesystem-vs-RELEASE-HISTORY drift (expected in flight)
-//   drift-check exits 1 on quality drift — advisory per scripts/release-history-
-//               refresh.sh's documented contract ("1 = drift-check warned ...
-//               advisory, not a blocker"). Before v1.49.916 refresh.mjs treated
+//   drift-check exits 1 on quality drift — advisory, not a blocker. (Because
+//               refresh.mjs filters it here, its own exit 1 means a required
+//               step really failed, and scripts/release-history-refresh.sh
+//               treats it as a failure.) Before v1.49.916 refresh.mjs treated
 //               this by-design exit-1 as a pipeline failure, aborting BEFORE the
 //               final `audit` step and reporting overall FAIL on every drift —
 //               which is what the v915 handoff misread as a "PG-credential bug".
@@ -83,18 +84,25 @@ function run(step) {
     timeout: 600000,
   });
   const ms = Date.now() - start;
-  if (r.status !== 0 && r.status !== null) {
+  if (r.status !== 0) {
     // audit returns non-zero on FAIL; ingest returns non-zero on errors.
+    // A step with status null was killed (the spawnSync timeout, a signal) or
+    // never started (r.error): it did not succeed, so it fails too.
     // Advisory exits (scan drift / drift-check quality drift) are non-fatal.
-    if (isAdvisoryExit(step.name, r.status)) {
+    if (r.status !== null && isAdvisoryExit(step.name, r.status)) {
       const note = step.name === 'scan'
         ? 'reports drift (expected in flight)'
         : 'reports quality drift (advisory, non-blocking)';
       if (!quiet) console.error(`[refresh] ⚠ ${step.name} ${note}`);
       return { ok: true, ms, warn: true };
     }
-    console.error(`[refresh] ✗ ${step.name} exit=${r.status} (${ms}ms)`);
-    return { ok: false, ms, status: r.status };
+    const signal = r.signal ?? null;
+    const error = r.error ? (r.error.code || r.error.message) : null;
+    const why = r.status !== null
+      ? `exit=${r.status}`
+      : `killed signal=${signal ?? 'none'}${error ? ` error=${error}` : ''}`;
+    console.error(`[refresh] ✗ ${step.name} ${why} (${ms}ms)`);
+    return { ok: false, ms, status: r.status, ...(signal ? { signal } : {}), ...(error ? { error } : {}) };
   }
   if (!quiet) console.error(`[refresh] ✓ ${step.name} (${ms}ms)`);
   return { ok: true, ms };

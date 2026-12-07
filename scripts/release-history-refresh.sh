@@ -79,12 +79,13 @@ echo "release-history-refresh: running pipeline (this takes ~2 min)..."
 node tools/release-history/refresh.mjs "$@"
 RET=$?
 
-# Always publish the chapter files (chapter.mjs writes to .planning/roadmap/
+# On success, publish the chapter files (chapter.mjs writes to .planning/roadmap/
 # which is a staging area; publish.mjs copies the allowlisted chapters to
 # docs/release-notes/<v>/chapter/ — the tracked tree regen-history-md reads
 # when deciding whether to render retro/lessons as `[✓]` vs `✓ _(no file)_`).
 # Without this step, flat-layout releases stay at "no file".
-if [ $RET -eq 0 ] || [ $RET -eq 1 ]; then
+# A failed pipeline (any non-zero RET) publishes nothing.
+if [ $RET -eq 0 ]; then
   echo "release-history-refresh: publishing chapter files to docs/release-notes/..."
   # publish.mjs exits non-zero when any leak-scan violations BLOCK files, but
   # that's a per-file filter not an overall failure. We want chapter files
@@ -105,17 +106,11 @@ if [ $RET -eq 0 ] || [ $RET -eq 1 ]; then
 fi
 
 # Exit code interpretation:
-#   0 = full success
-#   1 = drift-check warned (quality-drift-watcher; advisory, not a blocker)
-#   2+ = genuine failure
-# We treat 1 as success for the release pipeline because drift warnings shouldn't
-# block a release that otherwise shipped cleanly.
-if [ $RET -eq 0 ] || [ $RET -eq 1 ]; then
-  if [ $RET -eq 1 ]; then
-    echo "release-history-refresh: completed with drift warnings (non-blocking)"
-  else
-    echo "release-history-refresh: completed cleanly"
-  fi
+#   0        = success (advisory exits such as scan drift or drift-check quality
+#              drift are already filtered inside refresh.mjs and still give 0)
+#   non-zero = a required step failed or was killed; nothing was published
+if [ $RET -eq 0 ]; then
+  echo "release-history-refresh: completed cleanly"
   exit 0
 fi
 
