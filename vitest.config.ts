@@ -80,6 +80,38 @@ export default defineConfig({
           exclude: ['**/node_modules/**', 'dist/**'],
         },
       },
+      // project-claude command-definition tests (structure checks on the
+      // .md command files). The root project excludes project-claude/**, so
+      // these ran in no lane either.
+      {
+        test: {
+          name: 'project-claude-commands',
+          globals: true,
+          include: ['project-claude/commands/**/*.test.ts'],
+          exclude: ['**/node_modules/**', 'dist/**'],
+        },
+      },
+      // packs/ and data/cartridges/ tests. packs/ holds runnable bundles with
+      // their own tests (packs/README.md), but no project included them: the 38
+      // electronics tests stopped running when the pack moved out of src/
+      // (af8e121df), and packs/heritage-skills and the space-between cartridge
+      // never ran. tests/integration/vitest-lane-coverage.ea2612.test.ts fails
+      // when a committed *.test.ts file is in no lane.
+      {
+        test: {
+          name: 'packs',
+          globals: true,
+          testTimeout: 30000,
+          include: [
+            'packs/**/*.test.ts',
+            'data/cartridges/**/*.test.ts',
+          ],
+          exclude: [
+            '**/node_modules/**',
+            'dist/**',
+          ],
+        },
+      },
       // The Space Between Engine — needs @/ alias and jsdom
       {
         resolve: {

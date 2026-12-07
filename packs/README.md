@@ -25,7 +25,8 @@ A pack typically contains some or all of:
 
 ## Packs vs. Examples vs. Chipsets
 
-- `packs/` — runnable, self-contained bundles with their own tests
+- `packs/` — runnable, self-contained bundles with their own tests (the
+  `*.test.ts` files run in the `packs` vitest project, part of `npm test`)
 - `examples/chipsets/` — declarative chipset catalog entries (YAML + README)
 - `examples/skills/`, `examples/agents/`, `examples/teams/` — individual
   library artifacts

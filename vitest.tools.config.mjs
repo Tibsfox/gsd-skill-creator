@@ -1,5 +1,6 @@
 // Vitest config for tools/ + scripts/ tests (NOT covered by the root
-// vitest.config.ts, which scopes to src/ .college/ tests/ www/).
+// vitest.config.ts, which scopes to src/ .college/ tests/ www/ packs/
+// data/cartridges/ project-claude/).
 //
 // GATE-ENFORCED as of v1.49.913: pre-tag-gate runs this suite (step "tools-suite",
 // SC_SKIP_TOOLS_SUITE to skip). Before that it ran nowhere enforced and silently
