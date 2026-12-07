@@ -44,6 +44,45 @@ function parseFlagValue(
   return undefined;
 }
 
+/** Flags that take a value; the token after one of them is never the subcommand. */
+const VALUE_FLAGS = new Set([
+  '--output',
+  '-o',
+  '--planning',
+  '--refresh-interval',
+  '--watch-interval',
+]);
+
+/**
+ * Return the first positional argument, skipping flags and the values of
+ * value-taking flags (so `db -o /tmp/docs` has no positional argument).
+ */
+function findSubcommand(args: string[]): string | undefined {
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (VALUE_FLAGS.has(arg)) {
+      i++; // skip the flag's value
+      continue;
+    }
+    if (!arg.startsWith('-')) return arg;
+  }
+  return undefined;
+}
+
+/**
+ * Page files the generator writes (see pageDefinitions in
+ * dashboard/generator.ts). `clean` removes only these and the manifest, so
+ * hand-authored pages that share the output directory survive.
+ */
+const GENERATED_PAGES = new Set([
+  'index.html',
+  'requirements.html',
+  'roadmap.html',
+  'milestones.html',
+  'state.html',
+  'console.html',
+]);
+
 /**
  * Check if a boolean flag is present.
  */
@@ -93,7 +132,7 @@ export async function dashboardCommand(args: string[]): Promise<number> {
   }
 
   // Determine subcommand — default to 'generate'
-  const subcommand = args.find((a) => !a.startsWith('-')) ?? 'generate';
+  const subcommand = findSubcommand(args) ?? 'generate';
 
   if (subcommand === 'clean') {
     const outputDir = parseFlagValue(args, '--output', '-o') ?? 'dashboard';
@@ -173,7 +212,8 @@ export async function dashboardCommand(args: string[]): Promise<number> {
 }
 
 /**
- * Remove all generated HTML files and the build manifest from the output directory.
+ * Remove the generated HTML pages and the build manifest from the output
+ * directory. Other files (hand-authored pages) are left in place.
  */
 async function runClean(outputDir: string): Promise<number> {
   p.intro(pc.bold('GSD Dashboard Clean'));
@@ -183,7 +223,7 @@ async function runClean(outputDir: string): Promise<number> {
   try {
     const entries = await readdir(outputDir);
     for (const entry of entries) {
-      if (entry.endsWith('.html') || entry === MANIFEST_FILENAME) {
+      if (GENERATED_PAGES.has(entry) || entry === MANIFEST_FILENAME) {
         await rm(join(outputDir, entry), { force: true });
         p.log.message(`  ${pc.red('-')} ${entry}`);
         removed++;
