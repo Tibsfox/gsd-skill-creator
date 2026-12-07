@@ -19,8 +19,9 @@
 import * as p from '@clack/prompts';
 import pc from 'picocolors';
 import { readFile, writeFile } from 'fs/promises';
-import { existsSync } from 'fs';
-import { basename, extname } from 'path';
+import { existsSync, mkdtempSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import { basename, extname, join } from 'path';
 import {
   ensureProcessAllowed,
   type ProcessContext,
@@ -78,6 +79,24 @@ function toHex(n: number): string {
 
 // ── PNG decoder (minimal, no external deps) ──
 
+/**
+ * Python+Pillow decoder. The image path and the output path arrive as
+ * sys.argv[1] and sys.argv[2], so neither is ever parsed as code or by a shell.
+ */
+const DECODE_SCRIPT = `
+from PIL import Image
+import struct, sys
+img = Image.open(sys.argv[1]).convert('RGB')
+w, h = img.size
+pixels = img.load()
+with open(sys.argv[2], 'wb') as f:
+    f.write(struct.pack('<II', w, h))
+    for y in range(h):
+        for x in range(w):
+            r, g, b = pixels[x, y]
+            f.write(bytes([r, g, b]))
+`;
+
 interface ImageData {
   width: number;
   height: number;
@@ -95,32 +114,18 @@ async function loadImage(path: string, ctx?: ProcessContext): Promise<ImageData>
 
   // For PNG/JPG/BMP/GIF — use Python+Pillow as the image decoder
   // This avoids pulling in sharp/canvas native deps
-  const { execSync } = await import('child_process');
-  const tmpPath = `/tmp/pic2html_pixels_${process.pid}.bin`;
-
-  const pythonScript = `
-from PIL import Image
-import struct, sys
-img = Image.open('${path.replace(/'/g, "\\'")}').convert('RGB')
-w, h = img.size
-pixels = img.load()
-with open('${tmpPath}', 'wb') as f:
-    f.write(struct.pack('<II', w, h))
-    for y in range(h):
-        for x in range(w):
-            r, g, b = pixels[x, y]
-            f.write(bytes([r, g, b]))
-`;
-
-  // Security: hoist-at-top before single spawn site (#10444 catalog —
-  // hoist-at-top is the simplest viable shape when N=1 spawn site). The
-  // shell-exec wraps `python3 -c <script>`; target='sh' argv records the
-  // actual spawn semantics. ProcessContextDenied propagates through the
-  // try/finally (finally only handles tmpfile cleanup, not security errors).
-  ensureProcessAllowed(ctx, 'cli/commands/pic2html', 'exec-sync', 'sh', ['-c', `python3 -c "${pythonScript}"`]);
+  const { execFileSync } = await import('child_process');
+  // Private temp dir (mkdtemp), not a predictable shared path.
+  const tmpDir = mkdtempSync(join(tmpdir(), 'pic2html-'));
+  const tmpPath = join(tmpDir, 'pixels.bin');
+  const argv = ['-c', DECODE_SCRIPT, path, tmpPath];
 
   try {
-    execSync(`python3 -c "${pythonScript}"`, { stdio: 'pipe' });
+    // Security: single spawn site, argv form with no shell. The audit record
+    // carries the exact program and argv that are spawned. ProcessContextDenied
+    // propagates through the try/finally (finally only removes the temp dir).
+    ensureProcessAllowed(ctx, 'cli/commands/pic2html', 'exec-file-sync', 'python3', argv);
+    execFileSync('python3', argv, { stdio: 'pipe' });
 
     const buf = await readFile(tmpPath);
     const width = buf.readUInt32LE(0);
@@ -141,8 +146,7 @@ with open('${tmpPath}', 'wb') as f:
     };
   } finally {
     try {
-      const { unlinkSync } = await import('fs');
-      unlinkSync(tmpPath);
+      rmSync(tmpDir, { recursive: true, force: true });
     } catch {
       // ignore cleanup errors
     }

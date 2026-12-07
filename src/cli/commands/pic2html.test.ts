@@ -9,7 +9,7 @@
  *   2. Calling pic2html with a denying ctx; expecting
  *      ProcessContextDenied to throw BEFORE python3 is spawned.
  *
- * The wire check fires synchronously inside loadImage before execSync;
+ * The wire check fires synchronously inside loadImage before execFileSync;
  * the fact that python3 would fail on a non-real PNG never matters
  * because the security throw happens first.
  *
@@ -43,7 +43,7 @@ describe('pic2html ProcessContext wire (v1.49.872)', () => {
     if (tmpRoot) rmSync(tmpRoot, { recursive: true, force: true });
   });
 
-  it('throws ProcessContextDenied when ctx denies sh exec', async () => {
+  it('throws ProcessContextDenied when ctx denies python3 exec', async () => {
     const ctx: ProcessContext = {
       allowList: [], // deny all
       audit: NULL_PROCESS_AUDIT_SINK,
@@ -68,10 +68,10 @@ describe('pic2html ProcessContext wire (v1.49.872)', () => {
     }
   });
 
-  it('records audit event when ctx is threaded and sh is allowed', async () => {
+  it('records audit event when ctx is threaded and python3 is allowed', async () => {
     const events: Array<{ source: string; target: string }> = [];
     const ctx: ProcessContext = {
-      allowList: ['sh'],
+      allowList: ['python3'],
       audit: {
         record: (e) => events.push({ source: e.source, target: e.target }),
       },
@@ -96,7 +96,7 @@ describe('pic2html ProcessContext wire (v1.49.872)', () => {
 
       expect(events.length).toBeGreaterThan(0);
       expect(events[0].source).toBe('cli/commands/pic2html');
-      expect(events[0].target).toBe('sh');
+      expect(events[0].target).toBe('python3');
     } finally {
       exitSpy.mockRestore();
     }

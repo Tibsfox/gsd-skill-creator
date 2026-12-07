@@ -12,14 +12,14 @@
  * RETROSPECTIVE.md, and prints the routing plan (research / cartridge-distill /
  * skill-retire / memory-lesson).
  *
- * Impure boundary: git metrics via `execSync` (guarded by
+ * Impure boundary: git metrics via `execFileSync` in argv form (guarded by
  * `ensureProcessAllowed`), the changelog/observation reads, and the
  * RETROSPECTIVE.md write live here; the routing/rendering core is pure.
  *
  * @module cli/commands/retro
  */
 
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import * as p from '@clack/prompts';
@@ -120,12 +120,27 @@ export function parseRetroArgs(args: string[]): ParsedRetroArgs {
 
 // ─── Git metric collection (impure, guarded) ────────────────────────────────
 
-function git(cmd: string, ctx?: ProcessContext): string {
-  ensureProcessAllowed(ctx, 'cli/commands/retro', 'exec', 'git', cmd.split(' '));
+function git(argv: string[], ctx?: ProcessContext): string {
+  ensureProcessAllowed(ctx, 'cli/commands/retro', 'exec', 'git', argv);
   try {
-    return execSync(`git ${cmd}`, { encoding: 'utf-8', maxBuffer: 16 * 1024 * 1024 }).trim();
+    return execFileSync('git', argv, { encoding: 'utf-8', maxBuffer: 16 * 1024 * 1024 }).trim();
   } catch {
     return '';
+  }
+}
+
+/**
+ * Reject a `--since` value that is not a commit-ish, before it reaches any
+ * range expression. Runs `git rev-parse --verify` in argv form; throws on
+ * failure (unlike {@link git}, which swallows errors).
+ */
+function assertCommitRef(since: string, ctx?: ProcessContext): void {
+  const argv = ['rev-parse', '--verify', '--quiet', '--end-of-options', `${since}^{commit}`];
+  ensureProcessAllowed(ctx, 'cli/commands/retro', 'exec', 'git', argv);
+  try {
+    execFileSync('git', argv, { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch {
+    throw new Error(`--since is not a valid commit: ${since}`);
   }
 }
 
@@ -141,11 +156,12 @@ export function collectGitMetrics(
   opts: { since?: string; name: string; version: string; estimatedWallTimeMinutes?: number },
   ctx?: ProcessContext,
 ): MilestoneMetrics {
+  if (opts.since) assertCommitRef(opts.since, ctx);
   const range = opts.since ? `${opts.since}..HEAD` : 'HEAD~40..HEAD';
-  const log = git(`log --oneline ${range}`, ctx);
+  const log = git(['log', '--oneline', range, '--'], ctx);
   const commits = log ? log.split('\n').filter(Boolean).length : 0;
 
-  const shortstat = git(`diff --shortstat ${range}`, ctx);
+  const shortstat = git(['diff', '--shortstat', range, '--'], ctx);
   const insertions = /(\d+) insertion/.exec(shortstat)?.[1];
   const sourceLoc = insertions ? parseInt(insertions, 10) : 0;
 
