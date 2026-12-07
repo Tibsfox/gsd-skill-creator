@@ -14,6 +14,7 @@
 
 import { mkdir, readFile, readdir, rename, open, unlink } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
+import { validateSafeName, PathTraversalError } from '../../validation/path-safety.js';
 
 // ============================================================================
 // Types
@@ -366,6 +367,17 @@ export function getBudgetReport(budget: TokenBudget): BudgetReport {
 // ============================================================================
 
 /**
+ * Refuse an id that is not a filesystem-safe name before it becomes part of a
+ * state file path (path-safety: traversal, separators, null bytes, empty).
+ */
+function assertSafeId(id: string, kind: string): void {
+  const result = validateSafeName(id);
+  if (!result.valid) {
+    throw new PathTraversalError(`token-budget: unsafe ${kind} id ${JSON.stringify(id)}: ${result.error}`);
+  }
+}
+
+/**
  * Save a budget to disk using atomic write.
  *
  * Writes to `{path}/{convoyId}.json` with sorted keys for git-friendly diffs.
@@ -374,6 +386,7 @@ export function getBudgetReport(budget: TokenBudget): BudgetReport {
  * @param budgetDir - Directory for budget files (e.g., `.chipset/state/budgets`).
  */
 export async function saveBudget(budget: TokenBudget, budgetDir: string): Promise<void> {
+  assertSafeId(budget.convoyId, 'convoy');
   const filePath = join(budgetDir, `${budget.convoyId}.json`);
   await atomicWrite(filePath, serializeSorted(budget));
 }
@@ -391,6 +404,7 @@ export async function loadBudget(
   convoyId: string,
   budgetDir: string,
 ): Promise<TokenBudget | null> {
+  assertSafeId(convoyId, 'convoy');
   const filePath = join(budgetDir, `${convoyId}.json`);
   return readJson<TokenBudget>(filePath);
 }
@@ -407,6 +421,7 @@ export async function deleteBudget(
   convoyId: string,
   budgetDir: string,
 ): Promise<void> {
+  assertSafeId(convoyId, 'convoy');
   const filePath = join(budgetDir, `${convoyId}.json`);
   try {
     await unlink(filePath);

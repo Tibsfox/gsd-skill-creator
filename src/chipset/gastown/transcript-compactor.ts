@@ -23,6 +23,7 @@
 
 import { mkdir, readFile, readdir, open, rename } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
+import { validateSafeName, PathTraversalError } from '../../validation/path-safety.js';
 
 // ============================================================================
 // Types
@@ -453,6 +454,17 @@ async function atomicWrite(filePath: string, content: string): Promise<void> {
 }
 
 /**
+ * Refuse an id that is not a filesystem-safe name before it becomes part of a
+ * state file path (path-safety: traversal, separators, null bytes, empty).
+ */
+function assertSafeId(id: string, kind: string): void {
+  const result = validateSafeName(id);
+  if (!result.valid) {
+    throw new PathTraversalError(`transcript-compactor: unsafe ${kind} id ${JSON.stringify(id)}: ${result.error}`);
+  }
+}
+
+/**
  * Save a compaction checkpoint to disk.
  *
  * Persists to: {stateDir}/compactions/{convoyId}/{checkpointId}.json
@@ -461,6 +473,8 @@ export async function saveCheckpoint(
   stateDir: string,
   digest: CompactionDigest,
 ): Promise<void> {
+  assertSafeId(digest.convoyId, 'convoy');
+  assertSafeId(digest.checkpointId, 'checkpoint');
   const filePath = join(stateDir, 'compactions', digest.convoyId, `${digest.checkpointId}.json`);
   await atomicWrite(filePath, serializeSorted(digest));
 }
@@ -472,6 +486,7 @@ export async function loadCheckpoints(
   stateDir: string,
   convoyId: string,
 ): Promise<CompactionDigest[]> {
+  assertSafeId(convoyId, 'convoy');
   const dir = join(stateDir, 'compactions', convoyId);
   let files: string[];
   try {

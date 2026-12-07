@@ -18,6 +18,7 @@
 import { mkdir, readFile, readdir, rename, open } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { randomBytes } from 'node:crypto';
+import { validateSafeName, PathTraversalError } from '../../validation/path-safety.js';
 import type {
   AgentRole,
   AgentStatus,
@@ -45,6 +46,17 @@ export interface StateManagerOptions {
 function generateId(prefix: string): string {
   const hex = randomBytes(5).toString('hex');
   return `${prefix}-${hex}`;
+}
+
+/**
+ * Refuse an id that is not a filesystem-safe name before it becomes part of a
+ * state file path (path-safety: traversal, separators, null bytes, empty).
+ */
+function assertSafeId(id: string, kind: string): void {
+  const result = validateSafeName(id);
+  if (!result.valid) {
+    throw new PathTraversalError(`state-manager: unsafe ${kind} id ${JSON.stringify(id)}: ${result.error}`);
+  }
 }
 
 /**
@@ -129,18 +141,22 @@ export class StateManager {
   }
 
   private agentPath(id: string): string {
+    assertSafeId(id, 'agent');
     return join(this.agentsDir(), `${id}.json`);
   }
 
   private workPath(beadId: string): string {
+    assertSafeId(beadId, 'bead');
     return join(this.workDir(), `${beadId}.json`);
   }
 
   private hookPath(agentId: string): string {
+    assertSafeId(agentId, 'agent');
     return join(this.hooksDir(), `${agentId}.json`);
   }
 
   private convoyPath(id: string): string {
+    assertSafeId(id, 'convoy');
     return join(this.convoysDir(), `${id}.json`);
   }
 
