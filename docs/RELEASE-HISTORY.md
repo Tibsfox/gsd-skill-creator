@@ -1,13 +1,14 @@
 # Release History
 
-1178 milestones shipped across the v1.0 → v1.49.1135 arc. The table below lists every shipped release, newest first.
+1179 milestones shipped across the v1.0 → v1.49.1136 arc. The table below lists every shipped release, newest first.
 
 Each version links to a detailed release notes directory with full feature descriptions. `Commits` is the count of commits between this tag and the previous tag (from git; falls back to first-parent + date-bounded counting when long-divergent parallel branches inflate the default count). `Phases` and `Plans` come from structured GSD metadata in the release README. `Chapters` links each available chapter file: `[s]` 00-summary, `[r]` 03-retrospective, `[l]` 04-lessons, `[c]` 99-context. `Lessons` counts extracted lessons, formatted `applied/total` when any are known closed. `Quality` grades each README+chapters corpus against [`TEMPLATE.md`](TEMPLATE.md); [`v1.49.165`](release-notes/v1.49.165/) is the canonical gold standard.
 
-**Snapshot:** 1178 releases · 1177 with retrospectives · 907 with extracted lessons · quality A:794 B:98 C:63 D:18 F:205 (avg 84) · source of truth: Postgres `release_history` schema, regenerated via `tools/release-history/refresh.mjs`.
+**Snapshot:** 1179 releases · 1178 with retrospectives · 908 with extracted lessons · quality A:794 B:98 C:63 D:18 F:206 (avg 84) · source of truth: Postgres `release_history` schema, regenerated via `tools/release-history/refresh.mjs`.
 
 | Version | Name | Shipped | Commits | Phases | Plans | Chapters | Lessons | Quality | Notes |
 |---------|------|---------|---------|--------|-------|----------|---------|---------|-------|
+| [v1.49.1136](release-notes/v1.49.1136) | The Q4-2026 Picks, December Week and Low-Tier Follow-Up | 2026-12-07 | 141 | — | — | [s](release-notes/v1.49.1136/chapter/00-summary.md) [r](release-notes/v1.49.1136/chapter/03-retrospective.md) [l](release-notes/v1.49.1136/chapter/04-lessons.md) [c](release-notes/v1.49.1136/chapter/99-context.md) | 3 | F 45 |  |
 | [v1.49.1135](release-notes/v1.49.1135) | The December-2026 Ecosystem Alignment | 2026-12-07 | 67 | — | — | [s](release-notes/v1.49.1135/chapter/00-summary.md) [r](release-notes/v1.49.1135/chapter/03-retrospective.md) [l](release-notes/v1.49.1135/chapter/04-lessons.md) [c](release-notes/v1.49.1135/chapter/99-context.md) | 5 | D 61 |  |
 | [v1.49.1134](release-notes/v1.49.1134) | The November-2026 arXiv College Campaign | 2026-12-06 | 36 | — | — | [s](release-notes/v1.49.1134/chapter/00-summary.md) [r](release-notes/v1.49.1134/chapter/03-retrospective.md) [l](release-notes/v1.49.1134/chapter/04-lessons.md) [c](release-notes/v1.49.1134/chapter/99-context.md) | 5 | D 68 |  |
 | [v1.49.1133](release-notes/v1.49.1133) | The October-2026 arXiv College Campaign | 2026-11-29 | 31 | — | — | [s](release-notes/v1.49.1133/chapter/00-summary.md) [r](release-notes/v1.49.1133/chapter/03-retrospective.md) [l](release-notes/v1.49.1133/chapter/04-lessons.md) [c](release-notes/v1.49.1133/chapter/99-context.md) | 4 | C 74 |  |
