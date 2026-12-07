@@ -70,6 +70,8 @@ desktop/node_modules/
 
 # Citation cache (regenerable API responses)
 data/citations/cache/
+# Default CitationStore / provenance runtime state (src/citations/store)
+.citations/
 
 # Discovery engine URL snapshots (local audit trail, not committed)
 scripts/python/.discovery-snapshots/
