@@ -53,16 +53,17 @@ export async function simulateCommand(args: string[], options: SimulateOptions):
  * Run simulation for a single prompt.
  */
 async function runSinglePrompt(prompt: string, options: SimulateOptions): Promise<void> {
-  const spin = p.spinner();
-  spin.start('Loading skills...');
+  // clack writes to stdout, so --json runs without the spinner or log lines.
+  const spin = options.json ? null : p.spinner();
+  spin?.start('Loading skills...');
 
   // Load all skills from the specified scope
   const store = new SkillStore(getSkillsBasePath(options.scope));
   const skillNames = await store.list();
 
   if (skillNames.length === 0) {
-    spin.stop('No skills found');
-    p.log.warn(`No skills found in ${options.scope} scope. Create some skills first.`);
+    spin?.stop('No skills found');
+    p.log.warn(`No skills found in ${options.scope} scope. Create some skills first.`, jsonSafe(options));
     return;
   }
 
@@ -75,7 +76,7 @@ async function runSinglePrompt(prompt: string, options: SimulateOptions): Promis
     }
   }
 
-  spin.message('Running simulation...');
+  spin?.message('Running simulation...');
 
   // Configure simulator
   const simulator = new ActivationSimulator({
@@ -85,7 +86,7 @@ async function runSinglePrompt(prompt: string, options: SimulateOptions): Promis
 
   const result = await simulator.simulate(prompt, skills);
 
-  spin.stop('Simulation complete');
+  spin?.stop('Simulation complete');
 
   // Output results
   if (options.json) {
@@ -94,6 +95,14 @@ async function runSinglePrompt(prompt: string, options: SimulateOptions): Promis
   }
 
   displaySingleResult(result, options.verbose);
+}
+
+/**
+ * Log options that keep stdout clean for --json: clack logs to stdout by
+ * default, so in JSON mode a warning goes to stderr instead.
+ */
+function jsonSafe(options: SimulateOptions): { output: NodeJS.WriteStream } | undefined {
+  return options.json ? { output: process.stderr } : undefined;
 }
 
 /**
@@ -187,14 +196,16 @@ async function runBatchMode(filePath: string, options: SimulateOptions): Promise
     process.exit(1);
   }
 
-  p.log.info(`Found ${prompts.length} prompts in ${filePath}`);
+  if (!options.json) {
+    p.log.info(`Found ${prompts.length} prompts in ${filePath}`);
+  }
 
   // Load skills
   const store = new SkillStore(getSkillsBasePath(options.scope));
   const skillNames = await store.list();
 
   if (skillNames.length === 0) {
-    p.log.warn(`No skills found in ${options.scope} scope`);
+    p.log.warn(`No skills found in ${options.scope} scope`, jsonSafe(options));
     return;
   }
 
@@ -212,7 +223,10 @@ async function runBatchMode(filePath: string, options: SimulateOptions): Promise
     verbosity: options.verbose ? 'all' : 'summary',
   });
 
-  const result = await simulator.runTestSuiteWithProgress(prompts, skills);
+  // The progress variant drives a stdout spinner; --json takes the silent run.
+  const result = options.json
+    ? await simulator.runTestSuite(prompts, skills)
+    : await simulator.runTestSuiteWithProgress(prompts, skills);
 
   // Output results
   if (options.json) {
