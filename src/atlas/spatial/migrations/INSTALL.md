@@ -1,6 +1,6 @@
 # Atlas Spatial Substrate — Migration Install Guide
 
-**Status:** Migration `004-postgis.sql` is authored and idempotent, but the `CREATE EXTENSION postgis;` line requires PostgreSQL superuser privilege. The `maple` role used by the atlas mirror is the database owner but is not a cluster superuser; therefore the migration cannot be applied automatically by the runtime.
+**Status:** Migration `004-postgis.sql` is authored and idempotent, but the `CREATE EXTENSION postgis;` line requires PostgreSQL superuser privilege. The `maple` role used by the atlas mirror is the database owner but is not a cluster superuser; therefore the migration cannot be applied automatically by the runtime. (On the development database this step was done by hand on 2026-05-10; see `../UPSTREAM-WIRING.md`. A new database still needs it.)
 
 ## One-time superuser step
 
@@ -78,7 +78,7 @@ idx_atlas_symbols_position_gist
 
 The `position` column is nullable. Symbols inserted after the migration carry NULL until populated by the layout pass (separate component). The hybrid query layer in `src/atlas/spatial/hybrid-query.ts` filters `position IS NOT NULL` so partial backfill is correct.
 
-For an immediate test fixture, populate a sample of points:
+For an immediate test fixture, populate a sample of points (PostgreSQL's `UPDATE` has no `LIMIT`, so the sample is chosen in a subselect):
 
 ```sql
 UPDATE atlas.symbols
@@ -90,8 +90,9 @@ SET position = ST_SetSRID(
   ),
   0
 )
-WHERE position IS NULL
-LIMIT 1000;
+WHERE ctid IN (
+  SELECT ctid FROM atlas.symbols WHERE position IS NULL LIMIT 1000
+);
 ```
 
 ## Rollback

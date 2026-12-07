@@ -1,6 +1,10 @@
 # Upstream library wiring — atlas spatial substrate
 
-**Status (2026-05-10):** all components shipped in live mode. PMTiles writer (component 05 write side) authored against the v3 spec, supports leaf directories for archives > 1,024 entries, round-trip-verified through pmtiles@4 reader. MVT encoding via `vt-pbf@^3`. PostGIS migration applied; `atlas.symbols.position` backfilled for all 97,705 rows.
+**Status (2026-05-10):** all components are implemented against their real libraries (no stubs on the live path). PMTiles writer (component 05 write side) authored against the v3 spec, supports leaf directories for archives > 1,024 entries, round-trip-verified through pmtiles@4 reader. MVT encoding via `vt-pbf@^3`.
+
+**Database:** migration `004-postgis.sql` needs a one-time PostgreSQL superuser step and is not applied by the runtime (see `migrations/INSTALL.md`). On the development database it was applied by hand on 2026-05-10 and `atlas.symbols.position` was backfilled for its 97,705 rows; any other database needs the INSTALL.md steps first.
+
+**Callers:** the three HTTP handlers in `server-ipc.ts` are called by `scripts/serve-dashboard.mjs`. `buildSymbolTilePyramid` (`pmtiles-writer.ts`), `exportToFlatGeobuf` (`flatgeobuf-export.ts`) and `hybridSpatialSemanticQuery` (`hybrid-query.ts`) have no caller outside `src/atlas`; they are run from tests or by hand.
 
 ## Installed packages
 
@@ -22,7 +26,7 @@ The previous draft of this doc pinned `pmtiles@^3` / `vector-tile@^4` / `flatgeo
 If the working tree is wiped:
 
 ```bash
-npm install pmtiles@^4 @mapbox/vector-tile@^2 flatgeobuf@^4 lru-cache@^11
+npm install pmtiles@^4 @mapbox/vector-tile@^2 vt-pbf@^3 flatgeobuf@^4 lru-cache@^11
 ```
 
 ## PMTiles writer wiring (component 05) — DONE
@@ -55,11 +59,7 @@ Architecture:
 
 ## Test hooks
 
-Each scaffold has a `__tests__/*.test.ts` test that:
-1. Verifies the scaffold throws `/not implemented/` when deps are absent (current state).
-2. Uses `vi.mock` to inject a fake `pmtiles` / `flatgeobuf` module and verifies the integration logic on the live path.
-
-Once the real deps are installed, the second class of tests run against the real implementations; the first class can be flipped to `it.skip` or kept as a regression guard for the dynamic-import pattern.
+The deps are installed, so the `__tests__/*.test.ts` suites exercise the live implementations, with `vi.mock` where a test injects a fake module. The scaffold-era "throws `/not implemented/`" checks no longer apply; what remains is `server-ipc.test.ts` checking that a tile reader throwing "not implemented" maps to HTTP 501, and `flatgeobuf.test.ts` checking the header-only stub fallback for an environment without `flatgeobuf`.
 
 ## CI gate
 

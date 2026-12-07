@@ -18,6 +18,8 @@ Each request opens a one-shot `pg.Client` from the existing `RH_POSTGRES_URL` / 
 
 ## Verified smoke tests (2026-05-10)
 
+Responses use the dashboard envelope `{ok: true, ...}` / `{ok: false, error}` (`sendOk` / `sendError` in `server-ipc.ts`). The outputs below show that envelope.
+
 ```bash
 node scripts/serve-dashboard.mjs --port 3033 &
 sleep 3
@@ -29,16 +31,16 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 
 # 200 — valid call, empty result (position columns NULL pre-backfill)
 curl -s 'http://localhost:3033/api/atlas/spatial-near?x=100&y=200&radius=300&limit=5'
-# → {"symbols":[]}
+# → {"ok":true,"symbols":[]}
 
 curl -s 'http://localhost:3033/api/atlas/mission-bbox?project_id=foo'
-# → {"error":"mission-bbox: project_id and mission_id are required"}
+# → {"ok":false,"error":"mission-bbox: project_id and mission_id are required"}
 
 curl -s 'http://localhost:3033/api/atlas/tile-fetch?z=0'
-# → {"error":"tile-fetch: z, x, y are required and must be integers"}
+# → {"ok":false,"error":"tile-fetch: z, x, y are required and must be integers"}
 ```
 
-The empty-symbols 200 response confirms the SQL path is live (PostGIS extension installed, GiST index active, CTE-MATERIALIZED query plan executes); rows return empty until the symbol-graph layout pass populates `atlas.symbols.position`.
+The empty-symbols 200 response confirms the SQL path is live (PostGIS extension installed, GiST index active, CTE-MATERIALIZED query plan executes); rows return empty until `atlas.symbols.position` is populated. This smoke test ran before the backfill recorded in `UPSTREAM-WIRING.md`; on a fresh database the migration and backfill steps in `migrations/INSTALL.md` come first.
 
 ## Tile cache
 
