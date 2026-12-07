@@ -216,13 +216,18 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  * The transcript's own Claude Code session id, if present. Real transcripts
  * stamp `sessionId` (a UUID matching the filename) on every entry; it's the
  * natural stable identity for idempotent re-ingest. Returns undefined for
- * older/synthetic logs that lack it.
+ * older/synthetic logs that lack it, and for subagent (sidechain) transcripts:
+ * those carry their PARENT's sessionId, so keying on it would make each
+ * subagent file replace the parent session. The caller then falls back to the
+ * path-derived identity, which is distinct per file.
  */
 function parseTranscriptSessionId(lines: string[]): string | undefined {
   for (const line of lines) {
     try {
-      const e = JSON.parse(line) as { sessionId?: unknown };
-      if (typeof e.sessionId === 'string' && UUID_RE.test(e.sessionId)) return e.sessionId;
+      const e = JSON.parse(line) as { sessionId?: unknown; isSidechain?: unknown };
+      if (typeof e.sessionId === 'string' && UUID_RE.test(e.sessionId)) {
+        return e.isSidechain === true ? undefined : e.sessionId;
+      }
     } catch {
       // skip malformed lines
     }
@@ -475,7 +480,11 @@ export class ConversationStore {
     // hash + path stamp the idempotency provenance.
     session.endedAt = lastTimestamp ?? new Date();
     session.topics = [];
-    session.sourceHash = sourceHash;
+    // A non-empty transcript that yields no turns usually means the transcript
+    // format drifted. Leave it unstamped so a later run (after a parser fix)
+    // re-reads it instead of skipping it as unchanged.
+    if (turnCount === 0 && lines.length > 0) delete session.sourceHash;
+    else session.sourceHash = sourceHash;
     session.sourcePath = logPath;
     await this.saveSessionIndex();
 
