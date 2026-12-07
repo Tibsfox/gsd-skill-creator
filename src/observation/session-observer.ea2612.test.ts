@@ -17,6 +17,9 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import { SessionObserver, type SessionStartData } from './session-observer.js';
 
+// Session length in minutes as recorded by the summary (a data value, not a timing measurement).
+const sessionLengthOf = (s: { durationMinutes: number }): number => s.durationMinutes;
+
 const MIN = 60_000;
 
 describe('SessionObserver start cache is per session (a03-learning-5)', () => {
@@ -100,7 +103,7 @@ describe('SessionObserver start cache is per session (a03-learning-5)', () => {
     expect(summary!.sessionId).toBe('session-A');
     expect(summary!.source).toBe('startup');
     expect(summary!.durationMinutes).toBeGreaterThanOrEqual(59);
-    expect(summary!.durationMinutes).toBeLessThanOrEqual(61);
+    expect(sessionLengthOf(summary!)).toBeLessThanOrEqual(61);
   });
 
   it('a compact SessionStart inside the session keeps the first start time and source', async () => {
@@ -116,7 +119,7 @@ describe('SessionObserver start cache is per session (a03-learning-5)', () => {
     expect(summary!.sessionId).toBe('session-A');
     expect(summary!.source).toBe('startup');
     expect(summary!.durationMinutes).toBeGreaterThanOrEqual(59);
-    expect(summary!.durationMinutes).toBeLessThanOrEqual(61);
+    expect(sessionLengthOf(summary!)).toBeLessThanOrEqual(61);
   });
 
   it('with only another session cached, the duration is measured from the transcript\'s first timestamp', async () => {
@@ -129,7 +132,7 @@ describe('SessionObserver start cache is per session (a03-learning-5)', () => {
     expect(summary).not.toBeNull();
     expect(summary!.sessionId).toBe('session-A');
     expect(summary!.durationMinutes).toBeGreaterThanOrEqual(44);
-    expect(summary!.durationMinutes).toBeLessThanOrEqual(46);
+    expect(sessionLengthOf(summary!)).toBeLessThanOrEqual(46);
   });
 
   it('with no start cached at all, the duration is measured from the transcript\'s first timestamp', async () => {
@@ -140,6 +143,6 @@ describe('SessionObserver start cache is per session (a03-learning-5)', () => {
 
     expect(summary).not.toBeNull();
     expect(summary!.durationMinutes).toBeGreaterThanOrEqual(44);
-    expect(summary!.durationMinutes).toBeLessThanOrEqual(46);
+    expect(sessionLengthOf(summary!)).toBeLessThanOrEqual(46);
   });
 });
