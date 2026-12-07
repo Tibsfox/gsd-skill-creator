@@ -188,6 +188,17 @@ describe('SkillCreatorMcpServer', () => {
       await expect(stat(join(skillsDir, 'my-skill', 'skill-manifest.json'))).resolves.toBeTruthy();
     });
 
+    it('rejects a skillName that would leave the skills directory', async () => {
+      const nested = join(skillsDir, 'skills');
+      const server = new SkillCreatorMcpServer({ skillsDir: nested });
+      const result = await server.handleToolCall('skill.create', {
+        skillName: '../escaped',
+        description: 'A test skill',
+      });
+      expect(result.isError).toBe(true);
+      await expect(stat(join(skillsDir, 'escaped'))).rejects.toThrow();
+    });
+
     it('returns JSON result, not "Would" string', async () => {
       const server = new SkillCreatorMcpServer({ skillsDir });
       const result = await server.handleToolCall('skill.create', {

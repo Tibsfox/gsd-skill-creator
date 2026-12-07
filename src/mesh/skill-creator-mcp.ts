@@ -11,6 +11,7 @@
 import { z, type ZodObject, type ZodRawShape } from 'zod';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { validateSafeName } from '../validation/path-safety.js';
 import type { ChipRegistry } from '../chips/chip-registry.js';
 import { OperationTracker } from './operation-tracker.js';
 import { SkillWorkspace } from './skill-workspace.js';
@@ -434,6 +435,16 @@ export class SkillCreatorMcpServer {
       return mcpError(
         `Validation error: ${parseResult.error.issues.map((i) => i.message).join(', ')}`,
       );
+    }
+
+    // skillName becomes a directory under skillsDir; it must be one safe
+    // path component.
+    const skillName = (parseResult.data as { skillName?: unknown }).skillName;
+    if (typeof skillName === 'string') {
+      const nameCheck = validateSafeName(skillName);
+      if (!nameCheck.valid) {
+        return mcpError(`Validation error: skillName: ${nameCheck.error}`);
+      }
     }
 
     try {
