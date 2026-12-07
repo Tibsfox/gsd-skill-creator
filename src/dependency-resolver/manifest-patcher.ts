@@ -1,7 +1,9 @@
 /**
  * Manifest patching utilities shared by ProposalDryRunner and ResolverOrchestrator.
  *
- * Uses simple text substitution to preserve formatting and comments.
+ * Uses simple text substitution to preserve formatting and comments, except
+ * for npm: package.json is edited as JSON, restricted to the dependency
+ * sections, and re-serialized with its detected indent.
  * Throws when the target package is not found in the manifest.
  */
 
@@ -16,6 +18,39 @@ import type { Ecosystem } from '../dependency-auditor/types.js';
  */
 function escapeRegExp(s: string): string {
   return s.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
+}
+
+const NPM_DEP_SECTIONS = [
+  'dependencies',
+  'devDependencies',
+  'peerDependencies',
+  'optionalDependencies',
+] as const;
+
+/**
+ * Apply `mutate` to every npm dependency section that lists `packageName`.
+ * Returns the re-serialized manifest and whether any section matched.
+ */
+function editNpmDependencies(
+  content: string,
+  packageName: string,
+  mutate: (section: Record<string, unknown>) => void,
+): { content: string; matched: boolean } {
+  const manifest = JSON.parse(content) as Record<string, unknown>;
+  let matched = false;
+  for (const key of NPM_DEP_SECTIONS) {
+    const section = manifest[key];
+    if (section && typeof section === 'object' && !Array.isArray(section)
+      && Object.prototype.hasOwnProperty.call(section, packageName)) {
+      mutate(section as Record<string, unknown>);
+      matched = true;
+    }
+  }
+  if (!matched) return { content, matched };
+  const indentMatch = /^([ \t]+)"/m.exec(content);
+  const indent = indentMatch ? indentMatch[1] : content.includes('\n') ? 2 : 0;
+  const trailing = content.endsWith('\n') ? '\n' : '';
+  return { content: JSON.stringify(manifest, null, indent) + trailing, matched };
 }
 
 export function patchManifest(
@@ -33,9 +68,10 @@ export function patchManifest(
 
   switch (ecosystem) {
     case 'npm': {
-      const re = new RegExp(`("${escapedName}"\\s*:\\s*)"[^"]*"`, 'g');
-      const patched = content.replace(re, `$1"${proposedVersion}"`);
-      if (patched === content) {
+      const { content: patched, matched } = editNpmDependencies(content, packageName, (section) => {
+        section[packageName] = proposedVersion;
+      });
+      if (!matched) {
         throw new Error(`Package '${packageName}' not found in npm manifest`);
       }
       return patched;
@@ -55,7 +91,9 @@ export function patchManifest(
       // Match any single separator at each position by replacing the
       // already-escaped variants with a [-_.] character class.
       const normalized = escapedName.replace(/\\[-_.]/g, '[-_.]');
-      const re = new RegExp(`(${normalized})[>=<~!]+[\\d.*]+`, 'gi');
+      // Anchored to line start so a package whose name merely ends with
+      // this one (types-requests vs requests) is left alone.
+      const re = new RegExp(`^(${normalized})[>=<~!]+[\\d.*]+`, 'gim');
       const patched = content.replace(re, `$1==${proposedVersion}`);
       if (patched === content) {
         throw new Error(`Package '${packageName}' not found in requirements.txt`);
@@ -92,11 +130,15 @@ function removePackageFromManifest(
 
   switch (ecosystem) {
     case 'npm': {
-      return content.replace(new RegExp(`\\s*"${escapedName}"\\s*:\\s*"[^"]*",?`, 'g'), '');
+      return editNpmDependencies(content, packageName, (section) => {
+        delete section[packageName];
+      }).content;
     }
     case 'pypi': {
       const normalized = escapedName.replace(/\\[-_.]/g, '[-_.]');
-      return content.replace(new RegExp(`^${normalized}[^\\n]*\\n?`, 'gim'), '');
+      // The lookahead stops a prefix match on a longer name
+      // (requests vs requests-oauthlib).
+      return content.replace(new RegExp(`^${normalized}(?![A-Za-z0-9._-])[^\\n]*\\n?`, 'gim'), '');
     }
     case 'cargo': {
       return content.replace(new RegExp(`^${escapedName}\\s*=.*\\n?`, 'gm'), '');

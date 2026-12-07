@@ -20,6 +20,12 @@ export interface DryRunResult {
   conflictSummary: string[];
   /** Raw combined stdout+stderr output from the dry-run command. */
   rawOutput: string;
+  /**
+   * True when no dry-run actually ran (no command for this project, or the
+   * package manager is not installed). hasConflicts is then false without
+   * anything having been checked.
+   */
+  skipped?: boolean;
 }
 
 interface ExecResult {
@@ -90,6 +96,7 @@ export class DryRunGate {
         hasConflicts: false,
         conflictSummary: [],
         rawOutput: '',
+        skipped: true,
       };
     }
 
@@ -112,6 +119,7 @@ export class DryRunGate {
         hasConflicts: false,
         conflictSummary: [`dry-run skipped: ${pmName} not installed`],
         rawOutput: stderr,
+        skipped: true,
       };
     }
 

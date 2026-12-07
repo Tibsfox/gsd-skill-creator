@@ -42,7 +42,9 @@ export function formatProposal(proposal: ResolutionProposal): string {
 
   const dryRunStatus = dryRunResult.hasConflicts
     ? `⚠ Conflicts detected:\n  ${dryRunResult.conflictSummary.join('\n  ')}`
-    : '✓ Clean';
+    : dryRunResult.skipped
+      ? `? Not run (${dryRunResult.conflictSummary.join('; ') || 'no dry-run available'})`
+      : '✓ Clean';
 
   return [
     '## Dependency Resolution Proposal',

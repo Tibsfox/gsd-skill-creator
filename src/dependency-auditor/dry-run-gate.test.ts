@@ -68,6 +68,7 @@ describe('DryRunGate', () => {
     const result = await gate.check('/project', 'npm');
 
     expect(result.hasConflicts).toBe(false);
+    expect(result.skipped).toBe(true);
     expect(result.conflictSummary.some((s) => s.includes('not installed') || s.includes('skipped'))).toBe(true);
   });
 

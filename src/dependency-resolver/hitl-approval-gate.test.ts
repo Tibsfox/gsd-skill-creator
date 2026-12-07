@@ -131,6 +131,20 @@ describe('formatProposal', () => {
     expect(output).toContain('Clean');
   });
 
+  it('does not report a clean dry-run when the dry-run was skipped', () => {
+    const output = formatProposal(makeProposal({
+      dryRunResult: {
+        ecosystem: 'npm',
+        hasConflicts: false,
+        skipped: true,
+        conflictSummary: ['dry-run skipped: npm not installed'],
+        rawOutput: '',
+      },
+    }));
+    expect(output).not.toContain('✓ Clean');
+    expect(output).toContain('npm not installed');
+  });
+
   it('includes backup path', () => {
     const output = formatProposal(makeProposal());
     expect(output).toContain('/tmp/backup-20260303-120000-abcd');

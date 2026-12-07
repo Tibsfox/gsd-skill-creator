@@ -58,12 +58,14 @@ export async function runProposalDryRun(
     try {
       dryRunResult = await gate.check(projectRoot, proposal.ecosystem);
     } catch {
-      // DryRunGate error → treat as inconclusive (no conflicts detected)
+      // DryRunGate error → inconclusive: no conflicts detected, but marked
+      // skipped so the approval prompt does not present it as clean.
       dryRunResult = {
         ecosystem: proposal.ecosystem,
         hasConflicts: false,
-        conflictSummary: [],
+        conflictSummary: ['dry-run skipped: dry-run gate failed'],
         rawOutput: '',
+        skipped: true,
       };
     }
   } finally {
