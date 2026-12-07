@@ -75,7 +75,7 @@ const MAX_FILENAME_SUFFIX = 1000;
  * Filenames carry a one-second timestamp, so two messages with the same
  * header in the same second would share a name. The file is created
  * exclusively; on a clash a zero-padded `_NNNN` suffix is added before
- * `.msg` so an earlier message is never overwritten. `_` sorts after `.`
+ * `.msg` so an earlier message in the queue directory is never overwritten. `_` sorts after `.`
  * and the counter is fixed-width, so the plain filename sort used by every
  * reader returns same-second messages in the order they were sent.
  *

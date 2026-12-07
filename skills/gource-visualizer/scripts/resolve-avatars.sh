@@ -191,7 +191,7 @@ for i in "${!names[@]}"; do
 
     # Search GitHub API for user by email
     encoded_email=$(printf '%s' "$email" | sed 's/@/%40/g; s/+/%2B/g')
-    response=$(curl -s "${auth_args[@]}" "https://api.github.com/search/users?q=${encoded_email}+in:email" 2>/dev/null || true)
+    response=$(curl -s ${auth_args[@]+"${auth_args[@]}"} "https://api.github.com/search/users?q=${encoded_email}+in:email" 2>/dev/null || true)
     ((request_count++)) || true
 
     # Extract avatar URL using jq
@@ -205,7 +205,7 @@ for i in "${!names[@]}"; do
 
     if [[ -n "$avatar_url" ]]; then
         # Download avatar
-        curl -sL "${auth_args[@]}" "$avatar_url" -o "$avatar_file" 2>/dev/null || true
+        curl -sL ${auth_args[@]+"${auth_args[@]}"} "$avatar_url" -o "$avatar_file" 2>/dev/null || true
         ((request_count++)) || true
 
         if [[ -f "$avatar_file" ]] && [[ -s "$avatar_file" ]]; then

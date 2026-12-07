@@ -7,7 +7,8 @@
  * (detected from the first indented key), its line-ending style (CRLF or LF),
  * a leading byte-order mark and the presence of a final newline. It does not
  * keep any other layout: inline arrays or objects are expanded one element per
- * line and spacing inside a line is normalized. A manifest that is not strict
+ * line, spacing inside a line is normalized, string escape sequences are
+ * re-serialized, and duplicate or integer-like keys may change order. A manifest that is not strict
  * JSON (comments, trailing commas) is rejected with an Error naming the
  * manifest.
  * Throws when the target package is not found in the manifest.

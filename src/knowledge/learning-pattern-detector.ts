@@ -499,6 +499,6 @@ export class LearningPatternDetector {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .slice(0, 30)
-      .replace(/^-|-$/g, '');
+      .replace(/^-+|-+$/g, '') || 'unnamed';
   }
 }

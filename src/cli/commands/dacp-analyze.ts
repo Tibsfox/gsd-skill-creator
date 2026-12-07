@@ -89,6 +89,9 @@ export async function dacpAnalyzeCommand(args: string[]): Promise<number> {
   // Parse output mode flags
   const quiet = args.includes('--quiet') || args.includes('-q');
   const json = args.includes('--json');
+  if (args.some((a) => a === '--milestone' || a.startsWith('--milestone='))) {
+    process.stderr.write('warning: --milestone is ignored; drift records carry no milestone\n');
+  }
 
   try {
     // Dynamic import of retrospective module

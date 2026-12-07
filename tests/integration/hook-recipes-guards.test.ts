@@ -213,7 +213,7 @@ describe.skipIf(!canRun)('hook-recipes guards block and allow (e01-examples-1)',
         g('init', '-q');
         writeFileSync(join(dir, 'a.txt'), '1');
         g('add', 'a.txt');
-        g('-c', 'user.email=t@example.invalid', '-c', 'user.name=t', 'commit', '-qm', 'first change');
+        g('-c', 'user.email=t@example.invalid', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'first change');
         const ev = { hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: join(dir, 'a.txt') } };
         const r = run(cmdOf('Inject Recent Git Context Before Edits', 'PreToolUse'), ev, env);
         expect(r.status, r.stderr).toBe(0);

@@ -674,7 +674,9 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
       // left out of the hash; otherwise no page would ever be skipped.
       const hash = computeHash(html.split(data.generatedAt).join(''));
 
-      if (!needsRegeneration(pageDef.filename, hash, manifest)) {
+      const outPath = join(options.outputDir, pageDef.filename);
+      const outExists = await access(outPath).then(() => true, () => false);
+      if (outExists && !needsRegeneration(pageDef.filename, hash, manifest)) {
         skipped.push(pageDef.filename);
         continue;
       }

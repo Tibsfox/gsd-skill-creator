@@ -4,7 +4,7 @@ import type { TocEntry } from '../types.js';
 const HEADING_RE = /<h([1-6])([^>]*)>([\s\S]*?)<\/h\1>/gi;
 
 /** Regex to read an id attribute from a heading tag's attribute text. */
-const ID_ATTR_RE = /\bid="([^"]*)"/i;
+const ID_ATTR_RE = /(?:^|\s)id="([^"]*)"/i;
 
 /** Regex to strip HTML tags from heading content. */
 const STRIP_TAGS_RE = /<[^>]+>/g;

@@ -159,7 +159,7 @@ describe('Markdown Processor', () => {
       expect(html).toContain('&amp;amp;');
     });
   });
-describe('inline markdown in headings and links (a10-site-atlas-10)', () => {
+  describe('inline markdown in headings and links (a10-site-atlas-10)', () => {
     it('renders inline code in a heading as <code>, not literal backticks', () => {
       const { html } = processMarkdown('## Using `vitest`');
       expect(html).toContain('<h2 id="using-vitest">Using <code>vitest</code></h2>');
