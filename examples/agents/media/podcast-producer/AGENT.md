@@ -1,13 +1,8 @@
 ---
 name: podcast-producer
 description: Podcast production agent — recording, editing, mixing, mastering, ID3 tagging, chapter marks, RSS generation.
-subagent_type: general-purpose
 model: sonnet
-tools:
-  - Bash
-  - Read
-  - Write
-  - Glob
+tools: Bash, Read, Write, Glob
 skills:
   - audio-engineering
   - ffmpeg-media

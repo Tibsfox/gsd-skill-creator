@@ -1,14 +1,8 @@
 ---
 name: ffmpeg-processor
 description: Media processing agent — builds and executes ffmpeg commands for video/audio conversion, trimming, thumbnails, waveforms, and streaming pipelines.
-subagent_type: general-purpose
 model: sonnet
-tools:
-  - Bash
-  - Read
-  - Write
-  - Glob
-  - Grep
+tools: Bash, Read, Write, Glob, Grep
 skills:
   - ffmpeg-media
 type: agent

@@ -1,12 +1,8 @@
 ---
 name: stream-producer
 description: Live streaming and screen recording agent — OBS-style capture, RTMP streaming, screencast production, presentation recording.
-subagent_type: general-purpose
 model: sonnet
-tools:
-  - Bash
-  - Read
-  - Write
+tools: Bash, Read, Write
 skills:
   - av-studio
   - ffmpeg-media

@@ -1,14 +1,8 @@
 ---
 name: audio-engineer
 description: Master audio engineer — mastering, mixing, EQ, compression, loudness normalization, noise reduction, format conversion.
-subagent_type: general-purpose
 model: sonnet
-tools:
-  - Bash
-  - Read
-  - Write
-  - Glob
-  - Grep
+tools: Bash, Read, Write, Glob, Grep
 skills:
   - audio-engineering
   - ffmpeg-media

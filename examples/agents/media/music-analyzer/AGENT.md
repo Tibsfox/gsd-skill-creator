@@ -1,12 +1,8 @@
 ---
 name: music-analyzer
 description: Music analysis agent — BPM detection, key detection, loudness measurement, spectrum analysis, waveform generation, audio fingerprinting.
-subagent_type: general-purpose
 model: haiku
-tools:
-  - Bash
-  - Read
-  - Write
+tools: Bash, Read, Write
 skills:
   - audio-engineering
   - ffmpeg-media

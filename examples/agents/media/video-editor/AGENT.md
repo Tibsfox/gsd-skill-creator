@@ -1,14 +1,8 @@
 ---
 name: video-editor
 description: Video editing agent — trimming, transitions, color grading, titles, assembly, timeline operations, YouTube-ready export.
-subagent_type: general-purpose
 model: sonnet
-tools:
-  - Bash
-  - Read
-  - Write
-  - Glob
-  - Grep
+tools: Bash, Read, Write, Glob, Grep
 skills:
   - av-studio
   - ffmpeg-media
