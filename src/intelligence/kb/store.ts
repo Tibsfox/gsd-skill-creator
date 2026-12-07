@@ -179,7 +179,14 @@ export class KBStore implements IntelligenceKB {
 
   /** Open + migrate a per-project DB; idempotent. Caches connection. */
   async ensureProjectDB(projectId: ProjectId): Promise<void> {
-    if (this._projectDBs.has(projectId)) return;
+    const cachedDb = this._projectDBs.get(projectId);
+    if (cachedDb) {
+      // Refresh recency: Map iteration order is insertion order, so re-insert
+      // on a hit to make eviction least-recently-used rather than first-in.
+      this._projectDBs.delete(projectId);
+      this._projectDBs.set(projectId, cachedDb);
+      return;
+    }
 
     // Resolve project row from registry
     const reg = this._requireRegistry();
@@ -220,6 +227,10 @@ export class KBStore implements IntelligenceKB {
         this._projectDBs.get(oldest)?.close();
         this._projectDBs.delete(oldest);
         this._projectPaths.delete(oldest);
+        // Atlas KBs wrap the connection just closed; drop them so the next
+        // getAtlas*KB call reopens the project instead of returning a dead KB.
+        this._symbolsKBs.delete(oldest);
+        this._provenanceKBs.delete(oldest);
       }
     }
 
@@ -1004,13 +1015,10 @@ export class KBStore implements IntelligenceKB {
 
   async getFinding(findingId: FindingId): Promise<Finding | null> {
     // Try all open project DBs first, then scan registry
-    for (const pdb of this._projectDBs.values()) {
-      const row = pdb
-        .prepare('SELECT * FROM findings WHERE id = ?')
-        .get(findingId) as FindingRow | undefined;
-      if (row) return rowToFinding(row);
-    }
-    return null;
+    const row = await this._lookupAcrossProjects((pdb) =>
+      pdb.prepare('SELECT * FROM findings WHERE id = ?').get(findingId) as FindingRow | undefined,
+    );
+    return row ? rowToFinding(row) : null;
   }
 
   /**
@@ -1176,24 +1184,19 @@ export class KBStore implements IntelligenceKB {
 
   // ─── Meeting/decision state queries (used by MeetingStore C06) ────────
 
+  // Both try the open project DBs first, then scan the registry.
   async getMeeting(meetingId: MeetingId): Promise<Meeting | null> {
-    for (const pdb of this._projectDBs.values()) {
-      const row = pdb
-        .prepare('SELECT * FROM meetings WHERE id = ?')
-        .get(meetingId) as MeetingRow | undefined;
-      if (row) return rowToMeeting(row);
-    }
-    return null;
+    const row = await this._lookupAcrossProjects((pdb) =>
+      pdb.prepare('SELECT * FROM meetings WHERE id = ?').get(meetingId) as MeetingRow | undefined,
+    );
+    return row ? rowToMeeting(row) : null;
   }
 
   async getDecision(decisionId: DecisionId): Promise<Decision | null> {
-    for (const pdb of this._projectDBs.values()) {
-      const row = pdb
-        .prepare('SELECT * FROM decisions WHERE id = ?')
-        .get(decisionId) as DecisionRow | undefined;
-      if (row) return rowToDecision(row);
-    }
-    return null;
+    const row = await this._lookupAcrossProjects((pdb) =>
+      pdb.prepare('SELECT * FROM decisions WHERE id = ?').get(decisionId) as DecisionRow | undefined,
+    );
+    return row ? rowToDecision(row) : null;
   }
 
   async getActiveMeeting(p: ProjectId): Promise<Meeting | null> {
@@ -1340,6 +1343,38 @@ export class KBStore implements IntelligenceKB {
       );
     }
     return db;
+  }
+
+  /**
+   * Run `probe` against every open project DB, then against each
+   * registry-listed project not yet open (opening it). Returns the first
+   * defined result, or null. A project whose DB cannot be opened is skipped,
+   * so a lookup never fails because of an unrelated project.
+   */
+  private async _lookupAcrossProjects<T>(
+    probe: (pdb: Database.Database) => T | undefined,
+  ): Promise<T | null> {
+    const tried = new Set<string>();
+    for (const [pid, pdb] of [...this._projectDBs.entries()]) {
+      tried.add(pid);
+      const hit = probe(pdb);
+      if (hit !== undefined) return hit;
+    }
+    const reg = this._requireRegistry();
+    const projects = reg.prepare('SELECT id FROM projects').all() as Array<{ id: string }>;
+    for (const { id } of projects) {
+      if (tried.has(id)) continue;
+      let pdb: Database.Database;
+      try {
+        await this.ensureProjectDB(id);
+        pdb = this._requireProjectDB(id);
+      } catch {
+        continue; // unopenable project DB: skip, like listProjects/getProjectForSnapshot
+      }
+      const hit = probe(pdb);
+      if (hit !== undefined) return hit;
+    }
+    return null;
   }
 
   private async _findProjectDBForFinding(
