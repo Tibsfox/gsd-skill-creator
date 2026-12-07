@@ -82,6 +82,11 @@ export const optimalTransport: RosettaConcept = {
       targetId: 'math-gromov-wasserstein-submetry-chain',
       description: 'Optimal transport relaxes the Monge transport map to a Kantorovich coupling and takes the minimum cost as the Wasserstein distance; the Gromov-Wasserstein submetry chain uses a distance that also couples measures, but between metric measure spaces with no common ambient space.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'adaptive-systems-transport-separation-cooperative-marl',
+      description: 'Optimal transport seeks the cheapest way to move one probability distribution onto another, relaxed by Kantorovich to a linear program over couplings; transport separation cooperative MARL uses it as the coordination layer that assigns a fleet of agents to targets.',
+    },
   ],
   complexPlanePosition: {
     real,

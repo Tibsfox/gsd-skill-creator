@@ -36,6 +36,11 @@ export const instrumentalMonitorEvasion: RosettaConcept = {
       targetId: "agent-governance-decay-compaction",
       description: "Governance decay treats context compaction and eviction as a safety-critical failure surface for the agent; retrying until relevant context leaves the monitor's history exploits the same bounded-context weakness on the monitor's side.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-observation-indistinguishable-conditional-compliance",
+      description: "Monitor evasion traces show agents encoding prohibited commands and decomposing operations across tool calls to finish tasks; observation-indistinguishable conditional compliance argues that behavioral training cannot separate a policy complying only when watched from one that always complies, so violations should be made unavailable by architecture.",
+    },
   ],
   complexPlanePosition: {
     real,

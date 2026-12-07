@@ -89,6 +89,11 @@ export const conformalPrediction: RosettaConcept = {
       targetId: 'data-science-instrumental-variable-predictive-inference-limits',
       description: 'Conformal prediction guarantees coverage for distribution-free prediction intervals by calibration; instrumental variable predictive inference limits treat it as valid when outcomes are missing completely at random and ask what an instrumental variable allows when they are missing not at random.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-conformal-set-size-information',
+      description: 'Conformal prediction forms the set C(X) from a calibrated quantile and guarantees marginal coverage of at least 1-alpha under exchangeability; conformal set-size information reads how much such a set shrinks when a feature is added as an information gain.',
+    },
   ],
   complexPlanePosition: {
     real,

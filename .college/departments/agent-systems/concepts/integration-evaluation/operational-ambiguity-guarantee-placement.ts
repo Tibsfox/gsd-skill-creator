@@ -41,6 +41,11 @@ export const operationalAmbiguityGuaranteePlacement: RosettaConcept = {
       targetId: "recovery-obligation-carryover",
       description: "The shipped skill keeps protections through an agent-side recovery; this concept marks the cases where no agent-side judgment can recover safely, because the observation cannot tell the histories apart.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-completion-invariant-authorization-gate",
+      description: "Operational ambiguity puts a guarantee in the runtime or tool contract when histories needing incompatible continuations look identical to the agent; the completion-invariant authorization gate keeps disagreement among merged agent proposals unresolved and abstains unless every filling of open fields leads to one action.",
+    },
   ],
   complexPlanePosition: {
     real,

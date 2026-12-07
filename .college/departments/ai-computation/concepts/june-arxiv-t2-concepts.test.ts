@@ -66,6 +66,9 @@ import { composableLatentOperationInterfaces } from './composable-latent-operati
 import { iclGatedKeyValueLookup } from './icl-gated-key-value-lookup.js';
 import { stateTrackingAlgebraicHierarchy } from './state-tracking-algebraic-hierarchy.js';
 import { longContextRiskDilution } from './long-context-risk-dilution.js';
+import { adversarialParameterDecomposition } from './adversarial-parameter-decomposition.js';
+import { functionRepresentationDissociation } from './function-representation-dissociation.js';
+import { proxyRewardDataBudgetScaling } from './proxy-reward-data-budget-scaling.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -141,6 +144,9 @@ const allDeptConcepts: RosettaConcept[] = [
   iclGatedKeyValueLookup,
   stateTrackingAlgebraicHierarchy,
   longContextRiskDilution,
+  adversarialParameterDecomposition,
+  functionRepresentationDissociation,
+  proxyRewardDataBudgetScaling,
 ];
 
 describe('AI Computation Department -- June-2026 arXiv T2 concepts', () => {

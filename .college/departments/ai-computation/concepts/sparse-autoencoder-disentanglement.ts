@@ -59,6 +59,11 @@ export const sparseAutoencoderDisentanglement: RosettaConcept = {
       targetId: "ai-computation-unlearning-suppression-reversal",
       description: "Unlearning-suppression-reversal shows that suppressing a feature direction rather than removing it leaves the knowledge recoverable — a direct consequence of how cleanly (or not) SAE disentanglement isolates that direction. Poorly disentangled directions make suppression leaky and reversible.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'ai-computation-adversarial-parameter-decomposition',
+      description: 'A top-k sparse autoencoder factors superposed embedding features into rarely active, human-readable latents that can be clamped to steer retrieval; adversarial parameter decomposition splits a language model\'s weights into simple subcomponents and tests faithfulness under ablations selected to destroy behavior.',
+    },
   ],
   complexPlanePosition: {
     real,

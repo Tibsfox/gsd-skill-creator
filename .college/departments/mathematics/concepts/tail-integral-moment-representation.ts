@@ -51,6 +51,11 @@ export const tailIntegralMomentRepresentation: RosettaConcept = {
       targetId: "math-bernstein-functions-hausdorff-sequences",
       description: "The tail-integral representation writes the moments of one random variable as weighted integrals of its tail functions, whereas the theory of Bernstein functions and Hausdorff sequences characterises whole classes of functions and sequences through Laplace transforms and moment sequences of positive measures.",
     },
+    {
+      type: "analogy",
+      targetId: "math-monotone-allocation-critical-payment",
+      description: "The layer-cake representation writes the mean of non-negative X as an integral of its survival function over levels, E[X]=∫₀^∞ S(t) dt; a monotone accept-or-reject rule is likewise read across report levels, accepting every report from the critical value up, which an accepted agent pays.",
+    },
   ],
   complexPlanePosition: {
     real,

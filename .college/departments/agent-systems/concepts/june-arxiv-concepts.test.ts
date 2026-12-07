@@ -106,6 +106,9 @@ import { toolAblationOperationalPerceptualSplit } from './integration-evaluation
 import { toolCallReturnAssumption } from './integration-evaluation/tool-call-return-assumption.js';
 import { userSimulatorFidelityConfound } from './integration-evaluation/user-simulator-fidelity-confound.js';
 import { operationalAmbiguityGuaranteePlacement } from './integration-evaluation/operational-ambiguity-guarantee-placement.js';
+import { completionInvariantAuthorizationGate } from './multi-agent-orchestration/completion-invariant-authorization-gate.js';
+import { improvementDynamicsForecasting } from './skill-design/improvement-dynamics-forecasting.js';
+import { populationReproductionSafetyCertificates } from './security/population-reproduction-safety-certificates.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -239,6 +242,9 @@ const allDeptConcepts: RosettaConcept[] = [
   toolCallReturnAssumption,
   userSimulatorFidelityConfound,
   operationalAmbiguityGuaranteePlacement,
+  completionInvariantAuthorizationGate,
+  improvementDynamicsForecasting,
+  populationReproductionSafetyCertificates,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv concepts', () => {

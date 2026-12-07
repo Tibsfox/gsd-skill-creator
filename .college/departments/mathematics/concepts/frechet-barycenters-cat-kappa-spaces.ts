@@ -54,6 +54,11 @@ export const frechetBarycentersCatKappaSpaces: RosettaConcept = {
       targetId: "data-measures-of-center",
       description: "The arithmetic mean is the minimiser of the sum of squared deviations; the Frechet barycenter keeps that variational definition and replaces differences by distances, so it reduces to the mean in Euclidean space.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-trust-weighted-bregman-consensus",
+      description: "A Frechet barycenter minimises mean squared distance to points drawn from a measure and is the ordinary mean in Euclidean space; trust-weighted Bregman consensus revises each agent's estimate to a weighted divergence-minimising barycenter, which for squared Euclidean distance is the weighted average.",
+    },
   ],
   complexPlanePosition: {
     real,

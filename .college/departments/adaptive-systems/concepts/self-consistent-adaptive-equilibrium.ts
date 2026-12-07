@@ -54,6 +54,11 @@ export const selfConsistentAdaptiveEquilibrium: RosettaConcept = {
       targetId: "data-science-induced-distribution-evaluation-estimands",
       description: "There the prompts a model is evaluated on depend on the model because users adapt to it; here the states a controller learns from depend on the controller, and both replace a fixed distribution with an induced one.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-soft-update-equilibrium-selection",
+      description: "Self-consistent adaptive equilibrium locates where one controller's parameters rest when its training data move with them; soft update equilibrium selection leaves the fixed points of agents learning in a shared game unchanged and lets a partial update step decide which equilibrium each start reaches.",
+    },
   ],
   complexPlanePosition: {
     real,

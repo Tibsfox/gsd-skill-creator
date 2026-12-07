@@ -41,6 +41,11 @@ export const calibratedActionAbstention: RosettaConcept = {
       targetId: "agent-refutation-oriented-action-verification",
       description: "Calibrated action abstention finds agents executing irreversible actions before recognizing the abstention trigger, and refutation-oriented action verification is a procedure that executes a state-mutating action only if no hypothesis for how it could be wrong survives testing.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-strategic-confidence-miscalibration",
+      description: "Calibrated abstention credits an agent only when it is right on both a should-act task and its should-abstain twin; strategic confidence miscalibration treats the confidence an agent reports to a user deciding whether to delegate as a strategic signal that incentives can inflate.",
+    },
   ],
   complexPlanePosition: {
     real,

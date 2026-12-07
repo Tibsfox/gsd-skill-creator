@@ -36,6 +36,11 @@ export const dualLanguageSpecEquivalenceValidation: RosettaConcept = {
       targetId: "agent-underspecification-semantic-collapse",
       description: "Semantic collapse shows that a model's samples can agree on a single incorrect interpretation; dual-language validation replaces agreement among samples with a solver proof that two differently represented formalizations are equivalent.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-unambiguous-specification-compiler-contract",
+      description: "Dual-language validation accepts an autoformalized specification only when a solver proves two independent formalizations equivalent; the unambiguous specification compiler contract has the model prove that any implementation satisfying a spec gives the same outputs on the same inputs, checked by the Dafny verifier.",
+    },
   ],
   complexPlanePosition: {
     real,

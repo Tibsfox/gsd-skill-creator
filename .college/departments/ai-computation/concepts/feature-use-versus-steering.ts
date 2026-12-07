@@ -41,6 +41,11 @@ export const featureUseVersusSteering: RosettaConcept = {
       targetId: "ai-computation-reusable-abstract-code-representations",
       description: "Independent steering of function, programming language and implementation strategy shows those variables are controllable; removal and downstream rescue at natural values are what would show the model uses them.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-function-representation-dissociation",
+      description: "Feature use versus steering tests, at values observed on natural inputs, whether a model uses a feature it tracks; function-representation dissociation widens that caution, showing that representational and functional similarity between networks can come apart in either direction.",
+    },
   ],
   complexPlanePosition: {
     real,

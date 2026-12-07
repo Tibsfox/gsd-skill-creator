@@ -45,6 +45,11 @@ export const alignmentDrift: RosettaConcept = {
       targetId: 'adaptive-systems-agent-stability-index',
       description: 'ASI (Rath 2026) measures behavioral consistency at the agent-network level; BCI is the single-agent analog',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'ai-computation-proxy-reward-data-budget-scaling',
+      description: 'Alignment drift measures loss of adherence to the original instruction as conversational context accumulates, scored by the Behavioral Consistency Index; proxy reward data-budget scaling concerns instead the cap that preference data and divergence budget jointly place on gains from optimizing against a learned proxy.',
+    },
   ],
   complexPlanePosition: {
     real,

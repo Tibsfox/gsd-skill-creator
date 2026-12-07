@@ -80,6 +80,7 @@ import { poincareLogSobolevFunctionalInequalities } from './poincare-log-sobolev
 import { smoothedAnalysisContinuousOptimization } from './smoothed-analysis-continuous-optimization.js';
 import { walshSystemDyadicHarmonicAnalysis } from './walsh-system-dyadic-harmonic-analysis.js';
 import { multipleTimeScalesMethod } from './multiple-time-scales-method.js';
+import { monotoneAllocationCriticalPayment } from './monotone-allocation-critical-payment.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -167,6 +168,7 @@ const allDeptConcepts: RosettaConcept[] = [
   smoothedAnalysisContinuousOptimization,
   walshSystemDyadicHarmonicAnalysis,
   multipleTimeScalesMethod,
+  monotoneAllocationCriticalPayment,
 ];
 
 describe('mathematics Department -- June-2026 arXiv T2 concepts', () => {

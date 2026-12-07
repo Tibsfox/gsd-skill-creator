@@ -48,6 +48,8 @@ import { inducedDistributionEvaluationEstimands } from './induced-distribution-e
 import { interferenceExposureMappingEstimands } from './interference-exposure-mapping-estimands.js';
 import { interventionalMediationEffects } from './interventional-mediation-effects.js';
 import { supportRestrictionJointOutcomeIdentification } from './support-restriction-joint-outcome-identification.js';
+import { conformalSetSizeInformation } from './conformal-set-size-information.js';
+import { inferenceUnderPerformativity } from './inference-under-performativity.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -95,6 +97,8 @@ const allDeptConcepts: RosettaConcept[] = [
   interferenceExposureMappingEstimands,
   interventionalMediationEffects,
   supportRestrictionJointOutcomeIdentification,
+  conformalSetSizeInformation,
+  inferenceUnderPerformativity,
 ];
 
 describe('data-science Department -- June-2026 arXiv T2 concepts', () => {

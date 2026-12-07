@@ -158,6 +158,9 @@ import { toolCallReturnAssumption } from './integration-evaluation/tool-call-ret
 import { userSimulatorFidelityConfound } from './integration-evaluation/user-simulator-fidelity-confound.js';
 import { verifiedMemoryRelease } from './agent-memory/verified-memory-release.js';
 import { operationalAmbiguityGuaranteePlacement } from './integration-evaluation/operational-ambiguity-guarantee-placement.js';
+import { completionInvariantAuthorizationGate } from './multi-agent-orchestration/completion-invariant-authorization-gate.js';
+import { improvementDynamicsForecasting } from './skill-design/improvement-dynamics-forecasting.js';
+import { populationReproductionSafetyCertificates } from './security/population-reproduction-safety-certificates.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -355,6 +358,9 @@ const allDeptConcepts: RosettaConcept[] = [
   userSimulatorFidelityConfound,
   verifiedMemoryRelease,
   operationalAmbiguityGuaranteePlacement,
+  completionInvariantAuthorizationGate,
+  improvementDynamicsForecasting,
+  populationReproductionSafetyCertificates,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv T2 concepts', () => {

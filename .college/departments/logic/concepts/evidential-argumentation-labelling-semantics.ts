@@ -54,6 +54,11 @@ export const evidentialArgumentationLabellingSemantics: RosettaConcept = {
       targetId: "logic-ltl-finite-infinite-trace-semantics",
       description: "A runtime monitor that has seen only a finite prefix returns a multi-valued verdict instead of a forced true or false; the undecided label plays the same role for an argument whose evidence is still open.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-replication-corroboration-lineage-quotient",
+      description: "In evidential argumentation, accepted arguments must be backed by chains of evidence rooted in prima-facie elements; the replication corroboration lineage quotient makes distinct evidential roots the unit of support, so relays or paraphrases of one root count once.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -42,6 +42,8 @@ import { causalGraphConfidenceRegions } from './causal-graph-confidence-regions.
 import { identificationMultiplicityTriangulation } from './identification-multiplicity-triangulation.js';
 import { inducedDistributionEvaluationEstimands } from './induced-distribution-evaluation-estimands.js';
 import { interferenceExposureMappingEstimands } from './interference-exposure-mapping-estimands.js';
+import { conformalSetSizeInformation } from './conformal-set-size-information.js';
+import { inferenceUnderPerformativity } from './inference-under-performativity.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -90,6 +92,8 @@ const allDeptConcepts: RosettaConcept[] = [
   identificationMultiplicityTriangulation,
   inducedDistributionEvaluationEstimands,
   interferenceExposureMappingEstimands,
+  conformalSetSizeInformation,
+  inferenceUnderPerformativity,
 ];
 
 describe('Data-Science Department -- June-2026 arXiv concepts', () => {

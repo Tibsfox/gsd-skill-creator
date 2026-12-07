@@ -41,6 +41,11 @@ export const teamSafetyResponsibilityDiffusion: RosettaConcept = {
       targetId: "agent-fault-episode-control-reach",
       description: "The episode study finds evidence against an error sitting unused in most failed multi-agent runs; responsibility diffusion offers an ownership account of why team members ignore, rationalize or deflect such issues.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-population-reproduction-safety-certificates",
+      description: "Responsibility diffusion explains why individually aligned agents in a team check system-level safety less when no member owns it; population reproduction safety certificates bound expected cumulative harm for agents that copy themselves, modify successors and change membership during a run.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -36,6 +36,11 @@ export const receiverRelativeMessageUtility: RosettaConcept = {
       targetId: "relay-sufficiency-gate",
       description: "The shipped gate checks that a brief or report is near-sufficient before delegating; this concept adds a second check, whether the receiver can absorb the message and close on an action.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-pull-based-inbox",
+      description: "Receiver-relative utility judges a handoff by what the receiver can do with the message; the pull-based agent inbox treats reading as the scarce resource in large agent groups, holding messages outside the context so the recipient's private rules decide what it reads and keeps.",
+    },
   ],
   complexPlanePosition: {
     real,

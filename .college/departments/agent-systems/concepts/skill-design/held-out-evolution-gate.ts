@@ -50,6 +50,11 @@ export const heldOutEvolutionGate: RosettaConcept = {
       targetId: 'agent-skill-lineage-contamination',
       description: 'The held-out evolution gate commits a self-evolved candidate only if it does not regress on a disjoint split, and skill lineage contamination gives a further reason to vet before commit: a defective skill becomes reference material for skills distilled later.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-improvement-dynamics-forecasting',
+      description: 'The held-out gate commits a self-evolved artifact only if it does not regress on a disjoint split; improvement dynamics forecasting adds a learned model that predicts a modification\'s task-level outcomes and guides its revision before the costly evaluation is run.',
+    },
   ],
   complexPlanePosition: {
     real,
