@@ -201,8 +201,10 @@ export class SkillIndex {
   // Refresh stale entries without full rebuild
   async refresh(): Promise<void> {
     if (!this.loaded) {
+      // Load the cached index, then fall through: the cached file can predate
+      // edits, deletions and new skills, so the staleness and new-skill passes
+      // must run on the first refresh of a fresh instance too.
       await this.load();
-      return;
     }
 
     // Check for stale entries
