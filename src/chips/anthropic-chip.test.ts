@@ -8,6 +8,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { AnthropicChip } from './anthropic-chip.js';
+import { SDK_SONNET_MODEL, SDK_HAIKU_MODEL } from './claude-sdk-models.js';
 import type { ChipConfig } from './types.js';
 import {
   type EgressContext,
@@ -254,16 +255,49 @@ describe('AnthropicChip.capabilities()', () => {
     expect(caps.maxContextLength).toBeGreaterThan(0);
   });
 
-  it('lists the current Claude family, most capable first (a04-cartridge-chipset-10)', async () => {
-    // Identifiers from Claude Code's model reference (2026-12): Opus 5.5,
-    // Sonnet 5 and Haiku 5.5 are current; claude-haiku-3-20250303 is no real id.
+  // Reference sets taken from Anthropic's model catalog (Claude API skill
+  // shared/models.md, cached 2026-11-03), written here independently of the
+  // table in anthropic-chip.ts. capabilities().models is advertised only
+  // (chip CLI, llm.models); chat() sends any configured model unchanged.
+  const ACTIVE_MODEL_IDS = new Set([
+    'claude-fable-5-2', 'claude-fable-5-1', 'claude-fable-5',
+    'claude-opus-5-5', 'claude-opus-5', 'claude-opus-4-8', 'claude-opus-4-7', 'claude-opus-4-6',
+    'claude-sonnet-5-5', 'claude-sonnet-5', 'claude-sonnet-4-6',
+    'claude-haiku-5-5', 'claude-haiku-4-5',
+  ]);
+  const RETIRED_MODEL_IDS = [
+    'claude-sonnet-4-20250514', 'claude-opus-4-20250514', 'claude-3-5-haiku-20241022',
+    'claude-3-opus-20240229', 'claude-3-5-sonnet-20241022', 'claude-3-5-sonnet-20240620',
+  ];
+  // The current model of each tier the chip covers (catalog: "the current Opus",
+  // "the current Sonnet", "the current Haiku").
+  const CURRENT_TIER_IDS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'];
+
+  it('advertises only active catalog ids, including the current model of each tier (a04-cartridge-chipset-10)', async () => {
     const chip = new AnthropicChip(baseConfig);
     const caps = await chip.capabilities();
 
-    expect(caps.models[0]).toBe('claude-opus-5-5');
-    expect(caps.models).toContain('claude-sonnet-5');
-    expect(caps.models).toContain('claude-haiku-5-5');
+    for (const id of caps.models) expect(ACTIVE_MODEL_IDS.has(id), id).toBe(true);
+    for (const id of CURRENT_TIER_IDS) expect(caps.models).toContain(id);
+    for (const id of RETIRED_MODEL_IDS) expect(caps.models).not.toContain(id);
+    // Not a real model id (it was in the table before a04-cartridge-chipset-10).
     expect(caps.models).not.toContain('claude-haiku-3-20250303');
+  });
+
+  it('advertises the models the sdk call sites use', async () => {
+    const chip = new AnthropicChip(baseConfig);
+    const caps = await chip.capabilities();
+
+    expect(caps.models).toContain(SDK_SONNET_MODEL);
+    expect(caps.models).toContain(SDK_HAIKU_MODEL);
+  });
+
+  it('still sends a configured model id that is not advertised (the list does not filter)', async () => {
+    mockFetch.mockResolvedValueOnce(makeJsonResponse(makeAnthropicResponse('ok')));
+    const chip = new AnthropicChip({ ...baseConfig, defaultModel: 'claude-sonnet-4-20250514' });
+    await chip.chat([{ role: 'user', content: 'hi' }]);
+    const body = JSON.parse(String(mockFetch.mock.calls[0]![1].body)) as { model: string };
+    expect(body.model).toBe('claude-sonnet-4-20250514');
   });
 
   it('does not make any HTTP calls', async () => {

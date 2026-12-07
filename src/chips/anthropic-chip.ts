@@ -53,14 +53,17 @@ interface ClaudeModelInfo {
 
 /**
  * Known Claude models with their context lengths.
- * Listed in order of preference (most capable first): the current 5.x family,
- * then the 4.x models still named in Claude Code's model reference. The sonnet
- * and haiku entries come from the shared sdk constants so they move together
- * with the Messages API call sites. contextLength is the standard 200K window
+ * The 5.x models come first, then the 4.x models still served (Opus 5.5,
+ * Sonnet 5.5 and Haiku 5.5 are the current model of each tier; the Fable tier
+ * is not listed). The SDK_SONNET_MODEL and SDK_HAIKU_MODEL entries are the ids the
+ * Messages API call sites use, so the list advertises them as they move. The
+ * list is advertised only (chip CLI, llm.models); chat() does not filter the
+ * configured model against it. contextLength is the standard 200K window
  * (a conservative floor; native 1M windows are not modelled here).
  */
 const KNOWN_CLAUDE_MODELS: readonly ClaudeModelInfo[] = Object.freeze([
   { id: 'claude-opus-5-5', contextLength: 200000 },
+  { id: 'claude-sonnet-5-5', contextLength: 200000 },
   { id: SDK_SONNET_MODEL, contextLength: 200000 },
   { id: SDK_HAIKU_MODEL, contextLength: 200000 },
   { id: 'claude-opus-4-8', contextLength: 200000 },
