@@ -1,3 +1,7 @@
+// Status: parked. No non-test module imports this file (import scan,
+// 2026-12-06); only its tests exercise it. Wire it from a production caller
+// or delete it; do not assume it runs.
+
 import { z } from 'zod';
 
 // A proper subset of the canonical MemoryType (src/memory/types.ts) — the four

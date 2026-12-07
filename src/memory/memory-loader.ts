@@ -1,6 +1,10 @@
 /**
  * Memory entry relevance loader.
  *
+ * Status: legacy, parked. No non-test module imports this file (import scan,
+ * 2026-12-06; survey-scorer.ts names it only in a comment); only its tests
+ * exercise it. Wire it from a production caller or delete it.
+ *
  * Role: NOT a disk loader. Despite the `-loader` suffix this module operates
  * exclusively on in-memory `MemoryEntry[]` arrays and a `TaskContext`. It
  * performs relevance scoring and token-budget allocation; it does not import

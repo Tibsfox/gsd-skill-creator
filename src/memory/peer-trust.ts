@@ -1,6 +1,10 @@
 /**
  * Peer model for bidirectional trust relationships.
  *
+ * Status: parked. No non-test module imports this file (import scan,
+ * 2026-12-06); only its tests exercise it. Wire it from a production caller
+ * or delete it; do not assume it runs.
+ *
  * Generalizes the existing unidirectional trust systems (trust-manager.ts
  * handles server→trust, trust-store.ts handles pattern→approval) into a
  * symmetric peer model inspired by Honcho's architecture.

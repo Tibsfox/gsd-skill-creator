@@ -1,6 +1,10 @@
 /**
  * Migration: `.grove/arena.json` → ArenaSet mmap pools.
  *
+ * Status: parked. No non-test module imports this file (import scan,
+ * 2026-12-06); only its tests exercise it. Wire it from a production caller
+ * or delete it; do not assume it runs.
+ *
  * Reads the legacy JSON snapshot (single-arena, base64 payloads), creates
  * an ArenaSet with tier-aware pools, allocates each record into the
  * appropriate tier, and optionally backs up the old file.

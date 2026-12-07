@@ -2,6 +2,10 @@
 //
 // Memory survey scorer for the OOPS-GSD per-turn memory-shed pipeline.
 //
+// Status: parked. No non-test module imports this file (import scan,
+// 2026-12-06); only its tests exercise it. Wire it from a production caller
+// or delete it; do not assume it runs.
+//
 // Per docs/memory-schema.md §4:
 //
 //   score(entry) = relevance(context, entry) × half_life_decay(age, half_life) × confidence

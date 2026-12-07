@@ -1,6 +1,10 @@
 /**
  * Semantic triple extraction from Grove records.
  *
+ * Status: parked. No non-test module imports this file (import scan,
+ * 2026-12-06); only its tests exercise it. Wire it from a production caller
+ * or delete it; do not assume it runs.
+ *
  * Role: NOT a `MemoryStore` (src/memory/types.ts) tier. TripleStore indexes
  * `Triple` records (subject-predicate-object + sourceHash) for fact→source
  * linkage, not `MemoryRecord` instances at an LOD tier.
