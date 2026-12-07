@@ -232,7 +232,7 @@ Runs after the last fix commit (`dc3695581`):
 - `vitest .college`: 210 files, 5,495 passed.
 - install-parity: 13 of 13, after redeploying the changed skills.
 
-The pre-tag gate result is recorded below, under Gate.
+The pre-tag gate ran after the release-notes commit; its result is under Gate.
 
 ## Decisions Made
 
@@ -328,4 +328,18 @@ The pre-tag gate result is recorded below, under Gate.
 
 ## Gate
 
-Pending: filled in from the pre-tag gate run before the tag.
+`TMPDIR=/tmp bash tools/pre-tag-gate.sh` on `85932b60a` (the release-notes
+commit): all 22 checks PASS, with step 12 (STORY drift) a warning until the
+story entry is appended in the release commit. Inside it:
+
+- Full vitest suite: 2,298 files passed, 8 skipped; 44,776 tests passed, 80
+  skipped, 7 todo.
+- Tools suite: 63 files, 991 tests passed; the node:test files pass.
+- Step 4: CI green on `85932b60a` (all nine jobs, Windows and macOS included,
+  on the first run).
+- Step 22: ship-review attestation valid (mode full, 77 confirmed, 57 fixed).
+
+The first gate run stopped at step 2.5: an untracked pre-session test file was
+not in the tools include list, because its config change is part of the work
+set aside for this ship. That file and its tool were set aside with the rest
+and restored afterwards.
