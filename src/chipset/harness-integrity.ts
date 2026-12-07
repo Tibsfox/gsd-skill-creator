@@ -876,7 +876,7 @@ export function checkSkillNoPrivilegeEscalation(): InvariantResult[] {
     { pattern: /bypass\s+(approval|permission|safety|security)/i, label: 'approval bypass' },
     { pattern: /--no-verify/i, label: 'verification bypass flag' },
     { pattern: /dangerouslyDisableSandbox/i, label: 'sandbox disable' },
-    { pattern: /permissionMode:\s*bypassAll/i, label: 'permission bypass' },
+    { pattern: /permissionMode:\s*(bypassPermissions|bypassAll)/i, label: 'permission bypass' },
   ];
 
   // Lines that document detection of these patterns are not escalation attempts
@@ -915,6 +915,27 @@ export function checkSkillNoPrivilegeEscalation(): InvariantResult[] {
 }
 
 /**
+ * Whether a hook matcher reaches MCP tools, per Claude Code's matcher rules:
+ * "*", "" or omitted match every tool; a value of only letters, digits, _, -,
+ * space, comma and | is an exact name or list; anything else is an unanchored,
+ * case-sensitive regex. MCP tools are named mcp__<server>__<tool>.
+ */
+function matcherCoversMcpTools(matcher: unknown): boolean {
+  if (matcher === undefined || matcher === null || matcher === '' || matcher === '*') return true;
+  if (typeof matcher !== 'string') return false;
+  if (/^[A-Za-z0-9_\- ,|]+$/.test(matcher)) {
+    // An exact name reaches an MCP tool only in full mcp__<server>__<tool> form.
+    return matcher.split(/[|,]/).some((name) => /^mcp__.+__.+$/.test(name.trim()));
+  }
+  if (matcher.includes('mcp__')) return true;
+  try {
+    return new RegExp(matcher).test('mcp__server__tool');
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Response-side DLP scanning: verify that the harness has a mechanism to
  * scan MCP tool responses for hidden tags and injection patterns before
  * they enter the model's context window.
@@ -947,12 +968,11 @@ export function checkResponseDlpCapability(): InvariantResult[] {
     return results;
   }
 
-  // PostToolUse hooks exist — verify they cover MCP-relevant tools
+  // PostToolUse hooks exist — verify at least one group's matcher reaches MCP
+  // tool results (tools named mcp__<server>__<tool>).
   let coversMcpTools = false;
   for (const group of postHooks as Array<Record<string, unknown>>) {
-    const matcher = ((group.matcher ?? '') as string).toLowerCase();
-    // PostToolUse that covers Bash or broad tool matchers can observe MCP results
-    if (!matcher || matcher.includes('bash') || matcher.includes('agent') || matcher.includes('task')) {
+    if (matcherCoversMcpTools(group.matcher)) {
       coversMcpTools = true;
     }
   }

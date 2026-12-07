@@ -260,15 +260,15 @@ describe('Harness Integrity', () => {
       }
     });
 
-    it('no agent has permissionMode: bypassAll', () => {
+    it('no agent has permissionMode: bypassPermissions', () => {
       const agentFiles = fs.readdirSync(AGENTS_DIR).filter((f) => f.endsWith('.md'));
 
       for (const file of agentFiles) {
         const content = fs.readFileSync(path.join(AGENTS_DIR, file), 'utf8');
         expect(
           content,
-          `${file} should not have permissionMode: bypassAll`,
-        ).not.toMatch(/permissionMode:\s*bypassAll/);
+          `${file} should not have permissionMode: bypassPermissions`,
+        ).not.toMatch(/permissionMode:\s*(bypassPermissions|bypassAll)/);
       }
     });
   });
