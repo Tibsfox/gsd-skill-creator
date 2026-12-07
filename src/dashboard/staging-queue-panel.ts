@@ -12,6 +12,7 @@
 
 import type { QueueEntry, QueueState } from '../staging/queue/types.js';
 import type { DependencyEdge } from '../staging/queue/dependency-detector.js';
+import { escapeHtml, escapeAttr } from './renderer.js';
 
 // ============================================================================
 // Types
@@ -68,15 +69,15 @@ const COLUMN_ORDER: StagingQueueColumn[] = [
  */
 function renderCard(entry: QueueEntry): string {
   const tagHtml = entry.tags
-    .map((tag) => `<span class="sq-tag">${tag}</span>`)
+    .map((tag) => `<span class="sq-tag">${escapeHtml(tag)}</span>`)
     .join('');
 
-  return `<div class="sq-card" data-entry-id="${entry.id}" data-state="${entry.state}">
+  return `<div class="sq-card" data-entry-id="${escapeAttr(entry.id)}" data-state="${escapeAttr(entry.state)}">
       <div class="sq-card-header">
-        <span class="sq-card-title">${entry.milestoneName}</span>
-        <span class="sq-badge sq-badge-${entry.state}">${entry.state}</span>
+        <span class="sq-card-title">${escapeHtml(entry.milestoneName)}</span>
+        <span class="sq-badge sq-badge-${escapeAttr(entry.state)}">${escapeHtml(entry.state)}</span>
       </div>
-      <div class="sq-card-domain">${entry.domain}</div>
+      <div class="sq-card-domain">${escapeHtml(entry.domain)}</div>
       <div class="sq-card-tags">${tagHtml}</div>
     </div>`;
 }
@@ -178,7 +179,7 @@ export function renderStagingQueuePanel(data: StagingQueuePanelData): string {
   const linesHtml = data.dependencies
     .map(
       (edge) =>
-        `<line class="sq-dep-line" data-from="${edge.from}" data-to="${edge.to}" marker-end="url(#sq-arrowhead)" />`,
+        `<line class="sq-dep-line" data-from="${escapeAttr(edge.from)}" data-to="${escapeAttr(edge.to)}" marker-end="url(#sq-arrowhead)" />`,
     )
     .join('\n      ');
 

@@ -13,6 +13,8 @@
  * @module dashboard/activity-feed
  */
 
+import { escapeHtml, escapeAttr } from './renderer.js';
+
 // ============================================================================
 // Types
 // ============================================================================
@@ -78,9 +80,9 @@ export function renderActivityFeed(entries: FeedEntry[]): string {
   const rows = visible.map((entry) => {
     const shape = SHAPE_CHARS[entry.entityType];
     return `  <div class="af-entry">
-    <span class="af-shape af-domain-${entry.domain}" data-entity-type="${entry.entityType}" data-domain="${entry.domain}">${shape}</span>
-    <span class="af-identifier">${entry.identifier}</span>
-    <span class="af-description">${entry.description}</span>
+    <span class="af-shape af-domain-${escapeAttr(entry.domain)}" data-entity-type="${escapeAttr(entry.entityType)}" data-domain="${escapeAttr(entry.domain)}">${shape}</span>
+    <span class="af-identifier">${escapeHtml(entry.identifier)}</span>
+    <span class="af-description">${escapeHtml(entry.description)}</span>
   </div>`;
   });
 

@@ -12,6 +12,8 @@
  * @module dashboard/topology-renderer
  */
 
+import { escapeHtml, escapeAttr } from './renderer.js';
+
 // ============================================================================
 // Types
 // ============================================================================
@@ -126,9 +128,9 @@ function renderNode(node: TopologyNode, vw: number, vh: number): string {
   const activeClass = node.active ? ' tp-active' : '';
   const shapeSvg = SHAPE_BUILDERS[node.type](px, py);
 
-  return `<g class="tp-node-${node.type}${activeClass}" data-node-id="${node.id}" data-domain="${node.domain}">
+  return `<g class="tp-node-${node.type}${activeClass}" data-node-id="${escapeAttr(node.id)}" data-domain="${escapeAttr(node.domain)}">
       ${shapeSvg}
-      <text x="${px}" y="${py + 20}" text-anchor="middle" class="tp-label">${node.label}</text>
+      <text x="${px}" y="${py + 20}" text-anchor="middle" class="tp-label">${escapeHtml(node.label)}</text>
     </g>`;
 }
 
@@ -171,7 +173,7 @@ function renderEdge(
 
   const stateClass = edge.active ? 'tp-edge-active' : 'tp-edge-dormant';
 
-  return `<path class="tp-edge ${stateClass}" d="M ${x1},${y1} C ${cx1},${cy1} ${cx2},${cy2} ${x2},${y2}" data-from="${edge.from}" data-to="${edge.to}" />`;
+  return `<path class="tp-edge ${stateClass}" d="M ${x1},${y1} C ${cx1},${cy1} ${cx2},${cy2} ${x2},${y2}" data-from="${escapeAttr(edge.from)}" data-to="${escapeAttr(edge.to)}" />`;
 }
 
 /**

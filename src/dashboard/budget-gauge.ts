@@ -11,6 +11,8 @@
  * @module dashboard/budget-gauge
  */
 
+import { escapeHtml, escapeAttr } from './renderer.js';
+
 // ============================================================================
 // Types
 // ============================================================================
@@ -67,7 +69,7 @@ export function renderBudgetGauge(data: BudgetGaugeData): string {
 
   // Optional label
   const labelHtml = data.label
-    ? `<div class="bg-label">${data.label}</div>`
+    ? `<div class="bg-label">${escapeHtml(data.label)}</div>`
     : '';
 
   // Scale factor for over-budget segment width capping
@@ -78,7 +80,7 @@ export function renderBudgetGauge(data: BudgetGaugeData): string {
   const segmentsHtml = data.segments
     .map((seg) => {
       const width = seg.percentage * scaleFactor;
-      return `<div class="bg-segment" data-domain="${seg.domain}" data-percent="${seg.percentage}" style="width:${width}%;background:${seg.color}"><span class="bg-scan-label">${seg.percentage}%</span></div>`;
+      return `<div class="bg-segment" data-domain="${escapeAttr(seg.domain)}" data-percent="${seg.percentage}" style="width:${width}%;background:${seg.color}"><span class="bg-scan-label">${seg.percentage}%</span></div>`;
     })
     .join('');
 
@@ -91,7 +93,7 @@ export function renderBudgetGauge(data: BudgetGaugeData): string {
   // Deferred skills tooltip
   const tooltipHtml =
     data.deferredSkills && data.deferredSkills.length > 0
-      ? `<div class="bg-deferred-tooltip"><ul>${data.deferredSkills.map((s) => `<li>${s}</li>`).join('')}</ul></div>`
+      ? `<div class="bg-deferred-tooltip"><ul>${data.deferredSkills.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul></div>`
       : '';
 
   return `<div class="budget-gauge${thresholdClass}" role="meter" aria-valuenow="${effectiveTotal}" aria-valuemin="0" aria-valuemax="100">
