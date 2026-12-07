@@ -7,7 +7,10 @@
  * registers; the colon form is deprecated upstream).
  *
  * Uses a static keyword map (no runtime discovery) for zero overhead.
- * Only active when GSD is installed in the project (see checkGsdInstalled).
+ * Only active when the caller has detected a GSD install (checkGsdInstalled)
+ * and passes that result in. Today only `discover` does; skills generated
+ * through `suggest` (SuggestionManager builds SkillGenerator with
+ * gsdInstalled=false) never get the section.
  */
 
 import { readdir, stat } from 'fs/promises';
