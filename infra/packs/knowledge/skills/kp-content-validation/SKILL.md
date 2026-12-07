@@ -9,7 +9,6 @@ metadata:
           - "pack.*validat"
           - "schema.*check"
           - "pack.*verify"
-          - "cross.*pack.*ref"
         files:
           - "src/knowledge/content-validator.ts"
           - "src/knowledge/__tests__/content-validator.test.ts"

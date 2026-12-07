@@ -90,7 +90,7 @@ Date: 2026-12-07. Base: `f21546884` (dev after v1.49.1135). This records what ha
 | c01-skills-format-11 | `8af025a82` | intelligence-investigator describes a snapshot-diff read the script does not do and gives script paths that do not resolve from the session directory |  |
 | c04-plugins-mcp-headless-5 | `47c04e782` | sc-config(5) documents a schema the loader rejects |  |
 | c04-plugins-mcp-headless-6 | `47c04e782` | packaged CLI docs name binaries and subcommands that do not exist | Deferred: the packages still install the skill-creator man page and completions. |
-| c04-plugins-mcp-headless-7 | `47c04e782` | AppStream metadata declares MIT; the package license is BSL-1.1 |  |
+| c04-plugins-mcp-headless-7 | `47c04e782` | AppStream declared MIT; LICENSE is BUSL-1.1 (package.json says MIT, left for the operator) |  |
 | c04-plugins-mcp-headless-8 | `78e1d6633` | distro packaging is frozen at 1.49.5 and is built by nothing |  |
 | c04-plugins-mcp-headless-9 | `7bfb5e302` | claude -p client comment overstates what --safe-mode turns off |  |
 | c05-changelog-impact-7 | `62a4c9825` | GSD advanced guide recommends a Write(path) allow rule that never matches |  |

@@ -35,6 +35,7 @@ Reads the drift-telemetry JSONL log, scores events by surface and severity, and 
 |------|---------|
 | 0 | Audit clean — no CRITICAL events in the filtered window |
 | 1 | CRITICAL findings present — events require investigation |
+| 2 | Argument validation failure, or the audit script is missing |
 
 ## Example Invocations
 

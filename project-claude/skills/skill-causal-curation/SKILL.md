@@ -50,7 +50,8 @@ For a skill under review:
    outcome delta *within each task type*. A skill with +0.3 on type A and −0.2
    on type B is not "roughly neutral" — it is a repair candidate scoped to B.
 3. **Decide.**
-   - Δ ≥ 0 across all types → **keep**.
+   - Δ > 0 on at least one type and none negative → **keep**. Δ = 0
+     everywhere is no benefit anywhere: a retire candidate.
    - Δ ≥ 0 on some types, < 0 on others → **repair** (narrow the trigger to the
      helped types) — do not retire a skill that is net-positive where it fires.
    - Δ ≤ 0 across all types → **retire** (route to `skill-creator skill retire`,

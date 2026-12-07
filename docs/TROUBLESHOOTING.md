@@ -31,17 +31,17 @@ Centralized troubleshooting for common issues with skill-creator. Each issue fol
 
 1. Verify npm global bin is in PATH:
    ```bash
-   npm bin -g
+   echo "$(npm prefix -g)/bin"   # on Windows: npm prefix -g (no /bin)
    # Note the path, e.g., /usr/local/bin
 
-   echo $PATH | grep -o "$(npm bin -g)"
+   echo $PATH | grep -o "$(npm prefix -g)/bin"
    # Should show the path
    ```
 
 2. If not in PATH, add it:
    ```bash
    # Add to ~/.bashrc or ~/.zshrc
-   export PATH="$PATH:$(npm bin -g)"
+   export PATH="$PATH:$(npm prefix -g)/bin"
    source ~/.bashrc  # or source ~/.zshrc
    ```
 

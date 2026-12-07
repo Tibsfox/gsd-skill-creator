@@ -44,7 +44,8 @@ Similarity is blind to all four. A typed graph makes them first-class.
 
 ## How
 
-Expose the graph as an agent-callable lookup. For a candidate skill, return:
+Expose the graph as an agent-callable lookup. For a candidate skill, return
+(an illustrative record; the edges shown are not measured ones):
 
 ```json
 {
