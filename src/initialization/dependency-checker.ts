@@ -3,6 +3,11 @@
  * Ensures critical dependencies are available before CLI operations.
  */
 
+import { createRequire } from 'node:module';
+
+// The package is ESM ("type": "module"), so there is no CommonJS require global.
+const require = createRequire(import.meta.url);
+
 /**
  * Check if @huggingface/transformers module is available.
  * This is optional - embeddings can fall back to heuristics.
