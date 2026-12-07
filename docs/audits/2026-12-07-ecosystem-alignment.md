@@ -12,7 +12,7 @@ This is a full re-review of the repository against the current Claude Code, gsd-
 - **Guard changes approved by the operator** (2026-12-07). The four policy PreToolUse guards fail closed. The installer now replaces the hook entries it owns. The self-modification guard judges the path an action really hits. The response-scan hook no longer warns on the harness envelope or on emoji. Details are in "Guards" below.
 - **Node.** The floor is now Node 22 (`engines >=22.0.0`, README and docs). tree-sitter moved to 0.25.1 so `npm ci` works on Node 24. CI has a staged Node 24 leg.
 - **Left as a workplan:** 34 operator decisions, 20 guard or policy items not yet approved, 33 security items (generic lines only), 35 high or medium items and 185 low items.
-- **Release-history lessons.** 11,918 lessons are still marked "investigate". About 60 percent are statements about the research subjects, not about how this repository is built. Of 173 recurring engineering and pipeline statements, 55 are enforced by code, 58 are written down but not enforced, 52 are not addressed and 8 are obsolete. See "Release-history lessons".
+- **Release-history lessons.** 11,918 lessons are still marked "investigate". Of the 11,390 distinct ones, 6,191 were triaged against the current tree; the rest were not. In the triaged part, 197 recurring engineering and release-pipeline statements were found: 55 enforced by code, 73 written down but not enforced, 62 not addressed, 7 obsolete. See "Release-history lessons".
 
 ## Method
 
@@ -69,21 +69,21 @@ Coverage is **sampled, not complete**. "Read whole" is the number of files the u
 ## Upstream changes that matter here
 
 ### Versions
-- Claude Code installed here: 2.1.333; npm latest 2.1.337. The last alignment (2026-07-06) was written against about 2.1.196.
+- Claude Code installed at review time: 2.1.333; npm latest 2.1.337. The last alignment (2026-07-06) was written against about 2.1.196.
 - @opengsd/gsd-core: npm latest 1.24.0; the July review used 1.7.0-rc.3. At review time: user-global install manifest says 1.21.0; the repo-local .claude/get-shit-done/ is an install from 2026-05-23 with VERSION 1.0.0.
-- Node: package.json engines ">=18.0.0"; CI runs 22 only; see logs/node-floor.md.
+- Node: package.json engines was ">=18.0.0" at review time (now ">=22.0.0"); CI ran 22 only.
 
-### Claude Code (refs r1..r10, changelog digests c1..c5)
-- Models (r10): aliases now resolve to the 5.x family (opus to Opus 5.5, sonnet to Sonnet 5.5, haiku to Haiku 5.5, fable to Fable 5.2); the default is Opus 5.5. Tracked source names only 4.x and 3.x identifiers (logs/model-ids.txt). Thinking cannot be turned off on the 5.5 models; effortLevel takes low/medium/high/xhigh.
-- Skills (r1): 20 frontmatter fields are documented, 14 of them Claude Code extensions beyond the six agentskills.io fields; `name` sets the slash command; the listing truncates description + when_to_use at 1,536 characters per entry (now a setting) and the whole listing has a budget of 1% of the context window, dropping least-invoked descriptions first; outside Claude Code (claude.ai upload, Skills API) any extension field is a hard error; .claude/commands/ is the older format; some names are reserved or have special behaviour.
-- Subagents (r2): `tools` accepts a comma-separated string or a YAML list; nine tools are withheld from every subagent; frontmatter permissionMode is overridden in several parent modes; subagents start in the background by default; nesting depth three; new frontmatter fields.
-- Hooks (r3): 34 events (new since July include PreSkillShellCommand, PreModelSwitch, PostModelSwitch, Interrupt); handler field `onFailure: block`; a PreToolUse hook that times out does NOT block the call; `once` only in skill frontmatter; suppressOutput is inert; the top-level PreToolUse decision/reason form is deprecated; -p and SDK sessions run a repository's committed hooks without a trust dialog; a Bash matcher also fires for Monitor commands; in Code Mode tool calls arrive from scripts.
-- Settings and permissions (r4a, r4b, r5): Write(path), Grep(path), Glob(path) permission rules are accepted but never match (use Edit(path) / Read(path)); interactive sessions start in auto mode; -p starts in Manual and denies anything that would prompt; project settings cannot set defaultMode auto or bypassPermissions; writes to .claude, .git, .mcp.json are protected paths; several settings keys were removed or renamed.
-- Plugins (r6): plugin.json is optional; `claude plugin eval` and `claude plugin validate` exist; plugin names with certain prefixes are reserved; mods are in-process hook modules.
-- MCP and memory (r7): AGENTS.md is read directly when no CLAUDE.md exists; MCP servers can provide skills; trust rules for .mcp.json helpers tightened.
-- Headless, CLI, tools, env (r8, r9): see those references for `claude -p` flags, output formats, the tool list and environment variables; some variables and the TaskOutput tool were removed.
+### Claude Code
+- Models: aliases now resolve to the 5.x family (opus to Opus 5.5, sonnet to Sonnet 5.5, haiku to Haiku 5.5, fable to Fable 5.2); the default is Opus 5.5. At review time tracked source named only 4.x and 3.x identifiers; fixed in this milestone (`src/chips/claude-sdk-models.ts`). Thinking cannot be turned off on the 5.5 models; effortLevel takes low/medium/high/xhigh.
+- Skills: 20 frontmatter fields are documented, 14 of them Claude Code extensions beyond the six agentskills.io fields; `name` sets the slash command; the listing truncates description + when_to_use at 1,536 characters per entry (now a setting) and the whole listing has a budget of 1% of the context window, dropping least-invoked descriptions first; outside Claude Code (claude.ai upload, Skills API) any extension field is a hard error; .claude/commands/ is the older format; some names are reserved or have special behaviour.
+- Subagents: `tools` accepts a comma-separated string or a YAML list; nine tools are withheld from every subagent; frontmatter permissionMode is overridden in several parent modes; subagents start in the background by default; nesting depth three; new frontmatter fields.
+- Hooks: 34 events (new since July include PreSkillShellCommand, PreModelSwitch, PostModelSwitch, Interrupt); handler field `onFailure: block`; a PreToolUse hook that times out does NOT block the call; `once` only in skill frontmatter; suppressOutput is inert; the top-level PreToolUse decision/reason form is deprecated; -p and SDK sessions run a repository's committed hooks without a trust dialog; a Bash matcher also fires for Monitor commands; in Code Mode tool calls arrive from scripts.
+- Settings and permissions: Write(path), Grep(path), Glob(path) permission rules are accepted but never match (use Edit(path) / Read(path)); interactive sessions start in auto mode; -p starts in Manual and denies anything that would prompt; project settings cannot set defaultMode auto or bypassPermissions; writes to .claude, .git, .mcp.json are protected paths; several settings keys were removed or renamed.
+- Plugins: plugin.json is optional; `claude plugin eval` and `claude plugin validate` exist; plugin names with certain prefixes are reserved; mods are in-process hook modules.
+- MCP and memory: AGENTS.md is read directly when no CLAUDE.md exists; MCP servers can provide skills; trust rules for .mcp.json helpers tightened.
+- Headless, CLI, tools, env: the `claude -p` flags, output formats, tool list and environment variables changed; some variables and the TaskOutput tool were removed.
 
-### gsd-core 1.24.0 (refs gs1, gs2, changelog digests g1..g3)
+### gsd-core 1.24.0
 - engines.node is >=24.
 - Install detection: the version file is <configDir>/gsd-core/VERSION (plain text), trusted together with gsd-core/workflows/update.md; gsd-file-manifest.json (manifestVersion 2) carries version, runtime and scope. The plugin channel writes no VERSION.
 - Command names: the registered form is /gsd-<name>; the colon form /gsd:<name> is called unregistered and was deprecated in 1.15.0; the plugin form is /gsd-core:gsd-<name>. /gsd-add-phase, /gsd-insert-phase and /gsd-add-backlog were absorbed into phase and capture.
@@ -154,7 +154,7 @@ Blocked: k01a-july-backlog-1. The repository half is fixed, but the hook half ne
 
 Approved by the operator on 2026-12-07 and shipped in this milestone:
 
-- **Fail closed** (c05-changelog-impact-1). validate-commit, gsd-config-guard, self-mod-guard and git-add-blocker are registered with `onFailure: block` and a 30 s timeout. A guard that cannot start, crashes or times out now blocks the call. Each guard refuses input it cannot read and allows well-formed calls it does not judge. Every hook command runs from `"$CLAUDE_PROJECT_DIR"/.claude/hooks`.
+- **Fail closed** (c05-changelog-impact-1). validate-commit, gsd-config-guard, self-mod-guard and git-add-blocker are registered with `onFailure: block` and a 30 s timeout. A guard that cannot start, crashes or times out now blocks the call. Each guard refuses input it cannot read and allows well-formed calls it does not judge. Every hook command in the project-claude settings files runs from `"$CLAUDE_PROJECT_DIR"/.claude/hooks`. Three SessionStart entries in the installed settings that project-claude does not register (gsd-check-update, gsd-restore-work-state, gsd-inject-snapshot) still use a relative path; they were left alone.
 - **Installer merge** (k01b-open-items-3). `install.cjs` replaces the hook entries it owns instead of only adding new ones, removes duplicates, and drops owned entries for events the source no longer registers. Hooks it does not own are left alone. The installed settings now register each guard once; the duplicate relative-path entries and the stale SubagentSpawn block are gone.
 - **Self-modification paths** (c03-hooks-settings-11, k01b-open-items-6). self-mod-guard normalises quotes, escapes, `~`, `$HOME` and `$CLAUDE_PROJECT_DIR`, follows `cd`, and decides by the path the action targets. A quoted target can no longer pass, and a `.claude` directory outside the project and user roots is no longer blocked. gsd-config-guard also covers Bash writes to settings files. The test now renders each case in many surface forms (602 cases).
 - **Response scan** (k01b-open-items-2). The exact harness envelope line at the start of a Poll result is removed before matching, an emoji followed by U+FE0F is no longer counted as invisible text, and a second run for the same tool call stays silent.
@@ -243,39 +243,39 @@ Also for the operator:
 
 | ID | Severity | Verdict | File | Note |
 |---|---|---|---|---|
-| a06-integration-1 | high | confirmed | `src/git/core/repo-manager.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a11-mcp-mesh-1 | high | confirmed | `coprocessors/math/math_coprocessor/fallback/cpu.py` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| g01-tools-release-1 | high | confirmed | `scripts/ci-gate-enum.mjs` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a03-learning-4 | medium | confirmed | `src/detection/skill-generator.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a09-dashboard-2 | medium | confirmed | `src/dashboard/question-card.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a12-safety-staging-1 | medium | confirmed | `src/security/loader-context-audit.test.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a14-citations-college-code-3 | medium | confirmed | `src/citations/resolver/adapter.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| i01-desktop-tauri-3 | medium | confirmed | `src-tauri/src/commands/pty.rs` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a01-cli-8 | low | partly | `src/cli/commands/terminal.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a04-cartridge-chipset-12 | low | unverified | `src/capabilities/skill-injector.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a04-cartridge-chipset-4 | low | unverified | `src/cartridge/loader.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a04-cartridge-chipset-8 | low | unverified | `src/chipset/gastown/state-manager.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a05-skill-artifact-code-10 | low | unverified | `src/validation/arguments-validation.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a08-intelligence-6 | low | unverified | `src/intelligence/atlas-indexer/file-walker.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a09-dashboard-7 | low | unverified | `src/dashboard/renderer.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a10-site-atlas-2 | low | confirmed | `src/site/link-check.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a10-site-atlas-6 | low | unverified | `src/site/wordpress/wp-sync.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a11-mcp-mesh-10 | low | unverified | `src/mesh/proxy-committer.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a11-mcp-mesh-9 | low | unverified | `src/mcp-defense/cascade/index.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a12-safety-staging-3 | low | partly | `src/security/loader-context.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a12-safety-staging-4 | low | unverified | `src/staging/intake-flow/orchestrator.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a12-safety-staging-5 | low | unverified | `src/staging/intake.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a12-safety-staging-6 | low | unverified | `src/staging/hygiene/patterns.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a15-retro-computing-1 | low | confirmed | `src/aminet/scan-orchestrator.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a15-retro-computing-2 | low | confirmed | `src/aminet/scan-orchestrator.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| a15-retro-computing-4 | low | confirmed | `src/aminet/index-parser.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| c01-skills-format-2 | low | partly | `project-claude/skills/intelligence-investigator/scripts/load-kb-context.sh` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a06-integration-1 | high | confirmed | `src/git/core/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a11-mcp-mesh-1 | high | confirmed | `coprocessors/math/math_coprocessor/fallback/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| g01-tools-release-1 | high | confirmed | `scripts/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a03-learning-4 | medium | confirmed | `src/detection/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a09-dashboard-2 | medium | confirmed | `src/dashboard/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a12-safety-staging-1 | medium | confirmed | `src/security/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a14-citations-college-code-3 | medium | confirmed | `src/citations/resolver/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| i01-desktop-tauri-3 | medium | confirmed | `src-tauri/src/commands/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a01-cli-8 | low | partly | `src/cli/commands/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a04-cartridge-chipset-12 | low | unverified | `src/capabilities/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a04-cartridge-chipset-4 | low | unverified | `src/cartridge/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a04-cartridge-chipset-8 | low | unverified | `src/chipset/gastown/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a05-skill-artifact-code-10 | low | unverified | `src/validation/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a08-intelligence-6 | low | unverified | `src/intelligence/atlas-indexer/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a09-dashboard-7 | low | unverified | `src/dashboard/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a10-site-atlas-2 | low | confirmed | `src/site/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a10-site-atlas-6 | low | unverified | `src/site/wordpress/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a11-mcp-mesh-10 | low | unverified | `src/mesh/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a11-mcp-mesh-9 | low | unverified | `src/mcp-defense/cascade/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a12-safety-staging-3 | low | partly | `src/security/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a12-safety-staging-4 | low | unverified | `src/staging/intake-flow/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a12-safety-staging-5 | low | unverified | `src/staging/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a12-safety-staging-6 | low | unverified | `src/staging/hygiene/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a15-retro-computing-1 | low | confirmed | `src/aminet/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a15-retro-computing-2 | low | confirmed | `src/aminet/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| a15-retro-computing-4 | low | confirmed | `src/aminet/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| c01-skills-format-2 | low | partly | `project-claude/skills/intelligence-investigator/scripts/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
 | c04-plugins-mcp-headless-1 | low | partly | `.mcp.json` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| g01-tools-release-8 | low | unverified | `tools/release-history/llm-tiebreaker.mjs` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| j01-college-6 | low | unverified | `.college/college/college-loader.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| k01b-open-items-22 | low | unverified | `src/critique/subagent-client.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| k01b-open-items-8 | low | unverified | `src/conflicts/rewrite-suggester.ts` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
-| q01-tests-ci-6 | low | unverified | `.github/workflows/skill-review.yml` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| g01-tools-release-8 | low | unverified | `tools/release-history/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| j01-college-6 | low | unverified | `.college/college/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| k01b-open-items-22 | low | unverified | `src/critique/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| k01b-open-items-8 | low | unverified | `src/conflicts/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
+| q01-tests-ci-6 | low | unverified | `.github/workflows/` | Input-handling or access defect; the details stay in the private review register until it is fixed. |
 
 ## Workplan
 
@@ -519,21 +519,23 @@ The release-history database holds 13,392 lessons, 11,918 of them marked "invest
 
 - `lesson.body` is cut at 200 characters. The full text is in `long_body_md`, but only 3,602 rows have it.
 - The status is set by a keyword classifier (`tools/release-history/classify-and-track.mjs`) that matches words in later release titles. Most rows never leave "investigate", and a match does not mean the lesson was applied.
-- 11,120 of the 11,918 are unique once version numbers and counts are normalised.
+- 11,390 remain once wording that differs only in version numbers and counts is merged.
 
-**Clustering.** The 11,390 normalised lessons were embedded and clustered into 48 groups. Thirty groups (7,051 lessons) were judged from their most frequent members to be about the research subjects: species, music, broadcasting, missions, places. They were set aside as domain content. The other 18 groups (4,339 lessons) went to 22 triage agents. Those agents sorted what they read into about 1,430 engineering, 680 release-pipeline, 1,800 domain and 335 release-metadata lessons, so the domain share was high even in the kept groups.
+**Clustering.** The 11,390 lessons were embedded with the local MiniLM model and clustered into 48 groups. 27 groups (6,191 lessons) were triaged by agents, each given the full text of its group. The other 21 groups (5,199 lessons) were not triaged. Their most frequent members are mostly about research subjects (species, music, broadcasting, places), but some engineering lessons are among them.
 
-**Recurring statements.** The agents merged the engineering and pipeline lessons into 173 recurring statements and checked each against the current tree. 55 are enforced (a test, hook, gate or script), 58 are written down but not enforced, 52 are not addressed and 8 no longer apply. Some of the most frequent enforced statements:
+In the triaged groups the agents classed each lesson as engineering (1,628), release pipeline (1,846), research domain (2,429) or release metadata (275). These are single-pass agent judgments.
 
-- Path A (sub-agent dispatch) vs Path B (hand-author) selection sustained and codified; Path B when trip-vocab density is high (29x): tools/trip-vocab-check.mjs (~lines 55-61, secondary density selects Path B); tools/pre-tag-gate.sh step 21/22 trip-vocab BLOCKER (~line 1094). The Path A/B choi
+**Recurring statements.** The agents merged the engineering and pipeline lessons into 197 recurring statements and checked each against the current tree: 55 enforced (a test, hook, gate or script), 73 written down but not enforced, 62 not addressed, 7 no longer apply. Each status is one agent's reading, not verified by a second agent. Some of the most frequent enforced statements:
+
+- Path A/B sub-agent dispatch and substrate-vocab density discipline codified (45x): tools/trip-vocab-check.mjs; docs/sub-agent-dispatch-discipline.md; tools/render-claude-md/disciplines.json
+- A continuation keeps the shared axis vocabulary, rewrites only the subject, and carries a single nav-prev to the obs#1 axis sibling (30x): tools/workflows/decompose-build.mjs:99-113 and tools/workflows/content-adversarial-review.mjs:105-109,182 enforce leak vocabulary and the single nav-prev. The v
 - Positive framing held; title-line trip-vocab count stayed 0 (28x): tools/trip-vocab-check.mjs wired as pre-tag-gate step 21/22 (tools/pre-tag-gate.sh ~1094-1122, BLOCKER since v1.49.1029); rule in docs/MISSION-PACKAGE-DISCIPLIN
 - Positive framing held on the topic (dispatch and brief wording kept positive so content filters do not trip) (26x): Trip-vocab density check: tools/trip-vocab-check.mjs, gated in tools/pre-tag-gate.sh step 21/22 (~line 1094, blocker since v1.49.1029), tests in tools/__tests__
-- Ship an A-grade README in the first commit instead of relying on retroactive uplift of a ~54-line template README (24x): tools/depth-audit.mjs (lines ~379, 447-521) is a pre-tag-gate BLOCKER (tools/pre-tag-gate.sh step depth-audit ~line 590); tests in tools/__tests__/depth-audit.t
 - Release-notes 5-file structure is a hard ship gate; notes proportional to scope (15x): tools/pre-tag-gate.sh:479 step 3 runs check-completeness.mjs --strict; tools/git-hooks/pre-push:4,75 blocks main push; proportionality unchecked
 - Path A sub-agent dispatch with a positive-framing, density-audited brief is the default (14x): tools/trip-vocab-check.mjs lines 20-39 and 198; BLOCKER in tools/pre-tag-gate.sh step 25. The prompt-side rule is in tools/render-claude-md/disciplines.json:99 
+- A continuation keeps predecessor vocabulary and references it by name; a rotation replaces all predecessor topical vocabulary (11x): tools/workflows/decompose-build.mjs lines 54, 95-100 (mode rotation/continuation required, injects TOPIC-CHANGE NOTE) and line 115 (tools/trip-vocab-check.mjs p
 - Accuracy guardrails guard against fabricated-citation and stale-source error classes (9x): tools/pre-tag-gate.sh citation-debt-sync step (~line 737, WARN-only by default, BLOCKER with SC_REQUIRE_CITATION_DEBT_SYNC=1) and trip-vocab step (line 357)
 - Enforce by code, hook or type, not prose or behavioural trust (8x): project-claude/hooks/validate-commit.cjs line 79; tools/pre-tag-gate.sh gates
-- Brief and substrate-vocab density trips the content filter; audit before dispatch and hand-author dense topics (8x): tools/trip-vocab-check.mjs with tools/__tests__/trip-vocab-check.test.mjs; docs/MISSION-PACKAGE-DISCIPLINE.md section 3; docs/nasa-mission-authoring-discipline.
 - Independent or external review finds what authors miss (8x): ship-review-attestation step in tools/pre-tag-gate.sh (step list at line 357)
 - Token budget enforcement must be structural, designed up front, with pipeline-wide accounting (7x): src/chipset/gastown/token-budget.ts, token-budget.test.ts, validate-chipset.ts (config-time check); pipeline-wide accounting unverified
 - A sustain/continuation keeps the predecessor's shared domain vocabulary; only rotations remove it (7x): tools/workflows/decompose-build.mjs line 54 (mode REQUIRED, rotation/continuation) and lines 95-99 flip the predecessor-vocab rule; prompt-level only, no test o
@@ -542,36 +544,36 @@ The not-enforced statements that a small deterministic change would cover, most 
 
 | Cluster | Status | Count | Effort | Statement | Possible check |
 |---|---|---|---|---|---|
+| L43 | rule-only | 150 | S | Each NASA release codifies new substrate-novel anchors and cohort openings by hand in its notes | Script in tools/release-history/ that counts 'Substrate-novel ... codified at' bullets against the version's chapter anchors and fails on mismatch. |
+| L16 | not-addressed | 129 | S | 3D-printable STL diorama/trajectory files are referenced as forthcoming rather than provided | Drop the line from the chapter lessons template, or add a chapter-lint check in tools/ that flags boilerplate STL-forthcoming lessons; record it once as a standing known gap. |
+| L16 | not-addressed | 51 | S | Sidebar lists representative elements but does not enumerate the full roster | Remove from the lessons template and treat as a design choice. |
+| L42 | not-addressed | 51 | S | Brief carries only the mission-essentials delta but lacks class-based substrate-form adaptation cues | Add a substrate-form class checklist section to the NASA brief template. |
+| L37 | rule-only | 40 | S | Cross-sync axes in paired-degree releases must name the specific structural principle rather than pair by surface theme | Extend tools/release-history/score-completeness.mjs to require a cross-sync section that names one principle, with at least 5 parallels when it claims multiplicative framing. |
+| L38 | rule-only | 32 | S | Sustain advances the obs counter while the substrate-axis-rotation discipline holds; rotation opens at obs#1 and advances the discipline | Add a check in tools/workflows/content-adversarial-review.mjs that the obs#N equals the predecessor's obs#N plus 1 and that the discipline counter is unchanged on a continuation. |
+| L43 | rule-only | 30 | S | The substrate-axis stability tally (obs#N, 'sustains substrate-form-stable from v696+...') is hand-maintained each release | Generate the version-list string and obs#N counters from the release index in tools/release-history/. |
+| L21 | rule-only | 25 | S | Primary-source and precise per-claim citation discipline (cite specific papers, years, publications) | Add a citations-per-module floor to tools/release-history/score-completeness.mjs |
 | L08 | rule-only | 22 | S | One commit per research project / atomic content commit preserves bisect | warn-only step in tools/pre-tag-gate.sh counting commits per docs/release-notes/vN dir |
+| L36-2-r2 | rule-only | 21 | S | Ship A-grade README from the first commit rather than requiring retroactive uplift (original ~54-55 line READMEs lacked depth) | Add README line-count and required-section check (Retrospective, Lessons Learned, Cross-References, Engine Position, Files) to tools/nasa-canonical-layout-gate.sh |
 | L10 | not-addressed | 18 | M | NASA mission framing and negative claims are accuracy requirements (German-led, ESA, ISAS framing; firsts not X's belong to owners; X is NOT a Great O | Keep a negative-claim list (mission to forbidden phrases) beside the NASA sweep and check it in a pre-tag-gate step. |
-| L11 | not-addressed | 14 | S | Scope too large for one release (many phases/plans/requirements); split releases | Add a non-blocking WARN step in tools/pre-tag-gate.sh printing insertions since previous tag via git diff --shortstat, warning above 15K. |
+| L39-1-r2 | not-addressed | 15 | M | Verify S36/SPS research directories exist at uplift time (www/ is gitignored) | A script that reads the ship commit's file list with git show and reports missing paths. |
+| L37 | rule-only | 15 | S | Substrate-axis briefs rely on a substrate-form-distinct subform table, and an axis caps once its forms are held | Add a brief-lint check in the release gate that a substrate-axis brief contains a subform table. |
+| L11-r2 | rule-only | 14 | M | Research module ordering and grain rules (facts-first, specific-first, module-count caps) | Template check on module counts; low value |
+| L42 | rule-only | 14 | M | Mission is framed in the tense matching verified status (present, past, mixed) | Add a tense-vs-verified-status check to the trip-vocab step. |
 | L36-1 | not-addressed | 12 | M | Dedicated follow-up artifacts deferred without a tracked backlog | tools/release-history: extract deferred follow-up lessons into a backlog list |
 | L44 | rule-only | 12 | S | Safety-critical tests deserve their own numbered or prefixed names and files (SC-NN, named invariants) | Lint over src/**/safety-critical*.test.ts requiring SC-NN ids. |
-| L39-1 | not-addressed | 12 | M | Uplift must verify expected S36/SPS research directories exist (or recover via git show) before documenting a degree | Check each degree's research paths with git cat-file -e against the ship commit file list from the release DB |
 | L07 | rule-only | 11 | M | A sustain keeps the predecessor axis vocabulary and replaces only predecessor-specific content | In the NASA brief filter, diff axis-vocab tokens against the predecessor chapter and warn on low overlap |
 | L44 | rule-only | 10 | S | Verification matrices make research auditable and are a series convention | Add WARN-only pre-tag-gate step checking the release chapter dir for a verification-matrix file. |
+| L11-r2 | not-addressed | 10 | S | Catalog modules may exceed the ~300-line module target when subject has irreducible surface | Warn-only line-count report for research module files in tools/pre-tag-gate.sh |
 | L10 | rule-only | 9 | S | Cultural sensitivity and nation-specific attribution; community review must be non-bypassable | Add a sweep lint flagging generic 'Indigenous peoples' with no nation named nearby. |
 | L01 | rule-only | 9 | M | Atomic content commit or one-commit-per-project shape per release | Count commits per release project directory between tags in tools/pre-tag-gate.sh. Low value now. |
 | L23 | not-addressed | 9 | S | Dogfooding is observation and format validation, not correctness validation; dogfood reports should come from run metrics, not templated prose | Optional lint that dogfood report files carry numeric metric fields; low value. |
-| L39-1 | not-addressed | 9 | S | Mission-pack PDF policy is mixed (pre-rendered vs build-time); need one defer-all policy | Document the policy in docs/ and add a tools test that tracked mission PDFs are zero or complete |
-| L39-1 | not-addressed | 9 | M | Add inline cross-reference links and a symmetry check between project cross-reference lists | Script that reads each series.js cross-reference list and fails on asymmetry |
+| L39-1-r2 | not-addressed | 9 | S | Pre-rendered mission PDFs are committed beside the LaTeX source, with mixed discipline across projects; pick one policy | Add a rule in tools/release-history that flags a mission .pdf next to a .tex, plus one policy line. |
+| L39-1-r2 | not-addressed | 9 | M | Cross-references need inline links and symmetric series.js entries | A symmetry checker script over series.js and cross-references.json. |
 | L07 | not-addressed | 8 | M | Chapters flag missing quantification ('future chapter should include numbers/equations') | Chapter check that flags decline/recovery paragraphs without a number |
 | L08 | not-addressed | 8 | S | Master index / hub updates ship in the same commit as the project | warn if new project dir not referenced by index file in same diff |
 | L36-1 | rule-only | 8 | M | Tag unconfirmed biographical claims (GAP/INFERRED/UNVERIFIED/ESTIMATED/UNCONFIRMED) and do not assert them | citation-debt scanner heuristic for untagged no-source sentences |
 | L10 | not-addressed | 7 | S | Cross-references are scaffolding, planned not discovered | Count outbound links per module in tools/depth-audit.mjs and warn under a threshold. |
 | L08 | rule-only | 7 | M | Sustain keeps shared domain vocabulary, replaces only predecessor-specific content | predecessor-term whitelist check in sweep step |
-| L08 | rule-only | 7 | S | Backfill in one commit with explicit Backfilled header, not back-edited history | completeness check requires Backfilled header on flagged notes |
-| L08 | not-addressed | 7 | S | Tag message commit counts under-count; collapsed tags and misaligned ranges | pre-tag-gate step comparing git rev-list --count to count in tag message |
-| L23 | not-addressed | 7 | S | Test-to-LOC density is low in some releases, which suggests under-tested paths | Advisory line in tools/pre-tag-gate.sh printing new tests vs changed LOC. |
-| L34 | rule-only | 7 | S | Three-color load-bearing palette is the Research default | Lint distinct accent colors per research page in the page gate |
-| L12 | not-addressed | 6 | M | Cross-reference matrix/index not updated for new projects; no link-checking | Script asserting each www/PNW project has a hub matrix column; add to gate as WARN |
-| L08 | not-addressed | 6 | S | Version-specific, price and legal claims need dated-as-of footnotes | completeness warn on price/version tables lacking 'as of' |
-| L36-1 | not-addressed | 6 | M | New Research projects should match the cross-link density benchmark (24 links) | depth-audit cross-link count WARN vs previous sibling |
-| L39-2 | not-addressed | 6 | S | Sub-agents stall on single large Write (>38-50KB) or around 36-60 tool uses; use copy+edit, fragments, or split dispatch | Add the rule to docs/sub-agent-dispatch-discipline.md and the NASA build-prompt template |
-| L39-1 | rule-only | 6 | M | Reconcile counts before shipping; do not count markdown-grep tests as runtime tests; cross-check headers against bibliography | Add docs_structure_checks vs runtime_tests split to the per-phase manifest |
-| L10 | rule-only | 5 | S | Scores, weights and budgets are assertions, not measurements | Label such constants 'unmeasured' in their config comments; low value. |
-| L00 | not-addressed | 5 | S | install.cjs must cover every hook; no orphan deployed hooks without a project-claude source | Add a gate step or a hook test that fails when a .claude/hooks/*.{js,cjs} file has no project-claude/hooks counterpart, with an allowlist for GSD-core hooks. |
-| L09 | not-addressed | 5 | M | Audit logging and provenance should be default for writes | Test in src/safety/ that scans write endpoints for audit-logger use |
 
 **Recommendations.**
 
@@ -579,14 +581,15 @@ The not-enforced statements that a small deterministic change would cover, most 
 2. Add a classification for domain lessons so they stop counting as open engineering work.
 3. Replace title-keyword matching with an explicit link from a lesson to the commit, test or rule that addresses it. The triage above can seed that link for the 55 enforced statements.
 4. Treat the table above as a backlog. Several entries meet the same need from different directions: an `npm pack --dry-run` content and size check in the gate, hook tests in CI and the gate (also k01b-open-items-5), and an observe.mjs refusal when run by a subagent (also g01-tools-release-10).
+5. Triage the 21 remaining groups the same way.
 
 Note on k01b-open-items-27: the release-history refresh graded v1.49.1134 D (68). That grade comes from the same completeness scorer, and the drift warning was not followed up in this milestone.
 
 ## Upgrades
 
-- **Node.** Evidence from fresh clones: on Node 18, `npm ci` is refused (dependency engines). On Node 20, the optional embedding chain is missing, and Node 20 is end of life. On Node 24 with tree-sitter 0.25.0, the native build fails against the Node 24 V8 headers. With tree-sitter 0.25.1 (N-API prebuilds), `npm ci`, the build and the full suite pass on 24.23.0 (2,245 files). The floor is now 22, matching CI. The Node 24 CI leg is staged (`continue-on-error`) and should be flipped to load-bearing after three green pushes.
+- **Node.** Evidence from fresh clones: on Node 18, `npm ci` is refused (dependency engines), and Node 20 is end of life. On Node 24 with tree-sitter 0.25.0, the native build fails against the Node 24 V8 headers. With tree-sitter 0.25.1 (N-API prebuilds), a clean clone on 24.23.0 passes every step the new CI job runs: `npm ci`, the build, the arena fixture step, the main suite (2,248 files passed, 16 skipped) and the tools suite (61 files). The floor is now 22, matching CI. The Node 24 CI leg is staged (`continue-on-error`) and should be flipped to load-bearing after three green pushes.
 - **npm 11 on Node 24.** npm 11 lists install scripts "not yet covered by allowScripts" (better-sqlite3, esbuild, tree-sitter and its grammars). In this run the native modules still loaded. Track this before the floor moves to 24.
-- **Optional dependencies on Node 24.** A clean `npm ci` on Node 24 installed none of `tar`, `@huggingface/transformers`, `onnxruntime-node` or `sharp`, so local embeddings fall back to the heuristic path there. The cause is not yet known.
+- **Optional dependencies.** A clean `npm ci` with npm 11 installed none of `tar`, `@huggingface/transformers`, `onnxruntime-node` or `sharp`, on Node 22.23 and on Node 24.23 alike, so local embeddings fall back to the heuristic path on a fresh install. The working tree has them from an older install. The cause is not yet known; see k02-lessons-15.
 - **gsd-core.** 1.24.0 is current; the user-global install is 1.21.0 and the repository-local copy is older still. Detection code now recognises the 1.24 layout (b01-gsd-core-1). The upgrade itself is planned after ship: it requires Node 24, and its installer prunes `gsd-` prefixed agents and commands from a shared `.claude`, which affects c04-plugins-mcp-headless-2.
 - **Claude Code.** 2.1.333 installed, 2.1.337 latest. Left to the operator.
 - **Memory benchmarks.** `memory-eval-suite` and `multi-hop-retrieval` read the gitignored `.grove/arena.json`. They now skip when it is absent instead of failing (28 failures on a clean clone). In CI the arena is generated by a workflow step before the suite runs, so they still run there. The commit body for that change says otherwise; this note corrects it.
@@ -596,5 +599,5 @@ Note on k01b-open-items-27: the release-history refresh graded v1.49.1134 D (68)
 - Coverage was sampled (see the coverage table). Large generated or data trees (`www/`, research content, mission packages) were out of scope.
 - Low-severity findings were not verified.
 - The `onFailure: block` behaviour was not exercised in a live client.
-- The lesson triage read 4,339 of 11,390 normalised lessons in full. The 7,051 set aside were judged from their clusters' most frequent members, not read one by one.
+- The lesson triage covered 6,191 of 11,390 distinct lessons; 5,199 were not triaged. Statuses are single-pass agent judgments.
 - Some commit subjects in this milestone were cut short at 72 characters mid-phrase. They were not amended.
