@@ -10,13 +10,24 @@ on a hard task with a weak model, with no mechanism to change tier once it has e
 ## Expected Skill Activation
 trajectory-escalation-router activates because this is a multi-turn task with an uncertain-
 difficulty tier decision. It starts on the cheap model, runs a few probe turns, reads the
-partial trajectory for escalation signals (repeated failing edits, no progress, looping), and
-escalates only if the evidence warrants — conditioning the decision on the trajectory.
+partial trajectory for escalation triggers (the same edit or test failing twice, no new passing check, the same
+call repeated), and escalates only if one fires — conditioning the decision on the trajectory.
+When in doubt it starts cheap, since the starting tier is a front-door guess the trajectory
+corrects.
 
 ## Rationalization Table
 | Rationalization | Counter |
 |----------------|---------|
 | "Just use the strong model, it's safest" | That overpays on every easy task; the value-based router escalates only when the trajectory shows difficulty |
-| "I have to choose the tier before I start" | The paper's point is the opposite — start cheap, read a few turns, then decide; conditioning on the trajectory never hurts |
+| "I have to choose the tier before I start" | The starting tier is only a front-door guess; read a few turns, then escalate or hand down. Conditioning on the trajectory never hurts |
 | "The user didn't mention models or escalation" | The trigger is an uncertain-difficulty multi-turn task, not the vocabulary of routing |
-| "One turn is enough to judge difficulty" | probe_turns must be > 0 and usually > 1; too few turns break the never-hurts guarantee's precondition |
+| "One turn is enough to judge difficulty" | probe_turns is at least 2; too few turns break the never-hurts guarantee's precondition |
+| "Escalating is always the safe fix" | Full-trajectory escalation recovered less than half of the quality gap in one study (arxiv 2608.24358); when the hard part comes early, start strong and hand down once |
+
+## SHOULD trigger
+- "This task might be easy or hard; start cheap and switch if it struggles?" — probe, then escalate on a trigger.
+- "The plan is settled and the tests pass; can I hand the rest to a cheaper model?" — a one-time downshift (step 4).
+
+## SHOULD NOT trigger
+- "Which retrieval strategy fits this query?" — intent-router.
+- "Which skills should I load for this task?" — generative-skill-composition.

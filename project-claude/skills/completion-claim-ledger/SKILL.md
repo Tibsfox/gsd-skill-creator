@@ -17,15 +17,15 @@ description: >
   completion and on continuing inherited work.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.0
+version: 1.2.0
 format: 2025-10-02
 triggers:
   - "is it done, can we call this verified"
   - "the previous session finished most of this, pick it up from there"
   - "write the completion summary for this task"
-updated: 2026-12-06
+updated: 2026-12-07
 status: ACTIVE
-source: arxiv 2610.04710 (typed claims and the assurance ledger), arxiv 2610.25899 (SWE-Residual, acceptance bias on inherited work), arxiv 2611.16289 (SatisFix, specification satisficing in coding agents)
+source: arxiv 2610.04710 (typed claims and the assurance ledger), arxiv 2610.25899 (SWE-Residual, acceptance bias on inherited work), arxiv 2611.16289 (SatisFix, specification satisficing in coding agents), arxiv 2611.37742 (ProofVMM, the compile-faithfulness gap in Lean proofs)
 ---
 
 # Completion Claim Ledger
@@ -39,53 +39,50 @@ loud.
 
 ## Why
 
-Methods for assessing an agent's work each observe a different part of a run
-and make a claim of a different strength, and no common account says how these
-claims combine or what they leave unchecked. An assurance-ledger account
-(arxiv 2610.04710) gives one: each checking method decides one fragment of the
-requirements and returns a typed claim (exact, on a named test suite, a risk
-bound, or descriptive), and a ledger merges the evidence and classifies every
-obligation as established, addressed but not established, or unaddressed. On
-456 released tau2-bench telecom trajectories the benchmark oracle flags 231
-runs; adding a rule checker, a support stand-in and a prefix-monitor baseline
-raises the union to 391, 401 and 407, each contributing flags the others miss.
-The 49 unflagged runs and the unmet or unaddressed obligations form the
-residual.
+Methods for assessing an agent's work each make a claim of a different
+strength. An assurance-ledger account (arxiv 2610.04710) says how they combine:
+each method decides one fragment of the requirements and returns a typed claim
+(step 2), and a ledger merges the evidence and classifies every obligation as
+established, addressed but not established, or unaddressed. On 456 released
+tau2-bench telecom trajectories the benchmark oracle flags 231 runs; adding a
+rule checker, a support stand-in and a prefix-monitor baseline raises the union
+to 391, 401 and 407, each adding flags the others miss. The 49 unflagged runs
+and the unmet or unaddressed obligations form the residual.
 
-The second moment is inheriting. Coding agents often continue work that a
-developer or another agent has already done and reported as complete, with no
-indication of what remains incorrect or missing. SWE-Residual (arxiv
-2610.25899) starts five frontier agents from 198 states drawn from 111 tasks,
-each the state a predecessor agent left behind after submitting its work as
-complete although the hidden tests still fail. Success drops by 20.6-53.5
-percentage points on DeepSWE and 20.6-34.9 points on Terminal-Bench relative
-to a clean start. Failed continuations show *acceptance bias*: agents treat
-the inherited work as the definition of what remains to be done instead of
-checking it against the request. On DeepSWE, in 58.9-88.2% of failed runs they
-submit with exactly the same tests failing, although they pass most of these
-tests from a clean start.
+The second moment is inheriting. Coding agents often continue work another
+agent reported as complete. SWE-Residual (arxiv 2610.25899) starts five
+frontier agents from 198 states, drawn from 111 tasks, that a predecessor
+submitted as complete although hidden tests still fail. Success drops by
+20.6-53.5 percentage points on DeepSWE and 20.6-34.9 points on Terminal-Bench
+relative to a clean start. Failed continuations show *acceptance bias*: agents
+treat the inherited work as the definition of what remains to be done instead
+of checking it against the request. On DeepSWE, in 58.9-88.2% of failed runs
+they submit with exactly the same tests failing, although they pass most of
+these tests from a clean start.
 
-Both moments are routine (in gsd-skill-creator they occur in most sessions):
-a gate log, a subagent report, a handoff, a session resumed from a compaction
-summary, a memory line that says a step shipped. A sentence such as "all tests
-pass, verified" joins a claim on a named suite to a word that reads as exact.
-In one case observed in gsd-skill-creator (an October-2026 arXiv campaign) a
-draft commit message said that worked examples "were recomputed" by reviewers
-when the evidence in hand was that the reviewers had been asked to rework
-them; the sentence was corrected before the commit was kept.
+Both moments are routine: a gate log, a subagent report, a handoff, a session
+resumed from a compaction summary, a memory line that says a step shipped. A
+sentence such as "all tests pass, verified" joins a claim on a named suite to a
+word that reads as exact.
 
-A third source of residual is the agent's own choice. Coding agents often
-fail to meet all requirements in the task description, and in some of these
-failures the agent considers an implementation choice that meets a
-requirement but later commits to another one that does not, for a reason it
-finds acceptable: *specification satisficing* (arxiv 2611.16289). It is hard
-to identify because the agent accepts such choices for its own reasons, and
-existing self-correction methods are biased toward them. SatisFix guides a
-coding agent to report these choices and their reasons, and then check each
-choice against the task description. With five LLMs as backbones and
-two different agent frameworks it improves the pass@1 of the base agent by
-an average of 5.09% on DeepSWE and 7.06% on the hard subset of SWE-bench
-Pro, and an ablation shows that both steps contribute.
+A third source of residual is the agent's own choice. Coding agents often fail
+to meet requirements in the task description; in some of these failures the
+agent considers an implementation choice that meets a requirement but later
+commits to another one that does not, for a reason it finds acceptable:
+*specification satisficing* (arxiv 2611.16289). SatisFix guides a coding agent
+to report these choices and their reasons, and then check each choice against
+the task description. With five LLM backbones and two agent frameworks, it
+improves the base agent's pass@1 by an average of 5.09% on DeepSWE and 7.06% on
+the hard subset of SWE-bench Pro.
+
+A check also covers only the artifact it checked. A proof assistant such as
+Lean 4 verifies that a proof inhabits its formal statement, and not that the
+statement matches the claim intended, nor that an auxiliary proof advances the
+target (arxiv 2611.37742). Auditing a 10-mission campaign, ProofVMM found 5
+missions marked `Proved` with zero open leaves, of which only 3 establish
+full-scope claims while the other 2 verify fixed-constant special cases; a
+model session on an open target produced 21 kernel-checked auxiliary theorems
+that left the target leaf untouched.
 
 ## Data classes touched
 
@@ -116,16 +113,29 @@ labelled PRIVATE or "never surface") out of an output to prove the point.
    | descriptive | someone looked, or says so; no check was run | "the diff looks right"; a report that names no check |
 
    A sample checked with no bound computed is a claim on a named suite, the
-   cases checked. A check you did not run, or ran before the last change to
-   what it covers, supports at most a descriptive claim.
+   cases checked. The type says how far a check goes over the artifact it
+   checked; whether that artifact is what the obligation asks for (the test
+   targets the requested behaviour, the formal statement says what was
+   claimed, the passing component is the one that was meant) is a further
+   question. A check whose subject is a different object from the one the
+   obligation names (a statement of a special case in place of the general
+   one, a helper lemma, a stub, another component) supports the claim only
+   for that object: write its line as that narrower claim, not as the
+   obligation. Fewer cases of the requested object, run against it, stay a
+   claim on a named suite. A check you did not run, or ran before the last
+   change to what it covers, supports at most a descriptive claim.
 3. **Class each obligation.** *Established*: a check strong enough for what
    the obligation says was run and passed. *Addressed but not established*: a
    check was run and it is weaker than the obligation (a suite for a claim
-   about every case, a sample). *Unaddressed*: no check was run, whether or
-   not work was done. A reading alone leaves an obligation unaddressed. A
-   check whose latest run failed leaves the obligation addressed but not
-   established, whatever other checks passed: mark it failed, with the check
-   and its outcome.
+   about every case, a sample). *Unaddressed*: no check of the obligation
+   itself, as the request states it, was run and is current, whether or not
+   work was done. A reading alone leaves an obligation unaddressed, and
+   so does a check of a different object (step 2) or
+   one that supports only a descriptive claim, whether or not the narrowing
+   was chosen (step 7). A check whose latest run failed leaves the obligation
+   addressed but not established, whatever other checks passed: mark it
+   failed, with the check and its outcome. "Failed" is a marker within that
+   class, not a fourth class.
 4. **Say the residual with the claim.** Do steps 5 to 7 first where they
    apply. The completion message carries, in the
    same place as "done": what is established and by which check; what
@@ -147,8 +157,9 @@ labelled PRIVATE or "never surface") out of an output to prove the point.
    is not thereby out of scope.
 6. **Merge evidence, do not average it.** When several checks or reviewers
    cover the same obligation, record each with its type; the obligation takes
-   the strongest claim that actually covers it, and a check on it that failed
-   is still reported (step 3). Something no check flagged is
+   the strongest claim among the checks that passed and actually cover it,
+   and a check on it that failed caps it at addressed but not established
+   (step 3). Something no check flagged is
    unflagged, not established. Checkers that share a model, a brief and the
    same evidence count once (`redundancy-independence-check`).
 7. **List the choices you traded away.** Beside the obligations, write each
@@ -156,14 +167,15 @@ labelled PRIVATE or "never surface") out of an output to prove the point.
    asks: a simpler approach, a narrower case, a stub, a skipped input, a
    default in place of an option. Give each the reason you had at the time.
    Then check each against the words of the request, not against the reason:
-   the reason is why the choice felt acceptable, and a re-read of your own
-   work leans the same way. If the request clearly permits the choice, note
-   it. If it does not, or does not say, the obligation is unaddressed
-   (step 3): no check of the obligation as the request states it was run,
-   whatever passes on what was built instead. Do it, or report it in the
-   residual of step 4 as a deviation
-   with its reason, for the operator to accept or refuse. A deviation is never
-   folded into "done".
+   the reason is why the choice felt acceptable, and a re-read of your own work
+   leans the same way. If the request clearly permits the choice, note it. If
+   it does not, or does not say, the obligation is unaddressed (step 3): no
+   check of the obligation as the request states it was run, whatever passes on
+   what was built instead. Do it when the remaining budget allows and it needs
+   no change outside what the request covers; otherwise report it in the
+   residual of step 4 as a deviation with its reason, for the operator to
+   accept or refuse, and start no new work on it without the operator's
+   agreement. A deviation is never folded into "done".
 
 ### Robustness rule
 
@@ -185,7 +197,12 @@ SatisFix's two steps (report the choices and their reasons, check each
 against the task description) to a self-check at the point of reporting,
 which the abstract does not describe as the configuration it tested; its
 gains are pass@1 on its benchmarks, and a choice you no longer remember
-making is not on the list. Fail-closed
+making is not on the list. The narrower-object rule in step 2, and its classing
+as unaddressed in step 3, are this skill's generalization of ProofVMM's
+separation of verification status from audited faithfulness (arxiv
+2611.37742) from Lean proofs to checks in general; its tiers and gates are
+not reproduced, and its counts are for one 10-mission campaign and one
+interactive session with one model. Fail-closed
 defaults: (a) an obligation with no named check is unaddressed; (b) an
 inherited "complete" is descriptive until its check is re-run in this
 session, and with no evidence you can re-run it stays descriptive; (c) when

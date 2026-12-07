@@ -23,6 +23,7 @@ summary, running instead of reading, a different model), and reports what was sh
 | "With a reviewer downstream, each agent can leave the system-level check to someone else" | That is diffusion of responsibility: agents in teams were less likely to check for system-level safety failures, and mutual critique did not reliably restore single-agent behaviour; a designated safety lead and a published safety specification did (arxiv 2611.17820) |
 
 ## SHOULD trigger
+- "The verifier can only check a tenth of the voted answers; check the close ones." — when the voters share a cause of failure, a lopsided vote is not safe to skip; rank by expected error reduction.
 - "Add a verifier agent after the executor." — list what the two share and change at least one factor that matters for the failure being checked.
 - A workflow counts two of three refuter votes as confirmation — same model, same brief: one vote; add a deterministic check or a different evidence path.
 - About to write "independently verified" in a report — say what the check shared with the work.

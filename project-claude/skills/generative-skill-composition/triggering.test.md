@@ -10,8 +10,9 @@ and reading them in arbitrary order — so a skill that consumes another's outpu
 
 ## Expected Skill Activation
 generative-skill-composition activates because more than 3 candidate skills match. It emits a
-single composition envelope {skills, order, budget_tokens, dropped, confidence}: it prunes
-duplicate-coverage candidates, orders producers before consumers by data dependency, and
+single composition envelope {skills, order, budget_tokens, proposals, dropped, rationale,
+confidence}: each candidate first states what it would do here and what it needs, vague ones
+are dropped, and it prunes duplicate-coverage candidates, orders producers before consumers by data dependency, and
 stops adding skills at the token budget — a joint choice, not per-skill ranking.
 
 ## Rationalization Table
@@ -21,3 +22,12 @@ stops adding skills at the token budget — a joint choice, not per-skill rankin
 | "I can rank the skills individually and take the top few" | Independent ranking ignores coupling — adding skill A can make skill B redundant or required; the decision over which/how-many/order is joint |
 | "The user didn't ask for 'composition' or a 'loadout'" | The trigger is structural: >3 candidate skills for one task. The vocabulary is not required |
 | "Order doesn't matter, they're just guidance files" | A skill that consumes a typed graph or plan must load after the skill that produces it; arbitrary order degrades the downstream skill |
+| "This skill's triggers match, so it applies" | A trigger match is not applicability; write what the skill would do here and what it needs, and drop it if the line is vague |
+
+## SHOULD trigger
+- "Six skills matched this refactor; which do I load and in what order?"
+- "I'm over my context budget with all the matching skills loaded; trim the set."
+
+## SHOULD NOT trigger
+- "Which skills depend on typed-skill-graph-selection?" — typed-skill-graph-selection.
+- "Is it safe to load these two skills together?" — skill-coload-plan-diff.
