@@ -47,7 +47,11 @@ pub async fn security_get_status(
 // security_release_quarantine
 // ============================================================================
 
-/// Release quarantine for a specific finding.
+/// Record a user's quarantine release for a specific finding.
+///
+/// Stub: this only appends a `quarantine_released` SecurityEvent to the
+/// in-memory ring buffer. It does not touch any quarantine store or release
+/// the quarantined content.
 ///
 /// Security note: This is a Tauri command callable only from the desktop
 /// frontend, NOT from any agent subprocess. Agents have no way to call
@@ -157,11 +161,12 @@ pub async fn proxy_health(
 // agent_create
 // ============================================================================
 
-/// Create an isolated agent with worktree and scoped sandbox profile.
+/// Record an agent in SecurityState for dashboard display (stub).
 ///
-/// Parses agent_type string to AgentType enum, constructs a temporary
-/// AgentIsolationManager, and creates the agent. Records the resulting
-/// AgentIsolationState in SecurityState for dashboard display.
+/// Parses agent_type string to AgentType enum and records an
+/// AgentIsolationState describing the intended worktree and sandbox profile.
+/// It does not call AgentIsolationManager: no worktree is created and no
+/// sandbox profile is written.
 #[tauri::command]
 pub async fn agent_create(
     agent_id: String,
@@ -210,10 +215,10 @@ pub async fn agent_create(
 // agent_destroy
 // ============================================================================
 
-/// Destroy an agent, removing its worktree and sandbox profile.
+/// Forget an agent recorded by `agent_create` (stub).
 ///
 /// Removes the agent from SecurityState and emits an IPC event
-/// for dashboard updates.
+/// for dashboard updates. It does not remove any worktree or sandbox profile.
 #[tauri::command]
 pub async fn agent_destroy(
     agent_id: String,
@@ -315,7 +320,10 @@ fn parse_agent_type(s: &str) -> crate::security::AgentType {
     }
 }
 
-/// Produce an ISO 8601 timestamp string.
+/// Produce a timestamp as Unix seconds with a `Z` suffix (e.g. `1765065600Z`).
+///
+/// Not ISO 8601, despite the name; it matches the helper of the same name in
+/// `security/proxy_server.rs`, so all SecurityEvent timestamps share one form.
 fn iso_now() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
