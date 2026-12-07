@@ -1,22 +1,25 @@
 /**
  * Exact match detection for explicit /gsd:command syntax.
  *
- * Detects /gsd:command-name input and maps to the correct
- * GsdCommandMetadata without invoking the Bayes classifier.
+ * Detects /gsd:command-name (or the registered /gsd-command-name form)
+ * and maps it to the correct GsdCommandMetadata without invoking the Bayes
+ * classifier. Command names are compared in canonical form, so a
+ * hyphen-named command (gsd-plan-phase) matches either spelling.
  * Extracts the raw argument string for downstream parsing.
  *
- * Only matches the /gsd: prefix (with leading slash). Raw
+ * Only matches the /gsd: or /gsd- prefix (with leading slash). Raw
  * gsd:plan-phase without slash goes to Bayes classification.
  */
 
 import type { GsdCommandMetadata } from '../discovery/types.js';
+import { canonicalCommandName } from '../command-name.js';
 
 // ============================================================================
 // Constants
 // ============================================================================
 
 /**
- * Regex for detecting explicit /gsd:command syntax.
+ * Regex for detecting explicit /gsd:command (or /gsd-command) syntax.
  *
  * Captures:
  * - Group 1: command name (lowercase letters, digits, hyphens)
@@ -24,7 +27,7 @@ import type { GsdCommandMetadata } from '../discovery/types.js';
  *
  * The command name must start with a letter (not digit or hyphen).
  */
-export const EXACT_MATCH_REGEX = /^\/gsd:([a-z][a-z0-9-]*)(?:\s+(.*))?$/;
+export const EXACT_MATCH_REGEX = /^\/gsd[:-]([a-z][a-z0-9-]*)(?:\s+(.*))?$/;
 
 // ============================================================================
 // Exact Match
@@ -58,7 +61,7 @@ export function exactMatch(
   }
 
   const commandName = `gsd:${match[1]}`;
-  const command = commands.find((cmd) => cmd.name === commandName);
+  const command = commands.find((cmd) => canonicalCommandName(cmd.name) === commandName);
 
   if (!command) {
     return null;
