@@ -281,6 +281,23 @@ describe('generate', () => {
     expect(Object.keys(manifest.pages).length).toBeGreaterThan(0);
   });
 
+  it('skips unchanged pages on a second run without --force', async () => {
+    await writeFile(join(planningDir, 'PROJECT.md'), PROJECT_MD);
+    await writeFile(join(planningDir, 'ROADMAP.md'), ROADMAP_MD);
+    await writeFile(join(planningDir, 'MILESTONES.md'), MILESTONES_MD);
+
+    const { generate } = await import('./generator.js');
+    await generate({ planningDir, outputDir, force: true });
+    // Same planning input, so these pages have the same content; only the
+    // generation timestamp differs between the runs.
+    await new Promise((r) => setTimeout(r, 5));
+    const second = await generate({ planningDir, outputDir });
+
+    for (const page of ['requirements.html', 'roadmap.html', 'milestones.html', 'state.html']) {
+      expect(second.skipped).toContain(page);
+    }
+  });
+
   it('uses default refresh interval when live is true but no interval specified', async () => {
     await writeFile(join(planningDir, 'PROJECT.md'), PROJECT_MD);
 

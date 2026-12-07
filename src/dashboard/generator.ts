@@ -419,12 +419,16 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
     return { pages, skipped, errors, duration: performance.now() - start };
   }
 
+  // Every collector reads from the project that owns the planning dir, so a
+  // --planning pointing at another project never mixes in this checkout's data.
+  const projectRoot = join(options.planningDir, '..');
+
   // Collect and render metrics (graceful — never fails the pipeline)
   let metricsHtml = '';
   try {
     const metricsResult = await collectAndRenderMetrics({
       planningDir: options.planningDir,
-      cwd: process.cwd(),
+      cwd: projectRoot,
       live: options.live ?? false,
       dashboardData: data,
     });
@@ -437,7 +441,7 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
   let terminalHtml = '';
   let terminalStyles = '';
   try {
-    const terminalResult = await buildTerminalHtml();
+    const terminalResult = await buildTerminalHtml(join(options.planningDir, 'skill-creator.json'));
     terminalHtml = terminalResult.html;
     terminalStyles = terminalResult.styles;
   } catch {
@@ -447,7 +451,6 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
   // Collect topology data (graceful — never fails the pipeline)
   let topologySource: TopologySource | undefined;
   try {
-    const projectRoot = join(options.planningDir, '..');
     topologySource = await collectTopologyData({
       skillsDir: join(projectRoot, '.claude', 'skills'),
       agentsDir: join(projectRoot, '.claude', 'agents'),
@@ -463,7 +466,8 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
     feedEntries = await collectActivityFeed({
       maxCommits: 30,
       maxEntries: 50,
-      cwd: process.cwd(),
+      sessionsPath: join(options.planningDir, 'patterns', 'sessions.jsonl'),
+      cwd: projectRoot,
     });
   } catch {
     // Activity collection failure never blocks dashboard generation
@@ -665,8 +669,10 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
         html = html.replace('</body>', `${refreshSnippet}\n  </body>`);
       }
 
-      // Check content hash for incremental builds
-      const hash = computeHash(html);
+      // Check content hash for incremental builds. The generation timestamp
+      // (footer, build log, JSON-LD dateModified) changes on every run, so it is
+      // left out of the hash; otherwise no page would ever be skipped.
+      const hash = computeHash(html.split(data.generatedAt).join(''));
 
       if (!needsRegeneration(pageDef.filename, hash, manifest)) {
         skipped.push(pageDef.filename);
