@@ -17,6 +17,6 @@ resolve conflicts and ordering from structure rather than similarity.
 | Rationalization | Counter |
 |----------------|---------|
 | "Embedding similarity already tells me which skills are related" | Similarity cannot express depends-on vs conflicts-with vs duplicates — the relations that decide a safe loadout |
-| "There's no graph built yet, so this skill doesn't apply" | Cold start falls back to similarity marked text-inferred; the skill still owns the relationship question |
+| "There's no graph built yet, so this skill doesn't apply" | Cold start returns a similarity ranking marked mode similarity-fallback, never recorded as edges; the skill still owns the relationship question |
 | "The user didn't say 'graph'" | The trigger is the relationship question (conflict / dependency / duplication), not the word 'graph' |
 | "I can just load both and see what happens" | Loading a conflicting or dependency-inverted pair degrades the downstream skill; resolve edges first |
