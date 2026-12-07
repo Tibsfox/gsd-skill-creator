@@ -10,6 +10,7 @@
 
 import type { LLMAnalysisResult } from '../types/activation.js';
 import { claudeCliText, resolveLlmBackend, type LlmBackend } from '../chips/claude-cli-text.js';
+import { SDK_SONNET_MODEL } from '../chips/claude-sdk-models.js';
 import type { ClaudeCliRunner } from '../critique/claude-cli-client.js';
 import type { ProcessContext } from '../security/process-context.js';
 
@@ -159,7 +160,12 @@ Respond in JSON format only, no markdown:
         suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
         source: 'llm',
       };
-    } catch {
+    } catch (err) {
+      if (this.backend === 'sdk') {
+        console.warn(
+          `[activation/llm-activation-analyzer] Messages API analysis failed (${err instanceof Error ? err.message : String(err)}); falling back to heuristics`,
+        );
+      }
       // Return null on any error - caller should use heuristic
       return null;
     }
@@ -170,7 +176,7 @@ Respond in JSON format only, no markdown:
     const { default: Anthropic } = await import('@anthropic-ai/sdk');
     const client = new Anthropic();
     const response = await client.messages.create({
-      model: 'claude-sonnet-4-20250514',
+      model: SDK_SONNET_MODEL,
       max_tokens: 1024,
       messages: [{ role: 'user', content: prompt }],
     });

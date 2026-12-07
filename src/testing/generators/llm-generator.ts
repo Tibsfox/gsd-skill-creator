@@ -8,6 +8,7 @@
  */
 
 import type { GeneratedTest, SkillInfo } from '../../types/test-generation.js';
+import { SDK_HAIKU_MODEL } from '../../chips/claude-sdk-models.js';
 
 /**
  * Structure expected from LLM for positive test generation.
@@ -106,7 +107,7 @@ Respond in JSON format only, no markdown:
 ]`;
 
       const response = await client.messages.create({
-        model: 'claude-haiku-4-20250514',
+        model: SDK_HAIKU_MODEL,
         max_tokens: 2048,
         messages: [{ role: 'user', content: prompt }],
       });
@@ -130,7 +131,10 @@ Respond in JSON format only, no markdown:
         source: 'llm' as const,
         description: item.description,
       }));
-    } catch {
+    } catch (err) {
+      console.warn(
+        `[testing/llm-generator] Messages API positive test generation failed (${err instanceof Error ? err.message : String(err)}); falling back to heuristics`,
+      );
       // Return null on any error - caller should use heuristic
       return null;
     }
@@ -182,7 +186,7 @@ Respond in JSON format only, no markdown:
 ]`;
 
       const response = await client.messages.create({
-        model: 'claude-haiku-4-20250514',
+        model: SDK_HAIKU_MODEL,
         max_tokens: 2048,
         messages: [{ role: 'user', content: prompt }],
       });
@@ -206,7 +210,10 @@ Respond in JSON format only, no markdown:
         source: 'llm' as const,
         reason: item.reason,
       }));
-    } catch {
+    } catch (err) {
+      console.warn(
+        `[testing/llm-generator] Messages API negative test generation failed (${err instanceof Error ? err.message : String(err)}); falling back to heuristics`,
+      );
       // Return null on any error - caller should use heuristic
       return null;
     }

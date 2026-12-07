@@ -10,6 +10,7 @@
 
 import type { ConflictPair } from '../types/conflicts.js';
 import { claudeCliText, resolveLlmBackend, type LlmBackend } from '../chips/claude-cli-text.js';
+import { SDK_SONNET_MODEL } from '../chips/claude-sdk-models.js';
 import type { ClaudeCliRunner } from '../critique/claude-cli-client.js';
 import type { ProcessContext } from '../security/process-context.js';
 
@@ -198,7 +199,12 @@ Respond in JSON format only, with no markdown or explanation:
         rationale: s.rationale,
         source: 'llm' as const,
       }));
-    } catch {
+    } catch (err) {
+      if (this.backend === 'sdk') {
+        console.warn(
+          `[conflicts/rewrite-suggester] Messages API suggestion failed (${err instanceof Error ? err.message : String(err)}); falling back to heuristics`,
+        );
+      }
       // Fall back to heuristics on any error
       return this.suggestWithHeuristics(conflict);
     }
@@ -210,7 +216,7 @@ Respond in JSON format only, with no markdown or explanation:
     const { default: Anthropic } = await import('@anthropic-ai/sdk');
     const client = new Anthropic();
     const response = await client.messages.create({
-      model: 'claude-sonnet-4-20250514',
+      model: SDK_SONNET_MODEL,
       max_tokens: 1024,
       messages: [
         {

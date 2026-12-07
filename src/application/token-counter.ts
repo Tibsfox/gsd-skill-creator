@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { isWithinTokenLimit, encode } from 'gpt-tokenizer';
 import type { TokenCountResult } from '../types/application.js';
+import { SDK_SONNET_MODEL } from '../chips/claude-sdk-models.js';
 
 export class TokenCounter {
   private client: Anthropic | null = null;
@@ -37,7 +38,7 @@ export class TokenCounter {
     if (useApi && this.client) {
       try {
         const response = await this.client.messages.countTokens({
-          model: 'claude-sonnet-4-5-20250929',
+          model: SDK_SONNET_MODEL,
           messages: [{ role: 'user', content: text }]
         });
         this.cache.set(cacheKey, response.input_tokens);
