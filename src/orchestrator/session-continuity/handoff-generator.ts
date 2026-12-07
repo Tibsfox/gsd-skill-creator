@@ -3,8 +3,9 @@
  * state for transfer to another session or user.
  *
  * The generated skill uses gray-matter frontmatter with
- * `disable-model-invocation: true` so it provides context without
- * being invoked as an executable skill.
+ * `disable-model-invocation: true`, so Claude does not auto-load it: its
+ * context reaches the next session only when the user invokes the skill
+ * (`/session-handoff-YYYY-MM-DD`).
  *
  * Size limits prevent handoff bloat (Pitfall 2 from research):
  * - Files: max 10, sensitive paths filtered

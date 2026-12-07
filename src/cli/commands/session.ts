@@ -344,7 +344,8 @@ Usage:
 Subcommands:
   save      Capture a session snapshot from a transcript
   restore   Generate warm-start context from latest snapshot + STATE.md
-  handoff   Generate a temporary SKILL.md encoding session state
+  handoff   Generate a temporary SKILL.md encoding session state; it is
+            user-invoked (/session-handoff-YYYY-MM-DD), never auto-loaded
 
 Save Options:
   --session-id=<id>         Session identifier (required)
