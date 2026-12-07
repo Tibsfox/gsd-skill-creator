@@ -125,14 +125,16 @@ export interface DistillResult {
 }
 
 // ============================================================================
-// v2 intelligent-fill seam (DEFERRED)
+// v2 intelligent-fill seam
 // ============================================================================
 
 /**
- * The v2 "intelligent fill" seam. The real implementation (DEFERRED) will call
- * the research coprocessor and reuse vtm / knowledge-graph context to enrich
- * clusters with synthesized names, ledger-resolved citations, and
- * cross-references. v1 ships the identity pass below.
+ * The v2 "intelligent fill" seam. The identity pass below is the default. The
+ * opt-in async implementation is {@link ../cartridge/distill-enricher-semantic.js
+ * createSemanticEnricher}: embedding cross-references, concept names from an
+ * injected namer ({@link ../cartridge/distill-namer-llm.js}), and ledger-resolved
+ * citations ({@link ../cartridge/distill-citation-resolver.js}), each enabled
+ * only when its backend is injected (`cartridge distill --enrich` / `--ledger`).
  */
 export interface DistillEnricher {
   enrich(clusters: DistillCluster[], sources: DistillSource[]): DistillCluster[];
@@ -286,7 +288,7 @@ function assembleResult(
 
   const notes = [
     `Clustered ${findings.length} finding(s) from ${sources.length} source(s) into ${clusters.length} concept(s).`,
-    'v1 bounded-heuristic distiller; the v2 intelligent-fill enricher (research coprocessor + vtm/knowledge reuse) is a deferred seam.',
+    'v1 bounded-heuristic distiller; v2 enrichment (embedding cross-references, LLM concept names, ledger citations) is opt-in via --enrich / --ledger.',
   ];
   if ((options.template ?? 'content') === 'department') {
     notes.push(
