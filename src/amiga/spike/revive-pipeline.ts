@@ -62,6 +62,14 @@ export interface SessionAnalysis {
   attribution: AttributionSummary;
 }
 
+/**
+ * How many times a candidate's pattern occurred: the detector's count when it
+ * has one (sequence repetition), else the evidence size (structural methods).
+ */
+function occurrencesOf(c: AmigaSkillCandidate): number {
+  return c.occurrences ?? c.evidence.length;
+}
+
 /** Is a sequence candidate a degenerate self-loop (TOOL->TOOL)? */
 function isSelfLoop(c: AmigaSkillCandidate): boolean {
   const [a, b] = c.trigger_pattern.split('->');
@@ -145,7 +153,7 @@ export function selectEmitCandidates(
     (c) => c.detection_method !== 'sequence_repetition',
   );
   const workflows = [...a.seqDetection.candidates]
-    .filter((c) => c.evidence.length >= 3 && !isSelfLoop(c))
+    .filter((c) => occurrencesOf(c) >= 3 && !isSelfLoop(c))
     .sort((x, y) => y.confidence - x.confidence)
     .slice(0, workflowLimit);
   return [...structural, ...workflows];
@@ -226,7 +234,7 @@ export function aggregateCorpus(
     for (const c of selectEmitCandidates(a, Number.POSITIVE_INFINITY)) {
       const prev = merged.get(c.name);
       if (prev) {
-        prev.occurrences += c.evidence.length;
+        prev.occurrences += occurrencesOf(c);
         if (c.confidence > prev.candidate.confidence) prev.candidate = c;
         if (!prev.sessionIds.includes(a.sessionId)) prev.sessionIds.push(a.sessionId);
         prev.firstSeen = Math.min(prev.firstSeen, a.startMs);
@@ -235,7 +243,7 @@ export function aggregateCorpus(
       } else {
         merged.set(c.name, {
           candidate: c,
-          occurrences: c.evidence.length,
+          occurrences: occurrencesOf(c),
           sessionIds: [a.sessionId],
           firstSeen: a.startMs,
           lastSeen: a.endMs,
@@ -255,11 +263,12 @@ export function aggregateCorpus(
     .slice(0, limit);
 
   const candidates = [...structural, ...workflows].map((e) => {
-    // Synthesize a merged AMIGA candidate whose evidence length carries the
-    // corpus-wide occurrence count, then map it once with the unioned context.
+    // Synthesize a merged AMIGA candidate carrying the corpus-wide occurrence
+    // count, then map it once with the unioned context.
     const mergedCandidate: AmigaSkillCandidate = {
       ...e.candidate,
       evidence: Array.from({ length: e.occurrences }, (_unused, i) => `corpus-${i}`),
+      occurrences: e.occurrences,
     };
     const ctx: MappingContext = {
       sessionIds: e.sessionIds,

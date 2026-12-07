@@ -59,7 +59,9 @@ export function toSuggestionCandidate(
     // All AMIGA candidates are multi-event workflow patterns.
     type: 'workflow',
     pattern: candidate.trigger_pattern,
-    occurrences: candidate.evidence.length,
+    // The detector's occurrence count where it has one; otherwise fall back to
+    // the evidence size (structural candidates carry no count).
+    occurrences: candidate.occurrences ?? candidate.evidence.length,
     confidence: candidate.confidence,
     suggestedName: candidate.name,
     // Keep the provenance visible to the reviewer in `sc:suggest`.

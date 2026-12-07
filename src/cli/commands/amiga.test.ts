@@ -153,6 +153,21 @@ describe('revive-pipeline', () => {
     }
   });
 
+  it('counts workflow occurrences, not evidence ids, and filters at >= 3 occurrences', () => {
+    const session = (tools: string[]): TranscriptSession => ({
+      sessionId: 'sess-occ', startMs: T0, endMs: T0 + tools.length, tools: tools.map((tool) => ({ tool })),
+    });
+    // Bash->Edit occurs twice: below the documented ">= 3 occurrences" bar.
+    const twice = mappedCandidatesFor(analyzeSession(session(['Bash', 'Edit', 'Read', 'Bash', 'Edit'])));
+    expect(twice.find((c) => c.id === 'amiga-bash-to-edit-cycle')).toBeUndefined();
+
+    // Bash->Edit occurs exactly three times: admitted, reported as 3.
+    const thrice = mappedCandidatesFor(analyzeSession(session(
+      ['Bash', 'Edit', 'Read', 'Bash', 'Edit', 'Read', 'Bash', 'Edit'],
+    )));
+    expect(thrice.find((c) => c.id === 'amiga-bash-to-edit-cycle')?.occurrences).toBe(3);
+  });
+
   it('mappedCandidatesFor produces SC candidates with stable amiga-* ids', () => {
     const mapped = mappedCandidatesFor(analyzeSession(sampleSession('sess-3')));
     expect(mapped.length).toBeGreaterThan(0);
@@ -254,5 +269,23 @@ describe('amigaCommand', () => {
     expect(out.sessionId).toBe('sess-solo');
     expect(out.seamProven).toBe(true);
     expect(out.emit).toBeUndefined(); // dry-run by default
+  });
+
+  it('single mode does not prove the seam when no candidate is emittable', async () => {
+    // Identical tool-uses: the only tool bigram is a self-loop and the
+    // mission-log LEDGER_ENTRY->LEDGER_ENTRY artifact is dropped, so nothing
+    // is ready to emit. Exit 0 is documented as "candidate(s) detected".
+    const projects = mkTmp('amiga-degenerate-');
+    const path = writeTranscript(projects, 'same.jsonl', 'sess-degenerate',
+      ['Bash', 'Bash', 'Bash', 'Bash', 'Bash', 'Bash']);
+
+    const logs: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((m?: unknown) => void logs.push(String(m)));
+
+    const code = await amigaCommand([path, '--json']);
+    const out = JSON.parse(logs.join('\n'));
+    expect(out.candidates).toEqual([]);
+    expect(out.seamProven).toBe(false);
+    expect(code).toBe(1);
   });
 });

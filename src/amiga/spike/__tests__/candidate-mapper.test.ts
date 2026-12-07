@@ -55,6 +55,15 @@ describe('candidate-mapper (AMIGA -> SC suggestion)', () => {
     expect(sc.evidence.coOccurringFiles).toEqual([]);
   });
 
+  it('maps occurrences from the occurrence count, not the evidence-id count', () => {
+    // A bigram A->B seen twice carries four event ids (two per occurrence).
+    const sc = toSuggestionCandidate(
+      amigaCandidate({ evidence: ['e1', 'e2', 'e3', 'e4'], occurrences: 2 }),
+      ctx,
+    );
+    expect(sc.occurrences).toBe(2);
+  });
+
   it('caps sessionIds/tools/files at 10 entries', () => {
     const many = Array.from({ length: 25 }, (_, i) => `s-${i}`);
     const sc = toSuggestionCandidate(amigaCandidate(), {

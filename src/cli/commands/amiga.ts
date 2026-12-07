@@ -153,7 +153,9 @@ async function runSingle(opts: Options, limit: number, minSequenceCount: number)
   );
   const mapped = mappedCandidatesFor(a, limit);
   const emit = opts.emit ? await emitCandidates(opts.patternsDir, mapped) : undefined;
-  const seamProven = a.missionDetection.has_candidates && a.attribution.captured > 0;
+  // Same bar as corpus mode: an emittable candidate, not the raw detection
+  // (which always holds the dropped LEDGER_ENTRY->LEDGER_ENTRY artifact).
+  const seamProven = mapped.length > 0 && a.attribution.captured > 0;
 
   if (opts.json) {
     console.log(

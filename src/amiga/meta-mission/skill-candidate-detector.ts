@@ -32,6 +32,12 @@ export interface SkillCandidate {
   confidence: number;
   /** Event IDs from the log that support this detection. */
   evidence: string[];
+  /**
+   * How many times the pattern occurred, when the method counts it
+   * (sequence_repetition: the bigram count). Not `evidence.length`, which
+   * holds two event ids per bigram occurrence.
+   */
+  occurrences?: number;
   /** Which detection method found this candidate. */
   detection_method:
     | 'sequence_repetition'
@@ -286,6 +292,7 @@ export class SkillCandidateDetector {
           trigger_pattern: bigram,
           confidence,
           evidence: uniqueEvidence,
+          occurrences: data.count,
           detection_method: 'sequence_repetition',
         });
       }
