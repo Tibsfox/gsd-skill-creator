@@ -2,12 +2,12 @@
 name: team-control
 description: "Unit Circle Laboratory + sc-dev-team autonomous mission control. Provides human-in-the-loop automation layer, pipeline management, context lifecycle, stuck-state prevention. UC re-execution series and dev branch milestones. Adapted from uc-lab pattern for code plan/execute/verify/complete. Auto-activates during UC milestone work; trigger: user says 'bring up the dev team'."
 format: 2025-10-02
-version: 1.0.0
+version: 1.0.1
 status: ACTIVE
-updated: 2026-04-15
+updated: 2026-12-07
 triggers:
-  - during UC milestone work
-  - user says 'bring up the dev team'
+  - "spin up the dev team"
+  - "run this milestone under autonomous mission control"
 ---
 
 # Team Control — Autonomous Mission Control
@@ -30,7 +30,7 @@ Both modes share the same four-agent architecture, autonomy principles, context 
 
 Agent definitions: `.claude/agents/lab-director.md`, `flight-ops.md`, `capcom.md`, `watchdog.md`.
 
-**Team pre-flight (topology check).** Before launching the team — spawning the four agents, or any larger fan-out flight-ops sizes up — run the `spectral-topology-preflight` skill on the proposed communication graph. It builds the row-stochastic operator from the team graph and emits a (ρ, Δ, κ) coordination signature plus a pass/fail verdict against per-task-class thresholds, so coordination defects are caught **pre-dispatch** rather than mid-run. Honor a fail verdict (adjust the topology) before flight-ops spawns work.
+**Team pre-flight (topology check).** Before launching the team — spawning the four agents, or any larger fan-out flight-ops sizes up — run the `spectral-topology-preflight` skill on the proposed communication graph. It builds the row-stochastic operator from the team graph and emits a (ρ, Δ, κ) coordination signature plus a pass/warn/fail verdict that compares the topology with the other archetypes the runtime can build and checks message direction, so coordination defects are caught **pre-dispatch** rather than mid-run. Honor a fail verdict (adjust the topology) and report a warn before flight-ops spawns work.
 
 ## Autonomy Principles (shared)
 
