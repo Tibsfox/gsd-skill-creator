@@ -15,7 +15,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -228,5 +228,34 @@ describe('append-story-entry — appendStoryEntry orchestrator', () => {
     const out = JSON.parse(result.stdout.trim());
     expect(out.status).toBe('bypassed');
     expect(out.changes).toBe(0);
+  });
+
+  it('glued-entry: an entry glued onto the previous line is reported as a missing newline', () => {
+    // Ground truth holds the v1.49.637 entry, but on the same line as v1.49.636.
+    writeFileSync(groundTruthPath, HEADER + ENTRY_636 + ENTRY_637, 'utf8');
+    let caught;
+    try {
+      appendStoryEntry({ publicPath, groundTruthPath, packageJsonPath });
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeDefined();
+    expect(caught.code).toBe('GROUND_TRUTH_MISSING_ENTRY');
+    expect(caught.message).toContain('v1.49.637');
+    expect(caught.message).toMatch(/newline/i);
+    expect(readFileSync(publicPath, 'utf8')).toBe(publicFixture());
+  });
+
+  it('glued-entry via CLI: the fix hint names the missing newline, not authoring the entry', () => {
+    mkdirSync(join(tmpDir, 'docs', 'release-notes'), { recursive: true });
+    mkdirSync(join(tmpDir, '.planning', 'roadmap'), { recursive: true });
+    writeFileSync(join(tmpDir, 'docs', 'release-notes', 'STORY.md'), publicFixture(), 'utf8');
+    writeFileSync(join(tmpDir, '.planning', 'roadmap', 'STORY.md'), HEADER + ENTRY_636 + ENTRY_637, 'utf8');
+    const env = { ...process.env };
+    delete env.SC_SKIP_STORY_GATE;
+    const result = spawnSync('node', [SCRIPT_PATH], { env, cwd: tmpDir, encoding: 'utf8' });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/newline/i);
+    expect(result.stderr).not.toMatch(/author the entry/);
   });
 });

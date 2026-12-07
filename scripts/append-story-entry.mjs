@@ -252,10 +252,16 @@ export function appendStoryEntry(options = {}) {
   const groundTruthContent = readFileSync(groundTruthPath, 'utf8');
   const groundTruthEntry = findGroundTruthEntry(groundTruthContent, tag);
   if (groundTruthEntry === null) {
+    // The entry may be present but glued onto the previous line (a missing
+    // newline); say so instead of telling the author to write it again.
+    const glued = groundTruthContent.includes(`- **[${tag}](${tag}/00-summary.md)**`);
     const err = new Error(
-      `ground-truth ${groundTruthPath} has no entry for ${tag} — author the entry there BEFORE running the gate`,
+      glued
+        ? `ground-truth ${groundTruthPath} has the ${tag} entry, but not at the start of a line — a newline is missing before it`
+        : `ground-truth ${groundTruthPath} has no entry for ${tag} — author the entry there BEFORE running the gate`,
     );
     err.code = 'GROUND_TRUTH_MISSING_ENTRY';
+    err.glued = glued;
     throw err;
   }
 
@@ -321,7 +327,11 @@ function main() {
   } catch (err) {
     if (err.code === 'GROUND_TRUTH_MISSING_ENTRY') {
       console.error(`[append-story-entry] FAIL: ${err.message}`);
-      console.error('[append-story-entry] Fix: author the entry in .planning/roadmap/STORY.md first.');
+      console.error(
+        err.glued
+          ? '[append-story-entry] Fix: put the entry on its own line in .planning/roadmap/STORY.md (insert the missing newline before it).'
+          : '[append-story-entry] Fix: author the entry in .planning/roadmap/STORY.md first.',
+      );
       console.error('[append-story-entry] Emergency bypass: SC_SKIP_STORY_GATE=1 (document in release-notes).');
       process.exit(1);
     }
