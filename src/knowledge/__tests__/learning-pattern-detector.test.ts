@@ -16,6 +16,7 @@ import {
   type LearningPattern,
   type LearningPatternSuggestion,
 } from '../learning-pattern-detector.js';
+import { validateSkillNameStrict } from '../../validation/skill-validation.js';
 
 // ============================================================================
 // Helper: makeObservation
@@ -824,6 +825,27 @@ describe('LearningPatternDetector', () => {
       const sequencePatterns = patterns.filter(p => p.type === 'sequence');
 
       expect(sequencePatterns.length).toBe(0);
+    });
+  });
+
+  describe('suggest — skill names', () => {
+    it('produces names that satisfy the strict skill-name rules (no trailing hyphen)', () => {
+      const detector = new LearningPatternDetector();
+      const timing: LearningPattern = {
+        id: 'lp-timing-early',
+        type: 'timing',
+        description: 'Learners who spend 30+ minutes on early modules score higher on assessments',
+        packIds: ['MATH-101', 'SCI-101'],
+        evidenceCount: 6,
+        confidence: 0.9,
+        details: {},
+      };
+      detector.detect = () => [timing];
+
+      const [suggestion] = detector.suggest([]);
+
+      expect(suggestion.suggestedSkillName.startsWith('timing-pattern-')).toBe(true);
+      expect(validateSkillNameStrict(suggestion.suggestedSkillName)).toEqual({ valid: true, errors: [] });
     });
   });
 });

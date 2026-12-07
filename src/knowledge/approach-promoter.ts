@@ -120,11 +120,20 @@ export class ApproachPromoter {
   /**
    * Generate SKILL.md format markdown for a promoted approach.
    *
-   * Produces a markdown document with skill name, description, triggers,
-   * action steps, applicable packs, and metadata.
+   * Produces a markdown document that opens with a frontmatter block
+   * (name, description), followed by the skill name heading, description,
+   * triggers, action steps, applicable packs, and metadata.
    */
   toSkillMarkdown(approach: PromotedApproach): string {
     const lines: string[] = [];
+
+    // Frontmatter: the opening `---` must be the first line. The description
+    // is written as a JSON string, which is a valid YAML double-quoted scalar.
+    lines.push('---');
+    lines.push(`name: ${approach.skillName}`);
+    lines.push(`description: ${JSON.stringify(approach.skillDescription)}`);
+    lines.push('---');
+    lines.push('');
 
     lines.push(`# ${approach.skillName}`);
     lines.push('');

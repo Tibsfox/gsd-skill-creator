@@ -5,6 +5,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import yaml from 'js-yaml';
 import { ApproachPromoter } from '../approach-promoter.js';
 import type { LearningPatternSuggestion } from '../learning-pattern-detector.js';
 
@@ -192,6 +193,34 @@ describe('ApproachPromoter', () => {
       expect(markdown).toContain('Confidence:');
       expect(markdown).toContain('Source Pattern:');
       expect(markdown).toContain('Promoted:');
+    });
+  });
+
+  describe('toSkillMarkdown — SKILL.md frontmatter', () => {
+    it('opens with a frontmatter block carrying name and description', () => {
+      const promoter = new ApproachPromoter();
+      const promoted = promoter.promote([makeSuggestion(0.8, 'sequence')])[0];
+
+      const markdown = promoter.toSkillMarkdown(promoted);
+
+      expect(markdown.startsWith('---\n')).toBe(true);
+      const end = markdown.indexOf('\n---\n', 4);
+      expect(end).toBeGreaterThan(0);
+      const frontmatter = yaml.load(markdown.slice(4, end)) as Record<string, unknown>;
+      expect(frontmatter.name).toBe(promoted.skillName);
+      expect(frontmatter.description).toBe(promoted.skillDescription);
+    });
+
+    it('keeps a description containing a colon intact in the frontmatter', () => {
+      const promoter = new ApproachPromoter();
+      const suggestion = makeSuggestion(0.8, 'timing');
+      suggestion.suggestedDescription = 'Pacing: spend time early';
+      const promoted = promoter.promote([suggestion])[0];
+
+      const markdown = promoter.toSkillMarkdown(promoted);
+      const end = markdown.indexOf('\n---\n', 4);
+      const frontmatter = yaml.load(markdown.slice(4, end)) as Record<string, unknown>;
+      expect(frontmatter.description).toBe(promoted.skillDescription);
     });
   });
 
