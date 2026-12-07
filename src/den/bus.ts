@@ -74,8 +74,10 @@ const MAX_FILENAME_SUFFIX = 1000;
  *
  * Filenames carry a one-second timestamp, so two messages with the same
  * header in the same second would share a name. The file is created
- * exclusively; on a clash a `-N` suffix is added before `.msg` so an
- * earlier message is never overwritten.
+ * exclusively; on a clash a zero-padded `_NNNN` suffix is added before
+ * `.msg` so an earlier message is never overwritten. `_` sorts after `.`
+ * and the counter is fixed-width, so the plain filename sort used by every
+ * reader returns same-second messages in the order they were sent.
  *
  * @param config - Bus configuration
  * @param message - Validated bus message
@@ -88,7 +90,8 @@ export async function sendMessage(config: BusConfig, message: BusMessage): Promi
   const content = encodeMessage(message);
 
   for (let n = 0; n <= MAX_FILENAME_SUFFIX; n++) {
-    const filePath = join(dir, n === 0 ? filename : `${stem}-${n}.msg`);
+    const suffix = String(n).padStart(String(MAX_FILENAME_SUFFIX).length, '0');
+    const filePath = join(dir, n === 0 ? filename : `${stem}_${suffix}.msg`);
     try {
       await writeFile(filePath, content, { encoding: 'utf-8', flag: 'wx' });
       return filePath;

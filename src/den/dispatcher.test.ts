@@ -7,7 +7,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtemp, rm, readdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -482,5 +482,76 @@ describe('dispatchCycle — undecodable message file', () => {
     expect(dl).toContain('20260220-120000-EXEC-coordinator-executor.msg');
     expect(dl).toContain('20260220-120000-EXEC-coordinator-executor.msg.meta');
     expect(await readdir(join(config.busDir, 'priority-0'))).toEqual([]);
+  });
+});
+
+describe('dispatchCycle — same-second messages', () => {
+  let config: BusConfig;
+  let cleanup: () => Promise<void>;
+
+  beforeEach(async () => {
+    ({ config, cleanup } = await makeTempConfig());
+    await initBus(config);
+  });
+
+  afterEach(async () => {
+    await cleanup();
+  });
+
+  it('delivers identical-header messages in send order', async () => {
+    const sent = Array.from({ length: 12 }, (_, i) => `m${i}`);
+    for (const p of sent) {
+      await sendMessage(config, makeMessage({ payload: [p] }));
+    }
+
+    const delivered: string[] = [];
+    await dispatchCycle(config, {
+      executor: (m) => { delivered.push(m.payload[0]); },
+    });
+
+    expect(delivered).toEqual(sent);
+  });
+});
+
+describe('dispatchCycle — message file that cannot be read', () => {
+  let config: BusConfig;
+  let cleanup: () => Promise<void>;
+
+  beforeEach(async () => {
+    ({ config, cleanup } = await makeTempConfig());
+    await initBus(config);
+  });
+
+  afterEach(async () => {
+    await cleanup();
+  });
+
+  it('leaves it in its queue, reports it, and still dispatches the other messages', async () => {
+    // A directory named like a message: readFile fails with EISDIR, a read
+    // error rather than a decode error.
+    const name = '20260220-120000-EXEC-coordinator-executor.msg';
+    await mkdir(join(config.busDir, 'priority-0', name));
+    await sendMessage(config, makeMessage({ priority: 0, timestamp: '20260220-120001', payload: ['valid'] }));
+
+    const delivered: string[] = [];
+    const result = await dispatchCycle(config, {
+      executor: (m) => { delivered.push(m.payload[0]); },
+    });
+
+    expect(delivered).toEqual(['valid']);
+    expect(result.acknowledged).toBe(1);
+    expect(result.deadLettered).toBe(0);
+    expect(result.processed).toBe(1);
+    expect(result.skipped).toBe(1);
+    expect(result.readErrors).toHaveLength(1);
+    expect(result.readErrors[0].path).toBe(join(config.busDir, 'priority-0', name));
+    expect(result.readErrors[0].reason).toMatch(/read error/);
+    expect(await readdir(join(config.busDir, 'priority-0'))).toEqual([name]);
+    expect(await readdir(join(config.busDir, 'dead-letter'))).toEqual([]);
+
+    // A later cycle is not blocked by the entry either.
+    const again = await dispatchCycle(config, { executor: () => {} });
+    expect(again.skipped).toBe(1);
+    expect(await readdir(join(config.busDir, 'priority-0'))).toEqual([name]);
   });
 });

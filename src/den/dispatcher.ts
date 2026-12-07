@@ -52,6 +52,10 @@ export interface DispatchResult {
   acknowledged: number;
   /** Messages that could not be delivered (no handler or handler error) */
   deadLettered: number;
+  /** Message files that could not be read; left in their queue for a later cycle */
+  skipped: number;
+  /** Path and reason for each skipped message file */
+  readErrors: Array<{ path: string; reason: string }>;
   /** Health metrics snapshot taken after dispatch */
   metrics: HealthMetrics;
 }
@@ -176,17 +180,28 @@ export async function dispatchCycle(
   let processed = 0;
   let acknowledged = 0;
   let deadLettered = 0;
+  const readErrors: Array<{ path: string; reason: string }> = [];
 
   // Scan priority-0 through priority-7 in strict order
   for (let p = 0; p < PRIORITY_COUNT; p++) {
     const messagePaths = await scanPriorityDir(config.busDir, p);
 
     for (const messagePath of messagePaths) {
-      // Read and decode the message; a file that does not decode is
-      // dead-lettered so it cannot block the rest of the cycle
+      // Read the message; a file that cannot be read is left in its queue
+      // for a later cycle, reported in the result, and the cycle goes on
+      let content: string;
+      try {
+        content = await readFile(messagePath, 'utf-8');
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : String(err);
+        readErrors.push({ path: messagePath, reason: `read error: ${reason}` });
+        continue;
+      }
+
+      // Decode it; a file that does not decode is dead-lettered so it
+      // cannot block the rest of the cycle
       let message: BusMessage;
       try {
-        const content = await readFile(messagePath, 'utf-8');
         message = decodeMessage(content);
       } catch (err) {
         const reason = err instanceof Error ? err.message : String(err);
@@ -208,7 +223,14 @@ export async function dispatchCycle(
   // Collect health metrics after processing
   const metrics = await collectHealthMetrics(config);
 
-  return { processed, acknowledged, deadLettered, metrics };
+  return {
+    processed,
+    acknowledged,
+    deadLettered,
+    skipped: readErrors.length,
+    readErrors,
+    metrics,
+  };
 }
 
 // ============================================================================

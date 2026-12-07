@@ -493,3 +493,28 @@ describe('sendMessage — identical headers in the same second', () => {
     expect(payloads).toEqual(['first', 'second']);
   });
 });
+
+describe('sendMessage — same-second messages keep send order', () => {
+  let config: BusConfig;
+  let cleanup: () => Promise<void>;
+
+  beforeEach(async () => {
+    ({ config, cleanup } = await makeTempConfig());
+    await initBus(config);
+  });
+
+  afterEach(async () => {
+    await cleanup();
+  });
+
+  it('receives twelve identical-header messages in the order they were sent', async () => {
+    const sent = Array.from({ length: 12 }, (_, i) => `m${i}`);
+    for (const p of sent) {
+      await sendMessage(config, makeMessage({ payload: [p] }));
+    }
+
+    const received = (await receiveMessages(config)).map((m) => m.payload[0]);
+
+    expect(received).toEqual(sent);
+  });
+});
