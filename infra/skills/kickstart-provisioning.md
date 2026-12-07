@@ -55,30 +55,30 @@ Automates CentOS Stream 9 installation using complete kickstart files (not fragi
 
 ## Usage Examples
 
-**Render Minecraft VM kickstart:**
+**Render the kickstarts:**
 ```bash
-infra/scripts/deploy-kickstart.sh --role minecraft --hostname mc-server
-# Produces: rendered kickstart file with Java 21 and minecraft user
+infra/scripts/deploy-kickstart.sh --local-values infra/local/local-values.yaml --output-dir /var/www/html/kickstart
+# Produces: base.ks and minecraft.ks (Java 21 and minecraft user) in the output directory
 ```
 
-**Dry-run to preview kickstart content:**
+**Dry-run to preview the steps:**
 ```bash
-infra/scripts/deploy-kickstart.sh --dry-run --role minecraft
-# Shows rendered kickstart without writing files
+infra/scripts/deploy-kickstart.sh --local-values infra/local/local-values.yaml --output-dir /var/www/html/kickstart --dry-run
+# Shows what would be rendered without writing files
 ```
 
-**Render base image kickstart:**
+**Base and Minecraft roles:**
 ```bash
-infra/scripts/deploy-kickstart.sh --role base --hostname infra-node
-# Produces: minimal CentOS kickstart with security hardening
+# One run renders both base.ks (minimal CentOS with security hardening) and
+# minecraft.ks; the script has no per-role or hostname option.
 ```
 
 ## Test Cases
 
 ### Test 1: Minecraft role includes Java
-- **Input:** Run `deploy-kickstart.sh --dry-run --role minecraft`
+- **Input:** Run `deploy-kickstart.sh --local-values infra/local/local-values.yaml --output-dir /tmp/ks`
 - **Expected:** Rendered kickstart contains java-21-openjdk package
-- **Verify:** `infra/scripts/deploy-kickstart.sh --dry-run --role minecraft 2>&1 | grep -c 'java-21'` returns >= 1
+- **Verify:** `grep -c 'java-21' /tmp/ks/minecraft.ks` returns >= 1
 
 ### Test 2: Security hardening present
 - **Input:** Render any role kickstart

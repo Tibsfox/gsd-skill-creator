@@ -124,7 +124,10 @@ ssh gsd@VM_IP sudo systemctl stop minecraft.service
 **Step 3: Deploy updated mods**
 
 ```bash
-./infra/scripts/deploy-mods.sh --target-host gsd@VM_IP
+# deploy-mods.sh installs into --server-dir (default /opt/minecraft/server) on the
+# host it runs on; it has no remote-target option. Run it on the VM, from the repo checkout:
+ssh gsd@VM_IP
+sudo ./infra/scripts/deploy-mods.sh --local-values infra/local/local-values.yaml
 ```
 
 The script downloads the specified mod versions from Modrinth, verifies SHA-256 checksums, and installs them to the mods/ directory.
@@ -397,7 +400,10 @@ Then deploy:
 **Step 6: Deploy new mods**
 
 ```bash
-./infra/scripts/deploy-mods.sh --target-host gsd@VM_IP
+# deploy-mods.sh installs into --server-dir (default /opt/minecraft/server) on the
+# host it runs on; it has no remote-target option. Run it on the VM, from the repo checkout:
+ssh gsd@VM_IP
+sudo ./infra/scripts/deploy-mods.sh --local-values infra/local/local-values.yaml
 ```
 
 **Step 7: Start the server**
@@ -524,7 +530,10 @@ Simulate an update cycle by redeploying the current mods:
 4. Redeploy using deploy-mods.sh:
 
    ```bash
-   ./infra/scripts/deploy-mods.sh --target-host gsd@VM_IP
+   # deploy-mods.sh installs into --server-dir (default /opt/minecraft/server) on the
+   # host it runs on; it has no remote-target option. Run it on the VM, from the repo checkout:
+   ssh gsd@VM_IP
+   sudo ./infra/scripts/deploy-mods.sh --local-values infra/local/local-values.yaml
    ```
 
 5. Start the server:

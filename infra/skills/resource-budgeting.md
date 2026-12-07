@@ -70,7 +70,7 @@ grep 'vm_ram_mb:' infra/local/resource-budget.yaml
 **Use in provisioning pipeline:**
 ```bash
 infra/scripts/calculate-budget.sh
-infra/scripts/provision-vm.sh --from-budget  # Reads resource-budget.yaml
+infra/scripts/provision-vm.sh --mode fresh --name mc-server  # fresh mode reads infra/local/resource-budget.yaml for VM sizing
 ```
 
 ## Test Cases

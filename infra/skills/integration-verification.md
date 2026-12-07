@@ -57,36 +57,36 @@ Verifies the complete infrastructure pipeline from PXE boot through to a playabl
 
 ## Usage Examples
 
-**Dry-run verification (no live infrastructure needed):**
+**Dry-run verification (no live infrastructure needed; the default mode):**
 ```bash
-infra/scripts/verify-pipeline.sh --dry-run
+infra/scripts/verify-pipeline.sh --mode dry-run
 # Tests template rendering, config validation, script syntax
 ```
 
 **Full live pipeline verification:**
 ```bash
-infra/scripts/verify-pipeline.sh
-# Tests all 7 stages against live infrastructure
+infra/scripts/verify-pipeline.sh --mode full
+# Runs provision (PXE to running server) then performance checks against live infrastructure
 ```
 
-**Verify specific stage only:**
+**Performance checks only, against a running server:**
 ```bash
-infra/scripts/verify-pipeline.sh --stage minecraft
-# Tests only the Minecraft server stage
+infra/scripts/verify-pipeline.sh --mode performance --server-ip SERVER_IP
+# Schematic sharing and TPS checks (MC-12, MC-13); there is no per-stage option
 ```
 
 **Mock infrastructure for testing:**
 ```bash
-INFRA_DIR=/tmp/test-infra infra/scripts/verify-pipeline.sh --dry-run
+INFRA_DIR=/tmp/test-infra infra/scripts/verify-pipeline.sh --mode dry-run
 # Uses mock infrastructure directory
 ```
 
 ## Test Cases
 
 ### Test 1: Dry-run all stages pass
-- **Input:** Run `verify-pipeline.sh --dry-run` with valid infrastructure files
+- **Input:** Run `verify-pipeline.sh --mode dry-run` with valid infrastructure files
 - **Expected:** All 7 stages report PASS status
-- **Verify:** `infra/scripts/verify-pipeline.sh --dry-run 2>&1 | grep -c 'PASS'` returns 7
+- **Verify:** `infra/scripts/verify-pipeline.sh --mode dry-run 2>&1 | grep -c 'PASS'` returns 7
 
 ### Test 2: INFRA_DIR override works
 - **Input:** Set `INFRA_DIR=/tmp/mock` and run with mock files

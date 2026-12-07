@@ -926,7 +926,10 @@ A mod failed to load due to version incompatibility with the Minecraft server, F
    ```bash
    # Update local-values.yaml with correct mod versions
    # Then redeploy
-   ./infra/scripts/deploy-mods.sh --target-host gsd@VM_IP
+   # deploy-mods.sh installs into --server-dir (default /opt/minecraft/server) on the
+   # host it runs on; it has no remote-target option. Run it on the VM, from the repo checkout:
+   ssh gsd@VM_IP
+   sudo ./infra/scripts/deploy-mods.sh --local-values infra/local/local-values.yaml
    ```
 
 **Step 5: Verify the fix**

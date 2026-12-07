@@ -60,10 +60,10 @@ Manages the complete Fabric mod lifecycle: resolves mods from Modrinth API v2, p
 
 ## Usage Examples
 
-**Deploy all mods from manifest:**
+**Deploy the pinned mods (run on the server host):**
 ```bash
-infra/scripts/deploy-mods.sh
-# Downloads, verifies SHA-256, installs to mods/ directory
+sudo infra/scripts/deploy-mods.sh --local-values infra/local/local-values.yaml
+# Downloads the versions pinned in local-values, verifies SHA-256, installs to mods/ directory
 ```
 
 **Check for available updates:**
@@ -74,16 +74,16 @@ infra/scripts/check-mod-updates.sh
 
 **Dry-run mod deployment:**
 ```bash
-infra/scripts/deploy-mods.sh --dry-run
+infra/scripts/deploy-mods.sh --local-values infra/local/local-values.yaml --dry-run
 # Shows which mods would be downloaded without making changes
 ```
 
 ## Test Cases
 
 ### Test 1: Update checker reports available updates
-- **Input:** Run `check-mod-updates.sh --dry-run` with outdated version in manifest
+- **Input:** Run `check-mod-updates.sh --manifest PATH` with an outdated version in the manifest (the script is always read-only)
 - **Expected:** Exit code 2 and report showing current vs latest versions
-- **Verify:** `infra/scripts/check-mod-updates.sh --dry-run; echo $?` returns 0 or 2 (not 1)
+- **Verify:** `infra/scripts/check-mod-updates.sh --manifest /opt/minecraft/server/mod-manifest.yaml; echo $?` returns 0 or 2 (not 1)
 
 ### Test 2: SHA-256 verification
 - **Input:** Deploy mods and tamper with one JAR file
