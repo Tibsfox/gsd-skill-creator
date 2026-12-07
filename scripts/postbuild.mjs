@@ -53,6 +53,10 @@ const assetDirs = [
     dest: 'dist/intelligence/db/migrations',
     ext: '.sql',
   },
+  // branch-manager.ts runs src/git/scripts/worktree-setup.sh (resolved from
+  // its own location via import.meta.url) for `skill-creator git work
+  // --worktree`. fs.cp keeps the source file mode, so the 0755 bit survives.
+  { src: 'src/git/scripts', dest: 'dist/git/scripts', ext: '.sh' },
 ];
 
 let copied = 0;

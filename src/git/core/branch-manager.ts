@@ -13,6 +13,7 @@ import { ensureProcessAllowed, type ProcessContext } from '../../security/proces
 
 const PROCESS_SOURCE = 'git/core/branch-manager';
 import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { assertClean, detectState } from './state-machine.js';
 import { loadConfig } from './repo-manager.js';
 import type { GitStateReport } from '../types.js';
@@ -120,7 +121,7 @@ export async function createBranch(
       branchName.replace(/\//g, '-'),
     );
     const scriptPath = path.join(
-      path.dirname(path.dirname(__filename)),
+      path.dirname(path.dirname(fileURLToPath(import.meta.url))),
       'scripts',
       'worktree-setup.sh',
     );
