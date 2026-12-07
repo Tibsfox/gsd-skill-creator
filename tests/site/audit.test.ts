@@ -147,16 +147,12 @@ describe('Quality Audit', () => {
     expect(agentCheck!.passed).toBe(false);
   });
 
-  it('checks deterministic build output', async () => {
-    const files = makeValidBuild();
-    const { readFile, walkDir } = createAuditFS(files);
-    // Deterministic check compares file listing + content hashes
+  it('does not report a deterministic check it cannot perform', async () => {
+    // Determinism ("same input produces same files") needs two builds to
+    // compare; a single snapshot cannot show it, so no such check is claimed.
+    const { readFile, walkDir } = createAuditFS(makeValidBuild());
     const result = await runAudit('build', { readFile, walkDir });
-
-    // On a single snapshot, deterministic check should pass
-    const detCheck = result.checks.find((c) => c.name === 'deterministic');
-    expect(detCheck).toBeDefined();
-    expect(detCheck!.passed).toBe(true);
+    expect(result.checks.find((c) => c.name === 'deterministic')).toBeUndefined();
   });
 
   // ---- New checks: external-links, anchor-fragments, relative-links ----

@@ -409,7 +409,6 @@ if (!result.passed) {
 | Link integrity | 0 broken | All internal links resolve |
 | Schema validity | Valid JSON | Schema.org JSON-LD well-formed |
 | Agent consistency | URLs match | llms.txt URLs in sitemap |
-| Deterministic | Stable output | Same input produces same files |
 
 ## Testing
 

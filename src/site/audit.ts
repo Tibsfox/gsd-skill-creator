@@ -42,7 +42,6 @@ const JS_SIZE_LIMIT = 5_000;    // 5KB total
  * 3. All internal links resolve to built pages
  * 4. Schema.org JSON-LD blocks are valid JSON
  * 5. Agent file URLs consistent with sitemap
- * 6. Deterministic output (file listing is stable)
  */
 export async function runAudit(
   buildDir: string,
@@ -237,19 +236,6 @@ export async function runAudit(
     name: 'agent-consistency',
     passed: agentConsistent,
     details: agentDetails,
-  });
-
-  // ---- 6. Deterministic build (file listing stability) ----
-  // On a single snapshot we can only verify the listing is sorted and complete.
-  // A true deterministic test requires two builds, but we verify the structure is consistent.
-  const sortedFiles = [...allFiles].sort();
-  const isDeterministic = allFiles.length === sortedFiles.length;
-  checks.push({
-    name: 'deterministic',
-    passed: isDeterministic,
-    details: isDeterministic
-      ? `Build output contains ${allFiles.length} files`
-      : 'File count mismatch in deterministic check',
   });
 
   const passed = checks.every((c) => c.passed);
