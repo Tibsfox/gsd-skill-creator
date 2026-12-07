@@ -133,13 +133,18 @@ Substrates are grouped by axis: **observability**, **learning**,
 - **Defer if:** you do NOT have `sensoria.enabled` (Lyapunov adapts
   the sensoria gains).
 
-### Embeddings (MD-1)
+### Embeddings (MD-1) — parked
 
-- **Unlocks:** shallow learned embeddings (word2vec) over skill
-  descriptions; used by drift detectors + selector.
+- **Status:** parked. The flag is defined in `src/embeddings/settings.ts`,
+  but no runtime code reads it, so setting it changes nothing today. The
+  skip-gram trainer exists only as a library API (`src/embeddings/trainer.ts`);
+  there is no CLI command that trains it.
+- **Unlocks (once wired):** shallow learned embeddings (word2vec) over
+  skill descriptions, intended for the drift detectors and the selector.
 - **Costs:** one-time embedding compute on skill load; small per-skill
   memory overhead.
-- **Opt-in:** env var `GSD_SKILL_CREATOR_EMBEDDINGS_ENABLED=1`.
+- **Opt-in:** env var `GSD_SKILL_CREATOR_EMBEDDINGS_ENABLED=1` (currently
+  has no effect).
 - **Defer if:** no downstream consumer is enabled (no drift detector,
   no learned routing).
 

@@ -59,7 +59,7 @@ These default to OFF. Operators opt in by creating `.claude/gsd-skill-creator.js
 
 | Env var | Phase | Description |
 |---|---|---|
-| `GSD_SKILL_CREATOR_EMBEDDINGS_ENABLED=1` | 667 | MD-1 shallow learned embeddings (word2vec) |
+| `GSD_SKILL_CREATOR_EMBEDDINGS_ENABLED=1` | 667 | MD-1 shallow learned embeddings (word2vec). Parked: no runtime code reads this flag yet |
 | `SC_AB_HARNESS_ENABLED=1` | 671 | ME-3 significance-gated A/B harness on M4 fork/explore/commit |
 
 ### v1.49.569 Drift in LLM Systems — JSON-driven
