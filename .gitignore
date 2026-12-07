@@ -166,3 +166,6 @@ proofs/scribe/.lake/
 
 # sc:learn staging and the quarantine for outside skills and chipsets (security-hygiene)
 .learn-staging/
+
+# test-triggering run cache (written per machine by skill-creator test-triggering)
+.triggering-status.json
