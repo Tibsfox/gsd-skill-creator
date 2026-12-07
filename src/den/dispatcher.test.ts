@@ -7,7 +7,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtemp, rm, readdir, stat } from 'node:fs/promises';
+import { mkdtemp, rm, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -444,5 +444,43 @@ describe('priority ordering end-to-end', () => {
     expect(order[0].priority).toBe(0); // HALT first
     expect(order[1].priority).toBe(3); // SEND second
     expect(order[2].priority).toBe(7); // NOP third
+  });
+});
+
+// ============================================================================
+// Undecodable message files
+// ============================================================================
+
+describe('dispatchCycle — undecodable message file', () => {
+  let config: BusConfig;
+  let cleanup: () => Promise<void>;
+
+  beforeEach(async () => {
+    ({ config, cleanup } = await makeTempConfig());
+    await initBus(config);
+  });
+
+  afterEach(async () => {
+    await cleanup();
+  });
+
+  it('dead-letters a file that does not decode and still delivers later messages', async () => {
+    const garbage = join(config.busDir, 'priority-0', '20260220-120000-EXEC-coordinator-executor.msg');
+    await writeFile(garbage, 'not a bus message', 'utf-8');
+    await sendMessage(config, makeMessage({ priority: 1 }));
+
+    const delivered: BusMessage[] = [];
+    const result = await dispatchCycle(config, {
+      executor: (m) => { delivered.push(m); },
+    });
+
+    expect(delivered).toHaveLength(1);
+    expect(result.acknowledged).toBe(1);
+    expect(result.deadLettered).toBe(1);
+    expect(result.processed).toBe(2);
+    const dl = await readdir(join(config.busDir, 'dead-letter'));
+    expect(dl).toContain('20260220-120000-EXEC-coordinator-executor.msg');
+    expect(dl).toContain('20260220-120000-EXEC-coordinator-executor.msg.meta');
+    expect(await readdir(join(config.busDir, 'priority-0'))).toEqual([]);
   });
 });

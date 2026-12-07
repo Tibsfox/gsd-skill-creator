@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 
 import { pruneAcknowledged, pruneDeadLetters } from './pruner.js';
 import { formatTimestamp } from './encoder.js';
+import { sendMessage, deadLetterMessage } from './bus.js';
 import type { BusConfig } from './types.js';
 
 // ============================================================================
@@ -59,7 +60,8 @@ async function seedDeadLetter(
   index: number = 0,
 ): Promise<string> {
   const filename = `${timestamp}-STATUS-monitor-coordinator-${index}.msg`;
-  const metaFilename = `${timestamp}-STATUS-monitor-coordinator-${index}.meta`;
+  // Same sidecar name deadLetterMessage() writes: `${filename}.meta`
+  const metaFilename = `${filename}.meta`;
   const dir = join(busDir, 'dead-letter');
   const filePath = join(dir, filename);
   await writeFile(filePath, `${timestamp}|6|STATUS|monitor|coordinator|0`, 'utf-8');
@@ -266,5 +268,40 @@ describe('pruneDeadLetters', () => {
     expect(result.pruned).toBe(1);
     expect(result.remaining).toBe(1);
     expect(result.reasons).toContain('age');
+  });
+});
+
+describe('pruneDeadLetters — sidecars written by the bus', () => {
+  let busDir: string;
+  let config: BusConfig;
+
+  beforeEach(async () => {
+    ({ busDir, config } = await createTestBus());
+  });
+
+  afterEach(async () => {
+    await rm(busDir, { recursive: true, force: true });
+  });
+
+  it('leaves no .meta behind for a message dead-lettered through deadLetterMessage', async () => {
+    const timestamp = daysAgo(5);
+    const msgPath = await sendMessage(config, {
+      header: {
+        timestamp,
+        priority: 6,
+        opcode: 'STATUS',
+        src: 'monitor',
+        dst: 'coordinator',
+        length: 1,
+      },
+      payload: ['old'],
+    } as Parameters<typeof sendMessage>[1]);
+    await deadLetterMessage(config, msgPath, 'test');
+    expect((await readdir(join(busDir, 'dead-letter'))).length).toBe(2);
+
+    const result = await pruneDeadLetters(config);
+
+    expect(result.pruned).toBe(1);
+    expect(await readdir(join(busDir, 'dead-letter'))).toEqual([]);
   });
 });

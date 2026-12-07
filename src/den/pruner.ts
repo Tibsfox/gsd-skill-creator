@@ -161,7 +161,8 @@ export async function pruneDeadLetters(config: BusConfig): Promise<PruneResult> 
   for (const filename of toRemove) {
     await unlink(join(dlDir, filename));
     // Also try to remove the .meta sidecar
-    const metaFilename = filename.replace('.msg', '.meta');
+    // deadLetterMessage() writes the sidecar as `${filename}.meta`
+    const metaFilename = `${filename}.meta`;
     try {
       await unlink(join(dlDir, metaFilename));
     } catch {

@@ -182,9 +182,19 @@ export async function dispatchCycle(
     const messagePaths = await scanPriorityDir(config.busDir, p);
 
     for (const messagePath of messagePaths) {
-      // Read and decode the message
-      const content = await readFile(messagePath, 'utf-8');
-      const message = decodeMessage(content);
+      // Read and decode the message; a file that does not decode is
+      // dead-lettered so it cannot block the rest of the cycle
+      let message: BusMessage;
+      try {
+        const content = await readFile(messagePath, 'utf-8');
+        message = decodeMessage(content);
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : String(err);
+        await deadLetterMessage(config, messagePath, `decode error: ${reason}`);
+        processed++;
+        deadLettered++;
+        continue;
+      }
 
       // Route to handler(s)
       const result = await routeMessage(config, message, messagePath, handlerMap);
