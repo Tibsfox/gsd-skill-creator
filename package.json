@@ -13,7 +13,8 @@
     "examples/cartridges/gsd-skill-creator",
     "examples/cartridges/get-shit-done",
     "examples/cartridges/release-engine",
-    "examples/cartridges/housekeeping"
+    "examples/cartridges/housekeeping",
+    "config/reserved-names.json"
   ],
   "description": "Adaptive learning layer for Claude Code — skills, agents, teams, and chipsets",
   "author": "Tibsfox",
