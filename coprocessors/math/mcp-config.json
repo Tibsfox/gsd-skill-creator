@@ -1,11 +1,11 @@
 {
   "mcpServers": {
     "gsd-math-coprocessor": {
-      "command": "python",
+      "command": "python3",
       "args": ["-m", "math_coprocessor"],
-      "cwd": "${workspaceFolder}/coprocessors/math",
       "env": {
-        "MATH_COPROCESSOR_CONFIG": "${workspaceFolder}/coprocessors/math/chipset.yaml"
+        "PYTHONPATH": "${CLAUDE_PROJECT_DIR:-.}/coprocessors/math",
+        "MATH_COPROCESSOR_CONFIG": "${CLAUDE_PROJECT_DIR:-.}/coprocessors/math/chipset.yaml"
       }
     }
   }

@@ -35,7 +35,7 @@ The GPU is not one coprocessor — it is a **chipset** of mathematical engines:
 ### Install dependencies
 
 ```bash
-cd examples/chipsets/math-coprocessor
+cd coprocessors/math
 python -m venv .venv
 source .venv/bin/activate
 pip install numpy scipy pyyaml mcp
@@ -49,21 +49,32 @@ python -m math_coprocessor
 
 ### Configure Claude Code
 
-Add to your Claude MCP settings (`.claude/settings.json` or project settings):
+Claude Code reads project MCP servers from `.mcp.json` at the repository root
+(`claude mcp add` writes local or user scope to `~/.claude.json`). It does not
+read MCP servers from `.claude/settings.json`. Add this entry to `.mcp.json`
+(the same snippet ships as `mcp-config.json`):
 
 ```json
 {
   "mcpServers": {
     "gsd-math-coprocessor": {
-      "command": "python",
+      "command": "python3",
       "args": ["-m", "math_coprocessor"],
-      "cwd": "/path/to/gsd-skill-creator/examples/chipsets/math-coprocessor"
+      "env": {
+        "PYTHONPATH": "${CLAUDE_PROJECT_DIR:-.}/coprocessors/math",
+        "MATH_COPROCESSOR_CONFIG": "${CLAUDE_PROJECT_DIR:-.}/coprocessors/math/chipset.yaml"
+      }
     }
   }
 }
 ```
 
-## API Reference — 18 Tools
+`PYTHONPATH` makes the package importable without relying on the server's
+working directory. If the dependencies live in a virtualenv, set `command`
+to that environment's interpreter (for example
+`coprocessors/math/.venv/bin/python`).
+
+## API Reference — 19 Tools
 
 ### ALGEBRUS — Linear Algebra
 
@@ -186,7 +197,7 @@ inference_coexistence:
 ## Testing
 
 ```bash
-cd examples/chipsets/math-coprocessor
+cd coprocessors/math
 python -m pytest math_coprocessor/tests/ -v
 ```
 
@@ -200,7 +211,7 @@ Test categories:
 ## Benchmarks
 
 ```bash
-cd examples/chipsets/math-coprocessor
+cd coprocessors/math
 python -m math_coprocessor.benchmarks
 ```
 
@@ -209,7 +220,7 @@ Outputs a markdown table comparing GPU vs CPU timing across operation sizes.
 ## File Structure
 
 ```
-examples/chipsets/math-coprocessor/
+coprocessors/math/
   chipset.yaml           # Chipset manifest (sibling of the python package)
   README.md              # Chipset catalog stub
   PACKAGE.md             # This file — full package API docs
