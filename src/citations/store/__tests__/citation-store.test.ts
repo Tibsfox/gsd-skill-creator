@@ -377,6 +377,19 @@ describe('CitationStore', () => {
     expect(found!.title).toBe('The Art of Computer Programming');
   });
 
+  // 14b. Index rebuild keeps removals
+  it('rebuildIndexes does not bring back a removed work', async () => {
+    const work = makeWork({ doi: '10.777/removed-rebuild' });
+    const id = await store.add(work);
+
+    expect(await store.remove(id)).toBe(true);
+    await store.rebuildIndexes();
+
+    expect(await store.get(id)).toBeNull();
+    expect(await store.findByDoi('10.777/removed-rebuild')).toBeNull();
+    expect((await store.all()).map(w => w.id)).not.toContain(id);
+  });
+
   // 15. Unresolved queue
   it('manages the unresolved citation queue', async () => {
     const raw1 = makeRawCitation({ text: 'Citation A' });

@@ -540,11 +540,14 @@ export class CitationStore {
    */
   async rebuildIndexes(): Promise<void> {
     this.index = this.emptyIndex();
-    const active = await this.allFromJsonl();
+    const { active, removed } = this.allFromJsonl();
 
     for (const work of active) {
       this.indexWork(work);
     }
+    // Keep removals: get() scans JSONL and would otherwise find the live
+    // line written before the tombstone.
+    this.index.removed.push(...removed);
 
     await this.saveIndex();
   }
@@ -575,19 +578,34 @@ export class CitationStore {
 
   /**
    * Read all active records directly from JSONL without relying on index.
+   * A tombstone line removes the id until a later live line re-adds it.
    * Used during index rebuild.
    */
-  private allFromJsonl(): CitedWork[] {
+  private allFromJsonl(): { active: CitedWork[]; removed: string[] } {
     const lines = this.readJsonlLines(this.worksPath);
     const latest = new Map<string, CitedWork>();
+    const removed = new Set<string>();
 
     for (const line of lines) {
+      let tombstoneId: unknown;
+      try {
+        const parsed = JSON.parse(line);
+        if (parsed && parsed._tombstone) tombstoneId = parsed.id;
+      } catch {
+        continue;
+      }
+      if (typeof tombstoneId === 'string') {
+        latest.delete(tombstoneId);
+        removed.add(tombstoneId);
+        continue;
+      }
       const work = this.parseLine(line);
       if (work) {
         latest.set(work.id, work);
+        removed.delete(work.id);
       }
     }
 
-    return Array.from(latest.values());
+    return { active: Array.from(latest.values()), removed: Array.from(removed) };
   }
 }
