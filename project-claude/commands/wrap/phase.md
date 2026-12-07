@@ -71,17 +71,23 @@ Read `.planning/ROADMAP.md` using the Read tool. Find the section for Phase N an
 
 ### 2b: Check for PLAN Files
 
-Use Glob to find `.planning/phases/{N}-*/{N}-*-PLAN.md` (substituting the actual phase
-number for N). Count how many PLAN.md files exist.
+Phase directories and files use the zero-padded phase id, so first turn N into **NN**:
+pad an integer phase to at least two digits (5 -> `05`; 821 stays `821`) and keep a
+decimal suffix (3.1 -> `03.1`). If `.planning/config.json` sets `project_code`, the
+directory carries it as a prefix (`CK-05-auth/`), so the directory pattern becomes
+`.planning/phases/{CODE}-{NN}-*/`.
+
+Use Glob to find `.planning/phases/{NN}-*/{NN}-*-PLAN.md` (substituting NN as above).
+Count how many PLAN.md files exist.
 
 ### 2c: Check for SUMMARY Files
 
-Use Glob to find `.planning/phases/{N}-*/{N}-*-SUMMARY.md`. Count how many SUMMARY.md
+Use Glob to find `.planning/phases/{NN}-*/{NN}-*-SUMMARY.md`. Count how many SUMMARY.md
 files exist. Each SUMMARY represents a completed plan execution.
 
 ### 2d: Check for VERIFICATION File
 
-Use Glob to find `.planning/phases/{N}-*/{N}-*-VERIFICATION.md`. Check whether a
+Use Glob to find `.planning/phases/{NN}-*/{NN}-*-VERIFICATION.md`. Check whether a
 verification file exists. Its presence means the phase has been through user acceptance.
 
 ### 2e: Read STATE.md
