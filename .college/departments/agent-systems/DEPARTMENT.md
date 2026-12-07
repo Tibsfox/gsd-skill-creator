@@ -407,6 +407,21 @@ agent-skill-as-artifact
 - agent-permitted-call-backend-overreach — A tool call passing an argument-level least-privilege policy can still read or write beyond the grant, because the backend resolves related objects the policy never sees (arXiv:2612.04826)
 - agent-learned-behavior-ambient-authority — Lessons a self-evolving agent learns act as ambient authority across authorization contexts; binding each to its episode's policy label and filtering first confines them (arXiv:2612.07857)
 
+### Q4-2026 arXiv picks scan (5 concepts)
+
+**Skill Design**
+- agent-improvement-dynamics-forecasting — A self-evolving agent keeps an editable model that forecasts per-task outcomes of a proposed edit before evaluation, revises the edit, and learns from results (arXiv:2610.13991)
+
+**Multi-Agent Orchestration**
+- agent-completion-invariant-authorization-gate — Keep Unknown and Conflicting as values in merged multi-agent state and authorize an action only if every completion of the open fields yields it, else abstain (arXiv:2611.39555)
+- agent-pull-based-inbox — Under heavy traffic, reading is the scarce resource: hold messages in a recipient-owned inbox whose rules decide what to read, keep, charge and allow in replies (arXiv:2610.36264)
+
+**Agentic Code Generation**
+- agent-unambiguous-specification-compiler-contract — Require a code-writing model to prove the spec admits only one input-output behavior, so code is unread, regenerable and verifier-checked, as a compiler stage (arXiv:2609.23954)
+
+**Security & Governance**
+- agent-population-reproduction-safety-certificates — When agents copy, modify and are selected, per-agent checks do not bound population harm; certify reproduction, inheritance and selection together (arXiv:2611.31312)
+
 ## Learning Path
 
 1. agent-skill-as-artifact (start here) — what an agent skill IS

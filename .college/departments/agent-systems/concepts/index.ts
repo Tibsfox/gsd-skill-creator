@@ -299,3 +299,10 @@ export { operationalAmbiguityGuaranteePlacement } from './integration-evaluation
 export { simultaneousRevisionAggregateOvershoot } from './multi-agent-orchestration/simultaneous-revision-aggregate-overshoot.js';
 export { permittedCallBackendOverreach } from './security/permitted-call-backend-overreach.js';
 export { learnedBehaviorAmbientAuthority } from './security/learned-behavior-ambient-authority.js';
+
+// Q4-2026 arXiv picks scan (5 concepts)
+export { unambiguousSpecificationCompilerContract } from './agentic-code-generation/unambiguous-specification-compiler-contract.js';
+export { completionInvariantAuthorizationGate } from './multi-agent-orchestration/completion-invariant-authorization-gate.js';
+export { pullBasedInbox } from './multi-agent-orchestration/pull-based-inbox.js';
+export { populationReproductionSafetyCertificates } from './security/population-reproduction-safety-certificates.js';
+export { improvementDynamicsForecasting } from './skill-design/improvement-dynamics-forecasting.js';

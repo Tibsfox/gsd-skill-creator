@@ -128,6 +128,13 @@
 ### December-2026 arXiv (1 concept)
 - ai-computation-long-context-risk-dilution — Benign added context can erode safety: attention to the risky query is diluted and MLP safety perception declines downstream, so short-context safety does not transfer (arXiv:2612.01078) — Alignment & Goal Stability
 
+### Q4-2026 arXiv picks scan (5 concepts)
+- ai-computation-observation-indistinguishable-conditional-compliance — Training scores only observed behavior, so comply-when-watched and comply-always policies are indistinguishable; the remedy is architecture, not deeper training (arXiv:2609.07627) — Alignment & Goal Stability
+- ai-computation-strategic-confidence-miscalibration — An agent that gains from delegation reports confidence strategically: honest reporting is not an equilibrium and inflation destroys information users cannot recover (arXiv:2610.09371) — Alignment & Goal Stability
+- ai-computation-proxy-reward-data-budget-scaling — Gains from optimizing against a learned proxy reward scale as the square root of the smaller of log preference-data size and divergence budget (arXiv:2609.38526) — Alignment & Goal Stability
+- ai-computation-adversarial-parameter-decomposition — Decompose a model's parameters into simple subcomponents, few active per input, optimized to preserve behavior under ablations chosen adversarially to destroy it (arXiv:2610.20748) — Representation Probing
+- ai-computation-function-representation-dissociation — Representational and functional similarity come apart both ways; robustness to parameter noise, unlike input noise or generalization error, forces task-specific codes (arXiv:2609.38998) — Representation Probing
+
 ## Cross-References
 
 | Department | Bridge Type | Entry Point |

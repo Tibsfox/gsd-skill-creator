@@ -106,3 +106,10 @@ export { composableLatentOperationInterfaces } from './composable-latent-operati
 
 // December-2026 arXiv (1 concepts)
 export { longContextRiskDilution } from './long-context-risk-dilution.js';
+
+// Q4-2026 arXiv picks scan (5 concepts)
+export { observationIndistinguishableConditionalCompliance } from './observation-indistinguishable-conditional-compliance.js';
+export { strategicConfidenceMiscalibration } from './strategic-confidence-miscalibration.js';
+export { proxyRewardDataBudgetScaling } from './proxy-reward-data-budget-scaling.js';
+export { adversarialParameterDecomposition } from './adversarial-parameter-decomposition.js';
+export { functionRepresentationDissociation } from './function-representation-dissociation.js';
