@@ -214,7 +214,7 @@ async function copyDir(src, dst) {
 async function installArtifact(art, targetRoot, opts) {
   // Target structure in .claude:
   //   skills/<name>/SKILL.md  (unchanged)
-  //   agents/<name>.md         (unchanged)
+  //   agents/<name>/           (every agent artifact is a directory holding AGENT.md)
   //   teams/<name>/            (unchanged)
   //   chipsets/<name>/         (unchanged)
   // Categories are a source-tree concept only.

@@ -65,7 +65,7 @@ node examples/tools/install.mjs --name research-engine --target ./my-project/.cl
 node examples/tools/install.mjs --name old-pattern --include-deprecated
 ```
 
-The installer writes an audit log to `~/.claude/.gsd-install-log.jsonl` so you can see what was installed and when.
+The installer writes an audit log to `.gsd-install-log.jsonl` in the target directory (`~/.claude/.gsd-install-log.jsonl` with the default target) so you can see what was installed and when.
 
 ## Authoring principles
 
@@ -94,7 +94,7 @@ Each artifact addresses a distinct concern. Avoid semantic overlap where two ski
 
 All artifacts follow security-conscious patterns:
 
-- **Read-only by default** — agents use minimal tool access (Read, Glob, Grep)
+- **Least privilege** — agents request only the tools their role needs; read-only agents use Read, Glob, Grep
 - **No destructive operations** — no `rm -rf`, force push, DROP TABLE, or similar in default behavior
 - **Secrets protection** — never display secret values; recommend `.gitignore` patterns
 - **Scoped write access** — agents that write are restricted to specific files/directories
@@ -150,7 +150,7 @@ Use these examples as templates:
 node examples/tools/validate.mjs --strict
 ```
 
-The validator checks frontmatter completeness, category consistency, naming rules, deprecation invariants, and catalog drift.
+The validator checks frontmatter completeness, category consistency, naming rules, deprecation invariants, and duplicate names.
 
 ## Deprecation
 

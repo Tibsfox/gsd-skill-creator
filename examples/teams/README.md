@@ -1,6 +1,6 @@
 # examples/teams/
 
-Organized into 4 category subfolders plus `deprecated/`. See [`../CATEGORIES.md`](../CATEGORIES.md) for taxonomy definitions.
+Organized into 45 category subfolders plus `deprecated/`; the table below lists the four operations categories, and the other subfolders hold department teams. See [`../CATEGORIES.md`](../CATEGORIES.md) for taxonomy definitions.
 
 ## Categories
 
