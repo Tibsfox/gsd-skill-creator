@@ -2,7 +2,6 @@
 name: image-to-mission
 description: Extract creative intent from images into executable build specs. Activates on images + build intent, "image to mission", "i2m", or capturing visual energy in code/design.
 domain: creative-translation
-context: fork
 activation: domain
 dependencies:
   optional:
