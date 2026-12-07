@@ -661,7 +661,168 @@ function installExtension(entry) {
 }
 
 // --- Settings merge ---
-function installSettings(entry) {
+//
+// Hook ownership. A hook handler belongs to this installer when its command runs
+// a script that this installer ships under .claude/hooks AND that one of its
+// settings sources registers. The script is recognised in any command form:
+//   node .claude/hooks/x.js           node ./.claude/hooks/x.js
+//   node "$CLAUDE_PROJECT_DIR"/.claude/hooks/x.js   ("${CLAUDE_PROJECT_DIR}" too)
+//   "/usr/bin/node" "$CLAUDE_PROJECT_DIR"/.claude/hooks/x.js
+//   node <projectRoot>/.claude/hooks/x.js
+// Owned handlers are reconciled with the sources on every install: replaced by
+// the source registration (so a changed command form, matcher, timeout or
+// onFailure reaches the installed file), deduplicated, and removed from events
+// the sources no longer register. Handlers the installer does not own (user
+// hooks, gsd-core hooks) are never touched.
+
+function hookScriptOfCommand(command) {
+  if (typeof command !== 'string') return null;
+  // Quotes only group words here; drop them, then the project-root prefixes.
+  let c = command.replace(/\\/g, '/').replace(/["']/g, '');
+  const root = projectRoot.replace(/\\/g, '/').replace(/\/+$/, '');
+  if (root) c = c.split(root + '/').join('');
+  c = c.replace(/\$\{?CLAUDE_PROJECT_DIR\}?\//g, '');
+  const m = /(?:^|\s)(?:\.\/)?\.claude\/hooks\/([A-Za-z0-9._-]+)(?=$|[\s;|&)])/.exec(c);
+  return m ? m[1] : null;
+}
+
+// A --global install writes ~/.claude/settings.json, whose hooks run in every
+// project. There "$CLAUDE_PROJECT_DIR"/.claude/hooks/x names a script that most
+// projects lack, and with onFailure: block a guard that cannot start refuses
+// every call. Point global registrations at the scripts this install copies
+// into ~/.claude/hooks instead.
+function globalizeHandler(h) {
+  if (!isGlobal || !h || typeof h.command !== 'string') return h;
+  const hooksDir = JSON.stringify(path.join(projectRoot, '.claude', 'hooks').replace(/\\/g, '/'));
+  h.command = h.command.replace(/"\$\{?CLAUDE_PROJECT_DIR\}?"\/\.claude\/hooks\//g, hooksDir + '/');
+  return h;
+}
+
+// Basenames of the scripts this installer copies directly into .claude/hooks/.
+function shippedHookScripts(manifest) {
+  const out = new Set();
+  const files = (manifest && manifest.files) || {};
+  const direct = /^\.claude\/hooks\/([^/]+)$/;
+  for (const list of [files.standalone, files.hookScripts]) {
+    for (const e of list || []) {
+      const m = e && typeof e.target === 'string' ? direct.exec(normalizeTarget(e.target)) : null;
+      if (m) out.add(m[1]);
+    }
+  }
+  for (const block of files.autoDiscover || []) {
+    if (!block || normalizeTarget(String(block.target_dir || '')).replace(/\/+$/, '') !== '.claude/hooks') continue;
+    const sourceBase = path.join(sourceDir, block.source_dir);
+    if (!fs.existsSync(sourceBase)) continue;
+    const exclude = new Set(block.exclude || []);
+    const patterns = Array.isArray(block.pattern) ? block.pattern : [block.pattern];
+    for (const p of patterns) {
+      for (const rel of enumerateMatches(sourceBase, block.source_dir, p)) {
+        if (!exclude.has(rel)) out.add(path.basename(rel));
+      }
+    }
+  }
+  return out;
+}
+
+// The settings sources that write targetRel, in manifest order.
+function settingsSourcesFor(manifest, targetRel) {
+  const files = (manifest && manifest.files) || {};
+  const out = [];
+  for (const entry of [files.settings, files.settingsHooks]) {
+    if (!entry || normalizeTarget(entry.target) !== normalizeTarget(targetRel)) continue;
+    const content = readFileSafe(path.join(sourceDir, entry.source));
+    if (content === null) continue;
+    try { out.push(JSON.parse(content)); } catch { /* installSettings warns */ }
+  }
+  return out;
+}
+
+function hookGroupsOf(settings) {
+  const hooks = settings && settings.hooks;
+  if (!hooks || typeof hooks !== 'object') return [];
+  return Object.entries(hooks).filter(([, groups]) => Array.isArray(groups));
+}
+
+// From the sources: the owned scripts, and per event the owned groups the
+// installed file must hold (deduplicated across sources). Source handlers whose
+// script is not owned are returned as legacy entries (added only if missing).
+function ownedHookPlan(manifest, targetRel) {
+  const sources = settingsSourcesFor(manifest, targetRel);
+  const shipped = shippedHookScripts(manifest);
+  const owned = new Set();
+  for (const src of sources) {
+    for (const [, groups] of hookGroupsOf(src)) {
+      for (const g of groups) {
+        for (const h of (g && Array.isArray(g.hooks) ? g.hooks : [])) {
+          const script = hookScriptOfCommand(h && h.command);
+          if (script && shipped.has(script)) owned.add(script);
+        }
+      }
+    }
+  }
+  const desired = {};
+  const legacy = [];
+  const seen = new Set();
+  for (const src of sources) {
+    for (const [event, groups] of hookGroupsOf(src)) {
+      for (const g of groups) {
+        if (!g || !Array.isArray(g.hooks)) continue;
+        const kept = [];
+        for (const h of g.hooks) {
+          const script = hookScriptOfCommand(h && h.command);
+          if (!script || !owned.has(script)) {
+            legacy.push({ event, group: { ...g, hooks: [h] } });
+            continue;
+          }
+          // One registration per (event, matcher, script): when both sources
+          // register a script, the first source (settings.json) wins.
+          const key = event + '\0' + (g.matcher || '') + '\0' + script;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          kept.push(globalizeHandler(JSON.parse(JSON.stringify(h))));
+        }
+        if (kept.length > 0) {
+          (desired[event] = desired[event] || []).push({ ...JSON.parse(JSON.stringify(g)), hooks: kept });
+        }
+      }
+    }
+  }
+  return { owned, desired, legacy };
+}
+
+const handlerOwned = (owned) => (h) => {
+  const script = hookScriptOfCommand(h && h.command);
+  return Boolean(script && owned.has(script));
+};
+
+// Strip owned handlers from targetHooks; insert desired groups (if given) where
+// the first owned handler of the event stood, else at the event's end. Groups
+// and events that empty out are dropped. Mutates targetHooks.
+function reconcileOwnedHooks(targetHooks, owned, desired) {
+  const isOwned = handlerOwned(owned);
+  const events = new Set([...Object.keys(targetHooks), ...Object.keys(desired || {})]);
+  for (const event of events) {
+    const groups = Array.isArray(targetHooks[event]) ? targetHooks[event] : null;
+    if (groups === null && targetHooks[event] !== undefined) continue; // not ours to read
+    const want = (desired && desired[event]) || [];
+    const out = [];
+    let inserted = false;
+    let removed = false;
+    for (const g of groups || []) {
+      const hs = g && Array.isArray(g.hooks) ? g.hooks : null;
+      if (!hs || !hs.some(isOwned)) { out.push(g); continue; }
+      removed = true;
+      if (!inserted) { out.push(...JSON.parse(JSON.stringify(want))); inserted = true; }
+      const rest = hs.filter((h) => !isOwned(h));
+      if (rest.length > 0) out.push({ ...g, hooks: rest });
+    }
+    if (!inserted && want.length > 0) out.push(...JSON.parse(JSON.stringify(want)));
+    if (out.length === 0 && (removed || groups === null)) delete targetHooks[event];
+    else targetHooks[event] = out;
+  }
+}
+
+function installSettings(entry, manifest) {
   const sourcePath = path.join(sourceDir, entry.source);
   const targetPath = path.join(projectRoot, entry.target);
   assertContained(targetPath, projectRoot);
@@ -682,64 +843,61 @@ function installSettings(entry) {
 
   const targetContent = readFileSafe(targetPath);
   let targetSettings;
+  const fresh = targetContent === null;
 
-  if (targetContent === null) {
-    // No existing settings — copy as-is, MINUS the gsd-skill-creator scope: the
-    // harness settings schema rejects unknown top-level keys, and that scope is
-    // propagated separately to .claude/gsd-skill-creator.json by
-    // installDedicatedConfig (CC-6). The merge branch below already drops it.
+  if (fresh) {
+    // No existing settings: start from the source, MINUS the gsd-skill-creator
+    // scope (the harness settings schema rejects unknown top-level keys; that
+    // scope goes to .claude/gsd-skill-creator.json via installDedicatedConfig,
+    // CC-6), with the hooks reconciled below like any other install.
+    targetSettings = JSON.parse(JSON.stringify(sourceSettings));
+    delete targetSettings['gsd-skill-creator'];
+    targetSettings.hooks = {};
+  } else {
+    try {
+      targetSettings = JSON.parse(targetContent);
+    } catch {
+      warn(`Existing settings not valid JSON: ${entry.target}`);
+      return;
+    }
+  }
+  const before = JSON.stringify(targetSettings);
+
+  // Reconcile owned hooks against ALL sources that write this target, so the
+  // pass for one source never prunes what another registers.
+  const plan = ownedHookPlan(manifest || { files: { settings: entry } }, entry.target);
+  if (!targetSettings.hooks || typeof targetSettings.hooks !== 'object' || Array.isArray(targetSettings.hooks)) {
+    targetSettings.hooks = {};
+  }
+  reconcileOwnedHooks(targetSettings.hooks, plan.owned, plan.desired);
+
+  // Source handlers whose script this installer does not ship: add if missing.
+  for (const { event, group } of plan.legacy) {
+    const cmd = group.hooks[0] && group.hooks[0].command;
+    if (!cmd) continue;
+    const list = Array.isArray(targetSettings.hooks[event]) ? targetSettings.hooks[event] : (targetSettings.hooks[event] = []);
+    if (!list.some((g) => g && Array.isArray(g.hooks) && g.hooks.some((h) => h && h.command === cmd))) {
+      list.push(JSON.parse(JSON.stringify(group)));
+    }
+  }
+  if (Object.keys(targetSettings.hooks).length === 0 && !sourceSettings.hooks) delete targetSettings.hooks;
+
+  // Merge non-hook top-level keys (e.g., statusLine)
+  if (sourceSettings.statusLine && !targetSettings.statusLine) {
+    targetSettings.statusLine = sourceSettings.statusLine;
+  }
+
+  if (fresh) {
     if (!dryRun) {
-      const harnessSettings = { ...sourceSettings };
-      delete harnessSettings['gsd-skill-creator'];
       ensureDir(targetPath);
-      fs.writeFileSync(targetPath, JSON.stringify(harnessSettings, null, 2) + '\n');
+      fs.writeFileSync(targetPath, JSON.stringify(targetSettings, null, 2) + '\n');
     }
     log(`  + installed: ${entry.target}`);
     stats.installed++;
     return;
   }
 
-  try {
-    targetSettings = JSON.parse(targetContent);
-  } catch {
-    warn(`Existing settings not valid JSON: ${entry.target}`);
-    return;
-  }
-
-  // Merge hook arrays
-  let changed = false;
-  if (sourceSettings.hooks) {
-    if (!targetSettings.hooks) targetSettings.hooks = {};
-
-    for (const [event, sourceHookGroups] of Object.entries(sourceSettings.hooks)) {
-      if (!targetSettings.hooks[event]) {
-        targetSettings.hooks[event] = [];
-      }
-
-      for (const sourceGroup of sourceHookGroups) {
-        const sourceCmd = sourceGroup.hooks?.[0]?.command;
-        if (!sourceCmd) continue;
-
-        // Check if this hook command already exists in target
-        const exists = targetSettings.hooks[event].some(group =>
-          group.hooks?.some(h => h.command === sourceCmd)
-        );
-
-        if (!exists) {
-          targetSettings.hooks[event].push(sourceGroup);
-          changed = true;
-        }
-      }
-    }
-  }
-
-  // Merge non-hook top-level keys (e.g., statusLine)
-  if (sourceSettings.statusLine && !targetSettings.statusLine) {
-    targetSettings.statusLine = sourceSettings.statusLine;
-    changed = true;
-  }
-
-  if (changed) {
+  if (JSON.stringify(targetSettings) !== before) {
     if (!dryRun) {
       fs.writeFileSync(targetPath, JSON.stringify(targetSettings, null, 2) + '\n');
     }
@@ -1217,50 +1375,45 @@ function uninstallIntegration(manifest) {
         const settings = JSON.parse(settingsContent);
         let changed = false;
 
-        // Collect the hook commands we install + whether we own a statusLine.
-        const ourCommands = new Set();
-        let ourStatusLine = false;
-        for (const entry of settingsEntries) {
-          const srcContent = readFileSafe(path.join(sourceDir, entry.source));
-          if (!srcContent) continue;
-          try {
-            const src = JSON.parse(srcContent);
-            for (const groups of Object.values(src.hooks || {})) {
-              if (!Array.isArray(groups)) continue;
-              for (const group of groups) {
-                const cmd = group.hooks && group.hooks[0] && group.hooks[0].command;
-                if (cmd) ourCommands.add(cmd);
-              }
-            }
-            if (src.statusLine) ourStatusLine = true;
-          } catch { /* ignore malformed source */ }
-        }
+        // Our hooks: every handler whose script we own, in any command form
+        // (see hookScriptOfCommand), plus exact matches of any source command
+        // whose script we do not ship. Our statusLine: only one equal to a
+        // source statusLine (a host's own statusLine stays).
+        const plan = ownedHookPlan(manifest, '.claude/settings.json');
+        const legacyCommands = new Set(plan.legacy.map((l) => l.group.hooks[0] && l.group.hooks[0].command).filter(Boolean));
+        const sourceStatusLines = settingsSourcesFor(manifest, '.claude/settings.json')
+          .map((s) => s.statusLine)
+          .filter(Boolean)
+          .map((s) => JSON.stringify(s));
 
-        // Strip our hook groups; drop events that empty out; drop empty hooks.
         const targetHooks = settings.hooks;
-        if (targetHooks && typeof targetHooks === 'object') {
+        if (targetHooks && typeof targetHooks === 'object' && !Array.isArray(targetHooks)) {
+          const before = JSON.stringify(targetHooks);
+          reconcileOwnedHooks(targetHooks, plan.owned, null);
           for (const [event, groups] of Object.entries(targetHooks)) {
             if (!Array.isArray(groups)) continue;
-            const filtered = groups.filter((group) => {
-              const cmd = group.hooks && group.hooks[0] && group.hooks[0].command;
-              return !cmd || !ourCommands.has(cmd);
-            });
-            if (filtered.length !== groups.length) {
-              changed = true;
-              if (filtered.length === 0) {
-                delete targetHooks[event];
-              } else {
-                targetHooks[event] = filtered;
-              }
+            const filtered = [];
+            for (const group of groups) {
+              const hs = group && Array.isArray(group.hooks) ? group.hooks : null;
+              if (!hs) { filtered.push(group); continue; }
+              const rest = hs.filter((h) => !(h && legacyCommands.has(h.command)));
+              if (rest.length === hs.length) filtered.push(group);
+              else if (rest.length > 0) filtered.push({ ...group, hooks: rest });
+            }
+            if (filtered.length !== groups.length || JSON.stringify(filtered) !== JSON.stringify(groups)) {
+              if (filtered.length === 0) delete targetHooks[event];
+              else targetHooks[event] = filtered;
             }
           }
+          if (JSON.stringify(targetHooks) !== before) changed = true;
           if (Object.keys(targetHooks).length === 0) {
             delete settings.hooks;
+            changed = true;
           }
         }
 
-        // Remove the statusLine only if it was one we installed.
-        if (ourStatusLine && settings.statusLine) {
+        // Remove the statusLine only if it is the one we installed.
+        if (settings.statusLine && sourceStatusLines.includes(JSON.stringify(settings.statusLine))) {
           delete settings.statusLine;
           changed = true;
         }
@@ -1434,7 +1587,7 @@ function main() {
     // Install settings (primary settings.json)
     if (manifest.files.settings) {
       log('Settings:');
-      installSettings(manifest.files.settings);
+      installSettings(manifest.files.settings, manifest);
       // Propagate the gsd-skill-creator scope (dropped by the settings merge)
       // into the dedicated .claude/gsd-skill-creator.json (CC-6).
       installDedicatedConfig(manifest.files.settings);
@@ -1444,7 +1597,7 @@ function main() {
     // Install settings hooks (merge additional hook config)
     if (manifest.files.settingsHooks) {
       log('Settings hooks:');
-      installSettings(manifest.files.settingsHooks);
+      installSettings(manifest.files.settingsHooks, manifest);
       log('');
     }
 

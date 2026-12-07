@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/session-state.cjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-state.cjs"
           }
         ]
       }
@@ -17,7 +17,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/validate-commit.cjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/validate-commit.cjs",
+            "timeout": 30,
+            "onFailure": "block"
           }
         ]
       },
@@ -26,7 +28,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/gsd-config-guard.js"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/gsd-config-guard.js",
+            "timeout": 30,
+            "onFailure": "block"
           }
         ]
       },
@@ -35,8 +39,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/self-mod-guard.js",
-            "timeout": 5
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/self-mod-guard.js",
+            "timeout": 30,
+            "onFailure": "block"
           }
         ]
       },
@@ -45,8 +50,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/git-add-blocker.js",
-            "timeout": 5
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/git-add-blocker.js",
+            "timeout": 30,
+            "onFailure": "block"
           }
         ]
       }
@@ -57,7 +63,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/phase-boundary-check.cjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/phase-boundary-check.cjs"
           }
         ]
       }

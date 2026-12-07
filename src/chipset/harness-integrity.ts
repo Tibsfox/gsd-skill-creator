@@ -192,12 +192,20 @@ export function checkSettingsHookReferences(): InvariantResult[] {
         if (hook.type !== 'command' || typeof hook.command !== 'string') continue;
         const cmd = hook.command as string;
 
-        // Extract the file path from the command.
-        // Commands look like: "node .claude/hooks/foo.js" or "bash .claude/hooks/bar.sh"
-        const fileMatch = cmd.match(/(?:node|bash)\s+(\S+)/);
+        // Extract the file path from the command. Commands look like
+        //   node .claude/hooks/foo.js        bash .claude/hooks/bar.sh
+        //   node "$CLAUDE_PROJECT_DIR"/.claude/hooks/foo.js
+        //   "/usr/bin/node" "$CLAUDE_PROJECT_DIR"/.claude/hooks/foo.js
+        // The script argument may be quoted; CLAUDE_PROJECT_DIR names the
+        // project root, the directory that holds .claude/.
+        const fileMatch = cmd.match(/(?:^|[\s"])(?:[^\s"]*\/)?(?:node|bash)"?\s+((?:"[^"]*"|[^\s"])+)/);
         if (!fileMatch) continue;
 
-        const refPath = path.resolve(path.dirname(claudeDir()), fileMatch[1]);
+        const projectRoot = path.dirname(claudeDir());
+        const ref = fileMatch[1]
+          .replace(/"/g, '')
+          .replace(/\$\{CLAUDE_PROJECT_DIR\}|\$CLAUDE_PROJECT_DIR/g, projectRoot);
+        const refPath = path.resolve(projectRoot, ref);
         const exists = fs.existsSync(refPath);
         results.push({
           name: `hook-ref:${eventName}:${path.basename(refPath)}`,

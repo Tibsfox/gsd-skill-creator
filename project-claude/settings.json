@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/session-state.cjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-state.cjs"
           }
         ]
       },
@@ -13,7 +13,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/worktree-init.cjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/worktree-init.cjs"
           }
         ]
       }
@@ -24,7 +24,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/worktree-cleanup.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/worktree-cleanup.sh"
           }
         ]
       }
@@ -34,7 +34,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/gsd-save-work-state.js"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/gsd-save-work-state.js"
           }
         ]
       },
@@ -42,7 +42,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/gsd-snapshot-session.js"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/gsd-snapshot-session.js"
           }
         ]
       },
@@ -50,7 +50,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/dev-memory-session-end.cjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/dev-memory-session-end.cjs"
           }
         ]
       }
@@ -61,7 +61,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/pre-compact-snapshot.cjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-compact-snapshot.cjs"
           }
         ]
       }
@@ -72,7 +72,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/post-compact-recovery.cjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/post-compact-recovery.cjs"
           }
         ]
       },
@@ -81,7 +81,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/tool-tracker.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tool-tracker.sh"
           }
         ]
       }
@@ -92,7 +92,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/tool-tracker.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tool-tracker.sh"
           }
         ]
       }
@@ -103,7 +103,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/tool-tracker.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tool-tracker.sh"
           }
         ]
       }
@@ -114,7 +114,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/tool-tracker.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tool-tracker.sh"
           }
         ]
       }
@@ -125,7 +125,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/tool-tracker.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tool-tracker.sh"
           }
         ]
       }
@@ -136,7 +136,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/tool-tracker.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tool-tracker.sh"
           }
         ]
       }
@@ -147,7 +147,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/notification-logger.cjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/notification-logger.cjs"
           }
         ]
       }
@@ -158,7 +158,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/validate-commit.cjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/validate-commit.cjs",
+            "timeout": 30,
+            "onFailure": "block"
           }
         ]
       }
@@ -169,7 +171,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/phase-boundary-check.cjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/phase-boundary-check.cjs"
           }
         ]
       },
@@ -177,7 +179,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/gsd-response-scan.cjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/gsd-response-scan.cjs"
           }
         ]
       },
@@ -185,7 +187,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/observe-tool-trace.cjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/observe-tool-trace.cjs"
           }
         ]
       }

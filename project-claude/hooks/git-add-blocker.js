@@ -92,6 +92,18 @@ function failClosed(reasonTag, detail) {
 // judged here; it would be allowed either way.
 const WATCHDOG_MS = 2600;
 
+// A payload this guard cannot read is a failure, and a failure refuses the call:
+// the harness registers the guard with onFailure: block, and this keeps the
+// guard's own answer the same. A well-formed payload for a tool the guard does
+// not judge is allowed further down.
+function unreadablePayload(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return 'the payload is not a JSON object';
+  if (typeof data.tool_name !== 'string' || data.tool_name === '') return 'the payload has no tool_name';
+  const ti = data.tool_input;
+  if (ti !== undefined && (ti === null || typeof ti !== 'object' || Array.isArray(ti))) return 'tool_input is not an object';
+  return null;
+}
+
 if (isMainThread) {
   let input = '';
   const stdinTimeout = setTimeout(() => {
@@ -105,10 +117,13 @@ if (isMainThread) {
 
     let parsed;
     try {
-      parsed = JSON.parse(input || '{}');
+      // Empty stdin is a failure too: JSON.parse('') throws.
+      parsed = JSON.parse(input);
     } catch (err) {
       return failClosed('hook input malformed', `JSON.parse failed: ${err && err.message ? err.message : err}`);
     }
+    const problem = unreadablePayload(parsed);
+    if (problem) return failClosed('hook input malformed', problem);
 
     const toolName = parsed.tool_name || '';
     const toolInput = parsed.tool_input || {};

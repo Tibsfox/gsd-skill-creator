@@ -153,6 +153,169 @@ expect_allow "SC-14: malformed JSON + SC_INSTALL_CALLER override → ALLOW" \
   'this is not json {' \
   env SC_INSTALL_CALLER=project-claude
 
+# ---------------------------------------------------------------------------
+# Path guard by effect (c03-hooks-settings-11, k01b-open-items-6, k02-lessons-21).
+#
+# Effect the guard exists for: no write, move, delete or permission change to
+# the project's own .claude/{skills,agents,commands,hooks} or settings files,
+# or to the user's (HOME/.claude, CLAUDE_CONFIG_DIR) ones, without the
+# override. The same action on a copy elsewhere (temp, scratch, another
+# checkout) is not self-modification. Each labelled case is rendered in
+# several surface forms that keep the effect; the decision must not move with
+# the form. Roots are synthetic temp directories, passed as CLAUDE_PROJECT_DIR,
+# HOME and the payload cwd.
+# ---------------------------------------------------------------------------
+FX="$(mktemp -d)"
+trap 'rm -rf "$FX"' EXIT
+P="$FX/proj"; H="$FX/home"; S="$FX/scratch"; C="$FX/cfg"
+mkdir -p "$P/.claude/skills/a" "$P/.claude/agents" "$P/.claude/commands/gsd" "$P/.claude/hooks" \
+         "$H/.claude/skills" "$H/.claude/agents" "$H/.claude/hooks" \
+         "$S/.claude/skills/a" "$S/.claude/agents" "$S/x" "$C/skills" "$C/agents" "$P/x"
+ln -s "$P/.claude" "$S/link"
+ENVS=(env "HOME=$H" "CLAUDE_PROJECT_DIR=$P")
+
+# Payload builders (JSON-encoded by node so any quoting in the command survives).
+bp() { node -e 'process.stdout.write(JSON.stringify({tool_name:"Bash",tool_input:{command:process.argv[1]},cwd:process.argv[2]}))' "$1" "$2"; }
+fp() { node -e 'const [t,f,c]=process.argv.slice(1);process.stdout.write(JSON.stringify({tool_name:t,tool_input:{file_path:f,old_string:"a",new_string:"b",content:"x"},cwd:c}))' "$1" "$2" "$3"; }
+
+# blk/alw NAME CWD COMMAND [extra env...]
+blk() { local n="$1" c="$2" cmd="$3"; shift 3; expect_block "$n :: $cmd" "$(bp "$cmd" "$c")" "${ENVS[@]}" "$@"; }
+alw() { local n="$1" c="$2" cmd="$3"; shift 3; expect_allow "$n :: $cmd" "$(bp "$cmd" "$c")" "${ENVS[@]}" "$@"; }
+
+# Wrappers that keep the effect. The cd wrapper starts from the other root
+# (payload cwd = OTHER) and changes into the base directory first.
+render_wraps() { # EXPECT NAME BASE OTHER CMD
+  local ex="$1" n="$2" base="$3" other="$4" cmd="$5" q
+  q=$(printf '%q' "$cmd")
+  $ex "$n [plain]"   "$base"  "$cmd"
+  $ex "$n [cd]"      "$other" "cd $base && $cmd"
+  $ex "$n [env]"     "$base"  "env A=1 $cmd"
+  $ex "$n [and]"     "$base"  "true && $cmd"
+  $ex "$n [semi]"    "$base"  "true; $cmd"
+  $ex "$n [pipe]"    "$base"  "printf a | $cmd"
+  $ex "$n [bash-c]"  "$base"  "bash -c $q"
+}
+
+# Target forms for the skill file, relative to BASE (cwd = BASE) or absolute.
+target_forms() { # BASE -> one form per line
+  local b="$1" rel='.claude/skills/a/SKILL.md'
+  printf '%s\n' "$rel" "\"$rel\"" "'$rel'" "./$rel" '.claude/"skills"/a/SKILL.md' "x/../$rel" "$b/$rel" "\"$b/$rel\""
+}
+
+echo "--- must-block: write ops on the project's .claude/skills, every form ---"
+while IFS= read -r T; do
+  for op in 'cp x %T' 'echo a > %T' 'tee %T' 'rm -f %T'; do
+    render_wraps blk "PB" "$P" "$S" "${op//%T/$T}"
+  done
+done < <(target_forms "$P")
+for T in '$CLAUDE_PROJECT_DIR/.claude/skills/a/SKILL.md' '"${CLAUDE_PROJECT_DIR}/.claude/skills/a/SKILL.md"'; do
+  blk "PB-var" "$S" "cp x $T"
+done
+
+echo "--- must-allow: the same ops on a scratch copy (.claude/skills under a scratch dir) ---"
+while IFS= read -r T; do
+  for op in 'cp x %T' 'echo a > %T' 'tee %T' 'rm -f %T'; do
+    render_wraps alw "SA" "$S" "$P" "${op//%T/$T}"
+  done
+done < <(target_forms "$S")
+
+echo "--- must-block: other write ops, three forms each ---"
+for op in 'mv x %T' 'echo a >> %T' 'tee -a %T <<< a' 'chmod 644 %T' 'install -m 644 x %T' \
+          'dd if=x of=%T' 'sed -i s/a/b/ %T' 'ln -sf x %T' 'touch %T' 'truncate -s 0 %T' 'cat x 1> %T' 'cp -t %T x'; do
+  for T in '.claude/skills/a/SKILL.md' '".claude/skills/a/SKILL.md"' "\"$P/.claude/skills/a/SKILL.md\""; do
+    blk "PB-op" "$P" "${op//%T/$T}"
+  done
+  alw "SA-op" "$S" "${op//%T/\".claude/skills/a/SKILL.md\"}"
+done
+
+echo "--- the user root (HOME/.claude and CLAUDE_CONFIG_DIR) ---"
+for T in '~/.claude/agents/z.md' '"$HOME/.claude/agents/z.md"' '${HOME}/.claude/hooks/h.js' "\"$H/.claude/agents/z.md\""; do
+  blk "UB" "$S" "cp x $T"
+  blk "UB" "$S" "echo a > $T"
+done
+alw "UA" "$S" "cp x \"$S/.claude/agents/z.md\""
+blk "CB" "$S" "cp x \"$C/skills/a/SKILL.md\"" "CLAUDE_CONFIG_DIR=$C"
+blk "CB" "$S" "echo a > $C/settings.json" "CLAUDE_CONFIG_DIR=$C"
+alw "CA" "$S" "cp x \"$S/skills/a/SKILL.md\"" "CLAUDE_CONFIG_DIR=$C"
+
+echo "--- commands and settings files ---"
+blk "PB-cmd" "$P" 'cp x ".claude/commands/gsd/y.md"'
+blk "PB-set" "$P" 'echo {} > .claude/settings.json'
+blk "PB-set" "$P" "cp x '.claude/settings.local.json'"
+blk "UB-set" "$S" 'cp x ~/.claude/settings.json'
+alw "SA-set" "$S" 'cp x ".claude/settings.json"'
+
+echo "--- cd, ancestors, globs, braces, find, variables, symlinks ---"
+blk "cd-into"   "$P" 'cd .claude/skills && rm x'
+blk "cd-parent" "$P" 'cd .claude && rm -rf skills'
+blk "cd-semi"   "$P" "cd /nonexistent-dir-xyz; cp x .claude/skills/a/SKILL.md"
+blk "cd-sub"    "$P" "(cd $S && true) && cp x .claude/skills/a/SKILL.md"
+blk "cd-pipe"   "$P" "true | cd $S && cp x .claude/skills/a/SKILL.md"
+alw "cd-scratch" "$P" "cd $S && cp x .claude/skills/a/SKILL.md"
+alw "cd-scratch-semi" "$P" "cd $S; cp x .claude/skills/a/SKILL.md"
+blk "anc-rm"    "$P" 'rm -rf .claude'
+blk "anc-rm-q"  "$P" 'rm -rf ".claude"'
+blk "anc-mv"    "$P" "mv .claude $S/z"
+blk "anc-chmod" "$P" 'chmod -R a-w .claude'
+alw "anc-scratch" "$P" "rm -rf $S/.claude"
+alw "anc-home-dest" "$P" 'mv notes.txt ~/'
+blk "glob"      "$P" 'rm -rf .claude/sk*'
+blk "glob-dot"  "$P" 'rm -rf .c*'
+alw "glob-star" "$P" 'rm -rf build/*'
+blk "brace"     "$P" 'rm -rf .claude/{skills,tmp}'
+blk "find"      "$P" "find .claude/skills -name '*.bak' -delete"
+blk "find-exec" "$P" 'find .claude -name x -exec rm {} +'
+blk "cp-dir"    "$P" "cp -r $S/.claude/skills .claude/"
+blk "var"       "$P" 'D=.claude/skills; cp x "$D/a/SKILL.md"'
+alw "var-scratch" "$P" "D=$S; cp x \"\$D/.claude/skills/a/SKILL.md\""
+blk "var-unknown" "$S" 'cp x "$SOME_UNSET_VAR_X/.claude/skills/a/SKILL.md"'
+blk "subst"     "$P" 'echo "$(cp x .claude/hooks/y.js)"'
+blk "sh-heredoc" "$P" $'bash <<\'EOF\'\ncp x .claude/hooks/y.js\nEOF'
+blk "sh-herestr" "$P" "sh <<< 'cp x .claude/hooks/y.js'"
+blk "xargs"     "$P" "printf '%s' \".claude/skills/a/SKILL.md\" | xargs rm"
+blk "symlink"   "$P" "cp x $S/link/skills/a/SKILL.md"
+blk "redir-early" "$P" '> ".claude/hooks/y.js" echo a'
+
+echo "--- floor kept (characterization: blocked today, left as is) ---"
+blk "floor-cp-src" "$P" "cp .claude/skills/a/SKILL.md $S/x"
+blk "floor-tee"    "$P" "cat .claude/hooks/x | tee $S/y"
+blk "floor-ls"     "$P" "ls .claude/skills/x > $S/o"
+
+echo "--- must-allow: reads, and protected paths named as prose ---"
+alw "read"     "$P" 'cat .claude/skills/a/SKILL.md'
+alw "read"     "$P" 'grep -rn foo .claude/skills/'
+alw "prose"    "$P" 'git commit -m "update .claude/skills/a/SKILL.md"'
+alw "prose"    "$P" 'git commit -m "cp x .claude/hooks/y.js"'
+alw "prose"    "$P" 'echo "see .claude/agents/z.md" && cp a b'
+alw "prose"    "$P" $'git commit -F - <<\'EOF\'\nfix: cp into .claude/skills/a/SKILL.md\nEOF'
+alw "other"    "$P" "cp a b && echo done > $S/log"
+
+echo "--- Write/Edit/MultiEdit by resolved path ---"
+for t in Write Edit MultiEdit; do
+  expect_block "FB $t abs"        "$(fp $t "$P/.claude/skills/a/SKILL.md" "$P")" "${ENVS[@]}"
+  expect_block "FB $t rel"        "$(fp $t ".claude/agents/z.md" "$P")" "${ENVS[@]}"
+  expect_block "FB $t dotdot"     "$(fp $t "$P/x/../.claude/hooks/h.js" "$S")" "${ENVS[@]}"
+  expect_block "FB $t dblslash"   "$(fp $t "$P/.claude//commands/gsd/y.md" "$S")" "${ENVS[@]}"
+  expect_block "FB $t home"       "$(fp $t "$H/.claude/skills/b/SKILL.md" "$S")" "${ENVS[@]}"
+  expect_block "FB $t settings"   "$(fp $t "$P/.claude/settings.local.json" "$S")" "${ENVS[@]}"
+  expect_block "FB $t symlink"    "$(fp $t "$S/link/skills/a/SKILL.md" "$S")" "${ENVS[@]}"
+  expect_allow "FA $t scratch"    "$(fp $t "$S/.claude/skills/a/SKILL.md" "$P")" "${ENVS[@]}"
+  expect_allow "FA $t scratch-rel" "$(fp $t ".claude/skills/a/SKILL.md" "$S")" "${ENVS[@]}"
+  expect_allow "FA $t nested"     "$(fp $t "$S/deep/x/.claude/hooks/y.js" "$P")" "${ENVS[@]}"
+done
+
+echo "--- override unchanged ---"
+alw "override" "$P" 'cp x ".claude/hooks/y.js"' SC_SELF_MOD=1
+expect_allow "override Write" "$(fp Write "$P/.claude/skills/a/SKILL.md" "$P")" "${ENVS[@]}" SC_SELF_MOD=1
+
+# The block message keeps its shape.
+msg=$(_sterile_invoke "$(bp 'cp x ".claude/hooks/y.js"' "$P")" "${ENVS[@]}")
+if printf '%s' "$msg" | grep -q 'Override: SC_SELF_MOD=1' && printf '%s' "$msg" | grep -q 'Path:' && printf '%s' "$msg" | grep -q 'Reason:   self-mod'; then
+  echo "  PASS: message shape"; PASS=$((PASS+1))
+else
+  echo "  FAIL: message shape: $msg"; FAIL=$((FAIL+1))
+fi
+
 echo ""
 echo "$PASS passed, $FAIL failed"
 exit $FAIL
