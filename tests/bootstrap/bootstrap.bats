@@ -11,7 +11,7 @@
 # =============================================================================
 
 PROJECT_ROOT="$(cd "$(dirname "$BATS_TEST_FILENAME")/../.." && pwd)"
-BOOTSTRAP_SCRIPT="${PROJECT_ROOT}/bootstrap.sh"
+BOOTSTRAP_SCRIPT="${PROJECT_ROOT}/scripts/bootstrap.sh"
 
 setup() {
     TEST_TMPDIR="$(mktemp -d)"
