@@ -34,10 +34,20 @@ export const SECRET_PATTERNS: SecretPattern[] = [
     name: 'aws-key',
     pattern: /AKIA[0-9A-Z]{16}/g,
   },
+  // Anthropic API keys: sk-ant- prefix (e.g. sk-ant-api03-...)
+  {
+    name: 'anthropic-key',
+    pattern: /sk-ant-[A-Za-z0-9_-]{20,}/g,
+  },
   // GitHub tokens: ghp_, gho_, ghu_, ghs_, ghr_ followed by 36+ alphanumeric
   {
     name: 'github-token',
     pattern: /gh[pousr]_[A-Za-z0-9]{36,}/g,
+  },
+  // GitHub fine-grained personal access tokens: github_pat_ prefix
+  {
+    name: 'github-fine-grained-token',
+    pattern: /github_pat_[A-Za-z0-9_]{22,}/g,
   },
   // npm tokens: npm_ followed by 30+ alphanumeric
   {
@@ -64,20 +74,28 @@ export const SECRET_PATTERNS: SecretPattern[] = [
     name: 'bearer-token',
     pattern: /(?<=Bearer\s)[A-Za-z0-9\-_=]+\.[A-Za-z0-9\-_=]+(?:\.[A-Za-z0-9\-_.+/=]*)?/g,
   },
-  // Password assignments: password= or passwd= followed by a non-space value
+  // Opaque bearer tokens (RFC 6750 token68, not necessarily a dotted JWT)
+  {
+    name: 'bearer-opaque',
+    pattern: /(?<=Bearer\s)[A-Za-z0-9\-_.~+/=]{20,}/g,
+  },
+  // Password assignments: password= or passwd= (or a ':' header/YAML form)
+  // followed by a non-space value
   {
     name: 'password',
-    pattern: /(?:password|passwd)\s*=\s*\S{8,}/gi,
+    pattern: /(?:password|passwd)\s*[=:]\s*\S{8,}/gi,
   },
-  // Generic API key assignments: api_key=, apikey=, api-key= followed by value (12+ chars)
+  // Generic API key assignments: api_key=, apikey=, api-key=, x-api-key: (= or :)
+  // followed by value (12+ chars)
   {
     name: 'api-key',
-    pattern: /(?:api[_-]?key)\s*=\s*\S{12,}/gi,
+    pattern: /(?:x-)?(?:api[_-]?key)\s*[=:]\s*\S{12,}/gi,
   },
-  // Generic secret/token assignments: secret= or token= followed by long alphanumeric (16+ chars)
+  // Generic secret/token assignments: secret= or token= (or ':') followed by
+  // long alphanumeric (16+ chars)
   {
     name: 'generic-secret',
-    pattern: /(?:secret|token)\s*=\s*[A-Za-z0-9\-_]{16,}/gi,
+    pattern: /(?:secret|token)\s*[=:]\s*[A-Za-z0-9\-_]{16,}/gi,
   },
 ];
 
