@@ -15,6 +15,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { LEADER_TOOLS } from './templates.js';
+import { yamlScalar } from '../agents/frontmatter-scalar.js';
 
 // ============================================================================
 // Types
@@ -69,9 +70,9 @@ export function generateAgentContent(
 
   if (member.agentType === 'router') {
     return `---
-name: ${member.agentId}
-description: Router for the ${teamName} team. Classifies incoming work and routes to specialist members.
-tools: ${tools.join(', ')}
+name: ${yamlScalar(member.agentId)}
+description: ${yamlScalar(`Router for the ${teamName} team. Classifies incoming work and routes to specialist members.`)}
+tools: ${yamlScalar(tools.join(', '))}
 color: "#E6A817"
 ---
 
@@ -96,9 +97,9 @@ You classify incoming work and direct it to the right specialist:
 
   if (member.agentType === 'reducer') {
     return `---
-name: ${member.agentId}
-description: Reducer for the ${teamName} team. Consolidates results from parallel workers.
-tools: ${tools.join(', ')}
+name: ${yamlScalar(member.agentId)}
+description: ${yamlScalar(`Reducer for the ${teamName} team. Consolidates results from parallel workers.`)}
+tools: ${yamlScalar(tools.join(', '))}
 color: "#9B59B6"
 ---
 
@@ -123,9 +124,9 @@ You consolidate results from parallel workers:
 
   if (isLeader) {
     return `---
-name: ${member.agentId}
-description: Lead coordinator for the ${teamName} team. Delegates tasks and synthesizes results.
-tools: ${LEADER_TOOLS.join(', ')}
+name: ${yamlScalar(member.agentId)}
+description: ${yamlScalar(`Lead coordinator for the ${teamName} team. Delegates tasks and synthesizes results.`)}
+tools: ${yamlScalar(LEADER_TOOLS.join(', '))}
 color: "#4A90D9"
 ---
 
@@ -149,9 +150,9 @@ You coordinate work across the team by:
   }
 
   return `---
-name: ${member.agentId}
-description: ${member.name} for the ${teamName} team. Executes assigned tasks independently.
-tools: ${tools.join(', ')}
+name: ${yamlScalar(member.agentId)}
+description: ${yamlScalar(`${member.name} for the ${teamName} team. Executes assigned tasks independently.`)}
+tools: ${yamlScalar(tools.join(', '))}
 color: "#50C878"
 ---
 

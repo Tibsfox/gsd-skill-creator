@@ -17,6 +17,7 @@ import {
   type DispatchModel,
 } from '../model-affinity/actuator.js';
 import type { AffinityDecision } from '../model-affinity/policy.js';
+import { yamlScalar, assertFrontmatterRoundTrips } from './frontmatter-scalar.js';
 
 /**
  * Warning message for user-level agent creation.
@@ -30,8 +31,7 @@ in ~/.claude/agents/ may not be discovered by Claude Code at session startup.
 
 Workarounds:
 1. Use project-level agents (.claude/agents/) instead
-2. Use the /agents UI command to create agents interactively
-3. Pass agents via --agents CLI flag for session-only agents
+2. Pass agents via --agents CLI flag for session-only agents
 
 The agent was created successfully, but you may need to use a workaround.
 `.trim();
@@ -132,6 +132,13 @@ export class AgentGenerator {
       skillDescriptions,
       tools: correctedTools,
       model: effectiveModel,
+    });
+
+    // The emitted text, not only the object, must parse and read back.
+    assertFrontmatterRoundTrips(content, {
+      name,
+      description,
+      tools: correctedTools.join(', '),
     });
 
     // Validate the generated frontmatter
@@ -253,12 +260,12 @@ export class AgentGenerator {
       .join('\n');
 
     return `---
-name: ${name}
-description: ${description}
-tools: ${tools.join(', ')}
-model: ${model}
+name: ${yamlScalar(name)}
+description: ${yamlScalar(description)}
+tools: ${yamlScalar(tools.join(', '))}
+model: ${yamlScalar(model)}
 skills:
-${skills.map(s => `  - ${s}`).join('\n')}
+${skills.map(s => `  - ${yamlScalar(s)}`).join('\n')}
 ---
 
 You are a specialized agent combining expertise from the following skills:
