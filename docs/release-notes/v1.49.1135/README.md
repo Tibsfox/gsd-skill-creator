@@ -423,6 +423,15 @@ After the last fix commit, these were run: the four hook test scripts
 passing), the fail-closed and harness-integrity vitest files, and
 install-parity after redeploying the changed hooks.
 
+The first CI run on the pushed range then failed on macOS and Windows, on two
+tests added in this milestone. `refresh.mjs` compared a symlink-resolved
+module URL with an unresolved `argv[1]`, so when invoked through a symlinked
+path it exited 0 having run nothing; the macOS temp directory sits behind such
+a link. The lane-coverage test passed an absolute path to `import()`, which
+Windows refuses. Both are fixed in `946ce3f5b`, test-first for the first,
+reviewed by the author only. That commit is not in the counts above, which run
+to `761d73c02`.
+
 ## Decisions Made
 
 1. **Fix only what is small, testable and outside guards, gates and operator
