@@ -199,6 +199,9 @@ export async function detectConflictsCommand(
 
   if (!quiet && !json && result.conflicts.length > 0) {
     const suggester = new RewriteSuggester(options?.llm ? { llm: true } : {});
+    if (options?.llm && suggester.llmBackend() === null) {
+      p.log.warn('LLM suggestions unavailable (SC_LLM_BACKEND=sdk without ANTHROPIC_API_KEY). Using heuristic suggestions.');
+    }
 
     let suggestSpinner: ReturnType<typeof p.spinner> | undefined;
     suggestSpinner = p.spinner();
@@ -294,8 +297,10 @@ Options:
   --json          JSON output for scripting
   --llm           Ask Claude for rewrite suggestions; without ANTHROPIC_API_KEY
                   this runs claude -p on the Claude Code login (one call per
-                  conflict). Without --llm, Claude is used only when
-                  ANTHROPIC_API_KEY is set; otherwise suggestions are heuristic.
+                  conflict). With SC_LLM_BACKEND=sdk and no key, --llm warns
+                  and suggestions are heuristic. Without --llm, Claude is used
+                  only when ANTHROPIC_API_KEY is set; otherwise suggestions
+                  are heuristic.
   --project, -p   Use project-level skills (.claude/skills/)
 
 Exit codes:
