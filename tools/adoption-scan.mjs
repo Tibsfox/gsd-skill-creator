@@ -14,7 +14,8 @@
  *   For each top-level `src/<module>/` directory, find every TypeScript file
  *   that imports from it and classify the importer by file path:
  *     - self       : importer lives under the same src/<module>/
- *     - test       : importer is a *.test.ts or under __tests__/
+ *     - test       : importer is a *.test.ts, under __tests__/, or under the
+ *                    top-level tests/ dir
  *     - cli        : importer is src/cli/* or src/cli.ts
  *     - internal   : importer is some other src/<other-module>/
  *     - external   : importer is outside src/ (scripts/, tools/, etc.)
@@ -138,6 +139,13 @@ function loadAllowlist() {
 const EXTERNAL_IMPORTER_DIRS = ['tools', 'scripts', 'src-tauri', 'desktop'];
 
 /**
+ * Top-level test dir also scanned for importers. Every file under it (test or
+ * helper) classifies as 'test', so a module imported only from tests/ reads
+ * test-only rather than isolated.
+ */
+const TEST_IMPORTER_DIRS = ['tests'];
+
+/**
  * Production entry roots for the reachability dimension (Ship 3.1) — src/ source
  * files that are DECLARED runtime entry points of the npm package + the registered
  * hooks:
@@ -203,6 +211,7 @@ function* walkTsFiles(dir) {
 
 function isTestPath(absPath) {
   return (
+    TEST_IMPORTER_DIRS.some((d) => absPath.startsWith(join(ROOT, d) + sep)) ||
     absPath.includes(`${sep}__tests__${sep}`) ||
     /\.test\.[mc]?[tj]sx?$/.test(absPath) ||
     /\.test\.sh$/.test(absPath)
@@ -389,7 +398,7 @@ function scan() {
   // Second pass: walk EVERY .ts/.mjs/.js file under src/ AND the external
   // importer dirs (tools/, scripts/, src-tauri/, desktop/) and parse imports.
   const importerRoots = [SRC_DIR];
-  for (const d of EXTERNAL_IMPORTER_DIRS) {
+  for (const d of [...EXTERNAL_IMPORTER_DIRS, ...TEST_IMPORTER_DIRS]) {
     const p = join(ROOT, d);
     if (existsSync(p)) importerRoots.push(p);
   }

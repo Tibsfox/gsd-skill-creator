@@ -24,6 +24,7 @@
  *   T20. FILE-level granularity — module-level reachability would over-report
  *   T21. Desktop import seeds reachability; tools/ import does NOT (dev tooling)
  *   T22. Dynamic import() string-literal edges are followed for reachability
+ *   T23. Importers under the top-level tests/ dir count as test importers
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import {
@@ -361,5 +362,19 @@ describe('adoption-scan', () => {
     });
     const { records } = runScriptJson();
     expect(records.find((r) => r.module === 'dyn').reachableFromProduction).toBe(true);
+  });
+
+  it('T23: module imported only from top-level tests/ reads test-only, not isolated', () => {
+    setupFixture({
+      'src/foo/index.ts': "export const FOO = 'foo';\n",
+      'tests/integration/foo.test.ts': "import { FOO } from '../../src/foo/index.js';\n",
+      // A non-test helper under tests/ is still test infrastructure, not a real caller.
+      'tests/helpers/foo-helper.ts': "import { FOO } from '../../src/foo/index.js';\nexport const H = FOO;\n",
+    });
+    const { records } = runScriptJson();
+    const foo = records.find((r) => r.module === 'foo');
+    expect(foo.status).toBe('test-only');
+    expect(foo.realCallerCount).toBe(0);
+    expect(foo.testCount).toBe(2);
   });
 });
