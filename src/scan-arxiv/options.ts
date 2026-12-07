@@ -245,7 +245,7 @@ OPTIONS
   --dry-run               Skip LLM fine-ranking; only fetch + embed pre-rank
   --categories <list>     Comma-separated arxiv categories (default: cs.AI,cs.CL,cs.LG,cs.MA,cs.SE)
   --min-score <float>     Drop candidates with aggregate score below this threshold (default: 0.5)
-  --no-cache              Bypass arxiv API response cache
+  --no-cache              Bypass the arxiv API response, embedding and score caches
   --audit-gate            Run the integrity-audit gate on queued papers; drop dead/unusable
                           references from the queue and route them to review-queue.json
   --output-dir <path>     Directory to write run artifacts (default: .planning/arxiv-may-funnel/runs)

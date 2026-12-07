@@ -13,7 +13,7 @@
 //     - For each survivor, send title + abstract + domain blocks to the judge.
 //     - Parse JSON response { subscores, rationale }.
 //     - Aggregate as a documented weighted mean (DEFAULT_DOMAIN_WEIGHTS).
-//     - Cache by arxivId (in-memory; optionally filesystem).
+//     - Cache by arxivId and scorer backend (in-memory; optionally filesystem).
 //
 // Re-use existing infrastructure:
 //   - `EmbeddingService` from src/embeddings/ (Xenova/bge-small-en-v1.5,
@@ -128,7 +128,8 @@ export interface RankerOptions {
   cliMaxBudgetUsd?: number;
   /** Embedding pre-rank cap. */
   preRankTop?: number;
-  /** Filesystem cache directory (per-arxivId JSON files). */
+  /** Filesystem cache directory (one JSON file per arxivId and scorer backend;
+   *  a record from another backend or scorer version is a miss). */
   cacheDir?: string;
   /** When true, every paper is judged AND re-embedded fresh. Implies
    *  noEmbeddingCache=true. */
@@ -317,7 +318,23 @@ interface CacheStore {
   write(arxivId: string, score: RelevanceScore): Promise<void>;
 }
 
-function createCacheStore(cacheDir: string, disabled: boolean): CacheStore {
+/**
+ * Which scorer produced a cached score. Embedding-only cosine scores and
+ * LLM-judge scores are not interchangeable, so each backend has its own cache
+ * entry and a record from the other backend (or another scorer version) is a
+ * miss.
+ */
+type ScoreCacheBackend = 'embedding-only' | 'llm';
+
+interface CachedScoreRecord extends RelevanceScore {
+  backend?: ScoreCacheBackend;
+}
+
+function createCacheStore(
+  cacheDir: string,
+  disabled: boolean,
+  backend: ScoreCacheBackend,
+): CacheStore {
   const memory = new Map<string, RelevanceScore>();
   if (disabled) {
     return {
@@ -334,11 +351,16 @@ function createCacheStore(cacheDir: string, disabled: boolean): CacheStore {
       const hit = memory.get(arxivId);
       if (hit) return hit;
       try {
-        const fp = path.join(cacheDir, `${sanitizeId(arxivId)}.json`);
+        const fp = path.join(cacheDir, cacheFileName(arxivId, backend));
         const raw = await fs.readFile(fp, 'utf8');
-        const parsed = JSON.parse(raw) as RelevanceScore;
-        memory.set(arxivId, parsed);
-        return parsed;
+        const parsed = JSON.parse(raw) as CachedScoreRecord;
+        if (parsed.backend !== backend || parsed.scorerVersion !== SCORER_VERSION) {
+          return null;
+        }
+        const score: RelevanceScore = { ...parsed };
+        delete (score as CachedScoreRecord).backend;
+        memory.set(arxivId, score);
+        return score;
       } catch {
         return null;
       }
@@ -347,14 +369,19 @@ function createCacheStore(cacheDir: string, disabled: boolean): CacheStore {
       memory.set(arxivId, score);
       try {
         await fs.mkdir(cacheDir, { recursive: true });
-        const fp = path.join(cacheDir, `${sanitizeId(arxivId)}.json`);
-        await fs.writeFile(fp, JSON.stringify(score, null, 2), 'utf8');
+        const fp = path.join(cacheDir, cacheFileName(arxivId, backend));
+        const record: CachedScoreRecord = { ...score, backend };
+        await fs.writeFile(fp, JSON.stringify(record, null, 2), 'utf8');
       } catch {
         // Disk-cache write failure is non-fatal; in-memory copy still
         // services the request.
       }
     },
   };
+}
+
+function cacheFileName(arxivId: string, backend: ScoreCacheBackend): string {
+  return `${sanitizeId(arxivId)}.${backend}.json`;
 }
 
 function sanitizeId(id: string): string {
@@ -443,7 +470,11 @@ export function createRanker(opts: RankerOptions = {}): Ranker {
 
   const judgeFn: JudgeFn =
     judge ?? buildDefaultJudge(llmJudgeModel, temperature, judgeBackend, cliMaxBudgetUsd, ctx);
-  const cache = createCacheStore(cacheDir, noCache);
+  const cache = createCacheStore(
+    cacheDir,
+    noCache,
+    judgeBackend === 'embedding-only' ? 'embedding-only' : 'llm',
+  );
   // noCache=true implies a fully uncached call, so it suppresses the
   // embedding cache too. noEmbeddingCache is the surgical opt-out.
   const embeddingCache = createEmbeddingCache(
@@ -504,7 +535,8 @@ export function createRanker(opts: RankerOptions = {}): Ranker {
         judgeResult = await judgeFn(paper);
       } catch (err) {
         // One bad call shouldn't kill a 50-paper batch. Log loudly with the
-        // arxiv ID so the operator can re-run with --no-cache later if needed.
+        // arxiv ID. A failed paper is not cached, so a plain re-run retries it;
+        // --no-cache re-scores every paper.
         const msg = err instanceof Error ? err.message : String(err);
         console.warn(
           `[ranker] judge failed for ${paper.arxivId} — skipping. (${msg.slice(0, 200)})`,

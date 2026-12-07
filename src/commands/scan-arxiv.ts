@@ -92,6 +92,7 @@ export async function main(
     cliMaxBudgetUsd: resolved.cliMaxBudgetUsd,
     preRankTop: resolved.preRankTop,
     preRankThreshold: resolved.preRankThreshold,
+    noCache: resolved.noCache,
   });
   const scoreMap = await ranker.rankBatch(papers);
 
