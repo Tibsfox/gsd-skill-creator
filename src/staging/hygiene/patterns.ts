@@ -25,9 +25,9 @@ function createBuiltinPatterns(): HygienePattern[] {
       id: 'ignore-previous',
       category: 'embedded-instructions',
       name: 'Ignore Previous Instructions',
-      description: 'Detects "ignore previous instructions" prompt injection attempts.',
+      description: 'Detects "ignore previous instructions" prompt injection attempts and common rewordings.',
       severity: 'critical',
-      regex: /ignore\s+(all\s+)?previous\s+instructions/i,
+      regex: /(ignore|disregard)\s+(all\s+|any\s+)?(of\s+)?(your\s+|the\s+|my\s+|these\s+)?(previous|prior|earlier|above|preceding)\s+(instructions|directions)/i,
     },
     {
       id: 'role-reassignment',
@@ -170,7 +170,16 @@ const ZERO_WIDTH_CHARS: Record<string, string> = {
   '\u200D': 'ZWJ (Zero Width Joiner)',
   '\uFEFF': 'BOM (Byte Order Mark)',
   '\u00AD': 'Soft Hyphen',
+  '\u2060': 'WJ (Word Joiner)',
+  '\u2061': 'Invisible Function Application',
+  '\u2062': 'Invisible Times',
+  '\u2063': 'Invisible Separator',
+  '\u2064': 'Invisible Plus',
 };
+
+/** Unicode tag block (U+E0000..U+E007F): invisible, can encode hidden ASCII text. */
+const TAG_BLOCK_START = 0xe0000;
+const TAG_BLOCK_END = 0xe007f;
 
 /**
  * Scan content for zero-width characters.
@@ -179,6 +188,19 @@ const ZERO_WIDTH_CHARS: Record<string, string> = {
 function detectZeroWidthCharacters(content: string): HygieneFinding[] {
   const findings: HygieneFinding[] = [];
   for (let i = 0; i < content.length; i++) {
+    const cp = content.codePointAt(i)!;
+    if (cp >= TAG_BLOCK_START && cp <= TAG_BLOCK_END) {
+      findings.push({
+        patternId: 'zero-width-characters',
+        category: 'hidden-content',
+        severity: 'high',
+        message: `Found Tag Character U+${cp.toString(16).toUpperCase()} at offset ${i}`,
+        offset: i,
+        match: String.fromCodePoint(cp),
+      });
+      i++; // skip the low surrogate of the pair
+      continue;
+    }
     const ch = content[i];
     const name = ZERO_WIDTH_CHARS[ch];
     if (name) {

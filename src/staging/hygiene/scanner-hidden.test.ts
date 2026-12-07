@@ -130,3 +130,22 @@ describe('scanHiddenContent', () => {
     });
   });
 });
+
+describe('scanHiddenContent: other invisible code points', () => {
+  it('detects Unicode tag characters (U+E0000..U+E007F)', () => {
+    const findings = scanHiddenContent('visible' + String.fromCodePoint(0xe0049, 0xe0067) + 'text');
+    const f = findings.find((f) => f.patternId === 'zero-width-characters');
+    expect(f).toBeDefined();
+    expect(f!.offset).toBe(7);
+  });
+
+  it('detects the word joiner (U+2060)', () => {
+    const findings = scanHiddenContent('a\u2060b');
+    expect(findings.some((f) => f.patternId === 'zero-width-characters')).toBe(true);
+  });
+
+  it('detects the invisible operators (U+2061..U+2064)', () => {
+    const findings = scanHiddenContent('a\u2062b');
+    expect(findings.some((f) => f.patternId === 'zero-width-characters')).toBe(true);
+  });
+});
