@@ -434,20 +434,19 @@ This section documents known bugs and limitations with workarounds.
 **Description:** Agents stored in `~/.claude/agents/` may not be automatically discovered by Claude Code at session startup. This affects user-level agents only; project-level agents in `.claude/agents/` work correctly.
 
 **Symptoms:**
-- User-level agents don't appear in agent list at session start
-- `/agents` command doesn't show expected agents
-- Agents work if manually specified via CLI flag
+- User-level agents are not available for delegation at session start
+- The same agents work when moved to `.claude/agents/`
 
 **Workarounds:**
 
 1. **Use project-level agents (recommended)**
    Store agents in `.claude/agents/` instead of `~/.claude/agents/`. Project-level agents are always discovered.
 
-2. **Use the /agents UI command**
-   Within Claude Code, run `/agents` to list and manually load agents.
+2. **Define the agent inline for one session**
+   `--agents` takes a JSON object of agent definitions, not a file path or an agent name:
+   `claude --agents '{"my-agent":{"description":"Reviews code","prompt":"You are a code reviewer"}}'`
 
-3. **Pass agents via CLI flag**
-   When starting Claude Code: `claude --agents=path/to/agent.md`
+The `/agents` wizard has been removed from Claude Code, so it is no longer a workaround. This issue has not been re-tested against current Claude Code.
 
 **Impact on gsd-skill-creator:**
 - The tool warns when creating user-level agents

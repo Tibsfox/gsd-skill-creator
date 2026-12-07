@@ -378,8 +378,7 @@ Claude Code provides these built-in tools. Tool names are **PascalCase**.
 | `Grep` | Search file contents with regex |
 | `WebFetch` | Fetch content from URLs |
 | `WebSearch` | Search the web |
-| `Task` | Spawn a subagent task |
-| `TaskOutput` | Read output from subagent tasks |
+| `Agent` | Spawn a subagent (named `Task` before Claude Code 2.1.63) |
 | `NotebookEdit` | Edit Jupyter notebook cells |
 | `NotebookRead` | Read Jupyter notebooks |
 | `AskUserQuestion` | Prompt the user for input |
@@ -405,16 +404,14 @@ Claude Code provides these built-in tools. Tool names are **PascalCase**.
 
    Store agents in `.claude/agents/` within your project directory instead of the user-level location.
 
-2. **Use the /agents UI command**
+2. **Define the agent inline for one session**
 
-   Run `/agents` in Claude Code to explicitly list and load available agents.
-
-3. **Pass --agents CLI flag**
-
-   When starting Claude Code, specify agents explicitly:
+   `--agents` takes a JSON object of agent definitions (not an agent name or a `.md` path):
    ```bash
-   claude --agents my-agent
+   claude --agents '{"my-agent":{"description":"Reviews code","prompt":"You are a code reviewer"}}'
    ```
+
+The `/agents` wizard has been removed from Claude Code, so it is no longer a workaround. This issue has not been re-tested against current Claude Code.
 
 ---
 

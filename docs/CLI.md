@@ -1611,7 +1611,7 @@ Analyzes skill co-activation patterns and manages agent suggestions. When skills
 
 Generated agents follow the official Claude Code agent format with comma-separated tools field.
 
-> **Note:** User-level agents (`~/.claude/agents/`) have a known discovery bug (GitHub #11205). Consider using project-level agents instead. Workarounds: use the `/agents` UI command, or pass agents via `--agents` CLI flag when starting Claude Code.
+> **Note:** User-level agents (`~/.claude/agents/`) have a known discovery bug (GitHub #11205). Consider using project-level agents instead. For a single session you can also define the agent inline as JSON with `claude --agents '<json>'` (the flag takes JSON, not an agent name or a `.md` path).
 
 **Subcommands:**
 

@@ -58,7 +58,6 @@ There is a known bug where agents in `~/.claude/agents/` may not be automaticall
 
 **Workarounds:**
 1. Use project-level agents (`.claude/agents/`) instead
-2. Use the `/agents` UI command within Claude Code
-3. Pass agents via `--agents` CLI flag when starting Claude Code
+2. For one session, define the agent inline as JSON: `claude --agents '{"my-agent":{"description":"Reviews code","prompt":"You are a code reviewer"}}'` (`--agents` takes JSON, not an agent name or a `.md` path)
 
 This tool will warn you when creating user-level agents about this issue.
