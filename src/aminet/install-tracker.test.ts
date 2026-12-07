@@ -9,7 +9,7 @@
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
@@ -238,6 +238,32 @@ describe('uninstallPackage', () => {
     expect(existsSync(join(sysRoot, 'Games', 'Deep'))).toBe(false);
     // sysRoot/Games might be cleaned up too since it's empty
     expect(existsSync(join(sysRoot, 'Games'))).toBe(false);
+  });
+
+  it('never removes the install root or anything above it', () => {
+    // A fresh install root inside an otherwise empty parent directory.
+    const parent = join(tmpDir, 'amiga');
+    const root = join(parent, 'sys');
+    const pkgFile = join(root, 'Software', 'Pkg', 'file.txt');
+    mkdirSync(dirname(pkgFile), { recursive: true });
+    writeFileSync(pkgFile, 'data');
+
+    recordInstall(
+      'test/root/pkg.lha',
+      [{ sourcePath: 'file.txt', destPath: pkgFile, sha256: 'abc' }],
+      [],
+      root,
+      manifestDir,
+    );
+
+    uninstallPackage('test/root/pkg.lha', manifestDir);
+
+    // Directories the package created below the root are cleaned up ...
+    expect(existsSync(join(root, 'Software', 'Pkg'))).toBe(false);
+    expect(existsSync(join(root, 'Software'))).toBe(false);
+    // ... but the configured install root and its parent survive.
+    expect(existsSync(root)).toBe(true);
+    expect(existsSync(parent)).toBe(true);
   });
 
   it('returns 0 for non-existent manifest', () => {

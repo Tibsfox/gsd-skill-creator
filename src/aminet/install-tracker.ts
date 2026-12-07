@@ -17,7 +17,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, resolve, isAbsolute } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 import { InstallManifestSchema } from './types.js';
@@ -123,11 +123,18 @@ export function listInstalled(manifestDir: string): InstallManifest[] {
   });
 }
 
+/** True when `dir` is a proper descendant of `root` (both resolved). */
+function isStrictlyInside(root: string, dir: string): boolean {
+  const rel = relative(root, dir);
+  return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel);
+}
+
 /**
  * Uninstall a package by removing tracked files and the manifest.
  *
  * Removes each tracked file from disk (skipping already-missing files),
- * attempts to clean up empty parent directories, then deletes the
+ * attempts to clean up empty parent directories below the recorded
+ * installPath (never the installPath itself or above it), then deletes the
  * manifest file itself.
  *
  * @param fullPath - Aminet full path of the package to uninstall
@@ -150,9 +157,11 @@ export function uninstallPackage(
       unlinkSync(file.destPath);
       removed++;
 
-      // Try cleaning up empty parent directories
-      let dir = dirname(file.destPath);
-      while (dir.length > 1) {
+      // Try cleaning up empty parent directories, but only strictly inside
+      // the recorded install root: never the root itself or anything above.
+      const root = resolve(manifest.installPath);
+      let dir = dirname(resolve(file.destPath));
+      while (isStrictlyInside(root, dir)) {
         try {
           // rmdirSync only succeeds on empty directories
           rmdirSync(dir);
