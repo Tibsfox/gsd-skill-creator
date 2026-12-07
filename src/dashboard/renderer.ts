@@ -1,8 +1,9 @@
 /**
  * HTML renderer for the GSD Planning Docs Dashboard.
  *
- * Generates complete HTML5 documents with embedded CSS.
- * No external dependencies — output works when opened via file:// protocol.
+ * Generates complete HTML5 documents with embedded CSS. Output works when
+ * opened via file://; the design system's web fonts load from Google Fonts
+ * when online and fall back to system fonts otherwise.
  */
 
 // ---------------------------------------------------------------------------
@@ -108,9 +109,14 @@ export function renderLayout(options: LayoutOptions): string {
   }
   const metaBlock = metaTags.length > 0 ? '\n' + metaTags.join('\n') : '';
 
-  // Optional JSON-LD
+  // Optional JSON-LD. JSON.stringify leaves <, > and & as-is, so a value such
+  // as "</script>" would end the element early; the \uXXXX forms are the same
+  // JSON but cannot close the tag.
   const jsonLdBlock = jsonLd
-    ? `\n    <script type="application/ld+json">${jsonLd}</script>`
+    ? `\n    <script type="application/ld+json">${jsonLd
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026')}</script>`
     : '';
 
   return `<!DOCTYPE html>

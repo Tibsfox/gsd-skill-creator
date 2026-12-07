@@ -256,6 +256,22 @@ describe('renderLayout', () => {
     expect(html).toContain(jsonLd);
   });
 
+  it('keeps JSON-LD text from closing its script element', () => {
+    const data = {
+      '@context': 'https://schema.org',
+      description: '</script><script>alert(1)</script> & <!-- x -->',
+    };
+    const html = renderLayout({ ...baseOptions, jsonLd: JSON.stringify(data) });
+    const closers = (s: string) => s.split('</script>').length - 1;
+    // Exactly one more </script> than the page without JSON-LD: the element's own.
+    expect(closers(html)).toBe(closers(renderLayout(baseOptions)) + 1);
+    expect(html).not.toContain('<script>alert(1)');
+    const open = '<script type="application/ld+json">';
+    const start = html.indexOf(open) + open.length;
+    const body = html.slice(start, html.indexOf('</script>', start));
+    expect(JSON.parse(body)).toEqual(data);
+  });
+
   it('does not include JSON-LD script tag when not provided', () => {
     const html = renderLayout(baseOptions);
     expect(html).not.toContain('application/ld+json');

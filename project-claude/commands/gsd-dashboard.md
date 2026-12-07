@@ -11,14 +11,14 @@ allowed-tools:
 # /gsd-dashboard -- GSD Planning Docs Dashboard
 
 <objective>
-Generate a static HTML dashboard from `.planning/` markdown artifacts. The dashboard renders five pages (index, requirements, roadmap, milestones, state) with navigation, structured data, and an optional live-refresh mechanism.
+Generate a static HTML dashboard from `.planning/` markdown artifacts. The dashboard renders six pages (index, requirements, roadmap, milestones, state, console) with navigation, structured data, and an optional live-refresh mechanism.
 
 Supports three subcommands:
 - **generate** (default) -- Parse `.planning/` and write HTML to the output directory
 - **watch** -- Continuously regenerate on file changes with live-refresh injection
 - **clean** -- Remove all generated HTML files and the build manifest
 
-When the integration config (`.planning/skill-creator.json`) has `phase_transition_hooks: true`, this command is automatically triggered after GSD phase transitions (`plan-phase`, `execute-phase`, `verify-work` completions) to keep the dashboard current.
+Nothing runs this command automatically. Run it again after a GSD phase transition (`plan-phase`, `execute-phase`, `verify-work`) to keep the dashboard current, or use **watch**.
 </objective>
 
 <process>
@@ -38,7 +38,7 @@ Parse the user's request to determine the subcommand:
    ```
    Glob: .planning/*.md
    ```
-   If no markdown files are found, inform the user: "No .planning/ directory found. Run `/gsd:new-project` to initialize."
+   If no markdown files are found, inform the user: "No .planning/ directory found. Run `/gsd-new-project` to initialize."
 
 2. **Run the generator.** Execute via Bash:
    ```bash
@@ -84,23 +84,12 @@ Parse the user's request to determine the subcommand:
 
 2. **Report results.** Confirm which files were removed and that the output directory is clean.
 
----
-
-## Auto-trigger on Phase Transitions
-
-When invoked automatically after a GSD phase transition:
-
-1. Read `.planning/skill-creator.json` to confirm `integration.phase_transition_hooks` is `true`.
-2. If enabled, run a silent generate (equivalent to `generate` subcommand).
-3. If disabled, skip silently -- do not warn or prompt.
-
 </process>
 
 <success_criteria>
-- Generate subcommand produces 5 HTML files (index, requirements, roadmap, milestones, state)
+- Generate subcommand produces 6 HTML files (index, requirements, roadmap, milestones, state, console)
 - Each HTML file has valid DOCTYPE, head, body, and navigation structure
 - Watch subcommand starts polling and injects live-refresh scripts
 - Clean subcommand removes all generated HTML and the build manifest
 - Errors are reported clearly without crashing
-- Auto-trigger respects integration config toggle
 </success_criteria>
