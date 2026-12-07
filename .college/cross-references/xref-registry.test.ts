@@ -3,8 +3,26 @@
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
 import { XRefRegistry } from './xref-registry.js';
-import { ALL_XREF_EDGES } from './dependency-graph-xrefs.js';
+
+const DEPENDENCY_GRAPH_YAML = fileURLToPath(
+  new URL('../../src/knowledge/packs/dependency-graph.yaml', import.meta.url),
+);
+
+/** Directed 'enables' edges of dependency-graph.yaml, as 'FROM-101->TO-101' keys. */
+function yamlEnablesEdges(): Set<string> {
+  const doc = parse(readFileSync(DEPENDENCY_GRAPH_YAML, 'utf-8')) as {
+    packs: Record<string, { enables?: string[] | null }>;
+  };
+  const edges = new Set<string>();
+  for (const [pack, entry] of Object.entries(doc.packs)) {
+    for (const target of entry.enables ?? []) edges.add(`${pack}->${target}`);
+  }
+  return edges;
+}
 
 let registry: XRefRegistry;
 
@@ -14,9 +32,12 @@ beforeAll(() => {
 
 describe('XRefRegistry', () => {
   it('XREF-01: countEdges() equals the actual number of enables edges in dependency-graph.yaml', () => {
-    // The number of edges equals ALL_XREF_EDGES.length which is the authoritative count
-    // from the dependency-graph.yaml 'enables' arrays.
-    expect(registry.countEdges()).toBe(ALL_XREF_EDGES.length);
+    // Cross-check against the YAML itself: the registry must hold exactly the
+    // directed 'enables' edges the dependency graph declares.
+    const yamlEdges = yamlEnablesEdges();
+    const registryEdges = new Set(registry.getAll().map((e) => `${e.packFrom}->${e.packTo}`));
+    expect([...registryEdges].sort()).toEqual([...yamlEdges].sort());
+    expect(registry.countEdges()).toBe(yamlEdges.size);
     expect(registry.countEdges()).toBeGreaterThan(0);
   });
 
