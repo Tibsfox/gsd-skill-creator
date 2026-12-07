@@ -42,6 +42,7 @@ export interface VisionDocument {
  */
 const HEADING_MAP: Record<string, keyof Omit<VisionDocument, 'title' | 'rawSections'>> = {
   vision: 'vision',
+  'vision statement': 'vision',
   'problem statement': 'problemStatement',
   'core concepts': 'coreConcepts',
   'skill tree architecture': 'skillTree',
@@ -50,6 +51,9 @@ const HEADING_MAP: Record<string, keyof Omit<VisionDocument, 'title' | 'rawSecti
   'assessment framework': 'assessmentFramework',
   assessment: 'assessmentFramework',
   'parent guidance': 'parentGuidance',
+  'parent & mentor guidance': 'parentGuidance',
+  'parent and mentor guidance': 'parentGuidance',
+  'parent/mentor guidance': 'parentGuidance',
   resources: 'resources',
   'vetted resources': 'resources',
 };

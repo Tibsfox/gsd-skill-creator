@@ -4,7 +4,9 @@
  * Parses assessment documents into structured AssessmentDocument objects
  * by extracting rubric levels (Beginning, Developing, Proficient, Advanced)
  * and assessment strategies (formative, summative, portfolio). Uses the
- * same ## heading split pattern as vision-parser.ts.
+ * same ## heading split pattern as vision-parser.ts. Rubric levels may be
+ * written as their own ## sections or as ### subsections of one ## section
+ * (e.g. "## Rubric Levels" followed by "### Beginning" ... "### Advanced").
  *
  * @module assessment-loader
  */
@@ -60,11 +62,38 @@ const STRATEGY_MAP: Record<string, keyof Pick<AssessmentDocument, 'formativeStra
 // ============================================================================
 
 /**
+ * Extract rubric levels written as ### subsections of a ## section.
+ *
+ * A subsection heading matches when its text, minus an optional trailing
+ * parenthetical such as "(Novice Range)", is a known rubric level.
+ */
+function extractSubsectionLevels(sectionContent: string): RubricLevel[] {
+  const levels: RubricLevel[] = [];
+  const subParts = ('\n' + sectionContent).split(/\n### /);
+
+  for (let j = 1; j < subParts.length; j++) {
+    const sub = subParts[j];
+    const newlineIdx = sub.indexOf('\n');
+    const heading = (newlineIdx === -1 ? sub : sub.substring(0, newlineIdx)).trim();
+    const content = newlineIdx === -1 ? '' : sub.substring(newlineIdx + 1).trim();
+    const base = heading.replace(/\s*\([^)]*\)\s*$/, '').toLowerCase();
+
+    if (RUBRIC_LEVELS.has(base)) {
+      levels.push({ level: heading, description: content });
+    }
+  }
+
+  return levels;
+}
+
+/**
  * Parse an assessment markdown document into structured sections.
  *
  * Extracts rubric levels by matching known headings (Beginning,
  * Developing, Proficient, Advanced) and assessment strategies
  * (Formative, Summative, Portfolio). All sections stored in rawSections.
+ * When no ## heading is a rubric level, the levels are taken from the
+ * ### subsections of the first ## section that contains them.
  *
  * @param markdown - Raw markdown content of the assessment document
  * @returns Structured AssessmentDocument
@@ -118,6 +147,17 @@ export function parseAssessment(markdown: string): AssessmentDocument {
     const strategyKey = STRATEGY_MAP[lower];
     if (strategyKey) {
       doc[strategyKey] = content;
+    }
+  }
+
+  // Fallback: rubric levels nested as ### subsections of one ## section.
+  if (doc.rubricLevels.length === 0) {
+    for (const content of doc.rawSections.values()) {
+      const levels = extractSubsectionLevels(content);
+      if (levels.length > 0) {
+        doc.rubricLevels = levels;
+        break;
+      }
     }
   }
 

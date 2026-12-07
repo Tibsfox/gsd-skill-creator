@@ -170,6 +170,27 @@ describe('parseVisionDocument', () => {
     expect(keys).toContain('problem statement');
   });
 
+  it('maps the Vision Statement and Parent & Mentor Guidance heading variants used by shipped packs', () => {
+    const md = `# Pack Vision
+
+## Vision Statement
+
+Learners build fluency.
+
+## Parent & Mentor Guidance
+
+Ask open questions.
+`;
+    const doc = parseVisionDocument(md);
+    expect(doc.vision).toContain('Learners build fluency');
+    expect(doc.parentGuidance).toContain('Ask open questions');
+
+    for (const heading of ['Parent and Mentor Guidance', 'Parent/Mentor Guidance']) {
+      const variant = parseVisionDocument(`# T\n\n## ${heading}\n\nMentor notes.\n`);
+      expect(variant.parentGuidance).toContain('Mentor notes');
+    }
+  });
+
   it('extracts resources/vetted resources section', () => {
     const doc = parseVisionDocument(MATH_VISION_MD);
     // The section is "Vetted Resources" which maps to resources

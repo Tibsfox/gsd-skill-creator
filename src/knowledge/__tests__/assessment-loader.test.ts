@@ -6,6 +6,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 vi.mock('node:fs/promises', () => ({
   readFile: vi.fn(),
@@ -107,6 +109,60 @@ describe('parseAssessment', () => {
     expect(doc.rubricLevels).toHaveLength(0);
     expect(doc.rawSections).toBeInstanceOf(Map);
     expect(doc.rawSections.size).toBeGreaterThan(0);
+  });
+
+  it('extracts ### rubric levels nested under a ## Rubric Levels section', () => {
+    const md = `# Assessment
+
+## Rubric Levels
+
+### Beginning
+
+Counts reliably.
+
+### Developing
+
+Applies operations flexibly.
+
+### Proficient
+
+Operates with efficiency.
+
+### Advanced
+
+Invents efficient strategies.
+
+## Formative Assessment
+
+Discourse observations.
+`;
+    const doc = parseAssessment(md);
+    expect(doc.rubricLevels.map((r) => r.level)).toEqual([
+      'Beginning',
+      'Developing',
+      'Proficient',
+      'Advanced',
+    ]);
+    expect(doc.rubricLevels[0].description).toContain('Counts reliably');
+    expect(doc.rubricLevels[0].description).not.toContain('Applies operations');
+    expect(doc.rubricLevels[3].description).toContain('Invents efficient strategies');
+    expect(doc.rubricLevels[3].description).not.toContain('Discourse');
+    expect(doc.formativeStrategies).toContain('Discourse observations');
+  });
+
+  it('extracts the four rubric levels from the shipped MATH-101 assessment', async () => {
+    // The real file is read through the unmocked fs (readFileSync is not mocked).
+    const path = fileURLToPath(new URL('../packs/math/MATH-101-assessment.md', import.meta.url));
+    const doc = parseAssessment(readFileSync(path, 'utf-8'));
+    expect(doc.rubricLevels.map((r) => r.level)).toEqual([
+      'Beginning',
+      'Developing',
+      'Proficient',
+      'Advanced',
+    ]);
+    for (const level of doc.rubricLevels) {
+      expect(level.description.length).toBeGreaterThan(0);
+    }
   });
 
   it('stores all sections in rawSections', () => {
