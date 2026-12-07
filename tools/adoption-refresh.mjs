@@ -89,6 +89,22 @@ function runScanMarkdown() {
   return result.stdout;
 }
 
+// Numeric dotted-version compare (same as adoption-trends.mjs); a string sort
+// puts v1.49.999 after v1.49.1000.
+function compareVersion(a, b) {
+  const pa = a.split('.').map(Number);
+  const pb = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+
+function baselineVersion(f) {
+  return f.replace(/^ADOPTION-BASELINE-v/, '').replace(/\.json$/, '');
+}
+
 function findPriorJson() {
   // Look for the most recent ADOPTION-BASELINE-v*.json in docs/, excluding the
   // one we're about to write.
@@ -96,7 +112,7 @@ function findPriorJson() {
   if (!existsSync(docsDir)) return null;
   const entries = readdirSync(docsDir)
     .filter((f) => /^ADOPTION-BASELINE-v[0-9.]+\.json$/.test(f) && f !== `ADOPTION-BASELINE-v${VERSION}.json`)
-    .sort();
+    .sort((a, b) => compareVersion(baselineVersion(a), baselineVersion(b)));
   if (entries.length === 0) return null;
   return join(docsDir, entries[entries.length - 1]);
 }

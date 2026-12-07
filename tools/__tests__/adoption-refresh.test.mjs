@@ -16,6 +16,7 @@
  *   T9. Overwrite guard refuses when target JSON exists with different content
  *   T10. --force overrides the overwrite guard
  *   T11. Idempotent re-run (content unchanged) succeeds without --force
+ *   T12. Prior baseline is chosen by numeric version order (v1.49.1000 > v1.49.999)
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import {
@@ -253,6 +254,30 @@ describe('adoption-refresh', () => {
     expect(r2.stderr).toContain('--force overriding');
     // On-disk file IS updated under --force.
     expect(readFileSync(baselineJson, 'utf8')).not.toBe(beforeContent);
+  });
+
+  it('T12: prior baseline is the highest earlier version, compared numerically', () => {
+    // v1.49.999 sorts after v1.49.1000 as a string; the prior baseline for
+    // v1.49.1001 is v1.49.1000.
+    setupFixture({
+      'src/foo/index.ts': "export const FOO = 'foo';\n",
+    }, '1.49.999');
+    expect(runRefresh('--no-dashboard').exitCode).toBe(0);
+
+    writeFileSync(join(workDir, 'package.json'), JSON.stringify({ name: 'test', version: '1.49.1000' }), 'utf8');
+    mkdirSync(join(workDir, 'src', 'bar'), { recursive: true });
+    writeFileSync(
+      join(workDir, 'src', 'bar', 'index.ts'),
+      "import { FOO } from '../foo/index.js';\nexport const BAR = FOO;\n",
+      'utf8',
+    );
+    expect(runRefresh('--no-dashboard').exitCode).toBe(0);
+
+    // Nothing changes between v1.49.1000 and v1.49.1001.
+    writeFileSync(join(workDir, 'package.json'), JSON.stringify({ name: 'test', version: '1.49.1001' }), 'utf8');
+    const r3 = runRefresh('--no-dashboard');
+    expect(r3.exitCode).toBe(0);
+    expect(r3.stderr).toContain('no changes since prior baseline');
   });
 
   it('T11: idempotent re-run (content unchanged) succeeds without --force', () => {
