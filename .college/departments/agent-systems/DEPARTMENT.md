@@ -398,7 +398,7 @@ agent-skill-as-artifact
 ### December-2026 arXiv (4 concepts)
 
 **Multi-Agent Orchestration**
-- agent-simultaneous-revision-aggregate-overshoot — Under simultaneous revision, full visibility lowered goal attainment; in congestion, agents did not scale corrections to the number revising and the total overshot, sequential revision helped and a team dashboard did not, while in threshold provision the dashboard helped (arXiv:2612.06884)
+- agent-simultaneous-revision-aggregate-overshoot — Under simultaneous revision, full visibility lowered goal attainment; in congestion, agents did not scale corrections to the number revising and the total overshot, sequential revision helped and a team dashboard did not, while in threshold provision the dashboard substantially reduced withdrawal for GPT-6 Luna (arXiv:2612.06884)
 
 **Integration & Evaluation**
 - agent-operational-ambiguity-guarantee-placement — Histories that need different safe continuations but give the agent the same observation; the paper asks whether the guarantee belongs in model policy, the runtime or the tool contract, and its experiments vary the interface semantics, matched to the fault (arXiv:2612.02524)

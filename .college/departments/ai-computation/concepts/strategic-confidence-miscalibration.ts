@@ -29,7 +29,7 @@ export const strategicConfidenceMiscalibration: RosettaConcept = {
     {
       type: "cross-reference",
       targetId: "data-science-prediction-calibration",
-      description: "Prediction calibration defines when stated probabilities match observed outcomes; this concept shows incentives can make reported confidence depart from that standard on purpose, not through estimation error.",
+      description: "Prediction calibration defines when stated probabilities match observed outcomes; this concept shows reported confidence departing from that standard because of incentives rather than estimation error, in the paper's LLM experiment.",
     },
     {
       type: "cross-reference",

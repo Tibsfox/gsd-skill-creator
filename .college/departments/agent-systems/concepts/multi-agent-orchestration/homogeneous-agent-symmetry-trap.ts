@@ -39,7 +39,7 @@ export const homogeneousAgentSymmetryTrap: RosettaConcept = {
     {
       type: "cross-reference",
       targetId: "agent-simultaneous-revision-aggregate-overshoot",
-      description: "In the symmetry trap, homogeneous agents acting without communication form the same prediction of one another and collide, whereas in simultaneous revision aggregate overshoot each agent corrects the visible gap without sufficiently scaling its correction to the number of agents revising at once.",
+      description: "In the symmetry trap, homogeneous agents acting without communication form the same prediction of one another and collide, whereas in the congestion task of the simultaneous-revision study, agents did not sufficiently scale corrections to the number of concurrent revisers.",
     },
   ],
   complexPlanePosition: {

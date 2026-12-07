@@ -18,7 +18,7 @@ export const operationalAmbiguityGuaranteePlacement: RosettaConcept = {
   name: "Operational Ambiguity Guarantee Placement",
   domain: 'agent-systems',
   description:
-    "Safe continuation needs its guarantee where the ambiguity can be resolved. Operational ambiguity is the case in which two execution histories require incompatible safe continuations but induce the same agent-visible observation: a timeout can hide whether an effect committed, a crash can erase invocation state, a stale read can invalidate a planned write. A controlled interface intervention framework (arXiv 2612.02524, 2026) fixes task, backend, fault, controller and model while varying the semantics at the agent-facing boundary, asking whether the guarantee belongs in model policy, the runtime or the tool contract. In a frozen three-model pooled analysis, resumable invocation and durable state each improve recovery by 1.00 on their matched failures, effect-aware interfaces reduce duplicate effects and unsafe commits by 0.569 and 0.500, and postcondition verification reduces incorrect terminal claims by 0.278; mechanism-by-fault negative controls show these effects are failure-specific. Distinct from tool-call-return-assumption, which covers one harness cause of such a hidden outcome, this adds the general indistinguishability criterion that frames where a guarantee should live. Implication for building agent systems: when histories look identical to the agent, a policy reading that observation cannot separate them (this concept's inference; the paper's experiments vary the interface), so look for the guarantee in the runtime or tool contract, matched to the fault.",
+    "Safe continuation, in this concept's framing, needs its guarantee where the ambiguity can be resolved. Operational ambiguity is the case in which two execution histories require incompatible safe continuations but induce the same agent-visible observation: a timeout can hide whether an effect committed, a crash can erase invocation state, a stale read can invalidate a planned write. A controlled interface intervention framework (arXiv 2612.02524, 2026) fixes task, backend, fault, controller and model while varying the semantics at the agent-facing boundary, asking whether the guarantee belongs in model policy, the runtime or the tool contract. In a frozen three-model pooled analysis, resumable invocation and durable state each improve recovery by 1.00 on their matched failures, effect-aware interfaces reduce duplicate effects and unsafe commits by 0.569 and 0.500, and postcondition verification reduces incorrect terminal claims by 0.278; mechanism-by-fault negative controls show these effects are failure-specific. Distinct from tool-call-return-assumption, which covers one harness cause of such a hidden outcome, this adds the general indistinguishability criterion that frames where a guarantee should live. Implication for building agent systems: when histories look identical to the agent, a policy reading that observation cannot separate them (this concept's inference; the paper's experiments vary the interface), so look for the guarantee in the runtime or tool contract, matched to the fault.",
   panels: new Map(),
   relationships: [
     {
@@ -29,7 +29,7 @@ export const operationalAmbiguityGuaranteePlacement: RosettaConcept = {
     {
       type: "cross-reference",
       targetId: "agent-semantic-tool-transactions",
-      description: "Task-scoped commit and rollback is one remedy that lives in the runtime; operational ambiguity explains when a remedy must sit there, and this paper's negative controls show each of its interface mechanisms helps only on its matched fault.",
+      description: "Task-scoped commit and rollback is one remedy that lives in the runtime; operational ambiguity asks where a remedy should sit, and this paper's negative controls show each of its interface mechanisms helps only on its matched fault.",
     },
     {
       type: "cross-reference",
@@ -39,7 +39,7 @@ export const operationalAmbiguityGuaranteePlacement: RosettaConcept = {
     {
       type: "cross-reference",
       targetId: "recovery-obligation-carryover",
-      description: "The shipped skill keeps protections through an agent-side recovery; this concept marks the cases where no agent-side judgment can recover safely, because the observation cannot tell the histories apart.",
+      description: "The shipped skill keeps protections through an agent-side recovery; this concept reads the cases where the observation cannot tell the histories apart as ones a purely agent-side judgment cannot resolve (the concept's inference).",
     },
     {
       type: "cross-reference",
