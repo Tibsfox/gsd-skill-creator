@@ -6,7 +6,9 @@ version: 1.0.0
 status: ACTIVE
 updated: 2026-04-15
 triggers:
-  - "user is new to GSD, asks about commands, wants to understand workflows, or mentions preview"
+  - "how do I use GSD"
+  - "what does this gsd command do"
+  - "preview a GSD workflow before running it"
 ---
 
 # GSD Guide — Quick Reference + Workflow Explainer
@@ -159,9 +161,10 @@ When explaining a GSD workflow, use this structure:
 - Estimates: 3-8 minutes
 - User prompts: 0-2 (only if plan checker finds issues)
 
-**`/gsd:research-phase N`**
+**`/gsd:plan-phase --research-phase N`**
 
-- Spawns `gsd-phase-researcher` standalone
+- Research-only mode of plan-phase (replaces the deleted `research-phase` command)
+- Spawns `gsd-phase-researcher` standalone, then exits before the planner runs
 - Creates `NN-RESEARCH.md` with findings
 - WebSearch intensive
 - Estimates: 5-10 minutes
@@ -238,7 +241,7 @@ Help users visualize what files GSD creates:
 | `gsd-project-researcher` | Research domain before roadmap | /gsd:new-project |
 | `gsd-research-synthesizer` | Synthesize parallel research | /gsd:new-project |
 | `gsd-roadmapper` | Create project roadmap | /gsd:new-project |
-| `gsd-phase-researcher` | Research implementation approach | /gsd:plan-phase, /gsd:research-phase |
+| `gsd-phase-researcher` | Research implementation approach | /gsd:plan-phase (including `--research-phase N`) |
 | `gsd-planner` | Create executable plans | /gsd:plan-phase |
 | `gsd-plan-checker` | Verify plans match goals | /gsd:plan-phase |
 | `gsd-executor` | Execute plans with atomic commits | /gsd:execute-phase, /gsd:quick |
