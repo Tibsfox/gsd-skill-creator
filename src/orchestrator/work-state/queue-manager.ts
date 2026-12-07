@@ -125,10 +125,12 @@ export class QueueManager {
   /**
    * Read existing state or create a fresh empty state.
    *
-   * Used by add() and remove() which need to modify and re-save.
+   * Used by add() and remove() which need to modify and re-save. A file that
+   * exists but is invalid makes this throw (strict read), so the mutation is
+   * refused instead of replacing the file with a fresh state.
    */
   private async getOrCreateState(): Promise<WorkState> {
-    const existing = await this.reader.read();
+    const existing = await this.reader.read({ strict: true });
     if (existing) return existing;
     return {
       version: 1,

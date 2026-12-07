@@ -65,11 +65,15 @@ export class WorkflowRunner {
     }
 
     const executionOrder = validation.executionOrder!;
+
+    // Strict read: an existing but invalid work-state file throws here rather
+    // than being replaced by a fresh state (which would drop its tasks).
+    const currentState = await this.deps.workStateReader.read({ strict: true });
+
     const runId = randomUUID();
     this.activeWorkflowName = workflowName;
 
     // Write initial WorkState
-    const currentState = await this.deps.workStateReader.read();
     const newState: WorkState = {
       version: 1,
       session_id: currentState?.session_id ?? null,
