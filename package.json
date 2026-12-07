@@ -14,7 +14,8 @@
     "examples/cartridges/get-shit-done",
     "examples/cartridges/release-engine",
     "examples/cartridges/housekeeping",
-    "config/reserved-names.json"
+    "config/reserved-names.json",
+    "scripts/drift/drift-audit.mjs"
   ],
   "description": "Adaptive learning layer for Claude Code — skills, agents, teams, and chipsets",
   "author": "Tibsfox",
@@ -76,6 +77,7 @@
     "test:integration": "vitest run --project integration",
     "test:perf": "VITEST_INCLUDE_PERF=1 vitest run --project intelligence-perf",
     "test:hooks": "bash tools/hook-tests-sterile.sh",
+    "test:chokepoints": "vitest run src/security/process-context-audit.test.ts src/security/loader-context-audit.test.ts src/security/egress-context-audit.test.ts",
     "setup:claude": "skill-creator gsd-init",
     "setup:claude:force": "skill-creator gsd-init --force",
     "setup:claude:check": "skill-creator gsd-init --dry-run",

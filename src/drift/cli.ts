@@ -17,6 +17,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -48,7 +49,7 @@ audit options:
 Exit codes:
   0 — clean audit
   1 — CRITICAL findings present
-  2 — argument validation failure
+  2 — argument validation failure, or the audit could not run
 
 See docs/cli/drift-audit.md for detailed reference.
 `.trim());
@@ -68,6 +69,14 @@ export async function driftCommand(
 
   switch (sub) {
     case 'audit': {
+      // A missing script would make node exit 1, which reads as CRITICAL
+      // findings. Report it as "could not run" instead.
+      if (!existsSync(DRIFT_AUDIT_SCRIPT)) {
+        console.error(
+          `skill-creator drift audit: audit script not found at ${DRIFT_AUDIT_SCRIPT}`,
+        );
+        return 2;
+      }
       const spawnArgs = [DRIFT_AUDIT_SCRIPT, ...rest];
       // Security: hoisted check outside the spawn — there is no swallowing
       // try/catch around this spawn, so ProcessContextDenied propagates
