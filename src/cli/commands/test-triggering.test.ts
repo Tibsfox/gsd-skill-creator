@@ -354,6 +354,31 @@ describe('extractSection', () => {
     const fenced = ['~~~', '## Naive Prompt', 'not this', '~~~', '## Naive Prompt', 'this one'].join('\n');
     expect(extractSection(fenced, 'Naive Prompt')).toBe('this one');
   });
+
+  // CommonMark: a backtick fence's info string cannot contain a backtick, so a
+  // one-line ```code``` span opens no fence.
+  it('does not treat a one-line ```code``` span as a fence opener', () => {
+    const doc = ['## Naive Prompt', 'run ```npm test``` first', '```npm test```', '## Next', 'other'].join('\n');
+    expect(extractSection(doc, 'Naive Prompt')).toBe('run ```npm test``` first\n```npm test```');
+  });
+
+  // A fence that is never closed must not swallow the rest of the file: the
+  // section still ends at the next level-2 heading, as before fence tracking.
+  it('ends a section at the next heading when a stray fence inside it is never closed', () => {
+    const doc = ['## Naive Prompt', 'Write this:', '```', 'body', '## Expected Skill Activation', 'demo-skill'].join('\n');
+    expect(extractSection(doc, 'Naive Prompt')).toBe('Write this:\n```\nbody');
+    expect(extractSection(doc, 'Expected Skill Activation')).toBe('demo-skill');
+  });
+
+  it('finds a section that follows an unclosed stray fence', () => {
+    const doc = ['## Intro', '~~~', 'stray', '## Naive Prompt', 'the prompt'].join('\n');
+    expect(extractSection(doc, 'Naive Prompt')).toBe('the prompt');
+  });
+
+  it('keeps an earlier closed fence protected when a later fence is unclosed', () => {
+    const doc = ['## Naive Prompt', '```', '## inside', '```', 'tail', '```', '## Next', 'x'].join('\n');
+    expect(extractSection(doc, 'Naive Prompt')).toBe('```\n## inside\n```\ntail\n```');
+  });
 });
 
 describe('extractExpectedSkill', () => {

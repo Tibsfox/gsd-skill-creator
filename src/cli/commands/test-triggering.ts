@@ -73,23 +73,36 @@ function sha256(content: string): string {
  * Extract the body of a level-2 section ("## Name") from markdown content:
  * the lines after the heading, up to the next level-2 heading or the end of
  * the file. A "## " line inside a fenced code block (``` or ~~~) is content,
- * not a heading. Returns an empty string if the section is not found.
+ * not a heading. A backtick line whose info string holds a backtick (a
+ * one-line ```code``` span) opens no fence, and a fence that is never closed
+ * is read as plain text, so a stray fence cannot hide the headings after it.
+ * Returns an empty string if the section is not found.
  */
 export function extractSection(content: string, sectionName: string): string {
   const lines = content.split(/\r?\n/);
   // heading[i]: line i is a level-2 heading outside any fenced code block.
-  const heading: boolean[] = [];
-  let fence: { char: string; len: number } | null = null;
-  for (const line of lines) {
-    const m = /^ {0,3}(`{3,}|~{3,})/.exec(line);
+  const heading: boolean[] = new Array<boolean>(lines.length).fill(false);
+  // Openers of fences that never close: read as plain text on a rescan.
+  const unclosed = new Set<number>();
+  let fence: { char: string; len: number; at: number } | null = null;
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i]!;
+    const m = unclosed.has(i) ? null : /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
     if (fence) {
-      if (m && m[1]![0] === fence.char && m[1]!.length >= fence.len && line.trim() === m[1]) fence = null;
-      heading.push(false);
-    } else if (m) {
-      fence = { char: m[1]![0]!, len: m[1]!.length };
-      heading.push(false);
+      if (m && m[1]![0] === fence.char && m[1]!.length >= fence.len && m[2]!.trim() === '') fence = null;
+      heading[i] = false;
+    } else if (m && !(m[1]![0] === '`' && m[2]!.includes('`'))) {
+      fence = { char: m[1]![0]!, len: m[1]!.length, at: i };
+      heading[i] = false;
     } else {
-      heading.push(/^##\s/.test(line));
+      heading[i] = /^##\s/.test(line);
+    }
+    i++;
+    if (i === lines.length && fence) {
+      unclosed.add(fence.at);
+      i = fence.at;
+      fence = null;
     }
   }
   const want = sectionName.trim().toLowerCase();
