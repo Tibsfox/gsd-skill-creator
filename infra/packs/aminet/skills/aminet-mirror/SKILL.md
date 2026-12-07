@@ -31,7 +31,7 @@ metadata:
 
 ## Purpose
 
-Manages selective mirroring of Aminet packages to the local filesystem. Handles single-package fetching with ordered mirror fallback, SHA-256 integrity verification, persistent mirror state tracking with 7-state status enum, concurrent bulk downloads with rate limiting, and sync detection comparing local state against the INDEX.
+Manages selective mirroring of Aminet packages to the local filesystem. Handles single-package fetching with ordered mirror fallback, size verification against the INDEX (with the SHA-256 recorded), persistent mirror state tracking with 7-state status enum, concurrent bulk downloads with rate limiting, and sync detection comparing local state against the INDEX.
 
 ## Capabilities
 
@@ -39,9 +39,9 @@ Manages selective mirroring of Aminet packages to the local filesystem. Handles 
 - Directory hierarchy preservation matching Aminet structure
 - Non-fatal .readme download (best-effort alongside archive)
 - User-Agent header on all HTTP requests
-- SHA-256 integrity verification via node:crypto
+- SHA-256 hash computed via node:crypto and recorded in mirror state (not compared against any reference)
 - Size verification with +/-1 KB tolerance for Aminet metadata rounding
-- Combined integrity result (hash + size) in single check
+- Combined integrity result in a single call: `valid` reflects the size check only; `sha256` is returned for recording
 - 7-state PackageStatus enum tracking full lifecycle
 - Atomic write-then-rename for mirror state persistence
 - Immutable updateEntry pattern for safe concurrent access
@@ -59,7 +59,7 @@ Manages selective mirroring of Aminet packages to the local filesystem. Handles 
 |--------|---------|
 | `src/aminet/package-fetcher.ts` | Single-package fetch with ordered mirror fallback and .readme |
 | `src/aminet/mirror-state.ts` | 7-state status enum, atomic persistence, immutable updateEntry |
-| `src/aminet/integrity.ts` | SHA-256 hash and size verification with combined IntegrityResult |
+| `src/aminet/integrity.ts` | Size verification plus SHA-256 computation, combined in IntegrityResult |
 | `src/aminet/bulk-downloader.ts` | Concurrent downloads with semaphore, rate limiting, resume support |
 | `src/aminet/sync-detector.ts` | Detects INDEX changes against local mirror state via Map lookup |
 
@@ -79,10 +79,13 @@ const result = await fetchPackage({
 
 **Verify integrity:**
 ```typescript
+import { readFileSync } from 'node:fs';
 import { verifyIntegrity } from './integrity.js';
 
-const result = await verifyIntegrity(filePath, { expectedSha256: hash, expectedSizeKb: 42 });
-// result.valid, result.hashMatch, result.sizeMatch
+const data = readFileSync(filePath); // Buffer
+const result = verifyIntegrity(data, 42); // synchronous; 42 = expected size in KB from the INDEX
+// result.valid (size check only), result.sizeValid, result.actualKb, result.expectedKb,
+// result.sha256 (computed for recording; no hash is compared)
 ```
 
 **Bulk download with concurrency:**

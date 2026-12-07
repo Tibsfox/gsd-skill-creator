@@ -2,8 +2,10 @@
  * File integrity verification for Aminet mirror downloads.
  *
  * Provides SHA-256 hash computation and file size verification against
- * INDEX metadata. Downloaded files must pass integrity checks before
- * being marked as "mirrored" in the mirror state.
+ * INDEX metadata. Downloaded files must pass the size check before
+ * being marked as "mirrored" in the mirror state. The SHA-256 is computed
+ * and recorded in the mirror state; it is not compared against any
+ * reference hash, so `valid` reflects the size check alone.
  *
  * Size verification uses Math.round(byteSize / 1024) with +/-1 KB
  * tolerance to account for INDEX rounding differences.
