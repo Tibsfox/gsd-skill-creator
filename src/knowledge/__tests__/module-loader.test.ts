@@ -259,6 +259,22 @@ describe('loadPack', () => {
     expect(result.directory).toBe('/some/custom/path');
   });
 
+  it('reports an unparseable modules.yaml as a load error', async () => {
+    mockReaddir.mockResolvedValue(['.skillmeta', 'MATH-101-modules.yaml'] as any);
+    mockReadFile.mockImplementation(async (filePath: any) => {
+      const path = String(filePath);
+      if (path.endsWith('.skillmeta')) return VALID_SKILLMETA;
+      if (path.endsWith('-modules.yaml')) return 'a: [';
+      throw new Error(`Unexpected file read: ${path}`);
+    });
+
+    const result = await loadPack('/packs/MATH-101');
+
+    expect(result.meta?.pack_id).toBe('MATH-101');
+    expect(result.modules).toBeNull();
+    expect(result.loadErrors.some((e) => e.startsWith('modules.yaml:'))).toBe(true);
+  });
+
   it('handles readdir ENOENT gracefully', async () => {
     const err = new Error("ENOENT: no such directory '/nonexistent'") as NodeJS.ErrnoException;
     err.code = 'ENOENT';

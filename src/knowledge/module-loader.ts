@@ -94,7 +94,9 @@ function emptyResult(directory: string): LoadedPack {
  * 7. Find `*-resources.md` -- parse with parseResources
  *
  * Missing optional files are NOT errors -- the corresponding field stays null.
- * Only a missing or invalid .skillmeta produces errors.
+ * loadErrors receives an entry for a missing or invalid .skillmeta, for a
+ * present modules.yaml that cannot be read, parsed or schema-validated, and
+ * for a present activities.json that fails validation.
  *
  * @param directory - Absolute path to the pack directory
  * @param ctx - Optional security chokepoint (src/security/loader-context.ts).
@@ -169,8 +171,11 @@ export async function loadPack(
         });
         result.loadErrors.push(...errors);
       }
-    } catch {
-      // Optional file read/parse failure
+    } catch (err: unknown) {
+      // The file is present, so a read or YAML parse failure is reported
+      // (content-validator reports the same input as invalid).
+      const message = err instanceof Error ? err.message : String(err);
+      result.loadErrors.push(`modules.yaml: parse error: ${message}`);
     }
   }
 
