@@ -7,7 +7,9 @@
  *
  * Templates live as static files under `src/cartridge/templates/` and are
  * copied to the target directory with simple `{{placeholder}}` substitution.
- * The placeholders are intentionally few: name, slug, trust.
+ * The placeholders are intentionally few: name, slug, trust. Free-text values
+ * (author, description, tags) are written as YAML scalars, quoted when their
+ * plain form would not parse back to the same string.
  *
  * The scaffolder refuses to overwrite an existing non-empty target directory.
  */
@@ -15,6 +17,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse as parseYaml } from 'yaml';
+import { CartridgeTrustSchema } from './types.js';
 
 export type ScaffoldTemplate =
   | 'department'
@@ -102,6 +106,12 @@ export function scaffoldCartridge(options: ScaffoldOptions): ScaffoldResult {
     );
   }
 
+  if (!CartridgeTrustSchema.safeParse(trust).success) {
+    throw new Error(
+      `invalid trust "${String(trust)}": must be one of ${CartridgeTrustSchema.options.join(', ')}`,
+    );
+  }
+
   if (existsSync(targetDir)) {
     const entries = readdirSync(targetDir);
     if (entries.length > 0) {
@@ -114,14 +124,14 @@ export function scaffoldCartridge(options: ScaffoldOptions): ScaffoldResult {
   const slug = name;
   const tagsList =
     tags.length > 0
-      ? tags.map((t) => `    - ${t}`).join('\n')
+      ? tags.map((t) => `    - ${yamlScalar(t)}`).join('\n')
       : `    - ${slug}`;
   const substitutions: Record<string, string> = {
     name,
     slug,
     trust,
-    author,
-    description,
+    author: yamlScalar(author),
+    description: yamlScalar(description),
     createdAt,
     tagsList,
   };
@@ -138,6 +148,29 @@ export function scaffoldCartridge(options: ScaffoldOptions): ScaffoldResult {
   }
 
   return { targetDir, filesWritten };
+}
+
+/**
+ * Render a string for a YAML value position: plain when it parses back to the
+ * same string, otherwise double-quoted (a JSON string is a valid YAML scalar).
+ */
+function yamlScalar(value: string): string {
+  if (!value.includes('\n')) {
+    try {
+      const parsed = parseYaml(`k: ${value}`) as unknown;
+      if (
+        parsed !== null &&
+        typeof parsed === 'object' &&
+        Object.keys(parsed).length === 1 &&
+        (parsed as Record<string, unknown>).k === value
+      ) {
+        return value;
+      }
+    } catch {
+      // not a valid plain scalar: quote it
+    }
+  }
+  return JSON.stringify(value);
 }
 
 function applySubstitutions(text: string, vars: Record<string, string>): string {

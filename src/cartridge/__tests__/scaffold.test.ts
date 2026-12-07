@@ -66,6 +66,38 @@ describe('scaffoldCartridge', () => {
     expect(v.valid).toBe(true);
   });
 
+  // a04-cartridge-chipset-7: the header promises output that round-trips
+  // through loadCartridge, so author, description and tags must reach the
+  // loaded cartridge as the exact strings given, whatever YAML syntax they hold.
+  it('SF-01b department scaffold round-trips YAML-significant author, description and tags', () => {
+    const root = freshDir();
+    const target = join(root, 'tricky');
+    const description = 'Fast: a thing\nid: injected';
+    const author = '#1 fan';
+    const tags = ['a: b', '- dash', 'plain'];
+
+    scaffoldCartridge({ template: 'department', targetDir: target, name: 'tricky', author, description, tags });
+
+    const cartridge = loadCartridge(join(target, 'cartridge.yaml'));
+    expect(cartridge.id).toBe('tricky');
+    expect(cartridge.author).toBe(author);
+    expect(cartridge.description).toBe(description);
+    expect((cartridge.metadata as { tags?: unknown } | undefined)?.tags).toEqual(tags);
+    expect(validateCartridge(cartridge).errors).toEqual([]);
+  });
+
+  it('SF-01c scaffold refuses a trust level outside the cartridge schema', () => {
+    const root = freshDir();
+    expect(() =>
+      scaffoldCartridge({
+        template: 'department',
+        targetDir: join(root, 'bad-trust'),
+        name: 'bad-trust',
+        trust: 'admin' as unknown as 'user',
+      }),
+    ).toThrow(/trust/);
+  });
+
   it('SF-02 content scaffold round-trips through the schema', () => {
     const root = freshDir();
     const target = join(root, 'my-content');
