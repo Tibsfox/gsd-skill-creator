@@ -88,14 +88,16 @@ Procedure:
    count is > 3; at ≤ 3 the joint decision rarely pays for itself — load all
    of them, in dependency order (step 5).
 2. **Make each candidate state its use.** For every candidate write one line:
-   which part of this task it would handle, what it would have you do, and
-   what must be true for that to work (an input that must exist, a state the
-   repo must be in). Record the line under `proposals`. Drop a candidate
-   whose line is vague ("helps with quality") or whose condition does not hold here, and list it under `dropped` as "no concrete proposal"; a condition that a kept candidate would satisfy by producing an artifact counts as holding, and the pair is checked again in step 4; a
-   candidate matched by its trigger words alone is not yet relevant. Rank
-   the rest by **applicability**: how much of the task its line covers, with
-   step-1 match strength breaking ties. Steps 3 to 5 and the Fallback use
-   this ranking.
+   which part of this task it would handle, what it would have you do, and what
+   must be true for that to work (an input that must exist, a state the repo
+   must be in). Record the line under `proposals`. Drop a candidate whose line
+   is vague ("helps with quality") or whose condition does not hold here, and
+   list it under `dropped` as "no concrete proposal"; a condition that a kept
+   candidate would satisfy by producing an artifact counts as holding, and the
+   pair is checked again in step 4; a candidate matched by its trigger words
+   alone is not yet relevant. Rank the rest by **applicability**: how much of
+   the task its line covers, with step-1 match strength breaking ties. Steps 3
+   to 5 and the Fallback use this ranking.
 3. **Prune by coverage.** Go down the ranking. Drop a candidate when a
    higher-ranked kept candidate already handles the same part of the task
    (the same sub-goal named in the step-2 lines); record it under `dropped`
@@ -106,9 +108,12 @@ Procedure:
    together with any producer it depends on (step 5), when the total stays
    within `budget_tokens` (default 4000; caller may override); otherwise skip
    it and go on to the next. Estimate a skill's cost as its SKILL.md length in
-   characters divided by 4. Never keep a consumer without its producer: a consumer whose producer is not kept, or does not fit, is dropped. Producer edges come from step 5's dependency read, done before this step. If
-   nothing fits, load the highest-ranked candidate that needs no producer,
-   alone, and note the overrun in `rationale`.
+   characters divided by 4. Never keep a consumer without its producer: a
+   consumer whose producer is not kept, or does not fit, is dropped. Read the
+   depends edges first, from the typed skill graph when one exists (the same
+   edges step 5 orders by), so this step and step 2 have them. If nothing fits,
+   load the highest-ranked candidate that needs no producer, alone, and note
+   the overrun in `rationale`.
 5. **Order by data dependency.** Place a skill that produces an artifact
    (a typed graph, a plan, a classification) before the skill that consumes
    it, reading depends edges from the typed skill graph when one exists.
@@ -121,15 +126,15 @@ Procedure:
 
 ### Decision class
 
-This is a heuristic LLM selection, **not** a proved-optimal set — it returns
-a good loadout, not the argmax over all subsets and orderings. Treat
-`confidence` as a self-report, not a calibrated probability. The figures for
-step 2 are for 82 proof methods organized as method contracts, each with a
-checked example or scaffold; applying the same self-advertisement to skills, whose
-descriptions are not checked against an example, is this skill's extension. Dropping, rather than demoting, a candidate
-with a vague or unsupported line, and ranking the rest by task coverage, are
-this skill's choices; the paper demotes such proposals within a ranked
-shortlist.
+This is a heuristic LLM selection, **not** a proved-optimal set — it returns a
+good loadout, not the argmax over all subsets and orderings. Treat `confidence`
+as a self-report, not a calibrated probability. The figures for step 2 are for
+82 proof methods organized as method contracts, each with a checked example or
+scaffold; applying the same self-advertisement to skills, whose descriptions
+are not checked against an example, is this skill's extension. Dropping, rather
+than demoting, a candidate with a vague or unsupported line, and ranking the
+rest by task coverage, are this skill's choices; the paper demotes such
+proposals within a ranked shortlist.
 
 ## Fallback
 

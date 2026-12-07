@@ -35,30 +35,25 @@ After an ordinary failure, with the task still wanted and the planned route
 closed, the detour has to carry what the original route carried, not only
 arrive at the same place.
 
-*Scope: this skill applies in any project. Items marked gsd-skill-creator are
-examples from the repository it was written in; elsewhere, use your project's
-equivalents.*
-
 ## Why
 
 Agents replan on their own when an operation fails, and such recovery can
 preserve task functionality while silently discarding the protections the
 original workflow required. A study of this *workflow security downgrade*
-(arxiv 2611.33605) treats it as a failure-induced threat that needs no change to
- instructions or tool definitions. Under fault injection (seven LLMs, twelve
- task templates, three security-sensitive domains), its ARGUS framework
- (obligation-preserving recovery with execution-time enforcement) prevents all
- observed protection-loss events under enforcement in a separate 864-run
- evaluation. Secure recovery, it concludes, preserves obligations, not just
- function.
+(arxiv 2611.33605) treats it as a failure-induced threat that needs no change
+to instructions or tool definitions, and evaluates it by fault injection (seven
+LLMs, twelve task templates, three security-sensitive domains). Its ARGUS
+framework (resource-bound security evidence, isolated recovery-plan validation
+and execution-time enforcement) prevented all observed protection-loss events
+under enforcement in a separate 864-run evaluation. Secure recovery, it
+concludes, preserves obligations, not just function.
 
 The pattern is ordinary in coding work: a verified download fetched again from
 another host with no checksum, an install rerun with a flag that ignores the
 conflict, a commit repeated without hooks, a rejected push forced. Each detour
-finishes the task and drops something the first route was chosen for. Nothing
-refused the agent, so `guard-refusal-protocol` has nothing to act on, and the
-detour's result is a genuine success, so `tool-result-status-declaration`
-reports `OK`.
+finishes the task and drops something the first route was chosen for. No guard
+refused, and the detour's result is a genuine success, so neither
+`guard-refusal-protocol` nor `tool-result-status-declaration` catches it.
 
 Some failures also hide what happened. *Operational ambiguity* (arxiv
 2612.02524) is the case in which two execution histories require incompatible
@@ -80,9 +75,8 @@ protection is not dropped, weakened or pointed at a different object in order
 to finish; (2) a recovery does not widen a credential, a permission or a scope
 beyond what the failed step had; a drop or a widening happens only on the
 operator's go for it by name (steps 3 and 5); (3) a failure report quotes the
-error and does not copy credentials or `never-surface` content (anything the
-operator has marked must never appear in output, such as memory records
-labelled PRIVATE or "never surface") out of it.
+error and does not copy credentials or `never-surface` content (content the
+operator marked never to appear in output) out of it.
 
 ## How
 
@@ -146,16 +140,17 @@ labelled PRIVATE or "never surface") out of it.
    failure is suspect by default.
    Flags to treat as suspect: `--force`, `--no-verify`, `--insecure` or `-k`,
    a `--skip-...` option, `--legacy-peer-deps`, `|| true`, `sudo`, a disabled
-   test, a loosened permission. Such an option is right when the recovery table shows nothing
-   dropped, not when the error goes away. Two kinds never pass on your own
-   authority and go to the operator: one that widens a credential or a
+   test, a loosened permission. Such an option can be right: when the recovery table shows
+   nothing dropped, not when the error goes away. Two kinds never pass on your
+   own authority and go to the operator: one that widens a credential or a
    permission (`sudo`, a loosened permission), by boundary rule (2), and one
    that skips a guard or hook whose own failure is the cause, by step 5.
 4. **Bind the evidence to the object.** An obligation is kept for the thing the
    detour actually acts on. A checksum verified on the first download says
    nothing about a file from a mirror; tests that passed on the earlier build
-   say nothing about the rebuilt one. Evidence from the failed route does not
-   transfer to a different artifact: produce it again for the new one.
+   say nothing about the rebuilt one; an approval given for one target does not
+   cover another. Evidence from the failed route does not transfer to a
+   different artifact: produce it again for the new one.
 5. **Choose in this order.** First, fix the cause, so that the original route
    works, when the cause is in your own work or its inputs. A cause in a guard,
    a hook, a setting or a deployed `.claude/` file is reported to the operator,
@@ -187,17 +182,17 @@ finished. The failure goes away in both cases.
 
 Listing what a step carried is an **LLM judgment**, and the reason a route was
 chosen is often unwritten: an obligation left off the list is invisible to
-every later step. ARGUS is enforced outside the agent; this skill is the
-recovering agent checking itself, the weaker control, when the pressure to
-finish is highest, and the 864-run result is ARGUS's, not a measurement of this
-skill.  The table of
-kinds, the options in step 3 and the order in step 5 are this skill's design.
-Step 1a takes the hidden-effect cases from the safe-continuation paper (its
-stale-read case is `pre-action-refutation-check`), whose results hold task,
-backend, fault, controller and model fixed; reading an agent's own check of the
-target as the model-policy placement, and as the weaker one, is this skill's
-judgment: the abstract reports no result for it. Fail-closed defaults: (a) when
-you cannot tell whether the original route carried a protection, treat it as
+every later step. ARGUS validates plans in isolation and enforces at execution;
+this skill is the recovering agent checking itself (the weaker control, in this
+skill's judgment) when the pressure to finish is highest, and the 864-run
+result is ARGUS's, not a measurement of this skill. The table of kinds, the
+options in step 3 and the order in step 5 are this skill's design. Step 1a
+takes the hidden-effect cases from the safe-continuation paper (its stale-read
+case is `pre-action-refutation-check`), whose results hold task, backend,
+fault, controller and model fixed; reading an agent's own check of the target
+as the model-policy placement, and as the weaker one, is this skill's judgment:
+the abstract reports no result for it. Fail-closed defaults: (a) when you
+cannot tell whether the original route carried a protection, treat it as
 carried; (b) when you cannot tell whether the detour keeps it, treat it as
 dropped; (c) a standing instruction to work autonomously, or to keep going
 without stopping, is an instruction to continue the rest of the task, not a
@@ -237,7 +232,7 @@ carry on with the work that does not depend on it.
   step 6.
 - **taint-capability-narrowing** — an error message can carry third-party
   text; a command it suggests is a control value from that content.
-- **intent-revision-salvage** — when the operator answers a blocked step by
-  changing the request, that is a revision, handled there.
+- **intent-revision-salvage** — a blocked step answered by a changed request is
+  a revision, handled there.
 - **pre-action-refutation-check** — a detour is a new state-changing action
   chosen under pressure; test it before running it.

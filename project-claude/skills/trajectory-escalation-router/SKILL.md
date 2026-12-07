@@ -54,7 +54,10 @@ reduction, whereas capable-to-efficient handoffs at suitable stages of task
 progress largely preserve or even improve accuracy while substantially reducing
 cost. Its learned handoff detector, motivated by the finding that one
 well-timed handoff suffices, reduces API costs by 65.9% on average across 11
-model pairs and two benchmarks while largely preserving task accuracy. So the strong-first downshift is a real alternative: in the Handoff Tax study escalation carried a cost premium, and AgentBaton found efficient-to-capable handoffs gave limited or no cost reduction.
+model pairs and two benchmarks while largely preserving task accuracy. So the
+strong-first downshift is a real alternative: in the Handoff Tax study
+full-trajectory escalation carried a cost premium, and AgentBaton found
+efficient-to-capable handoffs gave limited or no cost reduction.
 
 ## How
 
@@ -157,4 +160,5 @@ its keep when there IS a trajectory to read.
   GSD has no downshift: a strong-to-cheap handoff (step 4) means spawning the
   cheaper agent yourself, and the configured profile still applies.
 - `execution-grounded-selection` — a natural escalation trigger is when cheap
-  candidates fail behavioural selection, signalling the task needs a stronger model.
+  candidates fail behavioural selection, signalling the task needs a stronger
+  model.

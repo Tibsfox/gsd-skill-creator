@@ -52,9 +52,10 @@ For a skill under review:
 3. **Decide.**
    - Δ > 0 on at least one type and none negative → **keep**. Δ = 0
      everywhere is no benefit anywhere: a retire candidate.
-   - Δ ≥ 0 on some types, < 0 on others → **repair** (narrow the trigger to the
-     helped types) — do not retire a skill that is net-positive where it fires.
-   - Δ ≤ 0 across all types → **retire** (route to `skill-creator skill retire`,
+      - Δ > 0 on at least one type and < 0 on another → **repair** (narrow the
+     trigger to the helped types) — do not retire a skill that is net-positive
+     where it fires.
+   - Otherwise (no type with Δ > 0) → **retire** (route to `skill-creator skill retire`,
      which is suggest-first and reversible).
 
 ### Prior and update

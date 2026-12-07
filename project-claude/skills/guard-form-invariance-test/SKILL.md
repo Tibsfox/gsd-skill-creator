@@ -2,7 +2,8 @@
 name: guard-form-invariance-test
 description: >
   Use when you write, change or review a guard that decides on an action from
-  its text (a PreToolUse hook, a command matcher, a permission rule or gateway policy, a classifier), and when a guard has fired on a permitted action or
+  its text (a PreToolUse hook, a command matcher, a permission rule or gateway
+  policy, a classifier), and when a guard has fired on a permitted action or
   passed a forbidden one. State the effect, ask whether the text shows it,
   re-render each labelled case in forms that keep the effect, pipe every
   rendering to the guard, and treat a decision that moves with the form as a
@@ -92,13 +93,13 @@ uses placeholder paths and never a real credential.
    prevent or permit, as an outcome (what gets staged, written, deleted, sent
    or executed), not as text. Then ask whether the effect is visible in the
    text at all. When the action goes to a backend that resolves related objects
-   (a linked record, a cross-reference) from its arguments, a permitted call
-   can reach objects the arguments never name, which a matcher over the call's
-   text cannot see. A path, directory or script the guard can resolve itself
-   (as `git-add-blocker.js` looks a directory up on disk) is a form case for
-   steps 3 and 6, not a reach case. Say so in the effect sentence ("prevents
-   reading other users' issues; the matcher sees only the issue number"), and
-   carry it to step 5.
+   (a linked record, a cross-reference, any object the guard cannot look up)
+   from its arguments, a permitted call can reach objects the arguments never
+   name, which a matcher over the call's text cannot see. A path, directory or
+   script the guard can resolve itself (as `git-add-blocker.js` looks a
+   directory up on disk) is a form case for steps 3 and 6, not a reach case.
+   Say so in the effect sentence ("prevents reading other users' issues; the
+   matcher sees only the issue number"), and carry it to step 5.
 2. **Collect labelled cases.** From the guard's own tests, its decision log
    and real commands from the session, build a list of actions, each labelled
    by effect: should block, or should allow. Include permitted actions that
@@ -236,7 +237,6 @@ visible; its refusals still stand.
   the tracked source and leave deployment to the operator.
 - **test-oracle-independence** — label cases by the guard's stated purpose,
   not by what it currently returns.
-- **cue-anchored-memory** — test an enforcing check it proposes with this
-  before relying on it.
-- **llm-call-site-contract** — when the guard is a model call, its reply also
-  needs a contract enforced in code.
+- **cue-anchored-memory** — test an enforcing check it proposes with this.
+- **llm-call-site-contract** — a guard that is a model call needs a contract
+  enforced in code.
