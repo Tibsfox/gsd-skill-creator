@@ -9,7 +9,7 @@ installed or referenced as a unit.
 | Pack | Location | Description |
 |------|----------|-------------|
 | heritage-skills | `packs/heritage-skills/` | Cultural heritage, oral history, canonical works, safety wardens, badge engine. 6 skills, 5 agents, 4 evaluation gates, tradition-aware routing. |
-| electronics | `packs/electronics/` (pending move from `src/electronics-pack/`) | Electronics engineering with circuit simulation, schematic capture, component libraries, and safety/simulator subsystems. |
+| electronics | `packs/electronics/` | Electronics engineering with circuit simulation, schematic capture, component libraries, and safety/simulator subsystems. |
 
 ## Pack Shape
 
