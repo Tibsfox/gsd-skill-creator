@@ -59,12 +59,14 @@ CREATE INDEX IF NOT EXISTS idx_atlas_symbols_snapshot ON atlas.symbols (project_
 CREATE INDEX IF NOT EXISTS idx_atlas_symbols_file ON atlas.symbols (project_id, snapshot_id, file_path);
 CREATE INDEX IF NOT EXISTS idx_atlas_symbols_qn ON atlas.symbols (project_id, snapshot_id, qualified_name);
 CREATE INDEX IF NOT EXISTS idx_atlas_symbols_search ON atlas.symbols USING GIN (search_text);
--- IVFFlat for approximate nearest neighbor over `embedding`. lists=100 is a
--- reasonable starting point for ≤ 1M rows; tune via `ANALYZE` + `lists =
--- sqrt(rowcount)`. Built lazily — first query after enough rows triggers
--- index build.
+-- HNSW for approximate nearest neighbor over `embedding`. This schema runs
+-- before any rows exist; HNSW needs no training data, so it builds correctly
+-- on an empty table (IVFFlat centroids degenerate there) and needs no
+-- per-query probes tuning. Same choice as src/memory/pg-store.ts (PG-4).
+-- Requires pgvector >= 0.5. A mirror created from an earlier version of this
+-- file keeps its IVFFlat index until idx_atlas_symbols_embedding is dropped.
 CREATE INDEX IF NOT EXISTS idx_atlas_symbols_embedding
-  ON atlas.symbols USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
+  ON atlas.symbols USING hnsw (embedding vector_cosine_ops);
 
 -- ── Calls ─────────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS atlas.calls (
