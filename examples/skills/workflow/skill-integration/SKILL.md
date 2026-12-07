@@ -28,9 +28,9 @@ Manages skill loading, observation, and bounded learning for the GSD ecosystem. 
 
 Before executing any GSD phase, load relevant generated skills:
 
-1. Check `.claude/commands/` for project-level skills
-2. Check `~/.claude/commands/` for user-level skills
-3. Project-level skills take precedence over user-level on conflict
+1. Check `.claude/skills/<name>/SKILL.md` for project skills (`.claude/commands/*.md` is the older format and still loads)
+2. Check `~/.claude/skills/<name>/SKILL.md` for personal (user-level) skills
+3. On a name conflict, enterprise skills win over personal ones and personal over project; a skill also wins over a `.claude/commands/` file of the same name
 4. Load only skills relevant to the current phase and task
 5. Respect the token budget: 2-5% of context window maximum
 
@@ -44,7 +44,7 @@ The 6-stage skill loading pipeline (Score, Resolve, ModelFilter, CacheOrder, Bud
 
 1. Phase-relevant skills get priority (e.g., testing skills during `verify-work`)
 2. Recently activated skills rank higher than dormant ones
-3. Project-level skills override user-level duplicates
+3. On a duplicate name, enterprise skills override personal ones and personal skills override project ones
 4. If budget is exceeded, queue overflow skills and note what was deferred
 
 ## Session Observation Protocol

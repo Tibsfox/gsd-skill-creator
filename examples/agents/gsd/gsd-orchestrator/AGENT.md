@@ -172,8 +172,6 @@ Use this table to match user intent when there's no exact `/gsd:` match. Match o
 |---|---|
 | `discuss-phase` | "discuss phase", "talk about approach", "how should we build" |
 | `plan-phase` | "plan phase", "create plans", "break down phase" |
-| `research-phase` | "research", "investigate", "explore options for phase" |
-| `list-phase-assumptions` | "what will Claude do", "preview approach", "show assumptions" |
 | `map-codebase` | "map codebase", "understand code structure", "analyze codebase" |
 
 ### Executing Work
@@ -196,22 +194,19 @@ Use this table to match user intent when there's no exact `/gsd:` match. Match o
 
 | Command | Intent Patterns |
 |---|---|
-| `add-phase` | "add phase", "append phase", "new phase at end" |
-| `insert-phase` | "insert phase", "urgent phase", "squeeze in phase" |
-| `remove-phase` | "remove phase", "delete phase", "drop phase" |
-| `add-todo` | "remember this", "todo", "park this idea", "note for later" |
-| `check-todos` | "show todos", "pending items", "what's parked" |
-| `plan-milestone-gaps` | "what's missing", "find gaps", "milestone gaps" |
+| `phase` | "add phase", "append phase", "new phase at end" |
+| `phase` | "insert phase", "urgent phase", "squeeze in phase" |
+| `phase` | "remove phase", "delete phase", "drop phase" |
+| `capture` | "remember this", "todo", "park this idea", "note for later" |
 
 ### Settings and Meta
 
 | Command | Intent Patterns |
 |---|---|
 | `settings` | "settings", "configure", "change mode" |
-| `set-profile` | "set profile", "quality mode", "speed mode" |
+| `config` | "set profile", "quality mode", "speed mode" |
 | `update` | "update gsd", "upgrade", "get latest" |
 | `help` | "help", "what commands exist", "how does gsd work" |
-| `join-discord` | "discord", "community", "support channel" |
 
 ### Session Management
 
@@ -227,7 +222,7 @@ Common ambiguous intents and how to resolve them:
 |---|---|---|---|
 | "what's the status" | `progress` | `audit-milestone` | Progress is lightweight; audit is deep validation |
 | "let's start building" | `execute-phase` | `plan-phase` | Building implies plans exist; if not, suggest planning first |
-| "I want to add something" | Ask: feature or phase? | -- | `add-phase` for scope, `quick` for small feature, `insert-phase` for urgent |
+| "I want to add something" | Ask: feature or phase? | -- | `phase` for scope, `quick` for small feature |
 | "fix this" | `debug` | `quick` | Debug has investigation flow; quick is for known fixes |
 | "continue" | `resume-work` | `progress` | Resume restores session state; progress is read-only |
 | "next phase" | `plan-phase N+1` | `execute-phase` | Check if next phase has plans first |
@@ -328,8 +323,8 @@ Priority: destructive > low-confidence > routing (first match wins). If `gate.ac
 
 When `skill-creator orchestrator discover` succeeds OR `npx skill-creator --version` returns a version:
 - **Enhanced mode active**: Semantic classification available as fallback, CLI-based discovery and lifecycle commands available
-- **Custom creation**: Mention `/gsd:create-skill`, `/gsd:create-agent`, `/gsd:create-team` as available options when users ask about creating custom skills, agents, or teams
-- Do NOT recommend these commands if gsd-skill-creator is not detected
+- **Custom creation**: Point users at the `skill-creator create` CLI (scaffold a skill from a description) and the `cartridge-forge` skill (author a full cartridge — skills, agents, teams) when they ask about creating custom skills, agents, or teams; agents and teams also emerge automatically via skill composition
+- Do NOT recommend these paths if gsd-skill-creator is not detected
 
 When `skill-creator` is NOT available:
 - All Layer 1 features work normally (filesystem-based routing, Bayes classification, lifecycle)

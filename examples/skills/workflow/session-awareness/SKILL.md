@@ -38,9 +38,9 @@ superseded_by: null
 | File | Purpose | When to Read |
 |---|---|---|
 | `.planning/patterns/sessions.jsonl` | Session observations | Pattern detection input |
-| `.claude/commands/*.md` | Project-level skills | Before GSD phase execution |
+| `.claude/skills/*/SKILL.md` | Project skills (`.claude/commands/*.md` is the older format) | Before GSD phase execution |
 | `.claude/agents/*.md` | Composed agents | Agent selection |
-| `~/.claude/commands/*.md` | User-level skills | Fallback when no project skill matches |
+| `~/.claude/skills/*/SKILL.md` | Personal (user-level) skills | Before GSD phase execution; on a name clash a personal skill wins over a project skill |
 
 ## Response Pattern: Before Substantial Work
 

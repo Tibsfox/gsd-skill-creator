@@ -46,7 +46,7 @@ The top-10 most common routes:
 | "something's broken" | `/gsd:debug` |
 | "quick fix / small task" | `/gsd:quick` |
 | "verify phase X" | `/gsd:verify-work X` |
-| "add a phase" | `/gsd:add-phase` |
+| "add a phase" | `/gsd:phase` |
 | "start new project" | `/gsd:new-project` |
 
 For full routing tables including skill-creator actions, see `references/command-routing.md`.
@@ -172,9 +172,9 @@ To run a GSD command, read the command file from `.claude/commands/gsd/[command]
 
 Before executing any GSD phase, load relevant generated skills:
 
-1. Check `.claude/commands/` for project-level skills
-2. Check `~/.claude/commands/` for user-level skills
-3. Project-level skills take precedence over user-level on conflict
+1. Check `.claude/skills/<name>/SKILL.md` for project skills (`.claude/commands/*.md` is the older format and still loads)
+2. Check `~/.claude/skills/<name>/SKILL.md` for personal (user-level) skills
+3. On a name conflict, enterprise skills win over personal ones and personal over project; a skill also wins over a `.claude/commands/` file of the same name
 4. Load only skills relevant to the current phase and task
 5. Respect the token budget: 2-5% of context window maximum
 
