@@ -28,10 +28,10 @@ describe('GSD_COMMAND_MAP', () => {
     }
   });
 
-  it('every entry has command starting with /gsd: and non-empty description', () => {
+  it('every entry has command starting with /gsd- and non-empty description', () => {
     for (const [_key, entries] of Object.entries(GSD_COMMAND_MAP)) {
       for (const entry of entries) {
-        expect(entry.command).toMatch(/^\/gsd:/);
+        expect(entry.command).toMatch(/^\/gsd-/);
         expect(entry.description.length).toBeGreaterThan(0);
       }
     }
@@ -47,63 +47,63 @@ describe('injectGsdReferences keyword matching', () => {
     const body = 'This skill helps you plan your project structure.';
     const result = injectGsdReferences(body, 'A planning skill', true);
     expect(result).toContain('## Related GSD Commands');
-    expect(result).toContain('/gsd:plan-phase');
-    expect(result).toContain('/gsd:discuss-phase');
+    expect(result).toContain('/gsd-plan-phase');
+    expect(result).toContain('/gsd-discuss-phase');
   });
 
   it('appends planning commands for "planning" keyword', () => {
     const body = 'Handles project planning workflows.';
     const result = injectGsdReferences(body, 'generic', true);
-    expect(result).toContain('/gsd:plan-phase');
+    expect(result).toContain('/gsd-plan-phase');
   });
 
   it('appends execute commands for "execute" keyword', () => {
     const body = 'Execute the build pipeline.';
     const result = injectGsdReferences(body, 'generic', true);
-    expect(result).toContain('/gsd:execute-phase');
+    expect(result).toContain('/gsd-execute-phase');
   });
 
   it('appends execute commands for "build" keyword', () => {
     const body = 'Build and deploy the application.';
     const result = injectGsdReferences(body, 'generic', true);
-    expect(result).toContain('/gsd:execute-phase');
+    expect(result).toContain('/gsd-execute-phase');
   });
 
   it('appends debug commands for "debug" keyword', () => {
     const body = 'Debug failing test suites.';
     const result = injectGsdReferences(body, 'generic', true);
-    expect(result).toContain('/gsd:debug');
+    expect(result).toContain('/gsd-debug');
   });
 
   it('appends debug commands for "troubleshoot" keyword', () => {
     const body = 'Troubleshoot network connectivity issues.';
     const result = injectGsdReferences(body, 'generic', true);
-    expect(result).toContain('/gsd:debug');
+    expect(result).toContain('/gsd-debug');
   });
 
   it('appends research commands for "research" keyword', () => {
     const body = 'Research the best approach for authentication.';
     const result = injectGsdReferences(body, 'generic', true);
-    expect(result).toContain('/gsd:research-phase');
+    expect(result).toContain('/gsd-plan-phase');
   });
 
   it('appends research commands for "investigate" keyword', () => {
     const body = 'Investigate the root cause of the regression.';
     const result = injectGsdReferences(body, 'generic', true);
-    expect(result).toContain('/gsd:research-phase');
+    expect(result).toContain('/gsd-plan-phase');
   });
 
   it('appends verify commands for "verify" keyword', () => {
     const body = 'Verify the deployment was successful.';
     const result = injectGsdReferences(body, 'generic', true);
-    expect(result).toContain('/gsd:verify-work');
+    expect(result).toContain('/gsd-verify-work');
   });
 
   it('appends milestone commands for "milestone" keyword', () => {
     const body = 'Track milestone completion status.';
     const result = injectGsdReferences(body, 'generic', true);
-    expect(result).toContain('/gsd:new-milestone');
-    expect(result).toContain('/gsd:audit-milestone');
+    expect(result).toContain('/gsd-new-milestone');
+    expect(result).toContain('/gsd-audit-milestone');
   });
 });
 
@@ -115,24 +115,24 @@ describe('injectGsdReferences multiple keywords', () => {
   it('combines commands from multiple keyword matches', () => {
     const body = 'Plan the feature and then debug any issues found.';
     const result = injectGsdReferences(body, 'generic', true);
-    expect(result).toContain('/gsd:plan-phase');
-    expect(result).toContain('/gsd:discuss-phase');
-    expect(result).toContain('/gsd:debug');
+    expect(result).toContain('/gsd-plan-phase');
+    expect(result).toContain('/gsd-discuss-phase');
+    expect(result).toContain('/gsd-debug');
   });
 
   it('deduplicates commands even when keyword appears multiple times', () => {
     const body = 'Execute the build. Then execute the tests. Then execute deploy.';
     const result = injectGsdReferences(body, 'generic', true);
-    // /gsd:execute-phase should appear only once
-    const matches = result.match(/\/gsd:execute-phase/g);
+    // /gsd-execute-phase should appear only once
+    const matches = result.match(/\/gsd-execute-phase/g);
     expect(matches).toHaveLength(1);
   });
 
   it('deduplicates across synonym keywords', () => {
-    // "execute" and "build" both map to /gsd:execute-phase
+    // "execute" and "build" both map to /gsd-execute-phase
     const body = 'Execute the build pipeline.';
     const result = injectGsdReferences(body, 'generic', true);
-    const matches = result.match(/\/gsd:execute-phase/g);
+    const matches = result.match(/\/gsd-execute-phase/g);
     expect(matches).toHaveLength(1);
   });
 });
@@ -167,7 +167,7 @@ describe('injectGsdReferences description scanning', () => {
     const description = 'Plan TypeScript projects efficiently';
     const result = injectGsdReferences(body, description, true);
     expect(result).toContain('## Related GSD Commands');
-    expect(result).toContain('/gsd:plan-phase');
+    expect(result).toContain('/gsd-plan-phase');
   });
 });
 
@@ -183,8 +183,8 @@ describe('injectGsdReferences section format', () => {
     // Section starts with double newline + heading
     expect(result).toContain('\n\n## Related GSD Commands\n\n');
 
-    // Each command is a list item: - `/gsd:command` - description
-    expect(result).toMatch(/- `\/gsd:\S+` - .+/);
+    // Each command is a list item: - `/gsd-command` - description
+    expect(result).toMatch(/- `\/gsd-\S+` - .+/);
 
     // Section ends with newline
     expect(result.endsWith('\n')).toBe(true);

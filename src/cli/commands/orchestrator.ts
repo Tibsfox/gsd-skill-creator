@@ -219,7 +219,7 @@ async function handleDiscover(args: string[]): Promise<number> {
     if (!service) {
       const error = {
         error: 'GSD installation not detected',
-        help: 'Install GSD at ~/.claude/get-shit-done/ or ./.claude/get-shit-done/',
+        help: 'Install GSD (gsd-core) globally (~/.claude/gsd-core/, or under CLAUDE_CONFIG_DIR) or in the project (./.claude/gsd-core/); a legacy get-shit-done/VERSION install is also detected',
       };
       console.log(JSON.stringify(error, null, 2));
       return 1;
@@ -328,7 +328,7 @@ async function handleClassify(args: string[]): Promise<number> {
   if (!input) {
     console.log(JSON.stringify({
       error: 'No input text provided',
-      help: 'Usage: skill-creator orchestrator classify "your intent or /gsd:command"',
+      help: 'Usage: skill-creator orchestrator classify "your intent or /gsd-<command>"',
     }, null, 2));
     return 1;
   }
@@ -344,7 +344,7 @@ async function handleClassify(args: string[]): Promise<number> {
     if (!service) {
       console.log(JSON.stringify({
         error: 'GSD installation not detected',
-        help: 'Install GSD at ~/.claude/get-shit-done/ or ./.claude/get-shit-done/',
+        help: 'Install GSD (gsd-core) globally (~/.claude/gsd-core/, or under CLAUDE_CONFIG_DIR) or in the project (./.claude/gsd-core/); a legacy get-shit-done/VERSION install is also detected',
       }, null, 2));
       return 1;
     }

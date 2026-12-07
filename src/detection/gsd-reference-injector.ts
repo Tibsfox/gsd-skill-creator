@@ -3,13 +3,14 @@
  *
  * When a generated skill relates to GSD workflows (planning, debugging,
  * executing, research, etc.), this module appends a "Related GSD Commands"
- * section with relevant `/gsd:*` command references.
+ * section with relevant `/gsd-*` command references (the form Claude Code
+ * registers; the colon form is deprecated upstream).
  *
  * Uses a static keyword map (no runtime discovery) for zero overhead.
- * Only active when GSD is installed (.claude/commands/gsd/ exists).
+ * Only active when GSD is installed in the project (see checkGsdInstalled).
  */
 
-import { stat } from 'fs/promises';
+import { readdir, stat } from 'fs/promises';
 import { join } from 'path';
 
 // ============================================================================
@@ -21,43 +22,43 @@ import { join } from 'path';
  * appear in a skill's body or description.
  *
  * Multiple keywords may map to the same command (synonyms).
- * Each entry has a command (the /gsd:* reference) and a description.
+ * Each entry has a command (the /gsd-* reference) and a description.
  */
 export const GSD_COMMAND_MAP: Record<string, { command: string; description: string }[]> = {
   plan: [
-    { command: '/gsd:plan-phase', description: 'Create detailed execution plan for a phase' },
-    { command: '/gsd:discuss-phase', description: 'Discuss approach before planning' },
+    { command: '/gsd-plan-phase', description: 'Create detailed execution plan for a phase' },
+    { command: '/gsd-discuss-phase', description: 'Discuss approach before planning' },
   ],
   execute: [
-    { command: '/gsd:execute-phase', description: 'Execute a planned phase' },
+    { command: '/gsd-execute-phase', description: 'Execute a planned phase' },
   ],
   build: [
-    { command: '/gsd:execute-phase', description: 'Execute a planned phase' },
+    { command: '/gsd-execute-phase', description: 'Execute a planned phase' },
   ],
   debug: [
-    { command: '/gsd:debug', description: 'Systematic debugging with persistent state' },
+    { command: '/gsd-debug', description: 'Systematic debugging with persistent state' },
   ],
   troubleshoot: [
-    { command: '/gsd:debug', description: 'Systematic debugging with persistent state' },
+    { command: '/gsd-debug', description: 'Systematic debugging with persistent state' },
   ],
   research: [
-    { command: '/gsd:research-phase', description: 'Deep investigation before planning' },
+    { command: '/gsd-plan-phase', description: 'Research a phase before planning it (with --research)' },
   ],
   investigate: [
-    { command: '/gsd:research-phase', description: 'Deep investigation before planning' },
+    { command: '/gsd-plan-phase', description: 'Research a phase before planning it (with --research)' },
   ],
   verify: [
-    { command: '/gsd:verify-work', description: 'User acceptance testing for completed work' },
+    { command: '/gsd-verify-work', description: 'User acceptance testing for completed work' },
   ],
   validate: [
-    { command: '/gsd:verify-work', description: 'User acceptance testing for completed work' },
+    { command: '/gsd-verify-work', description: 'User acceptance testing for completed work' },
   ],
   milestone: [
-    { command: '/gsd:new-milestone', description: 'Initialize a new project milestone' },
-    { command: '/gsd:audit-milestone', description: 'Comprehensive milestone completion check' },
+    { command: '/gsd-new-milestone', description: 'Initialize a new project milestone' },
+    { command: '/gsd-audit-milestone', description: 'Comprehensive milestone completion check' },
   ],
   commit: [
-    { command: '/gsd:quick', description: 'Lightweight path for ad-hoc tasks' },
+    { command: '/gsd-quick', description: 'Lightweight path for ad-hoc tasks' },
   ],
 };
 
@@ -112,18 +113,50 @@ export function injectGsdReferences(
 // ============================================================================
 
 /**
- * Check whether GSD is installed by looking for the .claude/commands/gsd/ directory.
+ * Check whether GSD is installed in the project's .claude/ directory.
+ *
+ * Recognises the gsd-core layouts (flat .claude/commands/gsd-<cmd>.md and
+ * .claude/skills/gsd-<cmd>/SKILL.md) and the legacy .claude/commands/gsd/
+ * directory.
  *
  * @param projectRoot - Project root directory (defaults to cwd)
- * @returns true if GSD command directory exists
+ * @returns true if any GSD command layout is present
  */
 export async function checkGsdInstalled(projectRoot?: string): Promise<boolean> {
   const root = projectRoot ?? process.cwd();
+  const claudeDir = join(root, '.claude');
+
+  // Legacy layout: .claude/commands/gsd/
   try {
-    const gsdDir = join(root, '.claude', 'commands', 'gsd');
-    const stats = await stat(gsdDir);
-    return stats.isDirectory();
+    if ((await stat(join(claudeDir, 'commands', 'gsd'))).isDirectory()) return true;
   } catch {
-    return false;
+    /* not present */
   }
+
+  // gsd-core local layout: flat .claude/commands/gsd-<cmd>.md
+  try {
+    const entries = await readdir(join(claudeDir, 'commands'), { withFileTypes: true });
+    if (entries.some((e) => e.isFile() && e.name.startsWith('gsd-') && e.name.endsWith('.md'))) {
+      return true;
+    }
+  } catch {
+    /* not present */
+  }
+
+  // gsd-core skill layout: .claude/skills/gsd-<cmd>/SKILL.md
+  try {
+    const entries = await readdir(join(claudeDir, 'skills'), { withFileTypes: true });
+    for (const e of entries) {
+      if (!e.isDirectory() || !e.name.startsWith('gsd-')) continue;
+      try {
+        if ((await stat(join(claudeDir, 'skills', e.name, 'SKILL.md'))).isFile()) return true;
+      } catch {
+        /* no SKILL.md */
+      }
+    }
+  } catch {
+    /* not present */
+  }
+
+  return false;
 }
