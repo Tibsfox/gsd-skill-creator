@@ -8,10 +8,10 @@ This is a full re-review of the repository against the current Claude Code, gsd-
 
 - **Review.** 35 review units covered the code, skills, agents, hooks, examples, docs, tools, tests, desktop and dependencies. They produced 423 findings, which merged to 359 canonical findings.
 - **Verification.** Every finding above low severity (156) was checked again by a second agent on a different model: 132 confirmed, 23 partly confirmed, 1 refuted. Low-severity findings were not verified and are marked so below.
-- **Fixed in this milestone: 51 canonical findings**, in 50 commits since the baseline. Each fix was written test-first: failing tests were confirmed red at the baseline, then green after the fix, followed by `tsc`, `cargo check` and the full suite. One fix is partly blocked: the hook half of b01-gsd-core-1 needs the vendored `gsd-check-update.js` to change upstream.
+- **Fixed in this milestone: 51 canonical findings**, in the commits from `24ab693ee` to the v1.49.1135 release. Each fix was written test-first: failing tests were confirmed red at the baseline, then green after the fix, followed by `tsc`, `cargo check` and the full suite. One fix is partly blocked: the hook half of b01-gsd-core-1 needs the vendored `gsd-check-update.js` to change upstream.
 - **Guard changes approved by the operator** (2026-12-07). The four policy PreToolUse guards fail closed. The installer now replaces the hook entries it owns. The self-modification guard judges the path an action really hits. The response-scan hook no longer warns on the harness envelope or on emoji. Details are in "Guards" below.
 - **Node.** The floor is now Node 22 (`engines >=22.0.0`, README and docs). tree-sitter moved to 0.25.1 so `npm ci` works on Node 24. CI has a staged Node 24 leg.
-- **Left as a workplan:** 34 operator decisions, 20 guard or policy items not yet approved, 33 security items (generic lines only), 35 high or medium items and 185 low items.
+- **Left as a workplan:** 34 operator decisions, 20 guard or policy items not yet approved, 33 security items (generic lines only), 35 high or medium items, 185 low items, and 5 low items from the ship review.
 - **Release-history lessons.** 11,918 lessons are still marked "investigate". Of the 11,390 distinct ones, 6,191 were in triaged groups (the agents classed 6,178 of them) against the current tree; the rest were not. In the triaged part, 197 recurring engineering and release-pipeline statements were found: 55 enforced by code, 73 written down but not enforced, 62 not addressed, 7 obsolete. See "Release-history lessons".
 
 ## Method
@@ -511,7 +511,9 @@ These were not re-checked by a second agent.
 | q01-tests-ci-8 | low | S | tech-debt | unverified | tsconfig compiles every test file into the published dist/ | `tsconfig.json`, `package.json` |
 | q01-tests-ci-9 | low | S | bug | unverified | postinstall '// true' fails under cmd.exe, breaking a Windows install without bash | `package.json` |
 
-### Found in step-P review (round 1), not fixed
+### Found in the ship review, not fixed
+
+The ship review ran three rounds on another model. Its fixed findings are in the v1.49.1135 release notes; these are the ones left open.
 
 | ID | Severity | Finding | Files |
 |---|---|---|---|
