@@ -2,16 +2,24 @@
  * File-based mutual exclusion for CLI operations.
  *
  * Prevents concurrent CLI operations from corrupting shared state by using
- * lockfiles with PID tracking and stale lock detection. Uses O_EXCL flag
- * for atomic lockfile creation to avoid race conditions.
+ * lockfiles with PID tracking and stale lock detection. The lockfile is
+ * written to a private temp file first and published with link(), which fails
+ * if the lockfile exists, so a lockfile is never visible before its payload.
  *
  * Implements ACL-07: File-based locks prevent concurrent CLI operations.
  */
 
 import { z } from 'zod';
-import { open, readFile, unlink, mkdir } from 'fs/promises';
+import { open, readFile, unlink, mkdir, link, rename, stat, writeFile } from 'fs/promises';
 import { dirname } from 'path';
 import { hostname } from 'os';
+import { randomUUID } from 'crypto';
+
+/**
+ * An empty or unparsable lockfile younger than this is taken to be mid-write
+ * by another acquirer (held), not corrupt.
+ */
+const UNREADABLE_LOCK_GRACE_MS = 2000;
 
 // ============================================================================
 // Zod Schemas
@@ -57,8 +65,9 @@ export class LockError extends Error {
 /**
  * File-based mutual exclusion for CLI operations.
  *
- * Uses O_EXCL flag for atomic lockfile creation. Detects and cleans up
- * stale locks from crashed processes by checking if the holding PID is alive.
+ * Publishes the lockfile atomically (temp file + link, no replace). Detects and
+ * cleans up stale locks from crashed processes by checking if the holding PID
+ * is alive.
  */
 export class FileLock {
   private readonly lockPath: string;
@@ -73,8 +82,10 @@ export class FileLock {
    *
    * If lockfile exists and holding PID is dead, removes stale lock and retries.
    * If lockfile exists and holding PID is alive, returns failure with clear message.
+   * An empty or unparsable lockfile younger than a short grace period is treated
+   * as held (another acquirer is still writing it).
    *
-   * Uses O_EXCL flag for atomic check-and-create.
+   * Uses link() (fails if the lockfile exists) for atomic check-and-create.
    */
   async acquire(operation: string): Promise<LockAcquireResult> {
     return this.tryAcquire(operation, true);
@@ -159,12 +170,17 @@ export class FileLock {
       hostname: hostname(),
     };
 
+    let created = false;
     try {
-      // O_CREAT | O_EXCL: fails if file already exists (atomic)
-      const handle = await open(this.lockPath, 'wx');
-      await handle.writeFile(JSON.stringify(lockInfo), 'utf-8');
-      await handle.close();
+      await this.publish(JSON.stringify(lockInfo));
+      created = true;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') {
+        throw err;
+      }
+    }
 
+    if (created) {
       this.released = false;
 
       // Create a release function that captures the lock path
@@ -184,53 +200,152 @@ export class FileLock {
       };
 
       return { acquired: true, release };
-    } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') {
-        throw err;
-      }
-
-      // Lockfile exists -- read it and check if holder is alive
-      const existingInfo = await this.getLockInfo();
-      if (!existingInfo) {
-        // Corrupt lockfile -- remove and retry
-        if (allowRetry) {
-          try { await unlink(this.lockPath); } catch { /* ignore */ }
-          return this.tryAcquire(operation, false);
-        }
-        throw new LockError('Unable to read existing lockfile');
-      }
-
-      // Check if holding PID is alive
-      if (!this.isPidAlive(existingInfo.pid)) {
-        // Stale lock -- remove and retry
-        if (allowRetry) {
-          try { await unlink(this.lockPath); } catch { /* ignore */ }
-          return this.tryAcquire(operation, false);
-        }
-        throw new LockError('Stale lock detected but retry exhausted');
-      }
-
-      // Lock is held by alive process
-      return {
-        acquired: false,
-        holder: existingInfo,
-        message: `Lock held by PID ${existingInfo.pid} (operation: ${existingInfo.operation}, acquired: ${existingInfo.acquiredAt}). Another skill-creator instance is running.`,
-      };
     }
+
+    // Lockfile exists -- read it and check if holder is alive
+    const raw = await this.readRaw();
+    if (raw === null) {
+      // Vanished between create and read -- retry
+      if (allowRetry) return this.tryAcquire(operation, false);
+      throw new LockError('Unable to read existing lockfile');
+    }
+
+    const existingInfo = parseLockInfo(raw);
+    if (!existingInfo) {
+      // Empty or unparsable. A young one is another acquirer mid-write: held.
+      const ageMs = await this.lockAgeMs();
+      if (ageMs !== null && ageMs < UNREADABLE_LOCK_GRACE_MS) {
+        const holder: LockInfo = {
+          pid: -1,
+          operation: 'unknown (lockfile not yet readable)',
+          acquiredAt: new Date(Date.now() - ageMs).toISOString(),
+          hostname: '',
+        };
+        return {
+          acquired: false,
+          holder,
+          message: 'Lockfile exists but is not yet readable (another skill-creator instance is acquiring it).',
+        };
+      }
+      // Corrupt lockfile -- remove and retry
+      if (allowRetry) {
+        await this.removeIfUnchanged(raw);
+        return this.tryAcquire(operation, false);
+      }
+      throw new LockError('Unable to read existing lockfile');
+    }
+
+    // Check if holding PID is alive
+    if (!this.isPidAlive(existingInfo.pid)) {
+      // Stale lock -- remove and retry
+      if (allowRetry) {
+        await this.removeIfUnchanged(raw);
+        return this.tryAcquire(operation, false);
+      }
+      throw new LockError('Stale lock detected but retry exhausted');
+    }
+
+    // Lock is held by alive process
+    return {
+      acquired: false,
+      holder: existingInfo,
+      message: `Lock held by PID ${existingInfo.pid} (operation: ${existingInfo.operation}, acquired: ${existingInfo.acquiredAt}). Another skill-creator instance is running.`,
+    };
+  }
+
+  /**
+   * Create the lockfile with its full payload, failing with EEXIST if it
+   * already exists. The payload goes to a private temp file that is then
+   * hard-linked into place, so the lockfile is never visible empty. On a
+   * filesystem without hard links, falls back to O_EXCL create + write.
+   */
+  private async publish(payload: string): Promise<void> {
+    const tmpPath = `${this.lockPath}.${process.pid}.${randomUUID()}.tmp`;
+    await writeFile(tmpPath, payload, { encoding: 'utf-8', flag: 'wx' });
+    try {
+      await link(tmpPath, this.lockPath);
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code === 'EEXIST') throw err;
+      if (code !== 'EPERM' && code !== 'ENOTSUP' && code !== 'EOPNOTSUPP' && code !== 'ENOSYS') throw err;
+      // No hard links here: O_CREAT | O_EXCL, then write.
+      const handle = await open(this.lockPath, 'wx');
+      try {
+        await handle.writeFile(payload, 'utf-8');
+      } finally {
+        await handle.close();
+      }
+    } finally {
+      try { await unlink(tmpPath); } catch { /* ignore */ }
+    }
+  }
+
+  /** Raw lockfile content, or null if it does not exist. */
+  private async readRaw(): Promise<string | null> {
+    try {
+      return await readFile(this.lockPath, 'utf-8');
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw err;
+    }
+  }
+
+  /** Milliseconds since the lockfile was last modified, or null if it is gone. */
+  private async lockAgeMs(): Promise<number | null> {
+    try {
+      const s = await stat(this.lockPath);
+      return Math.max(0, Date.now() - s.mtimeMs);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw err;
+    }
+  }
+
+  /**
+   * Remove a stale or corrupt lockfile only if it is still the one that was
+   * judged (content `expected`). The file is renamed aside first, so a fresh
+   * lock published by another acquirer in the meantime is not deleted by
+   * name; if the moved file is not the judged one, it is linked back.
+   */
+  private async removeIfUnchanged(expected: string): Promise<void> {
+    const aside = `${this.lockPath}.${process.pid}.${randomUUID()}.stale`;
+    try {
+      await rename(this.lockPath, aside);
+    } catch {
+      return; // already gone (or not ours to move): the retry decides
+    }
+    let moved: string | null = null;
+    try { moved = await readFile(aside, 'utf-8'); } catch { /* ignore */ }
+    if (moved !== expected) {
+      // Someone else's lock: put it back unless the slot was taken again.
+      try { await link(aside, this.lockPath); } catch { /* ignore */ }
+    }
+    try { await unlink(aside); } catch { /* ignore */ }
   }
 
   /**
    * Check if a PID is alive using process.kill(pid, 0).
    *
    * Signal 0 checks existence without sending a signal.
-   * ESRCH means the process does not exist.
+   * EPERM means the process exists but belongs to another user (alive);
+   * ESRCH, or any other error, means it is not a live holder.
    */
   private isPidAlive(pid: number): boolean {
     try {
       process.kill(pid, 0);
       return true;
-    } catch {
-      return false;
+    } catch (err) {
+      return (err as NodeJS.ErrnoException).code === 'EPERM';
     }
+  }
+}
+
+/** Parse lockfile content; null when empty, not JSON, or not a LockInfo. */
+function parseLockInfo(content: string): LockInfo | null {
+  try {
+    const result = LockInfoSchema.safeParse(JSON.parse(content));
+    return result.success ? (result.data as LockInfo) : null;
+  } catch {
+    return null;
   }
 }
