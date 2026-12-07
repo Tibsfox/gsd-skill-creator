@@ -17,6 +17,8 @@ import {
   getPackBlocks,
   getPackWidgets,
 } from '../manifest.js';
+import { AGC_BLOCKS } from '../block-definitions.js';
+import { AGC_WIDGETS } from '../widgets.js';
 
 // ============================================================================
 // Pack manifest
@@ -85,5 +87,17 @@ describe('Pack lifecycle', () => {
   it('getPackWidgets returns the widget definitions array', () => {
     const widgets = getPackWidgets();
     expect(Array.isArray(widgets)).toBe(true);
+  });
+
+  // The manifest defines the module boundary: every block and widget the
+  // pack ships must be listed in it.
+  it('getPackBlocks lists every AGC block definition', () => {
+    expect(AGC_BLOCKS.length).toBeGreaterThan(0);
+    expect(getPackBlocks()).toEqual(AGC_BLOCKS);
+  });
+
+  it('getPackWidgets lists every AGC widget definition', () => {
+    expect(AGC_WIDGETS.length).toBeGreaterThan(0);
+    expect(getPackWidgets()).toEqual(AGC_WIDGETS);
   });
 });

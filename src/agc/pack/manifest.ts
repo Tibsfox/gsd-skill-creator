@@ -13,6 +13,8 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { PackManifest, BlockDefinition, WidgetDefinition } from './types.js';
+import { AGC_BLOCKS } from './block-definitions.js';
+import { AGC_WIDGETS } from './widgets.js';
 
 // ============================================================================
 // Pack manifest
@@ -21,16 +23,16 @@ import type { PackManifest, BlockDefinition, WidgetDefinition } from './types.js
 /**
  * The AGC educational pack manifest.
  *
- * blocks and widgets are initially empty arrays -- they are populated
- * by the barrel index (Plan 04) which imports from block-definitions
- * and widgets modules respectively.
+ * blocks and widgets come from the block-definitions and widgets modules.
+ * The skills are listed by name only; their SKILL.md sources are not in
+ * this repository.
  */
 export const AGC_PACK_MANIFEST: PackManifest = {
   name: 'agc-educational',
   version: '1.0.0',
   description: 'Apollo Guidance Computer educational simulation pack for GSD-OS',
-  blocks: [],
-  widgets: [],
+  blocks: AGC_BLOCKS,
+  widgets: AGC_WIDGETS,
   skills: [
     'agc-architecture-reference',
     'agc-executive-guide',
