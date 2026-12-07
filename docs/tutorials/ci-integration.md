@@ -137,10 +137,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4      # Check out repository
 
-      - name: Setup Node.js            # skill-creator requires Node 18+
+      - name: Setup Node.js            # skill-creator requires Node 22+
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install skill-creator    # Install globally
         run: npm install -g skill-creator
@@ -155,7 +155,7 @@ jobs:
 |------|---------|
 | `on: push/pull_request` | Trigger on code changes |
 | `runs-on: ubuntu-latest` | Use GitHub's Linux runners |
-| `node-version: '20'` | Node.js 18+ required |
+| `node-version: '22'` | Node.js 22+ required |
 | `validate --all` | Check all skills, exit 1 on failure |
 
 > **Checkpoint:** Create this file in your repository at `.github/workflows/skill-quality.yml`.
@@ -230,7 +230,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       # Install project dependencies
       - name: Install dependencies
@@ -325,7 +325,7 @@ Speed up workflows by caching dependencies:
 - name: Setup Node.js
   uses: actions/setup-node@v4
   with:
-    node-version: '20'
+    node-version: '22'
     cache: 'npm'
 ```
 
@@ -340,7 +340,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: '20' }
+        with: { node-version: '22' }
       - run: npm install -g skill-creator
       - run: skill-creator validate --all
 
@@ -350,7 +350,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: '20' }
+        with: { node-version: '22' }
       - run: npm install -g skill-creator
       - run: skill-creator test run --all --min-accuracy=90
 ```
@@ -362,7 +362,7 @@ The commands work on any CI platform:
 **GitLab CI:**
 ```yaml
 skill-quality:
-  image: node:20
+  image: node:22
   script:
     - npm install -g skill-creator
     - skill-creator validate --all
@@ -373,7 +373,7 @@ skill-quality:
 **Jenkins:**
 ```groovy
 pipeline {
-    agent { docker { image 'node:20' } }
+    agent { docker { image 'node:22' } }
     stages {
         stage('Quality') {
             steps {

@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - gsd-skill-creator installed and working
-- Node.js 18+ (for TypeScript tooling)
+- Node.js 22+ (for TypeScript tooling)
 - Git 2.25+ (for worktree operations)
 - A project you want to orchestrate with multiple agents
 

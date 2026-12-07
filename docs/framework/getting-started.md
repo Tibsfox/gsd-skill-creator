@@ -19,7 +19,7 @@ cross_references:
 reading_levels:
   glance: "Quick path from installation to creating your first skill, agent, and team with GSD Skill Creator."
   scan:
-    - "Prerequisites: Node.js 18+, npm 8+, Git"
+    - "Prerequisites: Node.js 22+, npm 10+, Git"
     - "Install: clone, build, link in 3 commands"
     - "First skill: create, validate, test in 5 minutes"
     - "First agent: compose skills into a role-based actor"
@@ -51,7 +51,7 @@ Before installing skill-creator, verify that your system has the required softwa
 | Git      | Any recent     | `git --version`    |
 
 Run all three checks before proceeding. If any version is below the minimum, update it first.
-The framework uses ES modules and modern TypeScript features that require Node.js 18 or later.
+The framework uses ES modules and modern TypeScript features that require Node.js 22 or later.
 
 ```bash
 node --version   # Expected: v18.0.0 or higher

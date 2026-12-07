@@ -32,7 +32,7 @@
     "anthropic"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "postinstall": "bash tools/install-git-hooks.sh || true",
