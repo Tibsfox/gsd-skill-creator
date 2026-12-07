@@ -9,13 +9,14 @@
  * Accepts an optional `LoaderContext` (Tier-E security chokepoint, v1.49.782).
  * When provided, the walk `root` must be admitted by `ctx.allowList`. All
  * subsequent fs operations (realpath, readdir, stat) are confined under
- * `root` via path.join + symlink-loop guard, so a single top-of-function
- * `ensureAllowed` gate is sufficient — one audit record per `walkProjectFiles`
+ * `root`: paths are built with path.join, and a symlink (file or directory)
+ * is followed only when its realpath lies under the root's realpath, so a
+ * single top-of-function `ensureAllowed` gate is sufficient — one audit record per `walkProjectFiles`
  * call. Second LoaderContext chip at v1.49.889 (mirrors v887 hoist-at-top).
  */
 
 import { readdir, realpath, stat } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { ensureAllowed, type LoaderContext } from '../../security/loader-context.js';
 
 const LOADER_SOURCE = 'atlas-indexer/file-walker';
@@ -78,6 +79,9 @@ export async function walkProjectFiles(
     return results;
   }
 
+  const rootPrefix = rootReal.endsWith(sep) ? rootReal : rootReal + sep;
+  const isUnderRoot = (p: string): boolean => p === rootReal || p.startsWith(rootPrefix);
+
   async function walk(dir: string, depth: number): Promise<void> {
     if (depth > maxDepth) return;
     let real: string;
@@ -109,6 +113,8 @@ export async function walkProjectFiles(
       let isFile = entry.isFile();
       if (!isFile && entry.isSymbolicLink()) {
         try {
+          // Follow a symlink only when its target resolves under root.
+          if (!isUnderRoot(await realpath(abs))) continue;
           const s = await stat(abs);
           if (s.isDirectory()) {
             await walk(abs, depth + 1);

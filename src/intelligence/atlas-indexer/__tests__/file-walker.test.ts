@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, mkdirSync, realpathSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, realpathSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
@@ -84,6 +84,45 @@ describe('atlas-indexer walkProjectFiles', () => {
   it('returns empty for nonexistent root rather than throwing', async () => {
     const out = await walkProjectFiles(join(root, 'does-not-exist'));
     expect(out).toEqual([]);
+  });
+
+  describe('symlinks stay confined under root', () => {
+    let outside: string;
+
+    beforeEach(() => {
+      outside = realpathSync(mkdtempSync(join(tmpdir(), 'atlas-walker-outside-')));
+      writeFileSync(join(outside, 'secret.txt'), 'outside');
+    });
+    afterEach(() => {
+      rmSync(outside, { recursive: true, force: true });
+    });
+
+    it.skipIf(process.platform === 'win32')('does not follow a symlinked directory that points outside root', async () => {
+      touch('src/a.ts', '');
+      symlinkSync(outside, join(root, 'escape'), 'dir');
+
+      const files = await walkProjectFiles(root);
+
+      expect(files.some((f) => f.endsWith('secret.txt'))).toBe(false);
+      expect(files.map((f) => f.split(sep).join('/')).some((f) => f.endsWith('/src/a.ts'))).toBe(true);
+    });
+
+    it.skipIf(process.platform === 'win32')('does not return a symlinked file that points outside root', async () => {
+      symlinkSync(join(outside, 'secret.txt'), join(root, 'link.txt'), 'file');
+
+      const files = await walkProjectFiles(root);
+
+      expect(files).toEqual([]);
+    });
+
+    it.skipIf(process.platform === 'win32')('still follows a symlink whose target is inside root', async () => {
+      touch('real/inner.ts', '');
+      symlinkSync(join(root, 'real', 'inner.ts'), join(root, 'alias.ts'), 'file');
+
+      const rels = await Promise.all((await walkProjectFiles(root)).map((f) => relPath(root, f)));
+
+      expect(rels.sort()).toEqual(['alias.ts', 'real/inner.ts']);
+    });
   });
 
   describe('LoaderContext chokepoint integration (v1.49.889)', () => {
