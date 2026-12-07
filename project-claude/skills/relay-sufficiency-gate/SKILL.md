@@ -152,11 +152,11 @@ same boundary.
      otherwise carry: **keep the work in one context**.
    - Brief lossy, but the missing context can be written down: **write it to
      disk first** (a spec, a handoff file, a decisions list), point the brief
-     at it, re-test it by step 3, then delegate once it passes.
+     at it, re-test it by step 3, then decide again from the top of this step.
    - Brief lossy because content is present in a form the receiver cannot
      use: **reshape the brief** (the rows instead of a summary, an explicit
      instruction to read a path, the task first), then re-test it by step 3
-     and delegate once it passes.
+     and decide again from the top of this step.
    - Brief lossy and the context cannot be written down: **keep the work in
      one context**.
    - Report not near-sufficient (you cannot write a step 4 return shape you
