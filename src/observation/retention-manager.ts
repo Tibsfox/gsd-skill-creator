@@ -20,6 +20,21 @@ export interface PruneStats {
   oldestRetainedAgeDays: number | null;
 }
 
+/**
+ * Epoch milliseconds for an entry's `timestamp`, or null when it has none
+ * that can be read. Accepts epoch numbers (PatternStore records) and ISO-8601
+ * strings (the commit records the post-commit hook appends to sessions.jsonl).
+ */
+export function normalizeTimestamp(entry: unknown): number | null {
+  const ts = (entry as { timestamp?: unknown } | null)?.timestamp;
+  if (typeof ts === 'number') return Number.isFinite(ts) ? ts : null;
+  if (typeof ts === 'string') {
+    const ms = Date.parse(ts);
+    return Number.isNaN(ms) ? null : ms;
+  }
+  return null;
+}
+
 export class RetentionManager {
   private config: RetentionConfig;
 
@@ -79,14 +94,23 @@ export class RetentionManager {
     const originalCount = entries.length;
     let pruned = entries;
 
-    // Prune by age
+    // Prune by age. Entries whose timestamp cannot be read are kept: there is
+    // no age to judge them by.
     const cutoffMs = now - (this.config.maxAgeDays * 24 * 60 * 60 * 1000);
-    pruned = pruned.filter(e => e.timestamp >= cutoffMs);
+    pruned = pruned.filter(e => {
+      const ts = normalizeTimestamp(e);
+      return ts === null || ts >= cutoffMs;
+    });
 
-    // Prune by count (keep newest)
+    // Prune by count (keep newest; unreadable timestamps sort as oldest)
     if (pruned.length > this.config.maxEntries) {
+      const key = (e: Pattern): number => normalizeTimestamp(e) ?? Number.NEGATIVE_INFINITY;
       pruned = pruned
-        .sort((a, b) => a.timestamp - b.timestamp)
+        .sort((a, b) => {
+          const ka = key(a);
+          const kb = key(b);
+          return ka === kb ? 0 : ka < kb ? -1 : 1;
+        })
         .slice(-this.config.maxEntries);
     }
 
@@ -96,11 +120,13 @@ export class RetentionManager {
     // Age (in days) of the oldest entry that SURVIVED the sweep. null when
     // nothing was retained (no age basis). Drives the age-pressure ratio.
     let oldestRetainedAgeDays: number | null = null;
-    if (retainedCount > 0) {
-      let oldestTimestamp = pruned[0].timestamp;
-      for (const e of pruned) {
-        if (e.timestamp < oldestTimestamp) oldestTimestamp = e.timestamp;
-      }
+    // Entries without a readable timestamp give no age basis and are skipped.
+    let oldestTimestamp: number | null = null;
+    for (const e of pruned) {
+      const ts = normalizeTimestamp(e);
+      if (ts !== null && (oldestTimestamp === null || ts < oldestTimestamp)) oldestTimestamp = ts;
+    }
+    if (oldestTimestamp !== null) {
       oldestRetainedAgeDays = Math.max(0, now - oldestTimestamp) / (24 * 60 * 60 * 1000);
     }
 
