@@ -28,7 +28,7 @@
  *   - Circular external references throw with a clear error message.
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { ensureAllowed, type LoaderContext } from '../security/loader-context.js';
@@ -43,6 +43,14 @@ import {
 
 const LOADER_SOURCE = 'cartridge/loader';
 
+function realpathOrUndefined(path: string): string | undefined {
+  try {
+    return realpathSync(path);
+  } catch {
+    return undefined;
+  }
+}
+
 export interface LoadCartridgeOptions {
   /** Maximum depth of nested src: chains. Defaults to 16. */
   maxDepth?: number;
@@ -54,10 +62,13 @@ export interface LoadCartridgeOptions {
    * roots. Absolute paths and `../` traversal outside all of them throw a
    * PathTraversalError, and the check runs BEFORE the file is read — so an
    * untrusted cartridge cannot read arbitrary local files ahead of the trust
-   * gate. Omitting it keeps the legacy permissive behavior (the `ctx`
-   * chokepoint still applies). CLI entry points pass the project root, which
-   * permits the in-repo sibling-tree references (e.g. `../../chipsets/…`)
-   * while blocking escapes out of the project.
+   * gate. Both the lexical path and, when the file exists, its real path
+   * (symlinks resolved, compared against the real paths of the roots) must be
+   * contained. Omitting it keeps the legacy permissive behavior (the `ctx`
+   * chokepoint still applies). CLI entry points pass the current working
+   * directory (`process.cwd()`), not a detected project root: run from the
+   * repository root, that permits the in-repo sibling-tree references
+   * (e.g. `../../chipsets/…`) while blocking escapes out of it.
    */
   allowedRoots?: string[];
 }
@@ -286,6 +297,18 @@ function resolveChipsetEntry(
   }
 
   ensureAllowed(ctx, LOADER_SOURCE, 'read-file', filePath, `src: '${src}'`);
+  if (securityRoots) {
+    // The lexical check passes a symlink inside the tree that points out of
+    // it, so the file's real path must be contained too. A missing file is
+    // left to the read below, which reports it.
+    const realFile = realpathOrUndefined(filePath);
+    if (realFile !== undefined) {
+      assertWithinRoots(
+        realFile,
+        securityRoots.map((root) => realpathOrUndefined(root) ?? resolve(root)),
+      );
+    }
+  }
   let externalDoc: unknown;
   try {
     externalDoc = parseYaml(readFileSync(filePath, 'utf8'));

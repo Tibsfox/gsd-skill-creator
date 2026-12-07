@@ -5,7 +5,7 @@
  * cartridge.yaml + external chipset files and tears them down after.
  */
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -313,6 +313,60 @@ describe('loader — AC-1 src: containment (allowedRoots opt-in)', () => {
     const grove = loaded.chipsets.find((c) => c.kind === 'grove');
     if (grove?.kind !== 'grove') throw new Error('unreachable');
     expect(grove.namespace).toBe('sibling-ns');
+  });
+
+  // a04-cartridge-chipset-4: containment is about the file actually read, so a
+  // src: that names a symlink inside the tree but resolves outside every
+  // allowed root is an escape, the same as ../ or an absolute path.
+  it('rejects a src: symlink inside the cartridge dir that points outside the allowed roots', () => {
+    const cartDir = join(workDir, 'pkg');
+    mkdirSync(join(cartDir, 'chipsets'), { recursive: true });
+    const outside = join(workDir, 'outside.yaml');
+    writeYaml(outside, {
+      namespace: 'outside-ns',
+      record_types: [{ name: 'X', description: 'outside' }],
+    });
+    symlinkSync(outside, join(cartDir, 'chipsets', 'g.yaml'));
+    const cartPath = join(cartDir, 'cartridge.yaml');
+    writeYaml(cartPath, {
+      ...identityFields,
+      chipsets: [{ kind: 'grove', src: './chipsets/g.yaml' }, evalInline],
+    });
+    expect(() =>
+      loadCartridge(cartPath, { allowedRoots: [cartDir] }),
+    ).toThrow(/escapes allowed roots/);
+  });
+
+  it('still loads when the cartridge dir and allowed root are reached through a symlink', () => {
+    const realDir = join(workDir, 'real-pkg');
+    mkdirSync(join(realDir, 'chipsets'), { recursive: true });
+    writeYaml(join(realDir, 'chipsets', 'g.yaml'), {
+      namespace: 'linked-ns',
+      record_types: [{ name: 'L', description: 'linked' }],
+    });
+    writeYaml(join(realDir, 'cartridge.yaml'), {
+      ...identityFields,
+      chipsets: [{ kind: 'grove', src: './chipsets/g.yaml' }, evalInline],
+    });
+    const linkDir = join(workDir, 'link-pkg');
+    symlinkSync(realDir, linkDir);
+    const loaded = loadCartridge(join(linkDir, 'cartridge.yaml'), { allowedRoots: [linkDir] });
+    const grove = loaded.chipsets.find((c) => c.kind === 'grove');
+    if (grove?.kind !== 'grove') throw new Error('unreachable');
+    expect(grove.namespace).toBe('linked-ns');
+  });
+
+  it('reports a missing src: file as a read failure when allowedRoots is set', () => {
+    const cartDir = join(workDir, 'pkg');
+    mkdirSync(cartDir, { recursive: true });
+    const cartPath = join(cartDir, 'cartridge.yaml');
+    writeYaml(cartPath, {
+      ...identityFields,
+      chipsets: [{ kind: 'grove', src: './chipsets/missing.yaml' }, evalInline],
+    });
+    expect(() =>
+      loadCartridge(cartPath, { allowedRoots: [cartDir] }),
+    ).toThrow(/failed to read src/);
   });
 
   it('leaves containment off (legacy behavior) when allowedRoots is omitted', () => {
