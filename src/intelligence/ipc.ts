@@ -1,15 +1,18 @@
 /**
  * Intelligence Dashboard — IPC client library.
  *
- * ALLOWED EXCEPTION: this is the ONLY file under `src/intelligence/` that imports
- * from `@tauri-apps/api/core` and `@tauri-apps/api/event`. All other files in
- * `src/intelligence/` and `desktop/intelligence/` route through this module.
- * Documented exception per D-24-02.
+ * ALLOWED EXCEPTION: this is the ONLY file under `src/intelligence/` that talks
+ * to the Tauri IPC layer. It does not import `@tauri-apps/api` (src/ must not);
+ * it reaches the same primitives through the globals the shell injects. All
+ * other files in `src/intelligence/` and `desktop/intelligence/` route through
+ * this module. Documented exception per D-24-02.
  *
- * Dual-mode: works in both Tauri shell (native invoke/listen) and browser-tab mode
- * (same commands exposed via Tauri's built-in WebSocket bridge). Feature-detects
- * `window.__TAURI__` to decide which path to use; in pure browser mode where Tauri
- * is not present, falls back to a fetch-based stub (useful for SSR / testing).
+ * Dual-mode: works in both the Tauri shell (native invoke/listen) and browser-tab
+ * mode (HTTP bridge + SSE served by scripts/serve-dashboard.mjs). Feature-detects
+ * `window.__TAURI__` (present only with `withGlobalTauri: true`) and otherwise
+ * `window.__TAURI_INTERNALS__` (always injected by Tauri v2; this is what
+ * `@tauri-apps/api/core` itself calls). Without either, falls back to the
+ * fetch/EventSource path.
  *
  * Phase 824 / C07.
  */
@@ -190,14 +193,40 @@ export function setIpcEgressContext(ctx: EgressContext | undefined): void {
 type InvokeFn = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
 type ListenFn = <T>(event: string, cb: (e: { payload: T }) => void) => Promise<() => void>;
 
+/**
+ * The internals object Tauri v2 injects into every webview, whatever
+ * `withGlobalTauri` says. `@tauri-apps/api/core` invoke() and
+ * transformCallback() are thin wrappers over these two members.
+ */
+interface TauriInternals {
+  invoke: (cmd: string, args?: Record<string, unknown>, options?: unknown) => Promise<unknown>;
+  transformCallback?: (cb: (payload: unknown) => void, once?: boolean) => number;
+}
+
+function getTauriInternals(): TauriInternals | null {
+  const g = globalThis as Record<string, unknown>;
+  const internals = g.__TAURI_INTERNALS__ as Partial<TauriInternals> | undefined;
+  if (internals && typeof internals === 'object' && typeof internals.invoke === 'function') {
+    return internals as TauriInternals;
+  }
+  return null;
+}
+
 function getTauriInvoke(): InvokeFn | null {
-  // Feature detection: Tauri injects `__TAURI__` on the global object.
-  // Use `globalThis` so this works in both browser/Tauri (window) and
-  // Node/vitest test environments (globalThis without window).
+  // Feature detection. Use `globalThis` so this works in both browser/Tauri
+  // (window) and Node/vitest test environments (globalThis without window).
+  // `__TAURI__` exists only when tauri.conf.json sets withGlobalTauri: true.
   const g = globalThis as Record<string, unknown>;
   if (g.__TAURI__ && typeof g.__TAURI__ === 'object') {
     const tauri = g.__TAURI__ as { core?: { invoke?: InvokeFn } };
     if (tauri.core?.invoke) return tauri.core.invoke;
+  }
+  // `__TAURI_INTERNALS__` is always injected by Tauri v2; call it the way
+  // @tauri-apps/api/core invoke() does.
+  const internals = getTauriInternals();
+  if (internals) {
+    return <T>(cmd: string, args?: Record<string, unknown>) =>
+      internals.invoke(cmd, args ?? {}) as Promise<T>;
   }
   return null;
 }
@@ -207,6 +236,27 @@ function getTauriListen(): ListenFn | null {
   if (g.__TAURI__ && typeof g.__TAURI__ === 'object') {
     const tauri = g.__TAURI__ as { event?: { listen?: ListenFn } };
     if (tauri.event?.listen) return tauri.event.listen;
+  }
+  // Same fallback as invoke: mirror @tauri-apps/api/event listen(), which
+  // registers the handler through the event plugin and returns an unlisten
+  // function that unregisters it on both sides.
+  const internals = getTauriInternals();
+  if (internals && typeof internals.transformCallback === 'function') {
+    const transformCallback = internals.transformCallback;
+    return async <T>(event: string, cb: (e: { payload: T }) => void) => {
+      const eventId = await internals.invoke('plugin:event|listen', {
+        event,
+        target: { kind: 'Any' },
+        handler: transformCallback((e) => cb(e as { payload: T })),
+      });
+      return async () => {
+        const plugin = (globalThis as Record<string, unknown>).__TAURI_EVENT_PLUGIN_INTERNALS__ as
+          | { unregisterListener?: (event: string, eventId: unknown) => void }
+          | undefined;
+        plugin?.unregisterListener?.(event, eventId);
+        await internals.invoke('plugin:event|unlisten', { event, eventId });
+      };
+    };
   }
   return null;
 }
