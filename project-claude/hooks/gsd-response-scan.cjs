@@ -48,7 +48,9 @@ const HARNESS_ENVELOPE =
 // symbol code point it modifies, or inside a keycap sequence (digit, # or *,
 // FE0F, U+20E3), is ordinary emoji text. Any other U+FE0F (lone, after a
 // letter, digit or another selector) still counts as invisible.
-const SANCTIONED_FE0F = /([\p{Extended_Pictographic}\p{S}])\uFE0F|([#*0-9])\uFE0F(?=\u20E3)/gu;
+// ASCII symbols (= < $ + | ~ ...) are excluded: no emoji presentation exists for
+// them, so a U+FE0F after one modifies nothing and still counts as invisible.
+const SANCTIONED_FE0F = /((?![\u0000-\u007F])[\p{Extended_Pictographic}\p{S}])\uFE0F|([#*0-9])\uFE0F(?=\u20E3)/gu;
 
 // Bring the text to one canonical form before matching: drop the harness
 // envelope line (Poll only) and the selectors that belong to an emoji.
