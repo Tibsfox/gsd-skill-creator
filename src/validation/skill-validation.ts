@@ -407,6 +407,34 @@ export const MetadataContainerSchema = z.object({
   extensions: ExtensionsContainerSchema.optional(),
 }).optional();
 
+/**
+ * Claude Code frontmatter boolean. Claude Code accepts yes, no, on, off, 1 and
+ * 0 in any letter case in addition to true and false (changelog 2.1.218), but
+ * the YAML 1.1 parser behind gray-matter only resolves true/false, so those
+ * spellings arrive as strings (or the numbers 1/0). Map them to real booleans
+ * before validating; anything else is still rejected.
+ */
+const FRONTMATTER_BOOLEAN_WORDS: Record<string, boolean> = {
+  true: true,
+  yes: true,
+  on: true,
+  '1': true,
+  false: false,
+  no: false,
+  off: false,
+  '0': false,
+};
+
+export const FrontmatterBooleanSchema = z.preprocess((value) => {
+  if (value === 1) return true;
+  if (value === 0) return false;
+  if (typeof value === 'string') {
+    const mapped = FRONTMATTER_BOOLEAN_WORDS[value.trim().toLowerCase()];
+    if (mapped !== undefined) return mapped;
+  }
+  return value;
+}, z.boolean());
+
 // Full schema for skill creation input (accepts both legacy and new formats)
 export const SkillInputSchema = z.object({
   name: SkillNameSchema,
@@ -416,8 +444,8 @@ export const SkillInputSchema = z.object({
     .max(1024, 'Description must be 1024 characters or less'),
 
   // Claude Code optional fields
-  'disable-model-invocation': z.boolean().optional(),
-  'user-invocable': z.boolean().optional(),
+  'disable-model-invocation': FrontmatterBooleanSchema.optional(),
+  'user-invocable': FrontmatterBooleanSchema.optional(),
   'allowed-tools': AllowedToolsSchema.optional(),
   'argument-hint': z.string().optional(),
   model: z.string().optional(),
@@ -495,8 +523,8 @@ export const SkillMetadataSchema = z.object({
   description: z.string().max(1024),
 
   // Claude Code optional fields
-  'disable-model-invocation': z.boolean().optional(),
-  'user-invocable': z.boolean().optional(),
+  'disable-model-invocation': FrontmatterBooleanSchema.optional(),
+  'user-invocable': FrontmatterBooleanSchema.optional(),
   'allowed-tools': AllowedToolsSchema.optional(),
   'argument-hint': z.string().optional(),
   model: z.string().optional(),
