@@ -31,10 +31,12 @@ const DEFAULT_MAX_TOKENS = 2048;
 export type ClaudeClaimCompletionOptions = ClaudeCompletionOptions;
 
 /**
- * A real {@link ClaimCompletion} over the Anthropic Messages API. Any API/HTTP
- * error surfaces as a throw here; the extractor's best-effort layer
- * ({@link ./llm-claim-extractor.js extractClaimsWithLlm}) maps it to `[]`.
- * An `EgressContextDenied` also propagates and is NOT mapped to `[]` upstream.
+ * A real {@link ClaimCompletion} over one of two backends: the Anthropic
+ * Messages API (sdk, with ANTHROPIC_API_KEY) or `claude -p` on the Claude Code
+ * login (claude-cli). Any API/HTTP/CLI error surfaces as a throw here; the
+ * extractor's best-effort layer ({@link ./llm-claim-extractor.js
+ * extractClaimsWithLlm}) maps it to `[]`. An `EgressContextDenied` (sdk) or a
+ * `ProcessContextDenied` (claude-cli) also propagates.
  */
 export class ClaudeClaimCompletion extends ClaudeCompletion implements ClaimCompletion {
   constructor(options: ClaudeClaimCompletionOptions = {}) {
