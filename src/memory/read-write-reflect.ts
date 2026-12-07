@@ -1,8 +1,9 @@
 /**
  * M2 Hierarchical Hybrid Memory — Unified Read / Write / Reflect Interface
  *
- * Composes short-term + long-term stores with αβγ scoring across all three
- * tiers (ram → chroma → pg). Exposes the canonical Wang et al. 2024 §5
+ * Composes short-term + long-term stores with αβγ scoring across the ram,
+ * long-term JSONL and chroma tiers (no pg tier is wired here). Exposes the
+ * canonical Wang et al. 2024 §5
  * three-operation API:
  *
  *   read(query)   → MemoryEntry[]  (top-k by αβγ score across both stores)
@@ -10,7 +11,7 @@
  *   reflect()     → ReflectionBatch (compress short-term into summaries)
  *
  * Chroma target: http://localhost:8100 (NOT 8000 — CF-M2-05).
- * All tier interactions gracefully degrade when Chroma/pg are unavailable.
+ * Chroma interactions gracefully degrade when Chroma is unavailable.
  *
  * @module memory/read-write-reflect
  */

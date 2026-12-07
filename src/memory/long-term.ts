@@ -11,8 +11,9 @@
  *   - Summarisation: `summarize()` produces a single merged summary entry
  *     from a batch, preserving the referenced-entity set.
  *
- * This module is wired to the warm (ChromaDB) and cold (pg-store) tiers at
- * the read-write-reflect layer; the JSONL file is the primary durable store.
+ * read-write-reflect composes this store with a ChromaDB tier; nothing wires
+ * it to pg-store, and no production code outside src/memory imports this
+ * module or read-write-reflect yet. The JSONL file is the only durable store.
  *
  * @module memory/long-term
  */
