@@ -323,5 +323,59 @@ has_report=$(echo "$stderr_output" | grep -cE "[0-9]+/[0-9]+ avatar" || true)
 assert_true "[[ $has_report -ge 1 ]]" "test_hit_rate_report: stderr contains N/M avatars report"
 rm -rf "$REPO" "$MOCK_DIR" "$OUT_DIR"
 
+# -- test_email_parsed_without_grep_pcre --
+# BSD grep (macOS, a platform install-gource.sh supports) has no -P. The
+# contributor email must still reach the GitHub user search.
+echo "  test_email_parsed_without_grep_pcre"
+REPO=$(create_github_repo)
+MOCK_DIR=$(mktemp -d)
+setup_mock_curl "$MOCK_DIR"
+setup_mock_jq "$MOCK_DIR"
+REAL_GREP=$(command -v grep)
+cat > "$MOCK_DIR/grep" << GREP_EOF
+#!/usr/bin/env bash
+# grep without PCRE support, like BSD grep
+for arg in "\$@"; do
+  case "\$arg" in
+    --*) ;;
+    -*P*) echo "grep: invalid option -- P" >&2; exit 2 ;;
+  esac
+done
+exec "$REAL_GREP" "\$@"
+GREP_EOF
+chmod +x "$MOCK_DIR/grep"
+OUT_DIR=$(mktemp -d)/avatars
+CURL_LOG=$(mktemp)
+export MOCK_CURL_LOG="$CURL_LOG"
+PATH="$MOCK_DIR:$PATH" "$SCRIPT" "$REPO" "$OUT_DIR" 2>/dev/null || true
+has_email=$("$REAL_GREP" -c "alice%40example.com" "$CURL_LOG" || true)
+assert_true "[[ $has_email -ge 1 ]]" "test_email_parsed_without_grep_pcre: email reaches the user search without grep -P"
+unset MOCK_CURL_LOG
+rm -rf "$REPO" "$MOCK_DIR" "$(dirname "$OUT_DIR")" "$CURL_LOG"
+
+# -- test_slash_in_name_stays_in_output_dir --
+# Avatar files are named after the contributor; a name containing '/' must
+# not place a file outside the output directory.
+echo "  test_slash_in_name_stays_in_output_dir"
+REPO=$(mktemp -d)
+git -C "$REPO" init -b main >/dev/null 2>&1
+echo "x" > "$REPO/f.txt"
+git -C "$REPO" add f.txt
+TREE=$(git -C "$REPO" write-tree)
+# git commit trims leading dots from names, so write the commit object directly
+COMMIT=$(printf 'tree %s\nauthor ../escaped <eve@example.com> 0 +0000\ncommitter ../escaped <eve@example.com> 0 +0000\n\nimported\n' "$TREE" \
+  | git -C "$REPO" hash-object -t commit -w --stdin --literally)
+git -C "$REPO" update-ref refs/heads/main "$COMMIT"
+git -C "$REPO" remote add origin "https://github.com/test/test-repo.git" 2>/dev/null
+MOCK_DIR=$(mktemp -d)
+setup_mock_curl "$MOCK_DIR"
+setup_mock_jq "$MOCK_DIR"
+PARENT_DIR=$(mktemp -d)
+OUT_DIR="$PARENT_DIR/avatars"
+PATH="$MOCK_DIR:$PATH" "$SCRIPT" "$REPO" "$OUT_DIR" 2>/dev/null || true
+outside=$(find "$PARENT_DIR" -path "$OUT_DIR" -prune -o -type f -print | wc -l)
+assert_eq "$outside" "0" "test_slash_in_name_stays_in_output_dir: no file written outside the output directory"
+rm -rf "$REPO" "$MOCK_DIR" "$PARENT_DIR"
+
 echo ""
 echo "=== All avatar tests complete ==="

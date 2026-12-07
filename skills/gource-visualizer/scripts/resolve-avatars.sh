@@ -101,7 +101,13 @@ while IFS= read -r line; do
     fi
     # Parse "    25\tAlice Developer <alice@example.com>"
     name=$(echo "$line" | sed -E 's/^[[:space:]]*[0-9]+[[:space:]]+(.*)/\1/' | sed -E 's/[[:space:]]*<[^>]+>[[:space:]]*$//')
-    email=$(echo "$line" | grep -oP '<\K[^>]+' || true)
+    # sed, not grep -P: BSD grep (macOS) has no PCRE support
+    email=$(echo "$line" | sed -nE 's/.*<([^>]+)>[[:space:]]*$/\1/p')
+    # Avatar files are named after the contributor; a '/' would leave output_dir
+    if [[ "$name" == */* ]]; then
+        info "Skipping contributor whose name contains '/': $name"
+        continue
+    fi
     names+=("$name")
     emails+=("$email")
 done <<< "$shortlog_output"
@@ -194,7 +200,7 @@ for i in "${!names[@]}"; do
         avatar_url=$(echo "$response" | jq -r '.items[0].avatar_url // empty' 2>/dev/null || true)
     else
         # Fallback: grep for avatar_url in JSON
-        avatar_url=$(echo "$response" | grep -oP '"avatar_url"\s*:\s*"\K[^"]+' | head -1 || true)
+        avatar_url=$(echo "$response" | grep -oE '"avatar_url"[[:space:]]*:[[:space:]]*"[^"]+"' | head -1 | sed -E 's/.*"([^"]+)"$/\1/' || true)
     fi
 
     if [[ -n "$avatar_url" ]]; then
