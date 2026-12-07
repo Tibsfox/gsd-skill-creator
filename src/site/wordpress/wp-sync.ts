@@ -1,5 +1,7 @@
 import { htmlToMarkdown } from './html-to-md.js';
+import yaml from 'js-yaml';
 import { parseFrontmatter } from '../utils/frontmatter.js';
+import { validateSafeName } from '../../validation/path-safety.js';
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -68,6 +70,10 @@ export async function pullContent(
   const files: string[] = [];
 
   for (const post of posts) {
+    const slugCheck = validateSafeName(post.slug);
+    if (!slugCheck.valid) {
+      throw new Error(`Refusing to write post ${post.id}: unsafe slug (${slugCheck.error})`);
+    }
     const md = htmlToMarkdown(post.content);
     const frontmatter = buildFrontmatter(post);
     const filePath = `${outputDir}/${post.slug}.md`;
@@ -81,32 +87,20 @@ export async function pullContent(
 }
 
 function buildFrontmatter(post: WpPost): string {
-  const lines: string[] = [];
-  lines.push(`title: "${escapeYaml(post.title)}"`);
-  lines.push(`date: "${post.date}"`);
-  lines.push(`modified: "${post.modified}"`);
-  lines.push(`wp_post_id: ${post.id}`);
-  lines.push(`wp_sync: true`);
-  lines.push(`slug: "${post.slug}"`);
-
-  if (post.categories.length > 0) {
-    lines.push('tags:');
-    for (const cat of post.categories) {
-      lines.push(`  - "${escapeYaml(cat)}"`);
-    }
-  }
-  if (post.tags.length > 0) {
-    for (const tag of post.tags) {
-      lines.push(`  - "${escapeYaml(tag)}"`);
-    }
-  }
-
-  lines.push(`original_url: "${post.link}"`);
-  return lines.join('\n') + '\n';
-}
-
-function escapeYaml(value: string): string {
-  return value.replace(/"/g, '\\"');
+  // Categories and tags are merged into one `tags` list.
+  const tags = [...post.categories, ...post.tags];
+  const data: Record<string, unknown> = {
+    title: post.title,
+    date: post.date,
+    modified: post.modified,
+    wp_post_id: post.id,
+    wp_sync: true,
+    slug: post.slug,
+    ...(tags.length > 0 && { tags }),
+    original_url: post.link,
+  };
+  // yaml.dump escapes every scalar so parseFrontmatter can read it back.
+  return yaml.dump(data, { forceQuotes: true, quotingType: '"', lineWidth: -1 });
 }
 
 /* ------------------------------------------------------------------ */

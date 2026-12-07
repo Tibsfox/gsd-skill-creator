@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { pullContent, pushContent } from '../../../src/site/wordpress/wp-sync';
 import type { WpApiAdapter, WpApiPushAdapter, WpPost } from '../../../src/site/wordpress/wp-sync';
+import { parseFrontmatter } from '../../../src/site/utils/frontmatter';
 
 const samplePost: WpPost = {
   id: 101,
@@ -111,5 +112,35 @@ Brand new content.`;
     expect(result.postId).toBe(101);
     expect(api.updatePost).toHaveBeenCalledWith(101, expect.any(Object));
     expect(api.createPost).not.toHaveBeenCalled();
+  });
+});
+
+describe('pullContent frontmatter round-trip and slug safety', () => {
+  it('keeps wp_post_id readable when a post has tags but no categories', async () => {
+    const post: WpPost = { ...samplePost, categories: [], tags: ['a'] };
+    const api: WpApiAdapter = { fetchPosts: vi.fn().mockResolvedValue([post]) };
+    const files: Record<string, string> = {};
+    await pullContent(api, '/output', { writeFn: async (p, c) => { files[p] = c; } });
+    const { frontmatter } = parseFrontmatter(files['/output/hello-world.md']);
+    expect(frontmatter.wp_post_id).toBe(101);
+    expect(frontmatter.tags).toEqual(['a']);
+  });
+
+  it('round-trips a title ending in a backslash or containing a newline', async () => {
+    const post: WpPost = { ...samplePost, title: 'Line one\nline two \\' };
+    const api: WpApiAdapter = { fetchPosts: vi.fn().mockResolvedValue([post]) };
+    const files: Record<string, string> = {};
+    await pullContent(api, '/output', { writeFn: async (p, c) => { files[p] = c; } });
+    const { frontmatter } = parseFrontmatter(files['/output/hello-world.md']);
+    expect(frontmatter.title).toBe(post.title);
+    expect(frontmatter.wp_post_id).toBe(101);
+  });
+
+  it('rejects a slug that would write outside the output directory', async () => {
+    const post: WpPost = { ...samplePost, slug: '../x' };
+    const api: WpApiAdapter = { fetchPosts: vi.fn().mockResolvedValue([post]) };
+    const writeFn = vi.fn(async () => {});
+    await expect(pullContent(api, '/output', { writeFn })).rejects.toThrow();
+    expect(writeFn).not.toHaveBeenCalled();
   });
 });
