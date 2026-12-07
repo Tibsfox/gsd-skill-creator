@@ -3,7 +3,8 @@
  *
  * Tokens are stored at ~/.gsd/gateway-token as JSON containing the token string,
  * granted scopes, and creation timestamp. If the file does not exist, a new
- * cryptographically random token is generated with admin scope.
+ * cryptographically random token is generated with admin scope. A file that
+ * exists but does not parse as a token is reported, never replaced.
  */
 
 import { randomBytes, timingSafeEqual } from 'node:crypto';
@@ -85,14 +86,37 @@ export async function writeToken(tokenPath: string, tokenInfo: TokenInfo): Promi
 /**
  * Read an existing token or create a new one if it doesn't exist.
  * Returns the token info and whether it was newly created.
+ * Throws, leaving the file untouched, when the file exists but is not a
+ * valid token file.
  */
 export async function readOrCreateToken(
   tokenPath: string,
   defaultScopes: GatewayScope[] = ['admin'],
 ): Promise<{ tokenInfo: TokenInfo; created: boolean }> {
-  const existing = await readToken(tokenPath);
-  if (existing) {
-    return { tokenInfo: existing, created: false };
+  const resolvedPath = resolveTokenPath(tokenPath);
+  let content: string | null = null;
+  try {
+    content = await readFile(resolvedPath, 'utf-8');
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw err;
+    }
+  }
+
+  if (content !== null) {
+    let data: unknown;
+    try {
+      data = JSON.parse(content);
+    } catch {
+      data = undefined;
+    }
+    const result = TokenInfoSchema.safeParse(data);
+    if (!result.success) {
+      throw new Error(
+        `Gateway token file ${resolvedPath} exists but is not a valid token file; fix or remove it`,
+      );
+    }
+    return { tokenInfo: result.data, created: false };
   }
 
   const tokenInfo = createTokenInfo(defaultScopes);

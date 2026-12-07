@@ -171,6 +171,24 @@ describe('token-manager', () => {
 
       expect(tokenInfo.scopes).toEqual(['read', 'write']);
     });
+
+    it('refuses to replace an existing file whose scopes are invalid', async () => {
+      const path = join(tempDir, 'typo-token');
+      const original = JSON.stringify({ token: 'a'.repeat(64), scopes: ['reed'], createdAt: 1 });
+      await writeFile(path, original);
+
+      await expect(readOrCreateToken(path)).rejects.toThrow(path);
+      expect(await readFile(path, 'utf-8')).toBe(original);
+    });
+
+    it('refuses to replace an existing file that is not valid JSON', async () => {
+      const path = join(tempDir, 'broken-token');
+      const original = '{"token": "x", "scopes": ["read"],}';
+      await writeFile(path, original);
+
+      await expect(readOrCreateToken(path)).rejects.toThrow();
+      expect(await readFile(path, 'utf-8')).toBe(original);
+    });
   });
 
   // ── validateToken ──────────────────────────────────────────────────────
