@@ -113,7 +113,19 @@ export async function scoreActivationCommand(
       // LLM analysis (single skill only)
       let llmResult = null;
       if (options?.llm) {
-        const llmAnalyzer = new LLMActivationAnalyzer();
+        let llmAnalyzer: LLMActivationAnalyzer;
+        try {
+          llmAnalyzer = new LLMActivationAnalyzer();
+        } catch (err) {
+          // An invalid SC_LLM_BACKEND: name the variable, not the skill.
+          const message = err instanceof Error ? err.message : String(err);
+          if (json) {
+            console.log(JSON.stringify({ error: message }));
+          } else {
+            p.log.error(message);
+          }
+          return 1;
+        }
 
         if (!llmAnalyzer.isAvailable()) {
           if (!json && !quiet) {
