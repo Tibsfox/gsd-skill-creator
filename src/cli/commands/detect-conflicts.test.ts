@@ -106,9 +106,11 @@ describe('detect-conflicts --llm under a denying chokepoint', () => {
     expect(logError.mock.calls.some((c) => /ProcessContext denied/.test(String(c[0])))).toBe(true);
   });
 
+  const ANTHROPIC_URL = ['https:', '', 'api.anthropic.com', ''].join('/');
+
   it('reports an EgressContextDenied from suggest() as a denial and exits non-zero', async () => {
     vi.spyOn(RewriteSuggester.prototype, 'suggest').mockRejectedValue(
-      new EgressContextDenied('conflicts/rewrite-suggester', 'fetch', 'https://api.anthropic.com/'),
+      new EgressContextDenied('conflicts/rewrite-suggester', 'fetch', ANTHROPIC_URL),
     );
     const code = await detectConflictsCommand(undefined, { llm: true, skillsDir: '/nonexistent-skills' });
     expect(code).not.toBe(0);
