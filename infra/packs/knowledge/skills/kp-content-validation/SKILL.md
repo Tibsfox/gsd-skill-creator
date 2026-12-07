@@ -1,6 +1,6 @@
 ---
 name: kp-content-validation
-description: "Validates knowledge pack content against runtime schemas: .skillmeta against KnowledgePackSchema, modules against ModulesFileSchema, activities against PackActivitySchema. Checks cross-pack references, learning outcome uniqueness, and file completeness. Use when validating pack content after generation."
+description: "Validates knowledge pack content against runtime schemas: .skillmeta against KnowledgePackSchema, modules against ModulesFileSchema, activities against PackActivitySchema. Reports per-file status for the optional vision, assessment and resource files. Use when validating pack content after generation."
 metadata:
   extensions:
     gsd-skill-creator:
@@ -28,20 +28,19 @@ metadata:
 
 ## Purpose
 
-Validates all generated pack content against the runtime schemas defined in src/knowledge/types.ts. This is the quality gate skill used by the KP-05 validator agent after each batch of packs is generated. It catches schema violations, missing files, broken cross-pack references, and duplicate learning outcome codes before content reaches the review stage.
+Validates generated pack content against the runtime schemas defined in src/knowledge/types.ts. This is the quality gate skill used by the KP-05 validator agent after each batch of packs is generated. It catches schema violations in .skillmeta, modules and activities, and a missing .skillmeta, before content reaches the review stage. Cross-pack references and learning outcome codes are not checked by the validator.
 
 ## Capabilities
 
-- .skillmeta YAML validation against KnowledgePackSchema via parseSkillmeta
-- Modules YAML validation against ModulesFileSchema
-- Activities JSON validation against PackActivitySchema (per-entry)
-- Vision document structure validation (required sections present)
-- Assessment framework structure validation (rubric levels present)
-- Resource catalog validation (links resolve, categories present)
-- Cross-pack dependency reference validation (pack_id exists in registry)
-- Learning outcome code uniqueness across all registered packs
-- File completeness check (all 6 required files per pack directory)
-- Batch validation: run all checks across 5 packs in a single pass
+What `validatePackContent` checks today:
+
+- .skillmeta is present (the only required file) and passes KnowledgePackSchema via parseSkillmeta
+- `*-modules.yaml`, when present, parses as YAML and passes ModulesFileSchema
+- `*-activities.json`, when present, passes PackActivitySchema (per-entry) via loadActivities
+- `*-vision.md`, `*-assessment.md` and `*-resources.md`, when present, are read and run through their lenient markdown parsers; a readable file is reported valid (no section, rubric-level or link checks)
+- A missing optional file is reported as `exists: false, valid: null`, not as an error
+
+Not implemented in the validator (check these separately, e.g. with registry.ts and dependency-resolver.ts): cross-pack pack_id references, learning outcome code uniqueness, link resolution, and batch validation across several packs. There is no CLI verb; call the function from code.
 
 ## Key Modules
 
@@ -57,19 +56,20 @@ Validates all generated pack content against the runtime schemas defined in src/
 
 **Validate a single pack:**
 ```typescript
-import { validatePack } from './content-validator.js';
+import { validatePackContent } from './content-validator.js';
 
-const result = await validatePack('src/knowledge/packs/math-101');
-// result.valid: boolean
-// result.errors: string[] (empty if valid)
-// result.warnings: string[] (non-blocking issues)
+const report = await validatePackContent('/abs/path/to/src/knowledge/packs/math');
+// report.packId: string | null (from .skillmeta)
+// report.valid: boolean (false if .skillmeta is missing/invalid or any present file fails)
+// report.errors: string[] (empty if valid)
+// report.fileStatuses: { file, exists, valid: boolean | null, errors: string[] }[]
 ```
 
 **Validate a batch:**
 ```
-After Phase 245 completes, run validation across all 5 generated packs:
-- MATH-101, SCI-101, TECH-101, ENGR-101, PHYS-101
-Check cross-pack references resolve within the batch and against previously registered packs.
+After Phase 245 completes, call validatePackContent once per generated pack directory
+(e.g. packs/math, packs/science, packs/technology, packs/engineering, packs/physics).
+Cross-pack references are not checked by the validator; resolve them against the registry separately.
 ```
 
 ## Dependencies
