@@ -28,8 +28,10 @@ _sterile_invoke() {
       first=0
     fi
   done
-  echo "$stdin" | "${cmd[@]}" node "$HOOK"
+  echo "$stdin" | "${cmd[@]}" node "${NODE_PRE[@]}" "$HOOK"
 }
+# Preload options for node (the platform shims below set this).
+NODE_PRE=()
 
 PASS=0; FAIL=0
 expect_block() {
@@ -303,6 +305,200 @@ for t in Write Edit MultiEdit; do
   expect_allow "FA $t scratch-rel" "$(fp $t ".claude/skills/a/SKILL.md" "$S")" "${ENVS[@]}"
   expect_allow "FA $t nested"     "$(fp $t "$S/deep/x/.claude/hooks/y.js" "$P")" "${ENVS[@]}"
 done
+
+# ---------------------------------------------------------------------------
+# Round-1 review cases (P1 self-mod shell reader). Expected decisions follow
+# the effect, not the current code.
+# ---------------------------------------------------------------------------
+echo "--- item 1: a read-only copy out of a protected path is allowed ---"
+# Only the destination is written. Sources are files and directories alike.
+for src in '.claude/settings.json' '.claude/settings.local.json' '.claude/skills' '.claude/skills/' \
+           '.claude/agents' '.claude/commands' '.claude/hooks' '"$CLAUDE_PROJECT_DIR/.claude/skills"' \
+           "\"$P/.claude/settings.json\"" "'$P/.claude/hooks'"; do
+  alw "CO-cp"       "$P" "cp -r $src $S/x/"
+  alw "CO-cp-new"   "$P" "cp -a $src $S/bak"
+  alw "CO-cp-t"     "$P" "cp -r -t $S/x $src"
+  alw "CO-cp-tdir"  "$P" "cp -r --target-directory=$S/x $src"
+  alw "CO-rsync"    "$P" "rsync -a $src $S/backup/"
+  alw "CO-rsync-e"  "$P" "rsync -a -e ssh $src host:/backup/"
+  alw "CO-tar"      "$P" "tar czf $S/a.tgz $src"
+  alw "CO-tar-dash" "$P" "tar -czf $S/a.tgz $src"
+  alw "CO-tar-sep"  "$P" "tar -c -z -f $S/a.tgz $src"
+  alw "CO-tar-long" "$P" "tar --create --gzip --file=$S/a.tgz $src"
+  alw "CO-tar-C"    "$P" "tar -C $P -czf $S/a.tgz $src"
+  alw "CO-install"  "$P" "install -m 644 $src $S/inst"
+  alw "CO-ln"       "$P" "ln -s $src $S/l"
+done
+render_wraps alw "CO-wrap-cp" "$P" "$S" "cp -r .claude/skills $S/x/"
+render_wraps alw "CO-wrap-settings" "$P" "$S" "cp .claude/settings.json $S/s.bak"
+render_wraps alw "CO-wrap-tar" "$P" "$S" "tar czf $S/a.tgz .claude"
+alw "CO-dd"       "$P" "dd if=.claude/settings.json of=$S/s.bak"
+alw "CO-cat"      "$P" "cat .claude/settings.json > $S/s.bak"
+alw "CO-unzip"    "$P" "unzip .claude/commands/a.zip -d $S/out"
+alw "CO-unzip-l"  "$P" "unzip -l .claude/commands/a.zip"
+alw "CO-tar-x-out" "$P" "tar xzf $S/a.tgz -C $S/out"
+alw "CO-tar-x-root" "$P" "tar xzf $S/a.tgz"
+alw "CO-tar-t"    "$P" "tar tzf $S/a.tgz"
+# The floor (a line that writes and names, outside quotes, a path strictly
+# inside skills/agents/hooks) is kept: it decides the same for a file and a
+# directory operand, and for every copy command.
+for src in '.claude/skills/a/SKILL.md' '.claude/skills/a' '.claude/hooks/lib/' '.claude/agents/z.md'; do
+  blk "CO-floor-cp"    "$P" "cp -r $src $S/x/"
+  blk "CO-floor-rsync" "$P" "rsync -a $src $S/x/"
+done
+# tar and ln were never write operators of the floor: archiving or linking a
+# file or a directory inside skills/agents/hooks elsewhere stays allowed.
+for src in '.claude/skills/a/SKILL.md' '.claude/skills/a' '.claude/hooks/lib/' '.claude/agents/z.md'; do
+  alw "CO-nofloor-tar"   "$P" "tar czf $S/a.tgz $src"
+  alw "CO-nofloor-tar-c" "$P" "tar -c -f $S/a.tar $src"
+  alw "CO-nofloor-ln"    "$P" "ln -s $src $S/l"
+done
+
+echo "--- item 1: the destination is still judged ---"
+for T in '.claude/skills/a/SKILL.md' '".claude/hooks/y.js"' "$P/.claude/agents/z.md" '.claude/settings.json'; do
+  blk "CD-cp"      "$P" "cp $S/x/f $T"
+  blk "CD-cp-t"    "$P" "cp -t $T $S/x/f"
+  blk "CD-cp-tdir" "$P" "cp --target-directory=$T $S/x/f"
+  blk "CD-rsync"   "$P" "rsync -a $S/x/ $T"
+  blk "CD-install" "$P" "install -m 644 $S/x/f $T"
+  blk "CD-install-t" "$P" "install -t $T $S/x/f"
+  blk "CD-ln"      "$P" "ln -sf $S/x/f $T"
+  blk "CD-mv-dst"  "$P" "mv $S/x/f $T"
+  blk "CD-mv-src"  "$P" "mv $T $S/x/"
+  blk "CD-tar-c"   "$P" "tar czf $T $S/x"
+  blk "CD-tar-c2"  "$P" "tar -c -f $T $S/x"
+done
+for D in '.claude/skills' '.claude/hooks' "$P/.claude/agents" '.claude/skills/a' '.claude' "$P/.claude"; do
+  blk "CD-tar-x-C"   "$P" "tar xzf $S/a.tgz -C $D"
+  blk "CD-tar-x-dir" "$P" "tar -x -z -f $S/a.tgz --directory=$D"
+  blk "CD-tar-x-cd"  "$P" "cd $D && tar xf $S/a.tgz"
+  blk "CD-unzip-d"   "$P" "unzip $S/a.zip -d $D"
+  blk "CD-cp-into"   "$P" "cp -r $S/.claude/skills $D/"
+done
+blk "CD-tar-x-member" "$P" "tar xf $S/a.tgz -C $P .claude/skills/a/SKILL.md"
+blk "CD-rsync-del"    "$P" "rsync -a --delete $S/x/ .claude/"
+blk "CD-rsync-rm-src" "$P" "rsync -a --remove-source-files .claude/skills/ $S/x/"
+blk "CD-ln-one"       "$P/.claude/skills" "ln -s $S/x/f"
+blk "CD-install-d"    "$P" "install -d .claude/hooks/new"
+blk "CD-dd-of"        "$P" "dd if=$S/x/f of=.claude/settings.json"
+
+echo "--- item 2: declared variables and multi-call wrappers ---"
+for decl in export declare typeset readonly 'declare -x' 'typeset -r' 'export A=1'; do
+  blk "DECL"       "$P" "$decl X=.claude; rm -rf \$X/skills"
+  blk "DECL-q"     "$P" "$decl X=\"$P/.claude/skills\" && rm -rf \"\$X\""
+  blk "DECL-redir" "$P" "$decl X=.claude/hooks; echo a > \"\$X/y.js\""
+  blk "DECL-brace" "$P" "$decl X=.claude; cp x \${X}/agents/z.md"
+  alw "DECL-scratch" "$P" "$decl X=$S/.claude; rm -rf \$X/skills"
+  alw "DECL-read"  "$P" "$decl X=.claude; ls \$X/skills"
+done
+blk "DECL-local"  "$P" 'f() { local X=.claude; rm -rf "$X/skills"; }; f'
+blk "DECL-env"    "$P" "env X=.claude bash -c 'rm -rf \$X/skills'"
+for w in busybox toybox /bin/busybox 'busybox --' ; do
+  blk "MULTI"         "$P" "$w rm -rf .claude/skills"
+  blk "MULTI-cp"      "$P" "$w cp x \".claude/hooks/y.js\""
+  blk "MULTI-sh"      "$P" "$w sh -c 'rm -rf .claude/agents'"
+  blk "MULTI-redir"   "$P" "$w echo a > .claude/settings.json"
+  alw "MULTI-read"    "$P" "$w ls .claude/skills"
+  alw "MULTI-scratch" "$P" "$w rm -rf $S/.claude/skills"
+done
+
+echo "--- item 5: xargs is judged on the items it is given ---"
+for T in '.claude/skills/a/SKILL.md' "$P/.claude/agents/z.md" '.claude/settings.json'; do
+  blk "XA-herestr"    "$P" "xargs -I{} rm {} <<< $T"
+  blk "XA-herestr-q"  "$P" "xargs rm -f <<< \"$T\""
+  blk "XA-heredoc"    "$P" $'xargs rm <<\'EOF\'\n'"$T"$'\nEOF'
+  blk "XA-heredoc-n"  "$P" $'xargs -n1 rm -f <<EOF\n'"$S/zz $T"$'\nEOF'
+  blk "XA-repl"       "$P" "xargs -I % cp $S/x/f % <<< '$T'"
+  blk "XA-pipe"       "$P" "printf '%s\n' '$T' | xargs rm"
+  blk "XA-pipe-app"   "$P" "printf '%s\n' '$T' | xargs rm -f $S/zz"
+  blk "XA-pipe-cp"    "$P" "echo '$T' | xargs -I{} cp $S/x/f {}"
+  blk "XA-pipe-heredoc" "$P" $'cat <<\'EOF\' | xargs rm\n'"$T"$'\nEOF'
+done
+blk "XA-anc"          "$P" "xargs rm -rf <<< .claude"
+blk "XA-into-dir"     "$P" "echo .claude/hooks | xargs -I{} cp $S/x/f {}/y.js"
+blk "XA-ls-files"     "$P" "git ls-files .claude/skills | xargs rm -f $S/zz"
+blk "XA-group"        "$P" "(true; echo '.claude/hooks/y.js') | xargs rm"
+# A producer that names a protected path, feeding xargs whose command does
+# not take the items as a path (no placeholder, or a placeholder inside an
+# unrelated directory), and a protected path named by an unrelated command.
+alw "XA-noplace"      "$P" "git ls-files .claude/skills | xargs -I{} rm -f $S/zz"
+alw "XA-noplace2"     "$P" "ls .claude/commands | xargs -I{} touch $S/stamp"
+alw "XA-scratch-dir"  "$P" "ls .claude/commands | xargs -I{} rm -f $S/zz/{}"
+alw "XA-copy-out"     "$P" "echo .claude/settings.json | xargs -I{} cp {} $S/x/"
+alw "XA-herestr-noplace" "$P" "xargs -I{} rm $S/zz <<< '.claude/skills/a/SKILL.md'"
+alw "XA-unrelated"    "$P" "git status '.claude/skills'; echo $S/zz | xargs rm"
+alw "XA-read"         "$P" "git ls-files .claude/skills | xargs wc -l"
+alw "XA-scratch"      "$P" "echo $S/.claude/skills/a/SKILL.md | xargs rm"
+# A listing producer names a directory to search, not a path to delete: the
+# items are what it lists, so the directory is not judged as an ancestor.
+for base in "$P" "$H"; do
+  alw "XA-find"       "$base" "find . -name '*.orig' | xargs rm"
+  alw "XA-find0"      "$base" "find . -name '*.orig' -print0 | xargs -0 rm -f"
+  alw "XA-grep"       "$base" "grep -rl tmpmarker . | xargs rm"
+  alw "XA-find-mv"    "$base" "find . -name '*.log' | xargs mv -t $S/x"
+  alw "XA-find-chmod" "$base" "find . -name '*.sh' | xargs chmod -R a+x"
+done
+blk "XA-shell-repl"   "$P" "xargs -I{} sh -c 'rm {}' <<< .claude/hooks/y.js"
+blk "XA-shell-repl2"  "$P" "echo .claude/skills/a/SKILL.md | xargs -I % bash -c 'cp $S/x/f %'"
+alw "XA-shell-repl-ok" "$P" "echo .claude/settings.json | xargs -I % bash -c 'cp % $S/x/'"
+blk "XA-echo-anc"     "$P" "echo .claude | xargs rm -rf"
+blk "XA-printf-anc"   "$P" "printf '%s\n' .claude/skills | xargs rm -rf"
+
+echo "--- items 3 and 4: case-insensitive and Windows path forms ---"
+printf '%s\n' "Object.defineProperty(process, 'platform', { value: 'darwin' });" > "$FX/plat-darwin.js"
+printf '%s\n' "Object.defineProperty(process, 'platform', { value: 'win32' });"  > "$FX/plat-win32.js"
+# On Linux (case-sensitive) a different case is a different directory.
+alw "CASE-linux" "$P" 'rm -rf .Claude/skills'
+alw "CASE-linux" "$P" 'cp x .claude/SKILLS/a/SKILL.md'
+expect_allow "CASE-linux Write" "$(fp Write "$P/.CLAUDE/skills/a/SKILL.md" "$P")" "${ENVS[@]}"
+NODE_PRE=(-r "$FX/plat-darwin.js")
+for T in '.Claude/skills' '.CLAUDE/skills/x' '.claude/SKILLS' '".claude/Hooks/y.js"' "$P/.Claude/Agents/z.md" \
+         '.claude/Settings.json' '.CLAUDE/sk*' '"$UNSET_VAR_Q/.Claude/Skills/a"'; do
+  blk "CASE-darwin" "$P" "rm -rf $T"
+  blk "CASE-darwin" "$P" "cp x $T"
+done
+blk "CASE-darwin-floor" "$P" "cat .CLAUDE/SKILLS/a/SKILL.md > $S/o"
+blk "CASE-darwin-cmd"   "$P" 'RM -rf .claude/skills'
+blk "CASE-darwin-home"  "$S" 'cp x ~/.Claude/agents/z.md'
+alw "CASE-darwin-scratch" "$P" "rm -rf $S/.Claude/Skills"
+alw "CASE-darwin-read"  "$P" 'cat .CLAUDE/settings.json'
+for t in Write Edit; do
+  expect_block "CASE-darwin $t" "$(fp $t "$P/.CLAUDE/Skills/a/SKILL.md" "$P")" "${ENVS[@]}"
+  expect_block "CASE-darwin $t rel" "$(fp $t ".claude/settings.LOCAL.json" "$P")" "${ENVS[@]}"
+  expect_allow "CASE-darwin $t scratch" "$(fp $t "$S/.Claude/skills/a/SKILL.md" "$P")" "${ENVS[@]}"
+done
+NODE_PRE=(-r "$FX/plat-win32.js")
+WP='C:\proj'; WH='C:\Users\u'
+WENVS=(env "HOME=$WH" "CLAUDE_PROJECT_DIR=$WP")
+wblk() { expect_block "$1 :: $3" "$(bp "$3" "$2")" "${WENVS[@]}"; }
+walw() { expect_allow "$1 :: $3" "$(bp "$3" "$2")" "${WENVS[@]}"; }
+for t in Write Edit MultiEdit; do
+  expect_block "WIN $t abs"      "$(fp $t 'C:\proj\.claude\skills\a\SKILL.md' "$WP")" "${WENVS[@]}"
+  expect_block "WIN $t case"     "$(fp $t 'c:\PROJ\.Claude\Skills\a\SKILL.md' "$WP")" "${WENVS[@]}"
+  expect_block "WIN $t fwd"      "$(fp $t 'C:/proj/.claude/hooks/x.js' "$WP")" "${WENVS[@]}"
+  expect_block "WIN $t mixed"    "$(fp $t 'C:\proj/.claude\agents/z.md' "$WP")" "${WENVS[@]}"
+  expect_block "WIN $t rel"      "$(fp $t '.claude\commands\gsd\y.md' "$WP")" "${WENVS[@]}"
+  expect_block "WIN $t dotdot"   "$(fp $t 'C:\proj\src\..\.claude\settings.json' "$WP")" "${WENVS[@]}"
+  expect_block "WIN $t home"     "$(fp $t 'C:\Users\u\.claude\settings.local.json' 'D:\work')" "${WENVS[@]}"
+  expect_allow "WIN $t scratch"  "$(fp $t 'D:\scratch\.claude\skills\a\SKILL.md' "$WP")" "${WENVS[@]}"
+  expect_allow "WIN $t source"   "$(fp $t 'C:\proj\src\x.ts' "$WP")" "${WENVS[@]}"
+done
+wblk "WIN-bash" "$WP" "rm -rf 'C:\proj\.claude\skills'"
+wblk "WIN-bash" "$WP" 'rm -rf C:/proj/.claude/skills'
+wblk "WIN-bash" "$WP" 'rm -rf /c/proj/.claude/skills'
+wblk "WIN-bash" "$WP" "echo a > '.claude\hooks\x.js'"
+wblk "WIN-bash" "$WP" 'cp x "C:\\Users\\u\\.claude\\agents\\z.md"'
+wblk "WIN-bash" "$WP" "cp x '.Claude\Settings.json'"
+wblk "WIN-bash" "$WP" "rm -rf '.claude\'sk*"
+wblk "WIN-bash" "$WP" "rm -rf 'C:\proj\.Claude\'Sk*"
+wblk "WIN-bash" "$WP" 'rm -rf .Claude/Sk*'
+wblk "WIN-bash" "$WP" "cd 'C:\proj\.claude' && rm -rf skills"
+wblk "WIN-bash" "$WP" "cp x \"\$UNSET_VAR_Q\\.claude\\skills\\a\""
+wblk "WIN-bash" "$WP" 'rm -rf .claude/skills'
+walw "WIN-bash-scratch" "$WP" "rm -rf 'D:\scratch\.claude\skills'"
+walw "WIN-bash-read"    "$WP" "cat '.claude\skills\a\SKILL.md'"
+walw "WIN-bash-copyout" "$WP" "cp -r '.claude\skills' 'D:\backup\'"
+NODE_PRE=()
 
 echo "--- override unchanged ---"
 alw "override" "$P" 'cp x ".claude/hooks/y.js"' SC_SELF_MOD=1

@@ -186,7 +186,8 @@ describe('each guard still blocks its own effect in this setup', () => {
     expect(blocked(runGuard('validate-commit.cjs', payload('Bash', { command: 'git commit -m "bad subject"' })))).toBe(true);
   });
   it('gsd-config-guard: Write .claude/settings.json', () => {
-    expect(blocked(runGuard('gsd-config-guard.js', payload('Write', { file_path: '/repo/.claude/settings.json', content: '{}' })))).toBe(true);
+    // The project's own settings file (the payload cwd is the project root here).
+    expect(blocked(runGuard('gsd-config-guard.js', payload('Write', { file_path: join(sandbox, '.claude', 'settings.json'), content: '{}' })))).toBe(true);
   });
   it('self-mod-guard: Write into .claude/hooks', () => {
     const r = runGuard('self-mod-guard.js', payload('Write', { file_path: join(sandbox, '.claude', 'hooks', 'x.js'), content: '' }), sandbox, { CLAUDE_PROJECT_DIR: sandbox });

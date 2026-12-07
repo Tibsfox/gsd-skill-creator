@@ -2,10 +2,12 @@
 // gsd-hook-version: 1.0.0
 // GSD Config Guard — PreToolUse hook
 // Hard-blocks Write/Edit/MultiEdit operations targeting a Claude Code
-// settings file: .claude/settings.json or .claude/settings.local.json, and
-// settings.json / settings.local.json directly under CLAUDE_CONFIG_DIR. The
-// path is normalised (./, //, /./, .., backslashes, symlinked parents) and
-// resolved against the payload cwd before it is compared.
+// settings file: settings.json or settings.local.json in the project's
+// .claude ($CLAUDE_PROJECT_DIR, else the payload cwd), in HOME/.claude, and
+// directly under CLAUDE_CONFIG_DIR. The path is normalised (./, //, /./, ..,
+// backslashes, symlinks) and resolved against the payload cwd before it is
+// compared; on darwin and win32 the comparison ignores case. A settings file
+// under any other .claude directory (a scratch fixture) is not protected.
 //
 // Scope: this hook judges the file tools only (its matcher is
 // Write|Edit|MultiEdit). Bash writes to the same settings files are refused by
@@ -32,30 +34,80 @@
 // src/chipset/harness-integrity.ts.
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const SETTINGS_FILES = ['settings.json', 'settings.local.json'];
 
-// Return the settings file name a path targets, or null. Matches the relative
-// form ('.claude/settings.json') and any path ending in '/.claude/<file>',
-// after normalising separators and resolving against the payload cwd, plus
-// <file> directly under CLAUDE_CONFIG_DIR.
+// Path semantics of the host. darwin and win32 filesystems are case-insensitive
+// by default; win32 also takes backslash separators, drive letters and the MSYS
+// /c/ form. Elsewhere a backslash in a file_path is read as a separator too.
+const WIN = process.platform === 'win32';
+const FOLD = WIN || process.platform === 'darwin';
+const pp = WIN ? path.win32 : path.posix;
+
+function msysPath(t) {
+  if (!WIN) return t;
+  const m = /^\/(?:cygdrive\/)?([A-Za-z])(?=\/|$)/.exec(t);
+  return m ? m[1] + ':' + (t.slice(m[0].length) || '/') : t;
+}
+
+// One comparable key per path: separators unified, case folded where the
+// filesystem ignores case.
+function pathKey(p) {
+  const s = p.split(/[\\/]+/).filter(Boolean).join('/');
+  return FOLD ? s.toLowerCase() : s;
+}
+
+// Resolve symlinks on the longest existing prefix of an absolute path.
+function realForm(p) {
+  let cur = p;
+  const rest = [];
+  for (let k = 0; k < 4096; k++) {
+    try {
+      return pp.join(fs.realpathSync(cur), ...rest);
+    } catch {
+      const parent = pp.dirname(cur);
+      if (parent === cur) return p;
+      rest.unshift(pp.basename(cur));
+      cur = parent;
+    }
+  }
+  return p;
+}
+
+// The protected settings files: settings.json and settings.local.json in the
+// project's .claude ($CLAUDE_PROJECT_DIR, else the payload cwd), in the user's
+// (HOME/.claude) and directly under CLAUDE_CONFIG_DIR, each as written and
+// with symlinks resolved. A .claude directory anywhere else (a scratch
+// fixture, another checkout) is not ours, as in self-mod-guard.
+function protectedTargets(cwd) {
+  const base = pp.resolve(cwd || process.cwd());
+  const dirs = [pp.join(pp.resolve(base, msysPath(process.env.CLAUDE_PROJECT_DIR || base)), '.claude')];
+  if (process.env.HOME) dirs.push(pp.join(pp.resolve(base, msysPath(process.env.HOME)), '.claude'));
+  try { dirs.push(pp.join(pp.resolve(os.homedir()), '.claude')); } catch { /* no home */ }
+  if (process.env.CLAUDE_CONFIG_DIR) dirs.push(pp.resolve(base, msysPath(process.env.CLAUDE_CONFIG_DIR)));
+  const out = new Map();
+  for (const d of dirs) {
+    for (const form of [d, realForm(d)]) {
+      for (const name of SETTINGS_FILES) out.set(pathKey(pp.join(form, name)), name);
+    }
+  }
+  return out;
+}
+
+// Return the settings file name a path targets, or null. The path is resolved
+// against the payload cwd after normalising separators, then compared, as
+// written and with symlinks resolved, with the protected settings files.
 function targetsProtectedConfig(filePath, cwd) {
   if (!filePath || typeof filePath !== 'string') return null;
-  const slashed = filePath.replace(/\\/g, '/');
-  const base = typeof cwd === 'string' && cwd ? cwd : process.cwd();
-  const abs = path.resolve(base, slashed);
-  let real = abs;
-  try { real = path.join(fs.realpathSync(path.dirname(abs)), path.basename(abs)); } catch { /* parent missing */ }
-  const forms = [path.posix.normalize(slashed), abs, real];
-  for (const name of SETTINGS_FILES) {
-    for (const f of forms) {
-      if (f === '.claude/' + name || f.endsWith('/.claude/' + name)) return name;
-    }
-    if (process.env.CLAUDE_CONFIG_DIR) {
-      const target = path.join(path.resolve(process.env.CLAUDE_CONFIG_DIR), name);
-      if (abs === target || real === target) return name;
-    }
+  const slashed = WIN ? filePath : filePath.replace(/\\/g, '/');
+  const base = pp.resolve(typeof cwd === 'string' && cwd ? msysPath(cwd) : process.cwd());
+  const abs = pp.resolve(base, msysPath(slashed));
+  const targets = protectedTargets(base);
+  for (const f of [abs, realForm(abs)]) {
+    const name = targets.get(pathKey(f));
+    if (name) return name;
   }
   return null;
 }

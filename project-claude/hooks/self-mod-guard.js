@@ -12,6 +12,14 @@
 // (they passed before), and a .claude/skills directory outside the protected
 // roots no longer blocks. On a line that writes, a path inside a protected
 // skills/agents/hooks directory named outside quotes still blocks, as before.
+// Only written paths are targets: the destination of cp/rsync/install/ln,
+// both operands of mv, the archive tar writes and the directory tar or unzip
+// extracts into; a read-only copy out of a protected directory is allowed.
+// export/declare/typeset/local/readonly assign like a bare NAME=VALUE;
+// busybox and toybox are unwrapped; xargs is judged on the items it is given
+// (its heredoc or here-string body, or what the pipeline into it names). On
+// darwin and win32 paths compare case-insensitively, and on win32 backslash
+// separators, drive letters and /c/ forms are read.
 //
 // Authored 2026-04-28 in v1.49.585 component C01.
 // v1.49.586 T2.1: proximity-aware Bash detection — heredoc bodies + quoted
@@ -54,6 +62,17 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
+// Path semantics of the host, read once. darwin and win32 filesystems are
+// case-insensitive by default, so a protected name matches in any case there;
+// win32 also takes backslash separators, drive letters and the MSYS /c/ form.
+const PLATFORM = process.platform;
+const WIN = PLATFORM === 'win32';
+const FOLD = WIN || PLATFORM === 'darwin';
+const pp = WIN ? path.win32 : path.posix;
+// Marks a glob character that was quoted (literal) inside a pattern. A
+// control character, so the path functions leave it alone on every platform.
+const GLOB_ESC = '\u0001';
+
 // Module-scope compiled regexes (cached for latency)
 // Entries under each protected .claude directory. 'floor' marks the three the
 // previous rule also refused to name on a writing line (kept as a floor).
@@ -69,6 +88,12 @@ const CLAUDE_DIR_ENTRIES = [
 // command substitution, an unknown directory): judged by what it names.
 const TEXT_PROTECTED_RE = /\.claude\/(?:skills|agents|commands|hooks)(?:[\/\s'"]|$)|\.claude\/settings(?:\.local)?\.json/;
 const LEGACY_TOKEN_RE = /(?:^|[\s'"=])(?:[^\s'"=]*\/)?\.claude\/(?:skills|agents|hooks)\/[^\s'";|&]+/;
+const TEXT_RE = FOLD ? new RegExp(TEXT_PROTECTED_RE.source, 'i') : TEXT_PROTECTED_RE;
+const LEGACY_RE = FOLD ? new RegExp(LEGACY_TOKEN_RE.source, 'i') : LEGACY_TOKEN_RE;
+// The text fallbacks compare with forward slashes; on win32 a backslash is a separator too.
+function textHit(re, s) {
+  return re.test(WIN ? String(s).replace(/\\/g, '/') : String(s));
+}
 const BASH_WRITE_OPERATOR_RE = /(?:^|[\s|&;])(?:>>?|cat\s+<<|tee\b|cp\b|mv\b|sed\s+(?:[^|]*\s+)?-i\b|dd\s+(?:[^|]*\s+)?of=|install\b|rsync\b|truncate\b|chmod\b|chown\b|rm\b)/;
 
 // Spec reference path (cited in structured error)
@@ -212,7 +237,33 @@ function homeDir() {
 }
 
 function projectRoot(cwd) {
-  return path.resolve(process.env.CLAUDE_PROJECT_DIR || cwd || process.cwd());
+  return pp.resolve(process.env.CLAUDE_PROJECT_DIR || cwd || process.cwd());
+}
+
+function foldKey(s) {
+  return FOLD ? s.toLowerCase() : s;
+}
+
+// win32: the MSYS and Cygwin spellings of a drive (/c/x, /cygdrive/c/x) name C:/x.
+function msysPath(t) {
+  if (!WIN) return t;
+  const m = /^\/(?:cygdrive\/)?([A-Za-z])(?=\/|$)/.exec(t);
+  return m ? m[1] + ':' + (t.slice(m[0].length) || '/') : t;
+}
+
+// The absolute form of a path as written, against base.
+function absFrom(base, t) {
+  return pp.resolve(base, msysPath(t));
+}
+
+// realpath of one path, or null when it does not exist; cached for the call.
+const REAL_CACHE = new Map();
+function realOf(p) {
+  if (REAL_CACHE.has(p)) return REAL_CACHE.get(p);
+  let r = null;
+  try { r = fs.realpathSync.native(p); } catch { r = null; }
+  if (REAL_CACHE.size < 100000) REAL_CACHE.set(p, r);
+  return r;
 }
 
 // Resolve symlinks on the longest existing prefix of an absolute path.
@@ -220,34 +271,38 @@ function realForm(p) {
   let cur = p;
   const rest = [];
   for (let k = 0; k < 4096; k++) {
-    try {
-      return path.join(fs.realpathSync(cur), ...rest);
-    } catch {
-      const parent = path.dirname(cur);
-      if (parent === cur) return p;
-      rest.unshift(path.basename(cur));
-      cur = parent;
-    }
+    const r = realOf(cur);
+    if (r !== null) return pp.join(r, ...rest);
+    const parent = pp.dirname(cur);
+    if (parent === cur) return p;
+    rest.unshift(pp.basename(cur));
+    cur = parent;
   }
   return p;
 }
 
+function splitSegs(p) {
+  return p.split(WIN ? /[\\/]/ : '/');
+}
+
 function segsOf(p) {
-  return p.split('/').filter(Boolean);
+  return splitSegs(p).filter(Boolean);
 }
 
 function protectedEntries(cwd) {
-  const dirs = [path.join(projectRoot(cwd), '.claude'), path.join(path.resolve(homeDir()), '.claude')];
-  if (process.env.CLAUDE_CONFIG_DIR) dirs.push(path.resolve(process.env.CLAUDE_CONFIG_DIR));
+  const dirs = [pp.join(projectRoot(cwd), '.claude'), pp.join(pp.resolve(homeDir()), '.claude')];
+  try { dirs.push(pp.join(pp.resolve(os.homedir()), '.claude')); } catch { /* no home */ }
+  if (process.env.CLAUDE_CONFIG_DIR) dirs.push(pp.resolve(process.env.CLAUDE_CONFIG_DIR));
   const out = [];
   const seen = new Set();
   for (const d of dirs) {
     for (const form of [d, realForm(d)]) {
       for (const e of CLAUDE_DIR_ENTRIES) {
-        const p = path.join(form, e.name);
-        if (seen.has(p)) continue;
-        seen.add(p);
-        out.push({ path: p, segs: segsOf(p), floor: e.floor });
+        const p = pp.join(form, e.name);
+        const key = segsOf(foldKey(p)).join('/');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({ path: p, segs: segsOf(foldKey(p)), floor: e.floor });
       }
     }
   }
@@ -263,7 +318,7 @@ function globSegRe(pat) {
   let re = '';
   for (let i = 0; i < pat.length; i++) {
     const c = pat[i];
-    if (c === '\\' && i + 1 < pat.length) { re += escapeRe(pat[++i]); continue; }
+    if (c === GLOB_ESC && i + 1 < pat.length) { re += escapeRe(pat[++i]); continue; }
     if (c === '*') { re += '[^/]*'; continue; }
     if (c === '?') { re += '[^/]'; continue; }
     if (c === '[') {
@@ -278,9 +333,9 @@ function globSegRe(pat) {
     }
     re += escapeRe(c);
   }
-  const dotOk = pat[0] === '.' || (pat[0] === '\\' && pat[1] === '.');
+  const dotOk = pat[0] === '.' || (pat[0] === GLOB_ESC && pat[1] === '.');
   try {
-    return new RegExp('^' + (dotOk ? '' : '(?!\\.)') + re + '$');
+    return new RegExp('^' + (dotOk ? '' : '(?!\\.)') + re + '$', FOLD ? 'i' : '');
   } catch {
     return /^/; // an unreadable pattern may match anything
   }
@@ -289,8 +344,9 @@ function globSegRe(pat) {
 // mode 'under':    the entry itself or a path inside it
 // mode 'strict':   a path strictly inside a floor directory (the legacy rule)
 // mode 'ancestor': 'under', or a directory that contains the entry
+// mode 'parent':   'under', or the .claude directory that holds the entry
 function hitEntry(p, glob, mode, entries) {
-  const cs = segsOf(p);
+  const cs = segsOf(glob ? p : foldKey(p));
   for (const e of entries) {
     if (mode === 'strict' && !e.floor) continue;
     const es = e.segs;
@@ -303,6 +359,7 @@ function hitEntry(p, glob, mode, entries) {
     if (cs.length > es.length) return e;
     if (cs.length === es.length && mode !== 'strict') return e;
     if (cs.length < es.length && mode === 'ancestor') return e;
+    if (cs.length === es.length - 1 && mode === 'parent') return e;
   }
   return null;
 }
@@ -311,11 +368,12 @@ function pathHits(abs, glob, mode, entries) {
   if (hitEntry(abs, glob, mode, entries)) return true;
   if (!glob) return !!hitEntry(realForm(abs), false, mode, entries);
   // For a glob, resolve symlinks on the literal prefix only.
-  const s = abs.split('/');
+  const s = splitSegs(abs);
   const k = s.findIndex((x) => /[*?[]/.test(x));
   if (k <= 0) return false;
-  const pre = realForm(s.slice(0, k).join('/') || '/');
-  return !!hitEntry(path.join(pre, ...s.slice(k)), true, mode, entries);
+  let pre = s.slice(0, k).join(pp.sep);
+  if (!pre || /^[A-Za-z]:$/.test(pre)) pre += pp.sep;
+  return !!hitEntry(pp.join(realForm(pre), ...s.slice(k)), true, mode, entries);
 }
 
 // ---------------------------------------------------------------------------
@@ -650,7 +708,8 @@ function knownCwd(ctx) {
 }
 
 function lookupVar(name, ctx) {
-  if (ctx.vars.has(name)) return ctx.vars.get(name);
+  const known = getVar(ctx, name);
+  if (known !== undefined) return known;
   switch (name) {
     case 'HOME': return homeDir();
     case 'PWD': return knownCwd(ctx);
@@ -663,6 +722,10 @@ function lookupVar(name, ctx) {
   }
 }
 
+// Quoted characters a glob pattern must keep literal. On win32 a backslash is a
+// separator, not an escape, so it is left as is there.
+const QUOTED_GLOB_RE = WIN ? /[*?[\]]/ : /[*?[\]\\]/;
+
 // Canonical forms of a word: [{ text, pattern, glob, unresolved }].
 function expandWord(w, ctx) {
   const chars = [];
@@ -670,7 +733,7 @@ function expandWord(w, ctx) {
   const push = (s, q) => { for (const ch of s) chars.push({ ch, q }); };
   for (const p of w.parts) {
     if (p.k === 'c') chars.push(p);
-    else if (p.k === '~') push(ctx.vars.get('HOME') || homeDir(), true);
+    else if (p.k === '~') push(getVar(ctx, 'HOME') || homeDir(), true);
     else if (p.k === 'v') {
       const v = lookupVar(p.name, ctx);
       if (v === null || v === undefined) { unresolved = true; chars.push({ ch: SENT, q: true }); } else push(v, p.q);
@@ -683,7 +746,7 @@ function expandWord(w, ctx) {
   }
   return braceExpand(chars, 64).map((cs) => ({
     text: cs.map((c) => c.ch).join(''),
-    pattern: cs.map((c) => (c.q && /[*?[\]\\]/.test(c.ch) ? '\\' + c.ch : c.ch)).join(''),
+    pattern: cs.map((c) => (c.q && QUOTED_GLOB_RE.test(c.ch) ? GLOB_ESC + c.ch : c.ch)).join(''),
     glob: cs.some((c) => !c.q && /[*?[]/.test(c.ch)),
     unresolved,
   }));
@@ -721,21 +784,21 @@ function valueAfterEquals(exp) {
 // True when the form names a protected path under the given mode.
 function judgeExp(exp, raw, cwds, mode, ctx, textRe) {
   if (!exp.text) return false;
-  if (exp.unresolved) return textRe.test(raw);
-  const t = exp.glob ? exp.pattern : exp.text;
-  if (t.startsWith('/')) return pathHits(path.resolve(t), exp.glob, mode, ctx.entries);
+  if (exp.unresolved) return textHit(textRe, raw);
+  const t = msysPath(exp.glob ? exp.pattern : exp.text);
+  if (pp.isAbsolute(t)) return pathHits(absFrom(ctx.root, t), exp.glob, mode, ctx.entries);
   for (const cwd of cwds) {
-    if (cwd === null) { if (textRe.test(raw)) return true; continue; }
-    if (pathHits(path.resolve(cwd, t), exp.glob, mode, ctx.entries)) return true;
+    if (cwd === null) { if (textHit(textRe, raw)) return true; continue; }
+    if (pathHits(absFrom(cwd, t), exp.glob, mode, ctx.entries)) return true;
   }
   return false;
 }
 
 function judgeWord(w, ctx, mode) {
   for (const exp of expandWord(w, ctx)) {
-    if (judgeExp(exp, w.raw, ctx.cwds, mode, ctx, TEXT_PROTECTED_RE)) return true;
+    if (judgeExp(exp, w.raw, ctx.cwds, mode, ctx, TEXT_RE)) return true;
     const v = valueAfterEquals(exp);
-    if (v && judgeExp(v, w.raw, ctx.cwds, mode, ctx, TEXT_PROTECTED_RE)) return true;
+    if (v && judgeExp(v, w.raw, ctx.cwds, mode, ctx, TEXT_RE)) return true;
   }
   return false;
 }
@@ -743,42 +806,175 @@ function judgeWord(w, ctx, mode) {
 const KEYWORDS = new Set(['if', 'then', 'else', 'elif', 'fi', 'do', 'done', 'while', 'until', '!', '{', '}', 'time', 'coproc']);
 const NOT_COMMANDS = new Set(['for', 'case', 'select', 'in', 'esac', 'function', '[[', ']]']);
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'ash', 'mksh', 'rbash', 'yash', 'posh']);
+// Builtins that assign their NAME=VALUE operands, like a bare assignment.
+const DECLARATIONS = new Set(['export', 'declare', 'typeset', 'local', 'readonly']);
 const WRITERS = {
   rm: 'anc', rmdir: 'anc', unlink: 'anc', shred: 'anc',
   mv: 'mv', cp: 'copy', ln: 'copy', install: 'copy', rsync: 'rsync',
-  tee: 'under', truncate: 'under', touch: 'under', mkdir: 'under', dd: 'under', sponge: 'under',
-  curl: 'under', wget: 'under', tar: 'under', unzip: 'under', ed: 'under', ex: 'under', patch: 'under',
+  tee: 'under', truncate: 'under', touch: 'under', mkdir: 'under', dd: 'dd', sponge: 'under',
+  curl: 'under', wget: 'under', tar: 'tar', unzip: 'unzip', ed: 'under', ex: 'under', patch: 'under',
   chmod: 'perm', chown: 'perm', chgrp: 'perm', chattr: 'perm', setfacl: 'perm',
   sed: 'inplace', perl: 'inplace', ruby: 'inplace',
 };
 const OUTPUT_REDIRS = new Set(['>', '>>', '>|', '&>', '&>>', '<>', '>&']);
 // Wrappers that run the rest of the line as the command, with the short
-// options of each that take a separate value.
+// options of each that take a separate value. busybox and toybox are
+// multi-call binaries: their first operand is the command.
 const WRAPPERS = {
   sudo: /^-[ugpCDhrtUT]$/, doas: /^-[uC]$/, nice: /^-n$/, ionice: /^-[cnp]$/, stdbuf: /^-[ioe]$/,
   timeout: /^-[sk]$/, command: null, builtin: null, exec: /^-a$/, nohup: null, setsid: null,
-  chronic: null, unbuffer: null, xargs: /^-[IndPLsaE]$/, time: null,
+  chronic: null, unbuffer: null, time: null, busybox: null, toybox: null,
 };
 
+// The copy family: short options whose value is the next word (or the rest of
+// the cluster), long options that take a value, and the options whose value is
+// a path the command writes (a target directory, a temp or backup directory).
+const COPY_VALUE_SHORT = { cp: 'S', mv: 'S', ln: 'S', install: 'mogS', rsync: 'efBM' };
+const COPY_TARGET_SHORT = { cp: 't', mv: 't', ln: 't', install: 't' };
+const COPY_WRITE_SHORT = { rsync: 'T' };
+const COPY_VALUE_LONG = new Set([
+  '--suffix', '--mode', '--owner', '--group', '--strip-program', '--exclude', '--include', '--filter',
+  '--files-from', '--exclude-from', '--include-from', '--rsh', '--rsync-path', '--compare-dest',
+  '--copy-dest', '--link-dest', '--chmod', '--chown', '--usermap', '--groupmap', '--password-file',
+  '--read-batch', '--timeout', '--contimeout', '--bwlimit', '--max-size', '--min-size', '--block-size',
+  '--modify-window', '--port', '--sockopts', '--out-format', '--log-file-format', '--protocol', '--iconv',
+  '--checksum-choice', '--compress-choice', '--compress-level', '--skip-compress', '--max-delete',
+  '--info', '--debug', '--stop-after', '--stop-at', '--outbuf', '--remote-option', '--address',
+]);
+const COPY_TARGET_LONG = new Set(['--target-directory']);
+const COPY_WRITE_LONG = new Set(['--backup-dir', '--temp-dir', '--partial-dir', '--log-file', '--write-batch', '--only-write-batch']);
+
+// tar: options whose value is the next word, and the operation each mode is.
+const TAR_VALUE_SHORT = 'bCfFgHIKLNTVX';
+const TAR_MODE_SHORT = { c: 'write', r: 'write', u: 'write', A: 'write', x: 'extract', t: 'read', d: 'read' };
+const TAR_MODE_LONG = {
+  '--create': 'write', '--append': 'write', '--update': 'write', '--catenate': 'write', '--concatenate': 'write',
+  '--delete': 'write', '--extract': 'extract', '--get': 'extract', '--list': 'read', '--diff': 'read', '--compare': 'read',
+};
+const TAR_VALUE_LONG = new Set([
+  '--file', '--directory', '--files-from', '--exclude-from', '--blocking-factor', '--format',
+  '--use-compress-program', '--starting-file', '--newer', '--after-date', '--label', '--tape-length',
+  '--listed-incremental', '--info-script', '--new-volume-script', '--exclude', '--transform', '--xform',
+  '--owner', '--group', '--mode', '--mtime', '--index-file', '--to-command', '--checkpoint-action',
+  '--suffix', '--record-size', '--volno-file', '--rsh-command', '--rmt-command', '--strip-components',
+]);
+
+const FLOORLESS_WRITERS = new Set(['tar', 'unzip', 'ln']);
+
+// At most this many xargs items are judged one by one; the rest by their text.
+const XARGS_ITEM_CAP = 512;
+
+// Variables live in layers ({ own, parent }): a context and its clones share
+// the layers they have, and an assignment after a clone opens a new layer, so
+// cloning costs nothing. Deep chains are flattened now and then.
 function clone(ctx) {
-  return { ...ctx, cwds: ctx.cwds.slice(), vars: new Map(ctx.vars) };
+  ctx.varsOwned = false;
+  return { ...ctx, cwds: ctx.cwds.slice(), varsOwned: false };
+}
+
+function getVar(ctx, name) {
+  for (let l = ctx.vars; l; l = l.parent) if (l.own.has(name)) return l.own.get(name);
+  return undefined;
+}
+
+function setVar(ctx, name, value) {
+  if (!ctx.varsOwned) {
+    let parent = ctx.vars;
+    if (parent && parent.depth >= 64) {
+      const flat = new Map();
+      const chain = [];
+      for (let l = parent; l; l = l.parent) chain.push(l);
+      for (let k = chain.length - 1; k >= 0; k--) for (const [n, v] of chain[k].own) flat.set(n, v);
+      parent = { own: flat, parent: null, depth: 0 };
+    }
+    ctx.vars = { own: new Map(), parent, depth: parent ? parent.depth + 1 : 0 };
+    ctx.varsOwned = true;
+  }
+  ctx.vars.own.set(name, value);
 }
 
 function hit(facts, raw, pattern) {
   if (!facts.hit) facts.hit = { path: String(raw).trim(), pattern };
 }
 
+// The name a command word runs: its basename; on a case-insensitive host in
+// lower case, and on win32 without .exe.
+function commandName(text) {
+  let n = pp.basename(text);
+  if (FOLD) n = n.toLowerCase();
+  if (WIN) n = n.replace(/\.exe$/, '');
+  return n;
+}
+
+// A word made from known text (all characters literal), or one whose value is
+// unknown and that is judged by its raw text.
+function textWord(text) {
+  return { parts: Array.from(text, (ch) => ({ k: 'c', ch, q: true })), raw: text, quoted: true };
+}
+function opaqueWord(raw) {
+  return { parts: [{ k: 'x' }], raw, quoted: true };
+}
+// The part of a word from literal position n on (one part per position).
+function wordFrom(w, n) {
+  return { parts: w.parts.slice(n), raw: w.raw, quoted: w.quoted };
+}
+const DOT_WORD = { parts: [{ k: 'c', ch: '.', q: false }], raw: '.', quoted: false };
+
 function runScript(text, ctx, facts, depth) {
   if (facts.hit) return;
   if (depth > 8) {
-    if (TEXT_PROTECTED_RE.test(text)) hit(facts, text.slice(0, 120), 'bash-unreadable-nesting');
+    if (textHit(TEXT_RE, text)) hit(facts, text.slice(0, 120), 'bash-unreadable-nesting');
     return;
   }
   const cmds = simpleCommands(tokenize(text));
-  for (const cmd of cmds) {
+  for (let j = 0; j < cmds.length; j++) {
+    const cmd = cmds[j];
+    cmd.wordStart = facts.allWords.length;
+    // The first raw text so far on this line that names a protected path.
+    cmd.textSeen = j > 0 && cmds[j - 1].textSeen ? cmds[j - 1].textSeen : protectedTextOf(cmd);
+    cmd.producers = () => pipelineProducers(cmds, j, facts, ctx);
     evalCommand(cmd, ctx, facts, depth);
+    cmd.wordEnd = facts.allWords.length;
     if (facts.hit) return;
   }
+}
+
+// What the commands before cmds[j] in its pipeline give it on stdin: their
+// words and the heredoc and here-string bodies they read. A group or subshell
+// that feeds the pipe counts as a whole.
+// Only the nearest PIPE_WALK commands are read one by one; past them, a
+// protected name anywhere earlier on the line counts as an item.
+const PIPE_WALK = 64;
+function protectedTextOf(cmd) {
+  for (const w of cmd.words) if (textHit(TEXT_RE, w.raw)) return w.raw;
+  for (const r of cmd.redirs) {
+    if (r.target && textHit(TEXT_RE, r.target.raw)) return r.target.raw;
+    if (r.body !== undefined && textHit(TEXT_RE, r.body)) return r.body.slice(0, 200);
+  }
+  return null;
+}
+function pipelineProducers(cmds, j, facts, ctx) {
+  const me = cmds[j];
+  const isPipe = (s) => s === '|' || s === '|&';
+  const words = [];
+  const texts = [];
+  for (let k = j - 1; k >= 0; k--) {
+    const c = cmds[k];
+    if (!(isPipe(c.nextSep) || isPipe(cmds[k + 1].prevSep) || c.depth > me.depth)) break;
+    if (j - k > PIPE_WALK) {
+      if (c.textSeen) words.push({ w: opaqueWord(c.textSeen), ctx });
+      break;
+    }
+    const echoes = c.words.length > 0 && /^(?:echo|printf)$/.test(commandName(literalOf(c.words[0])));
+    if (c.wordEnd !== undefined) {
+      for (const e of facts.allWords.slice(c.wordStart, c.wordEnd)) words.push({ w: e.w, ctx: e.ctx, literal: echoes });
+    }
+    for (const r of c.redirs) {
+      if (r.body !== undefined) texts.push(r.body);
+      if (r.op === '<<<' && r.target) words.push({ w: r.target, ctx, literal: true });
+    }
+  }
+  return { words, texts };
 }
 
 function collect(facts, w, ctx) {
@@ -786,6 +982,16 @@ function collect(facts, w, ctx) {
   const entry = { w, ctx: clone(ctx) };
   facts.allWords.push(entry);
   if (!w.quoted) facts.floor.push(entry);
+}
+
+// NAME=VALUE: record the value when the reader knows it, else mark it unknown.
+function assign(w, ctx) {
+  const name = assignmentName(w);
+  if (!name) return false;
+  const at = w.parts.findIndex((p) => p.k === 'c' && p.ch === '=');
+  const exps = expandWord({ parts: w.parts.slice(at + 1) }, ctx);
+  setVar(ctx, name, exps.length === 1 && !exps[0].unresolved ? exps[0].text : null);
+  return true;
 }
 
 function evalCommand(cmd, ctx, facts, depth) {
@@ -818,36 +1024,47 @@ function evalCommand(cmd, ctx, facts, depth) {
   while (i < words.length) {
     const lit = literalOf(words[i]);
     if (!words[i].quoted && KEYWORDS.has(lit)) { i++; continue; }
-    const name = assignmentName(words[i]);
-    if (name) {
-      const at = words[i].parts.findIndex((p) => p.k === 'c' && p.ch === '=');
-      const exps = expandWord({ parts: words[i].parts.slice(at + 1) }, ctx);
-      ctx.vars.set(name, exps.length === 1 && !exps[0].unresolved ? exps[0].text : null);
-      i++;
-      continue;
-    }
+    if (assign(words[i], ctx)) { i++; continue; }
     break;
   }
   if (i >= words.length) return;
   if (!words[i].quoted && NOT_COMMANDS.has(literalOf(words[i]))) return;
 
-  // Wrappers (env, sudo, nice, timeout, xargs, ...).
-  let viaXargs = false;
+  // Wrappers (env, sudo, nice, timeout, xargs, busybox, ...).
+  let xa = null;
   for (let guard = 0; guard < 16 && i < words.length; guard++) {
-    const name = path.basename(literalOf(words[i]));
+    const name = commandName(literalOf(words[i]));
     if (name === 'env') {
       i++;
       while (i < words.length) {
         const t = literalOf(words[i]);
         if (/^-(?:[uCS]|-unset|-chdir|-split-string)$/.test(t)) { i += 2; continue; }
-        if (t.startsWith('-') || assignmentName(words[i])) { i++; continue; }
+        if (assign(words[i], ctx)) { i++; continue; }
+        if (t.startsWith('-')) { i++; continue; }
         break;
+      }
+      continue;
+    }
+    if (name === 'xargs') {
+      // xargs runs the rest with its input items appended, or put in place of
+      // the replace string (-I R, -i, --replace).
+      xa = { repl: null };
+      i++;
+      while (i < words.length && isOptionWord(words[i])) {
+        const t = literalOf(words[i]);
+        i++;
+        if (t === '--') break;
+        if (t === '-I') { if (i < words.length) xa.repl = literalOf(words[i]); i++; continue; }
+        if (/^-I./.test(t)) { xa.repl = t.slice(2); continue; }
+        if (t === '-i' || t === '--replace') { xa.repl = '{}'; continue; }
+        if (/^-i./.test(t)) { xa.repl = t.slice(2); continue; }
+        if (t.startsWith('--replace=')) { xa.repl = t.slice(10) || '{}'; continue; }
+        if (/^-[ndPLsaE]$/.test(t) || /^--(?:max-args|delimiter|max-procs|max-lines|max-chars|arg-file|eof|process-slot-var)$/.test(t)) i++;
       }
       continue;
     }
     if (Object.prototype.hasOwnProperty.call(WRAPPERS, name)) {
       if (name === 'command' && words[i + 1] && /^-[vV]/.test(literalOf(words[i + 1]))) return;
-      if (name === 'xargs') viaXargs = true;
       const takesValue = WRAPPERS[name];
       i++;
       while (i < words.length && isOptionWord(words[i])) {
@@ -864,10 +1081,14 @@ function evalCommand(cmd, ctx, facts, depth) {
   if (i >= words.length) return;
 
   const cmdExps = expandWord(words[i], ctx);
-  const name = cmdExps.length && !cmdExps[0].unresolved ? path.basename(cmdExps[0].text) : null;
+  const name = cmdExps.length && !cmdExps[0].unresolved ? commandName(cmdExps[0].text) : null;
   const args = words.slice(i + 1);
 
   if (name === 'cd' || name === 'pushd' || name === 'popd') return changeDir(cmd, name, args, ctx);
+  if (name !== null && DECLARATIONS.has(name)) {
+    for (const w of args) if (!isOptionWord(w) && !literalOf(w).startsWith('+')) assign(w, ctx);
+    return;
+  }
 
   // Shell code given as a string or on stdin.
   if (name !== null && SHELLS.has(name)) {
@@ -881,9 +1102,22 @@ function evalCommand(cmd, ctx, facts, depth) {
       if (t === '--') break;
     }
     if (dashC && args[k]) {
+      // xargs -I R sh -c '... R ...': each item is put into the code.
+      if (xa && xa.repl && literalOf(args[k]).includes(xa.repl)) {
+        const code = expandWord(args[k], ctx)[0];
+        const { items } = xargsItems(cmd, ctx, xa);
+        for (const it of items) {
+          if (--facts.itemBudget < 0 || !code || code.unresolved || it.parts[0].k === 'x') {
+            if (textHit(TEXT_RE, it.raw)) return hit(facts, it.raw, 'bash-write-target');
+            continue;
+          }
+          runScript(code.text.split(xa.repl).join(it.raw), clone(ctx), facts, depth + 1);
+          if (facts.hit) return;
+        }
+      }
       for (const e of expandWord(args[k], ctx)) {
         if (e.unresolved) {
-          if (TEXT_PROTECTED_RE.test(args[k].raw)) return hit(facts, args[k].raw, 'bash-unresolved-protected-text');
+          if (textHit(TEXT_RE, args[k].raw)) return hit(facts, args[k].raw, 'bash-unresolved-protected-text');
           continue;
         }
         runScript(e.text, clone(ctx), facts, depth + 1);
@@ -912,12 +1146,159 @@ function evalCommand(cmd, ctx, facts, depth) {
     if (!args.some((w) => isOptionWord(w) && re.test(literalOf(w)))) return;
     kind = 'under';
   }
-  facts.write = true;
-  if (viaXargs) facts.xargsWriter = true;
-  judgeWriter(kind, args, ctx, facts);
+  // tar, unzip and ln were never in the legacy write-operator list, so they
+  // do not switch the floor on by themselves (a read-only archive or link of
+  // a protected file stays allowed, as before the reader).
+  if (!FLOORLESS_WRITERS.has(name)) facts.write = true;
+  if (xa) return judgeXargs(name, kind, args, cmd, ctx, facts, xa);
+  judgeWriter(name, kind, args, ctx, facts);
 }
 
-function judgeWriter(kind, args, ctx, facts) {
+// The items xargs reads: here-string and heredoc bodies of its own command,
+// else what the commands piped into it name.
+function xargsItems(cmd, ctx, xa) {
+  const texts = [];
+  const words = [];
+  for (const r of cmd.redirs) {
+    if (r.body !== undefined) texts.push(r.body);
+    if (r.op === '<<<' && r.target) words.push({ w: r.target, ctx, literal: true });
+  }
+  if (typeof cmd.producers === 'function') {
+    const p = cmd.producers();
+    texts.push(...p.texts);
+    words.push(...p.words);
+  }
+  const items = [];
+  let overflow = '';
+  // literal: the item is the text itself (a body, a here-string, echo or
+  // printf output), not a name a producer lists from.
+  const add = (it, raw, literal) => {
+    it.literal = literal;
+    if (items.length < XARGS_ITEM_CAP) items.push(it);
+    else overflow += ' ' + raw;
+  };
+  for (const { w, ctx: c, literal } of words) {
+    for (const e of expandWord(w, c || ctx)) {
+      if (e.unresolved) { add(opaqueWord(w.raw), w.raw, !!literal); continue; }
+      const parts = xa.repl === null ? e.text.split(/\s+/) : e.text.split('\n');
+      for (const s of parts) if (s) add(textWord(s), s, !!literal);
+      const v = valueAfterEquals(e);
+      if (v && v.text) add(textWord(v.text), v.text, !!literal);
+    }
+  }
+  for (const t of texts) {
+    const parts = xa.repl === null ? t.split(/\s+/) : t.split('\n');
+    for (let s of parts) {
+      s = xa.repl === null ? s.replace(/^['"]|['"]$/g, '') : s.replace(/^[ \t]+/, '');
+      if (s) add(textWord(s), s, true);
+    }
+  }
+  return { items, overflow };
+}
+
+function judgeXargs(name, kind, args, cmd, ctx, facts, xa) {
+  judgeWriter(name, kind, args, ctx, facts); // the fixed arguments alone
+  if (facts.hit) return;
+  let places = null;
+  if (xa.repl !== null) {
+    places = new Set();
+    args.forEach((w, k) => { if (xa.repl && literalOf(w).includes(xa.repl)) places.add(k); });
+    if (places.size === 0) return; // the items are not passed to the command
+  }
+  // Past the line's budget, the items are not built: a protected name in this
+  // command's input or earlier on the line decides.
+  if (facts.itemBudget <= 0) {
+    for (const r of cmd.redirs) {
+      if (r.body !== undefined && textHit(TEXT_RE, r.body)) return hit(facts, r.body.slice(0, 120), 'bash-write-target');
+      if (r.op === '<<<' && r.target && textHit(TEXT_RE, r.target.raw)) return hit(facts, r.target.raw, 'bash-write-target');
+    }
+    if (cmd.textSeen) hit(facts, cmd.textSeen, 'bash-write-target');
+    return;
+  }
+  const { items, overflow } = xargsItems(cmd, ctx, xa);
+  const operands = args.filter((w) => !isOptionWord(w)).length;
+  for (const it of items) {
+    // Past the line's budget, an item is judged by its text alone.
+    if (--facts.itemBudget < 0) {
+      if (textHit(TEXT_RE, it.raw)) return hit(facts, it.raw, 'bash-write-target');
+      continue;
+    }
+    let synth;
+    if (places) {
+      synth = args.map((w, k) => {
+        if (!places.has(k)) return w;
+        const e = expandWord(w, ctx)[0];
+        if (!e || e.unresolved || it.parts[0].k === 'x') return opaqueWord(w.raw.split(xa.repl).join(it.raw));
+        return textWord(e.text.split(xa.repl).join(it.raw));
+      });
+    } else {
+      // Appended items; with no operand of its own, an item can be a copy's destination.
+      synth = (kind === 'copy' || kind === 'rsync') && operands === 0 ? [...args, textWord('x'), it] : [...args, it];
+    }
+    // An item a producer only names (find ., ls dir) is judged as the path
+    // itself, never as an ancestor of what the producer lists.
+    judgeWriter(name, kind, synth, ctx, facts, !it.literal);
+    if (facts.hit) return;
+  }
+  if (overflow && textHit(TEXT_RE, overflow)) hit(facts, overflow.trim().slice(0, 120), 'bash-write-target');
+}
+
+// Split the copy family's arguments into operands, target directories (-t) and
+// other written paths, skipping option values.
+function parseCopyArgs(name, args) {
+  const valueShort = COPY_VALUE_SHORT[name] || '';
+  const targetShort = COPY_TARGET_SHORT[name] || '';
+  const writeShort = COPY_WRITE_SHORT[name] || '';
+  const opts = [];
+  const ops = [];
+  const targets = [];
+  const writes = [];
+  let ended = false;
+  for (let k = 0; k < args.length; k++) {
+    const w = args[k];
+    if (ended || !isOptionWord(w)) { ops.push(w); continue; }
+    const t = literalOf(w);
+    if (t === '--') { ended = true; continue; }
+    if (t.startsWith('--')) {
+      const eq = t.indexOf('=');
+      const nm = eq < 0 ? t : t.slice(0, eq);
+      opts.push(nm);
+      const into = COPY_TARGET_LONG.has(nm) ? targets : COPY_WRITE_LONG.has(nm) ? writes : null;
+      if (eq >= 0) { if (into) into.push(wordFrom(w, eq + 1)); continue; }
+      if (into || COPY_VALUE_LONG.has(nm)) {
+        const v = args[++k];
+        if (v && into) into.push(v);
+      }
+      continue;
+    }
+    opts.push(t);
+    for (let j = 1; j < t.length; j++) {
+      const ch = t[j];
+      const into = targetShort.includes(ch) ? targets : writeShort.includes(ch) ? writes : null;
+      if (into || valueShort.includes(ch)) {
+        const v = j + 1 < t.length ? wordFrom(w, j + 1) : args[++k];
+        if (v && into) into.push(v);
+        break;
+      }
+    }
+  }
+  return { opts, ops, targets, writes };
+}
+
+// Judge what one command writes. Only written paths count: the destination of
+// cp, rsync, install and ln, both operands of mv, the archive tar writes and the
+// directory it extracts into. A source that is only read is not a write target.
+function judgeWriter(name, kind, args, ctx, facts, noAncestor) {
+  if (kind === 'copy' || kind === 'mv' || kind === 'rsync') return judgeCopy(name, kind, args, ctx, facts, noAncestor);
+  if (kind === 'tar') return judgeTar(args, ctx, facts);
+  if (kind === 'unzip') return judgeUnzip(args, ctx, facts);
+  if (kind === 'dd') {
+    for (const w of args) {
+      const lit = literalOf(w);
+      if (lit.startsWith('of=') && judgeWord(wordFrom(w, 3), ctx, 'under')) return hit(facts, w.raw, 'bash-write-target');
+    }
+    return;
+  }
   const opts = [];
   const ops = [];
   let ended = false;
@@ -931,35 +1312,158 @@ function judgeWriter(kind, args, ctx, facts) {
     ops.push(w);
   }
   const recursive = opts.some((o) => /^-[A-Za-z]*R/.test(o) || o === '--recursive');
-  const rsyncDeletes = opts.some((o) => o.startsWith('--delete') || o === '--remove-source-files');
-  const last = ops.length - 1;
-  for (let k = 0; k < ops.length; k++) {
+  for (const w of ops) {
     let mode = 'under';
     if (kind === 'anc') mode = 'ancestor';
     else if (kind === 'perm' && recursive) mode = 'ancestor';
-    else if (kind === 'mv' && (k < last || ops.length === 1)) mode = 'ancestor';
-    else if (kind === 'rsync' && rsyncDeletes) mode = 'ancestor';
-    if (judgeWord(ops[k], ctx, mode)) return hit(facts, ops[k].raw, 'bash-write-target');
+    if (noAncestor) mode = 'under';
+    if (judgeWord(w, ctx, mode)) return hit(facts, w.raw, 'bash-write-target');
   }
+}
+
+function judgeCopy(name, kind, args, ctx, facts, noAncestor) {
+  const anc = noAncestor ? 'under' : 'ancestor';
+  const { opts, ops, targets, writes } = parseCopyArgs(name, args);
+  for (const w of [...targets, ...writes]) if (judgeWord(w, ctx, 'under')) return hit(facts, w.raw, 'bash-write-target');
+  // install -d creates every operand as a directory.
+  if (name === 'install' && opts.some((o) => o === '--directory' || /^-[A-Za-z]*d/.test(o))) {
+    for (const w of ops) if (judgeWord(w, ctx, 'under')) return hit(facts, w.raw, 'bash-write-target');
+    return;
+  }
+  let sources = ops;
+  let dests = targets;
+  if (dests.length === 0) {
+    if (ops.length >= 2) { sources = ops.slice(0, -1); dests = [ops[ops.length - 1]]; }
+    else if (ops.length === 1 && name === 'ln') dests = [DOT_WORD]; // the link lands in the directory
+    else if (ops.length === 1 && kind === 'mv') return judgeWord(ops[0], ctx, anc) ? hit(facts, ops[0].raw, 'bash-write-target') : undefined;
+  }
+  // A move takes its sources away; rsync can remove them or delete in the destination.
+  if (kind === 'mv') {
+    for (const w of sources) if (judgeWord(w, ctx, anc)) return hit(facts, w.raw, 'bash-write-target');
+  }
+  if (kind === 'rsync' && opts.includes('--remove-source-files')) {
+    for (const w of sources) if (judgeWord(w, ctx, 'under')) return hit(facts, w.raw, 'bash-write-target');
+  }
+  const destMode = kind === 'rsync' && opts.some((o) => o.startsWith('--delete')) ? anc : 'under';
+  for (const d of dests) if (judgeWord(d, ctx, destMode)) return hit(facts, d.raw, 'bash-write-target');
   // A copy or move into a directory lands at dest/basename(source).
-  if ((kind === 'mv' || kind === 'copy' || kind === 'rsync') && ops.length >= 2) {
-    const dests = expandWord(ops[last], ctx);
-    for (let k = 0; k < last; k++) {
-      for (const s of expandWord(ops[k], ctx)) {
-        if (s.unresolved || !s.text || (kind === 'rsync' && s.text.endsWith('/'))) continue;
-        for (const d of dests) {
-          if (d.unresolved || !d.text) continue;
+  for (const d of dests) {
+    const dexps = expandWord(d, ctx);
+    for (const src of sources) {
+      for (const s of expandWord(src, ctx)) {
+        if (s.unresolved || !s.text || (kind === 'rsync' && /[\\/]$/.test(s.text))) continue;
+        for (const de of dexps) {
+          if (de.unresolved || !de.text) continue;
           const joined = {
-            text: path.join(d.text, path.basename(s.text)),
-            pattern: path.join(d.pattern, path.basename(s.pattern)),
-            glob: d.glob || s.glob,
+            text: pp.join(de.text, pp.basename(s.text)),
+            pattern: pp.join(de.pattern, pp.basename(s.pattern)),
+            glob: de.glob || s.glob,
             unresolved: false,
           };
-          if (judgeExp(joined, ops[last].raw, ctx.cwds, 'under', ctx, TEXT_PROTECTED_RE)) return hit(facts, ops[last].raw, 'bash-write-target');
+          if (judgeExp(joined, d.raw, ctx.cwds, 'under', ctx, TEXT_RE)) return hit(facts, d.raw, 'bash-write-target');
         }
       }
     }
   }
+}
+
+// Paths that land inside each base directory: base/member.
+function judgeMembers(bases, members, ctx, facts) {
+  for (const b of bases) {
+    if (judgeWord(b, ctx, 'parent')) return hit(facts, b.raw, 'bash-write-target');
+    for (const be of expandWord(b, ctx)) {
+      if (be.unresolved) continue;
+      for (const m of members) {
+        for (const me of expandWord(m, ctx)) {
+          if (me.unresolved || !me.text) continue;
+          const joined = { text: pp.join(be.text, me.text), pattern: pp.join(be.pattern, me.pattern), glob: be.glob || me.glob, unresolved: false };
+          if (judgeExp(joined, m.raw, ctx.cwds, 'under', ctx, TEXT_RE)) return hit(facts, m.raw, 'bash-write-target');
+        }
+      }
+    }
+  }
+}
+
+function judgeTar(args, ctx, facts) {
+  let mode = null;
+  let toStdout = false;
+  const archives = [];
+  const dirs = [];
+  const ops = [];
+  let k = 0;
+  const takeValue = (letter, w, rest) => {
+    const v = rest > 0 ? wordFrom(w, rest) : args[++k];
+    if (!v) return;
+    if (letter === 'f') archives.push(v);
+    else if (letter === 'C') dirs.push(v);
+  };
+  const cluster = (w, from) => {
+    const t = literalOf(w);
+    for (let j = from; j < t.length; j++) {
+      const ch = t[j];
+      if (TAR_MODE_SHORT[ch] && !mode) mode = TAR_MODE_SHORT[ch];
+      if (ch === 'O') toStdout = true;
+      if (TAR_VALUE_SHORT.includes(ch)) { takeValue(ch, w, j + 1 < t.length ? j + 1 : 0); break; }
+    }
+  };
+  // Old style: the first word is a bundle of letters whose values follow in order.
+  if (args.length && !isOptionWord(args[0]) && /^[A-Za-z]+$/.test(literalOf(args[0]))) {
+    const t = literalOf(args[0]);
+    for (const ch of t) {
+      if (TAR_MODE_SHORT[ch] && !mode) mode = TAR_MODE_SHORT[ch];
+      if (ch === 'O') toStdout = true;
+      if (TAR_VALUE_SHORT.includes(ch)) takeValue(ch, null, 0);
+    }
+    k++;
+  }
+  let ended = false;
+  for (; k < args.length; k++) {
+    const w = args[k];
+    if (ended || !isOptionWord(w)) { ops.push(w); continue; }
+    const t = literalOf(w);
+    if (t === '--') { ended = true; continue; }
+    if (t.startsWith('--')) {
+      const eq = t.indexOf('=');
+      const nm = eq < 0 ? t : t.slice(0, eq);
+      if (TAR_MODE_LONG[nm] && !mode) mode = TAR_MODE_LONG[nm];
+      if (nm === '--to-stdout') toStdout = true;
+      let v = null;
+      if (eq >= 0) v = wordFrom(w, eq + 1);
+      else if (TAR_VALUE_LONG.has(nm)) v = args[++k] || null;
+      if (v && nm === '--file') archives.push(v);
+      if (v && nm === '--directory') dirs.push(v);
+      continue;
+    }
+    cluster(w, 1);
+  }
+  if (mode === 'read') return;
+  if (mode === 'write') {
+    for (const a of archives) {
+      if (literalOf(a) === '-') continue;
+      if (judgeWord(a, ctx, 'under')) return hit(facts, a.raw, 'bash-write-target');
+    }
+    return;
+  }
+  if (mode === 'extract') {
+    if (toStdout) return;
+    return judgeMembers(dirs.length ? dirs : [DOT_WORD], ops, ctx, facts);
+  }
+  // Mode not known: every path on the line may be written.
+  for (const w of [...archives, ...dirs, ...ops]) if (judgeWord(w, ctx, 'under')) return hit(facts, w.raw, 'bash-write-target');
+}
+
+function judgeUnzip(args, ctx, facts) {
+  const dirs = [];
+  const ops = [];
+  for (let k = 0; k < args.length; k++) {
+    const w = args[k];
+    if (!isOptionWord(w)) { ops.push(w); continue; }
+    const t = literalOf(w);
+    if (t === '-d') { if (args[k + 1]) dirs.push(args[++k]); continue; }
+    if (/^-d./.test(t)) { dirs.push(wordFrom(w, 2)); continue; }
+    if (/^-[A-Za-z]*[lvtpczZ]/.test(t)) return; // lists or prints, writes nothing
+  }
+  return judgeMembers(dirs.length ? dirs : [DOT_WORD], ops.slice(1), ctx, facts);
 }
 
 function evalFind(args, ctx, facts, depth) {
@@ -971,7 +1475,7 @@ function evalFind(args, ctx, facts, depth) {
     starts.push(args[k]);
     k++;
   }
-  if (starts.length === 0) starts.push({ parts: [{ k: 'c', ch: '.', q: false }], raw: '.' });
+  if (starts.length === 0) starts.push(DOT_WORD);
   let deletes = false;
   for (; k < args.length; k++) {
     const t = literalOf(args[k]);
@@ -987,7 +1491,7 @@ function evalFind(args, ctx, facts, depth) {
         sub.push(args[k]);
       }
       if (sub.length) {
-        const n = path.basename(literalOf(sub[0]));
+        const n = commandName(literalOf(sub[0]));
         if (WRITERS[n] || SHELLS.has(n)) deletes = true;
         evalCommand({ words: sub, redirs: [], prevSep: null, nextSep: null, depth: 1 }, clone(ctx), facts, depth + 1);
         if (facts.hit) return;
@@ -1007,13 +1511,14 @@ function changeDir(cmd, name, args, ctx) {
   const ops = args.filter((w) => !isOptionWord(w));
   let next;
   if (name === 'popd') next = [null];
-  else if (ops.length === 0) next = name === 'pushd' ? [null] : [homeDir()];
+  else if (ops.length === 0) next = name === 'pushd' ? [null] : [pp.resolve(homeDir())];
   else if (literalOf(ops[0]) === '-' && !ops[0].quoted) next = [null];
   else {
     next = [];
     for (const e of expandWord(ops[0], ctx)) {
       if (e.unresolved || e.glob) { next.push(null); continue; }
-      for (const cwd of ctx.cwds) next.push(e.text.startsWith('/') ? path.resolve(e.text) : cwd === null ? null : path.resolve(cwd, e.text));
+      const t = msysPath(e.text);
+      for (const cwd of ctx.cwds) next.push(pp.isAbsolute(t) ? absFrom(ctx.root, t) : cwd === null ? null : absFrom(cwd, t));
     }
     if (next.length === 0) next = [null];
   }
@@ -1026,24 +1531,20 @@ function changeDir(cmd, name, args, ctx) {
 }
 
 function analyzeBash(command, cwd, entries) {
-  const base = path.resolve(cwd || process.cwd());
-  const ctx = { cwds: [base], vars: new Map(), entries, root: projectRoot(cwd) };
-  const facts = { write: BASH_WRITE_OPERATOR_RE.test(command), floor: [], allWords: [], hit: null, xargsWriter: false, pipedShell: false };
+  const base = pp.resolve(cwd || process.cwd());
+  const ctx = { cwds: [base], vars: null, varsOwned: false, entries, root: projectRoot(cwd) };
+  const facts = { write: BASH_WRITE_OPERATOR_RE.test(command), floor: [], allWords: [], hit: null, pipedShell: false, itemBudget: 4096 };
   runScript(command, ctx, facts, 0);
   if (facts.hit) return facts.hit;
-  // A writer fed by xargs takes its operands from the line: every word counts.
-  if (facts.xargsWriter) {
-    for (const { w, ctx: c } of facts.allWords) if (judgeWord(w, c, 'under')) return { path: w.raw.trim(), pattern: 'bash-write-target' };
-  }
   // Text piped into a shell is code: judge it by its text.
-  if (facts.pipedShell && TEXT_PROTECTED_RE.test(command)) return { path: command.slice(0, 120), pattern: 'bash-unresolved-protected-text' };
+  if (facts.pipedShell && textHit(TEXT_RE, command)) return { path: command.slice(0, 120), pattern: 'bash-unresolved-protected-text' };
   // Floor kept from the previous rule: a line that writes anywhere and names,
   // outside quotes, a path inside a protected skills/agents/hooks directory.
   if (facts.write) {
     for (const { w, ctx: c } of facts.floor) {
       for (const exp of expandWord(w, c)) {
         for (const e of [exp, valueAfterEquals(exp)]) {
-          if (e && judgeExp(e, w.raw, c.cwds, 'strict', c, LEGACY_TOKEN_RE)) return { path: w.raw.trim(), pattern: 'bash-write-line-names-protected' };
+          if (e && judgeExp(e, w.raw, c.cwds, 'strict', c, LEGACY_RE)) return { path: w.raw.trim(), pattern: 'bash-write-line-names-protected' };
         }
       }
     }
@@ -1057,7 +1558,7 @@ function matchesProtected(toolName, toolInput, cwd) {
   if (toolName === 'Write' || toolName === 'Edit' || toolName === 'MultiEdit') {
     const filePath = toolInput.file_path || toolInput.path || '';
     if (!filePath || typeof filePath !== 'string') return null;
-    const resolved = path.resolve(cwd || process.cwd(), filePath);
+    const resolved = absFrom(pp.resolve(cwd || process.cwd()), filePath);
     if (pathHits(resolved, false, 'under', entries)) {
       return { kind: 'file', path: filePath, pattern: 'file_path-match' };
     }
