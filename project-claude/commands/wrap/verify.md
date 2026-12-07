@@ -135,14 +135,14 @@ This is the core step. The wrapper invokes the real GSD command -- it does NOT r
 2. **If the file exists:** Follow its instructions with phase number N as the argument. Execute the full GSD verify-work process as documented in that command file.
 3. **If the file does NOT exist** (GSD commands stored elsewhere): Use the Task
    tool to invoke. Pass an `effort` parameter derived from the current GSD
-   profile (`/gsd:set-profile`): `quality`→`high`, `balanced`→`medium`,
-   `budget`→`low`. Omit `effort` for `inherit` to preserve the parent
-   runtime's default behavior (OGA-016, additive). Source the profile from
-   `.planning/skill-creator.json` `integration.profile`.
+   profile (set with `/gsd:config --profile <name>`): `quality`→`high`,
+   `balanced`→`medium`, `budget`→`low`. Omit `effort` for `inherit` (or an
+   unset profile) to preserve the parent runtime's default behavior (OGA-016,
+   additive). Source the profile from `.planning/config.json` `model_profile`.
 
    ```
    Task(
-     subagent_type="general",
+     subagent_type="general-purpose",
      effort=<derived from profile, omit if inherit>,
      prompt="Follow the /gsd:verify-work process for phase N. Read the GSD verify-work command from .claude/get-shit-done/ or wherever GSD stores its commands, and verify phase N."
    )

@@ -124,14 +124,14 @@ This is the core delegation step. Do NOT reimplement GSD planning logic.
 1. Read `.claude/commands/gsd/plan-phase.md` using the Read tool
 2. If the file exists, follow its instructions with phase number N
 3. If the file does not exist, use the Task tool. Pass an `effort` parameter
-   derived from the current GSD profile (`/gsd:set-profile`): `quality`→`high`,
-   `balanced`→`medium`, `budget`→`low`. Omit `effort` for `inherit` to preserve
-   the parent runtime's default. Source: `.planning/skill-creator.json`
-   `integration.profile` (OGA-016, additive).
+   derived from the current GSD profile (set with `/gsd:config --profile <name>`):
+   `quality`→`high`, `balanced`→`medium`, `budget`→`low`. Omit `effort` for
+   `inherit` (or an unset profile) to preserve the parent runtime's default.
+   Source: `.planning/config.json` `model_profile` (OGA-016, additive).
 
    ```
    Task(
-     subagent_type="general",
+     subagent_type="general-purpose",
      effort=<derived from profile, omit if inherit>,
      prompt="Follow the /gsd:plan-phase process for phase N."
    )
