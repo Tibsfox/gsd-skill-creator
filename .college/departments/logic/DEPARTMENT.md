@@ -115,6 +115,9 @@ log-propositions-truth-values
 - logic-kamp-temporal-expressive-completeness -- Kamp's theorem: LTL with past and future operators defines exactly the first-order properties of words; weighted versions depend on whether the semiring commutes (arXiv:2612.07264)
 - logic-type-theory-internal-language -- A type theory is the internal language of a class of categories when its models and those categories correspond exactly, as for HoTT and elementary infinity-toposes (arXiv:2612.00624)
 
+### Q4-2026 arXiv picks scan (1 concept)
+- logic-replication-corroboration-lineage-quotient -- A fair judge of matching reports ignores replication of one evidential root but responds to corroboration from distinct roots; the lineage quotient keeps exactly that (arXiv:2610.36151)
+
 ## Calibration Models
 
 None currently -- future phases will add argument quality assessment models.

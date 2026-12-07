@@ -49,3 +49,8 @@ export { dualControlHyperstateBeliefPropagation } from './dual-control-hyperstat
 export { selfConsistentAdaptiveEquilibrium } from './self-consistent-adaptive-equilibrium.js';
 export { costControllabilityPredictiveControl } from './cost-controllability-predictive-control.js';
 export { chainRecurrenceCompleteLyapunovFunctions } from './chain-recurrence-complete-lyapunov-functions.js';
+
+// Q4-2026 arXiv picks scan (3 concepts)
+export { softUpdateEquilibriumSelection } from './soft-update-equilibrium-selection.js';
+export { transportSeparationCooperativeMarl } from './transport-separation-cooperative-marl.js';
+export { trustWeightedBregmanConsensus } from './trust-weighted-bregman-consensus.js';

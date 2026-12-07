@@ -65,6 +65,9 @@ A system passes this benchmark if: (a) it maintains an internal representation o
 | Self-Consistent Adaptive Equilibrium | Panel B — Control-Theoretic Roots | Python, C++, Lisp | math-perron-frobenius-flow-semigroup, adaptive-systems-self-tuning-regulator, adaptive-systems-optimization-algorithms-as-feedback-systems · November-2026 arXiv 2611.15649 |
 | Cost Controllability Predictive Control | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-turnpike-property-strict-dissipativity, adaptive-systems-stochastic-controllability-kalman-rank-test, adaptive-systems-stochastic-behavioral-predictive-control · November-2026 arXiv 2611.14393 |
 | Chain Recurrence Complete Lyapunov Functions | Panel B — Control-Theoretic Roots | Python, C++, Lisp | adaptive-systems-recurrent-lyapunov-functions, adaptive-systems-lorenz-predictability-limit, math-hamiltonian-large-deviations-quasipotential · November-2026 arXiv 2611.27887 |
+| Soft Update Equilibrium Selection | Panel A — Behavioural Roots | Python, C++, Lisp | adaptive-systems-self-consistent-adaptive-equilibrium, adaptive-systems-optimization-algorithms-as-feedback-systems, adaptive-systems-tool-reliance-bistability · Q4-2026 arXiv picks 2611.33228 |
+| Transport Separation Cooperative MARL | Panel A — Behavioural Roots | Python, C++, Lisp | math-optimal-transport, adaptive-systems-cost-controllability-predictive-control, adaptive-systems-dual-control-hyperstate-belief-propagation · Q4-2026 arXiv picks 2611.09644 |
+| Trust Weighted Bregman Consensus | Panel B — Control-Theoretic Roots | Python, C++, Lisp | math-frechet-barycenters-cat-kappa-spaces, math-bregman-projection, adaptive-systems-optimization-algorithms-as-feedback-systems · Q4-2026 arXiv picks 2609.35930 |
 
 ## Cross-References
 

@@ -130,6 +130,10 @@ data-data-sources
 ### December-2026 arXiv (1 concept)
 - data-science-bayesian-representer-theorem -- A Gaussian process posterior splits into an updated kernel-span part at the design points and an independent residual left at its prior; its mean is the representer fit (arXiv:2612.00717)
 
+### Q4-2026 arXiv picks scan (2 concepts)
+- data-science-inference-under-performativity -- When deployed predictions reshape the data a model is retrained on, confidence regions must carry uncertainty inherited from earlier rounds or they undercover (arXiv:2611.00438)
+- data-science-conformal-set-size-information -- How much a conformal prediction set shrinks when information is added is a justified information-gain measure, tied to mutual information but not identical to it (arXiv:2610.08785)
+
 ## Calibration Models
 
 - Statistical models -- quantitative domains require precision calibration

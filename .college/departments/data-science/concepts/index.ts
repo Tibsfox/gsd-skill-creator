@@ -81,3 +81,7 @@ export { causalTailCoefficientAncestry } from './causal-tail-coefficient-ancestr
 
 // December-2026 arXiv (1 concepts)
 export { bayesianRepresenterTheorem } from './bayesian-representer-theorem.js';
+
+// Q4-2026 arXiv picks scan (2 concepts)
+export { inferenceUnderPerformativity } from './inference-under-performativity.js';
+export { conformalSetSizeInformation } from './conformal-set-size-information.js';

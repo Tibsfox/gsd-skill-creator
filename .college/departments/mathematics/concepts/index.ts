@@ -103,3 +103,6 @@ export { brownMeasureFreeProbability } from './brown-measure-free-probability.js
 
 // December-2026 arXiv (1 concepts)
 export { multipleTimeScalesMethod } from './multiple-time-scales-method.js';
+
+// Q4-2026 arXiv picks scan (1 concepts)
+export { monotoneAllocationCriticalPayment } from './monotone-allocation-critical-payment.js';

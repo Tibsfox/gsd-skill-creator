@@ -67,3 +67,6 @@ export { positiveDisquotationalTruthTheory } from './positive-disquotational-tru
 // December-2026 arXiv (2 concepts)
 export { kampTemporalExpressiveCompleteness } from './kamp-temporal-expressive-completeness.js';
 export { typeTheoryInternalLanguage } from './type-theory-internal-language.js';
+
+// Q4-2026 arXiv picks scan (1 concepts)
+export { replicationCorroborationLineageQuotient } from './replication-corroboration-lineage-quotient.js';
