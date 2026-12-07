@@ -121,6 +121,20 @@ describe.skipIf(process.platform === 'win32')('g01-tools-release-4: refresh fail
       expect(r.report.overall).toBe('PASS');
     });
 
+    it('runs when invoked through a symlinked path (macOS tmpdir lives behind /var -> /private/var)', () => {
+      const script = stageRefresh(root, null);
+      const link = `${root}-link`;
+      symlinkSync(root, link, 'dir');
+      try {
+        const r = runRefresh(join(link, 'tools/release-history/refresh.mjs'), link);
+        expect(r.status, `${r.stdout}\n${r.stderr}`).toBe(0);
+        expect(r.report.overall, r.stdout).toBe('PASS');
+      } finally {
+        rmSync(link, { force: true });
+      }
+      expect(existsSync(script)).toBe(true);
+    });
+
     it('a required step killed by a signal (status null) fails the pipeline', () => {
       const r = runRefresh(stageRefresh(root, 'ingest.mjs'), root);
       expect(r.report.overall, r.stdout).toBe('FAIL');

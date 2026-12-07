@@ -22,7 +22,7 @@ import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { posix, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
@@ -49,7 +49,7 @@ function loadVitestProjects(): Lane[] {
     'process.stdout.write(JSON.stringify(ps));';
   const out = execFileSync(
     process.execPath,
-    ['--input-type=module', '-e', program, join(REPO, 'vitest.config.ts')],
+    ['--input-type=module', '-e', program, pathToFileURL(join(REPO, 'vitest.config.ts')).href],
     { cwd: REPO, encoding: 'utf8', env: { ...process.env, VITEST_INCLUDE_PERF: '' } },
   );
   const raw = JSON.parse(out) as Array<{ name: string; root?: string; include: string[]; exclude: string[] }>;

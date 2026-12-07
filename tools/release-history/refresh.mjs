@@ -22,6 +22,7 @@
 import { spawnSync } from 'node:child_process';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { realpathSync } from 'node:fs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TOOLS = join(REPO_ROOT, 'tools', 'release-history');
@@ -149,6 +150,10 @@ function main() {
 // Entrypoint guard: run the pipeline ONLY when invoked as a CLI, never on
 // import — so tests can import isAdvisoryExit without spawning the whole
 // pipeline (same import-time-side-effect hardening v915 applied to chapter.mjs).
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// import.meta.url has symlinks resolved and argv[1] does not, so compare real
+// paths: a symlinked invocation (macOS tmpdir, /var -> /private/var) must still
+// run rather than exit 0 having done nothing.
+const invokedAs = (p) => { try { return pathToFileURL(realpathSync(p)).href; } catch { return pathToFileURL(p).href; } };
+if (process.argv[1] && import.meta.url === invokedAs(process.argv[1])) {
   main();
 }
