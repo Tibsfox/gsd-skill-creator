@@ -9,7 +9,7 @@ description: >
   fallback to one skill plus its required producers when confidence is low. Backed by Generative Skill Composition
   for LLM Agents (arxiv 2606.32025v1), which argues the three dimensions are
   coupled and should not be optimized independently. Shortlist by applicability,
-  not similarity; each candidate states what it would do here and what it
+  not similarity alone; each candidate states what it would do here and what it
   needs (arxiv 2610.09401). Distinct from typed-skill-graph-selection (stores
   the depends/duplicates edges this reads) and intent-router (picks a
   retrieval strategy, not a skill set). Triggers on skill-set
@@ -91,8 +91,7 @@ Procedure:
    which part of this task it would handle, what it would have you do, and
    what must be true for that to work (an input that must exist, a state the
    repo must be in). Record the line under `proposals`. Drop a candidate
-   whose line is vague ("helps with quality") or whose condition does not
-   hold here, and list it under `dropped` as "no concrete proposal"; a
+   whose line is vague ("helps with quality") or whose condition does not hold here, and list it under `dropped` as "no concrete proposal"; a condition that a kept candidate would satisfy by producing an artifact counts as holding, and the pair is checked again in step 4; a
    candidate matched by its trigger words alone is not yet relevant. Rank
    the rest by **applicability**: how much of the task its line covers, with
    step-1 match strength breaking ties. Steps 3 to 5 and the Fallback use
@@ -107,7 +106,7 @@ Procedure:
    together with any producer it depends on (step 5), when the total stays
    within `budget_tokens` (default 4000; caller may override); otherwise skip
    it and go on to the next. Estimate a skill's cost as its SKILL.md length in
-   characters divided by 4. Never keep a consumer without its producer. If
+   characters divided by 4. Never keep a consumer without its producer: a consumer whose producer is not kept, or does not fit, is dropped. Producer edges come from step 5's dependency read, done before this step. If
    nothing fits, load the highest-ranked candidate that needs no producer,
    alone, and note the overrun in `rationale`.
 5. **Order by data dependency.** Place a skill that produces an artifact

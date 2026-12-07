@@ -28,6 +28,7 @@ type and names any residual.
 - "Is the migration done?" — list the obligations, the check run for each and its claim type; state the residual.
 - A subagent returns "all 12 files updated and verified" — descriptive until a check is named; rebuild the list from the brief.
 - Resuming from a compaction summary that says a stage is finished — re-run the acceptance check on the state as found.
+- "The tests pass for the one-file special case the helper covers" when the request was every file — a check of a different object; class that obligation unaddressed.
 - About to report a parser as done after replacing the requested streaming reader with one that loads the whole file "because the files are small" — a traded-away choice; check it against the request and report it as a deviation.
 
 ## SHOULD NOT trigger

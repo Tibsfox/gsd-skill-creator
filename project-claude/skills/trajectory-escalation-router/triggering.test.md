@@ -18,7 +18,7 @@ corrects.
 ## Rationalization Table
 | Rationalization | Counter |
 |----------------|---------|
-| "Just use the strong model, it's safest" | That overpays on every easy task; the value-based router escalates only when the trajectory shows difficulty |
+| "Just use the strong model, it's safest" | Strong-first is right only when the hard part comes early and a handoff point can be named (step 0); otherwise it overpays on easy tasks, and the value-based router escalates only when the trajectory shows difficulty |
 | "I have to choose the tier before I start" | The starting tier is only a front-door guess; read a few turns, then escalate or hand down. Conditioning on the trajectory never hurts |
 | "The user didn't mention models or escalation" | The trigger is an uncertain-difficulty multi-turn task, not the vocabulary of routing |
 | "One turn is enough to judge difficulty" | probe_turns is at least 2; too few turns break the never-hurts guarantee's precondition |

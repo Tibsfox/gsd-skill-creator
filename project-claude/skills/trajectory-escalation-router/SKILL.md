@@ -54,10 +54,7 @@ reduction, whereas capable-to-efficient handoffs at suitable stages of task
 progress largely preserve or even improve accuracy while substantially reducing
 cost. Its learned handoff detector, motivated by the finding that one
 well-timed handoff suffices, reduces API costs by 65.9% on average across 11
-model pairs and two benchmarks while largely preserving task accuracy. So the
-strong-first downshift is a real alternative: in these studies the escalation
-switch was the costlier one per unit of quality recovered, though neither
-measured a cheap-first run that finishes without escalating.
+model pairs and two benchmarks while largely preserving task accuracy. So the strong-first downshift is a real alternative: in the Handoff Tax study escalation carried a cost premium, and AgentBaton found efficient-to-capable handoffs gave limited or no cost reduction.
 
 ## How
 
