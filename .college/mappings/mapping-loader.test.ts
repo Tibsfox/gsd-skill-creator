@@ -206,4 +206,27 @@ describe('MappingLoader', () => {
     expect(all.some((m) => m.source === 'default')).toBe(true);
     expect(all.some((m) => m.source === 'user')).toBe(true);
   });
+
+  it('addUserMapping rejects an id outside [a-z][a-z0-9-]* and writes nothing', () => {
+    const base = mkdtempSync(join(tmpdir(), 'mapping-id-test-'));
+    try {
+      const loader = new MappingLoader(join(base, 'mappings'));
+      const mapping = {
+        name: 'Bad',
+        description: 'Bad id',
+        virtualDepartments: [
+          { id: 'g', name: 'G', description: 'G', subjects: ['math'] },
+        ],
+      };
+      for (const id of ['../escape', '../../escape', 'Upper', '1lead', 'a/b', '']) {
+        expect(() => loader.addUserMapping(id, mapping)).toThrow(/mapping id/i);
+      }
+      expect(existsSync(join(base, 'mappings', 'escape.json'))).toBe(false);
+      expect(existsSync(join(base, 'escape.json'))).toBe(false);
+      const userDir = join(base, 'mappings', 'user');
+      expect(existsSync(userDir) ? readdirSync(userDir) : []).toEqual([]);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
 });

@@ -19,6 +19,9 @@ export class MappingFileNotFoundError extends Error {
   }
 }
 
+/** Documented id grammar for user mapping files (see addUserMapping). */
+const MAPPING_ID_RE = /^[a-z][a-z0-9-]*$/;
+
 export class MappingLoader {
   private basePath: string;
   private userPath: string;
@@ -157,6 +160,9 @@ export class MappingLoader {
     id: string,
     mapping: { name: string; description: string; virtualDepartments: VirtualDepartment[] },
   ): void {
+    if (!MAPPING_ID_RE.test(id)) {
+      throw new Error(`Invalid mapping id '${id}': must match [a-z][a-z0-9-]*`);
+    }
     if (!existsSync(this.userPath)) {
       mkdirSync(this.userPath, { recursive: true });
     }
