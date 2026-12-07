@@ -19,7 +19,8 @@
  * are large enough to merit their own file.
  *
  * Browser-mode invariant: this file imports nothing from `@tauri-apps/api`, and
- * neither does any other file under src/. The `intelligenceIpc` shim in
+ * neither does any other file under src/intelligence/. (Elsewhere in src/,
+ * src/mcp/presentation/tauri-ipc-bridge.ts loads it with a dynamic import.) The `intelligenceIpc` shim in
  * `src/intelligence/ipc.ts` reaches Tauri by feature-detecting the injected
  * `__TAURI__` / `__TAURI_INTERNALS__` globals; its HTTP fallback path lands here.
  */
