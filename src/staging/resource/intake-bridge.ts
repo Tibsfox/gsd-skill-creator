@@ -2,7 +2,9 @@
  * Bridge between intake flow confirmation and resource manifest generation.
  *
  * Wraps confirmIntake with resource manifest generation so that confirming
- * a document generates a manifest and adds the work to the staging queue.
+ * a document generates a manifest and records the 'queued' intake step on
+ * its metadata. It does not add an entry to the queue manager
+ * (staging/queue/manager.ts).
  * Uses dependency injection for testability -- all external dependencies
  * are injected via IntakeBridgeDeps.
  *

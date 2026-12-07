@@ -128,7 +128,8 @@ The staging layer uses filesystem-based configuration at `.planning/staging/`:
 | `attention/` | Items needing human review |
 | `ready/` | Items approved for execution |
 | `aside/` | Items deferred or rejected |
-| `queue.jsonl` | Execution queue with 7-state machine |
+| `queue.jsonl` | Append-only audit log of staging-queue state changes |
+| `queue-state.json` | Staging-queue state (7-state machine), written by the queue manager |
 
 ## Console Configuration (v1.16+)
 

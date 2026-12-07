@@ -24,8 +24,9 @@
  * Migration policy: new egress callers MUST accept `ctx?: EgressContext` and
  * route every fetch/websocket/eventsource invocation through
  * `ensureEgressAllowed(ctx, url, op)`. Enforced by
- * `tools/security/audit-egress-context.mjs` (run by pre-tag-gate) which greps
- * for `fetch(` invocations in `src/` and reports unwired call sites.
+ * `src/security/egress-context-audit.test.ts` (a vitest harness, run by the
+ * standard suite and so by pre-tag-gate) which greps for `fetch(` call sites
+ * in `src/` and reports unwired ones.
  *
  * @module security/egress-context
  */

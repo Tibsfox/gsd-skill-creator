@@ -28,9 +28,9 @@
  * Migration policy: new spawn callers MUST accept `ctx?: ProcessContext` and
  * route every spawn/exec/fork invocation through
  * `ensureProcessAllowed(ctx, command, op, argv?)`. Enforced by
- * `tools/security/audit-process-context.mjs` (run by pre-tag-gate) which
- * greps for `node:child_process` imports in `src/` and reports unwired
- * call sites.
+ * `src/security/process-context-audit.test.ts` (a vitest harness, run by the
+ * standard suite and so by pre-tag-gate) which greps for `node:child_process`
+ * imports in `src/` and reports unwired call sites.
  *
  * @module security/process-context
  */
