@@ -34,7 +34,7 @@ node --version
 for d in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" .claude; do
   [ -f "$d/gsd-core/VERSION" ] && echo "$d/gsd-core: $(cat "$d/gsd-core/VERSION")"
   [ -f "$d/get-shit-done/VERSION" ] && echo "$d/get-shit-done (pre-rename layout): $(cat "$d/get-shit-done/VERSION")"
-  [ -f "$d/gsd-file-manifest.json" ] && node -e 'const m=require(process.argv[1]);console.log(process.argv[1], m.version, m.scope)' "$PWD/$d/gsd-file-manifest.json" 2>/dev/null
+  [ -f "$d/gsd-file-manifest.json" ] && node -e 'const p=require("path").resolve(process.argv[1]);const m=require(p);console.log(p, m.version, m.scope)' "$d/gsd-file-manifest.json"
 done
 ```
 `gsd_run` and `gsd-tools` on PATH can point at a different install than the one above; check `which gsd_run gsd-tools`.
