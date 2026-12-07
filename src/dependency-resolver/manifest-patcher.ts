@@ -3,7 +3,13 @@
  *
  * Uses simple text substitution to preserve formatting and comments, except
  * for npm: package.json is edited as JSON, restricted to the dependency
- * sections, and re-serialized with its detected indent.
+ * sections, and re-serialized. The re-serialized file keeps its indentation
+ * (detected from the first indented key), its line-ending style (CRLF or LF),
+ * a leading byte-order mark and the presence of a final newline. It does not
+ * keep any other layout: inline arrays or objects are expanded one element per
+ * line and spacing inside a line is normalized. A manifest that is not strict
+ * JSON (comments, trailing commas) is rejected with an Error naming the
+ * manifest.
  * Throws when the target package is not found in the manifest.
  */
 
@@ -36,7 +42,14 @@ function editNpmDependencies(
   packageName: string,
   mutate: (section: Record<string, unknown>) => void,
 ): { content: string; matched: boolean } {
-  const manifest = JSON.parse(content) as Record<string, unknown>;
+  const bom = content.startsWith('\uFEFF') ? '\uFEFF' : '';
+  const body = content.slice(bom.length);
+  let manifest: Record<string, unknown>;
+  try {
+    manifest = JSON.parse(body) as Record<string, unknown>;
+  } catch (err) {
+    throw new Error(`npm manifest is not valid JSON: ${err instanceof Error ? err.message : String(err)}`);
+  }
   let matched = false;
   for (const key of NPM_DEP_SECTIONS) {
     const section = manifest[key];
@@ -47,10 +60,13 @@ function editNpmDependencies(
     }
   }
   if (!matched) return { content, matched };
-  const indentMatch = /^([ \t]+)"/m.exec(content);
-  const indent = indentMatch ? indentMatch[1] : content.includes('\n') ? 2 : 0;
-  const trailing = content.endsWith('\n') ? '\n' : '';
-  return { content: JSON.stringify(manifest, null, indent) + trailing, matched };
+  const indentMatch = /^([ \t]+)"/m.exec(body);
+  const indent = indentMatch ? indentMatch[1] : body.includes('\n') ? 2 : 0;
+  const trailing = body.endsWith('\n') ? '\n' : '';
+  let out = JSON.stringify(manifest, null, indent) + trailing;
+  // JSON.stringify escapes newlines inside strings, so every \n here is layout.
+  if (body.includes('\r\n')) out = out.replace(/\n/g, '\r\n');
+  return { content: bom + out, matched };
 }
 
 export function patchManifest(

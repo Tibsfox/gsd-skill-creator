@@ -40,3 +40,42 @@ describe('patchManifest — npm', () => {
     expect(() => patchManifest(content, 'start', '2.0.0', 'update', 'npm')).toThrow(/not found/);
   });
 });
+
+describe('patchManifest — npm formatting', () => {
+  it('keeps CRLF line endings', () => {
+    const content = '{\r\n  "dependencies": {\r\n    "a": "1.0.0"\r\n  }\r\n}\r\n';
+    expect(patchManifest(content, 'a', '2.0.0', 'update', 'npm'))
+      .toBe('{\r\n  "dependencies": {\r\n    "a": "2.0.0"\r\n  }\r\n}\r\n');
+  });
+
+  it('keeps a leading byte-order mark', () => {
+    const content = '\uFEFF{\n  "dependencies": {\n    "a": "1.0.0"\n  }\n}\n';
+    expect(patchManifest(content, 'a', '2.0.0', 'update', 'npm'))
+      .toBe('\uFEFF{\n  "dependencies": {\n    "a": "2.0.0"\n  }\n}\n');
+    expect(patchManifest(content, 'a', '', 'remove', 'npm'))
+      .toBe('\uFEFF{\n  "dependencies": {}\n}\n');
+  });
+
+  // Characterization: indentation was already carried over before this fix.
+  it('keeps tab and four-space indentation', () => {
+    expect(patchManifest('{\n\t"dependencies": {\n\t\t"a": "1.0.0"\n\t}\n}\n', 'a', '2.0.0', 'update', 'npm'))
+      .toBe('{\n\t"dependencies": {\n\t\t"a": "2.0.0"\n\t}\n}\n');
+    expect(patchManifest('{\n    "dependencies": {\n        "a": "1.0.0"\n    }\n}\n', 'a', '2.0.0', 'update', 'npm'))
+      .toBe('{\n    "dependencies": {\n        "a": "2.0.0"\n    }\n}\n');
+  });
+
+  it('reports a manifest that is not strict JSON as a manifest error, not a SyntaxError', () => {
+    const content = '{\n  // pinned\n  "dependencies": {"a": "1.0.0"}\n}\n';
+    for (const change of ['update', 'remove'] as const) {
+      let caught: unknown;
+      try {
+        patchManifest(content, 'a', '2.0.0', change, 'npm');
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(Error);
+      expect((caught as Error).name).toBe('Error');
+      expect((caught as Error).message).toMatch(/npm manifest/);
+    }
+  });
+});
