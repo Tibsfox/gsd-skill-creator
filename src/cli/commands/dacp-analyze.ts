@@ -27,15 +27,17 @@ Usage:
 Runs the retrospective analyzer on handoff history data and
 displays pattern analysis, drift scores, and fidelity recommendations.
 
+The history is read from ~/.gsd/dacp/retrospective/drift-scores.jsonl.
+It holds data only when a producer calls appendDriftScore(); no
+skill-creator command writes it today.
+
 Options:
-  --milestone=<name>  Filter analysis to a specific milestone
   --quiet, -q         Machine-readable summary output
   --json              JSON output
   --help, -h          Show this help
 
 Examples:
   skill-creator dacp analyze
-  skill-creator dacp analyze --milestone v1.49
   skill-creator dp a --json
 `);
 }
@@ -88,25 +90,15 @@ export async function dacpAnalyzeCommand(args: string[]): Promise<number> {
   const quiet = args.includes('--quiet') || args.includes('-q');
   const json = args.includes('--json');
 
-  // Parse --milestone flag
-  let milestone: string | undefined;
-  const milestoneIdx = args.indexOf('--milestone');
-  if (milestoneIdx !== -1 && args[milestoneIdx + 1]) {
-    milestone = args[milestoneIdx + 1];
-  }
-  const milestoneEqualsArg = args.find((a) => a.startsWith('--milestone='));
-  if (milestoneEqualsArg) {
-    milestone = milestoneEqualsArg.split('=')[1];
-  }
-
   try {
     // Dynamic import of retrospective module
     const { analyzePatterns, readDriftHistory } = await import(
       '../../dacp/retrospective/index.js'
     );
 
-    // Read drift history
-    const driftRecords = await readDriftHistory(milestone);
+    // Read drift history from its default path. (Drift records carry no
+    // milestone, so there is no milestone filter to apply.)
+    const driftRecords = await readDriftHistory();
 
     if (!driftRecords || driftRecords.length === 0) {
       if (json) {

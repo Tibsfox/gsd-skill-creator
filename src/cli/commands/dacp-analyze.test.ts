@@ -127,17 +127,31 @@ describe('dacpAnalyzeCommand', () => {
     consoleSpy.mockRestore();
   });
 
-  it('passes milestone filter with --milestone flag', async () => {
+  it('never passes a milestone name to readDriftHistory as its file path', async () => {
     mockReadDriftHistory.mockResolvedValue(mockDriftRecords);
     mockAnalyzePatterns.mockReturnValue(mockAnalysisResult);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
-    const result = await dacpAnalyzeCommand(['--milestone', 'v1.49']);
+    // readDriftHistory(filePath) takes a JSONL path; drift records carry no
+    // milestone, so a milestone name must not reach it.
+    for (const args of [['--milestone', 'v1.49'], ['--milestone=v1.49']]) {
+      mockReadDriftHistory.mockClear();
+      const result = await dacpAnalyzeCommand(args);
+      expect(result).toBe(0);
+      expect(mockReadDriftHistory).toHaveBeenCalledTimes(1);
+      expect(mockReadDriftHistory.mock.calls[0]).not.toContain('v1.49');
+    }
 
-    expect(result).toBe(0);
-    // The milestone filter should be passed through to readDriftHistory
-    expect(mockReadDriftHistory).toHaveBeenCalled();
+    consoleSpy.mockRestore();
+  });
+
+  it('help does not advertise a --milestone filter', async () => {
+    const lines: string[] = [];
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation((m?: unknown) => void lines.push(String(m)));
+
+    expect(await dacpAnalyzeCommand(['--help'])).toBe(0);
+    expect(lines.join('\n')).not.toContain('--milestone');
 
     consoleSpy.mockRestore();
   });

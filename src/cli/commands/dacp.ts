@@ -19,7 +19,7 @@ Examples:
   skill-creator dp s --json
   skill-creator dacp set-level "planner->executor:task" 3
   skill-creator dacp history "planner->executor:task" --last 5
-  skill-creator dacp analyze --milestone v1.49
+  skill-creator dacp analyze
   skill-creator dacp export-templates --format=yaml
   skill-creator dacp drift-check --bundle ./bundle-v2 --baseline ./bundle-v1
 
