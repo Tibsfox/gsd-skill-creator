@@ -79,6 +79,40 @@ function resolveHunkType(raw: number): HunkType | undefined {
 // ============================================================================
 
 /**
+ * Parse short-format relocation entries (HUNK_RELOC32SHORT, and HUNK_DREL32 /
+ * HUNK_ABSRELOC16 in executables).
+ *
+ * Format: repeating groups of 16-bit [count, targetHunk, offset...]
+ * terminated by count==0, followed by one padding word when the number of
+ * words read is odd, so the next hunk starts on a longword boundary.
+ */
+function parseRelocShort(reader: AmigaBinaryReader): RelocationEntry[] {
+  const entries: RelocationEntry[] = [];
+  let words = 0;
+
+  while (reader.remaining >= 2) {
+    const count = reader.readUint16();
+    words++;
+    if (count === 0) break;
+
+    const targetHunk = reader.readUint16();
+    words++;
+    const offsets: number[] = [];
+    for (let i = 0; i < count; i++) {
+      offsets.push(reader.readUint16());
+      words++;
+    }
+    entries.push({ targetHunk, offsets });
+  }
+
+  if (words % 2 === 1 && reader.remaining >= 2) {
+    reader.skip(2);
+  }
+
+  return entries;
+}
+
+/**
  * Parse HUNK_RELOC32 entries.
  *
  * Format: repeating groups of [count, targetHunk, offset...] terminated
@@ -326,9 +360,9 @@ export function parseHunkFile(data: ArrayBuffer | Uint8Array): HunkFile {
       case HUNK_DREL32:
       case HUNK_RELOC32SHORT:
       case HUNK_ABSRELOC16: {
-        // Short relocation formats use 16-bit offsets
+        // Short relocation formats use 16-bit counts, targets and offsets
         const startOffset = reader.position;
-        const relocations = parseReloc32(reader);
+        const relocations = parseRelocShort(reader);
         hunks.push({
           type: typeName,
           memoryFlag: memFlag,

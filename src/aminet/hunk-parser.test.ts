@@ -324,3 +324,104 @@ describe('parseHunkFile', () => {
     });
   });
 });
+
+// ============================================================================
+// Hunk type values and short relocation format (literal values)
+// ============================================================================
+//
+// Expected values come from dos/doshunks.h (AROS copy of the AmigaOS NDK
+// header): HUNK_BREAK=1014 (0x3F6), HUNK_DREL32=1015 (0x3F7), HUNK_DREL16=1016,
+// HUNK_DREL8=1017, HUNK_LIB=1018 (0x3FA), HUNK_INDEX=1019 (0x3FB),
+// HUNK_RELOC32SHORT=1020 (0x3FC), HUNK_ABSRELOC16=1022 (0x3FE). The short
+// relocation layout follows the AmigaOS loader: 16-bit count, 16-bit target
+// hunk, 16-bit offsets, a zero count terminator, then one padding word when
+// the number of words read is odd.
+
+describe('hunk type constants (dos/doshunks.h values)', () => {
+  it('matches the NDK numbering from HUNK_BREAK to HUNK_ABSRELOC16', async () => {
+    const t = await import('./types.js');
+    expect(t.HUNK_OVERLAY).toBe(1013);
+    expect(t.HUNK_BREAK).toBe(1014);
+    expect(t.HUNK_DREL32).toBe(1015);
+    expect(t.HUNK_DREL16).toBe(1016);
+    expect(t.HUNK_DREL8).toBe(1017);
+    expect(t.HUNK_LIB).toBe(1018);
+    expect(t.HUNK_INDEX).toBe(1019);
+    expect(t.HUNK_RELOC32SHORT).toBe(1020);
+    expect(t.HUNK_ABSRELOC16).toBe(1022);
+  });
+});
+
+describe('short relocation blocks built from literal type values', () => {
+  /** Header + one 1-longword HUNK_CODE, then the given tail bytes. */
+  function buildWithTail(tail: number[]): Uint8Array {
+    const head: number[] = new Array(9 * 4).fill(0);
+    writeU32(head, 0, 0x000003F3); // HUNK_HEADER
+    writeU32(head, 4, 0); // empty string table
+    writeU32(head, 8, 1); // numHunks
+    writeU32(head, 12, 0); // firstHunk
+    writeU32(head, 16, 0); // lastHunk
+    writeU32(head, 20, 1); // hunk size: 1 longword
+    writeU32(head, 24, 0x000003E9); // HUNK_CODE
+    writeU32(head, 28, 1); // size 1 longword
+    writeU32(head, 32, 0); // code payload
+    return new Uint8Array([...head, ...tail]);
+  }
+  function u16(v: number): number[] {
+    return [(v >>> 8) & 0xFF, v & 0xFF];
+  }
+  function u32(v: number): number[] {
+    return [(v >>> 24) & 0xFF, (v >>> 16) & 0xFF, (v >>> 8) & 0xFF, v & 0xFF];
+  }
+
+  it('parses a 0x3FC block with one 16-bit relocation (even word count)', () => {
+    const data = buildWithTail([
+      ...u32(0x000003FC),
+      ...u16(1), ...u16(0), ...u16(0), // count=1, target=0, offset=0
+      ...u16(0), // terminator (4 words total: no padding)
+      ...u32(0x000003F2), // HUNK_END
+    ]);
+    const result = parseHunkFile(data);
+    const reloc = result.hunks.find((h) => h.type === 'HUNK_RELOC32SHORT');
+    expect(reloc).toBeDefined();
+    expect(reloc!.relocations).toEqual([{ targetHunk: 0, offsets: [0] }]);
+    expect(result.hunks[result.hunks.length - 1].type).toBe('HUNK_END');
+  });
+
+  it('skips the padding word after an odd word count and still reads HUNK_END', () => {
+    const data = buildWithTail([
+      ...u32(0x000003FC),
+      ...u16(2), ...u16(0), ...u16(0), ...u16(4), // count=2, target=0, offsets 0,4
+      ...u16(0), // terminator (5 words: one padding word follows)
+      ...u16(0), // padding
+      ...u32(0x000003F2), // HUNK_END
+    ]);
+    const result = parseHunkFile(data);
+    const reloc = result.hunks.find((h) => h.type === 'HUNK_RELOC32SHORT');
+    expect(reloc!.relocations).toEqual([{ targetHunk: 0, offsets: [0, 4] }]);
+    expect(result.hunks.map((h) => h.type)).toEqual([
+      'HUNK_CODE',
+      'HUNK_RELOC32SHORT',
+      'HUNK_END',
+    ]);
+  });
+
+  it('treats 0x3F7 as HUNK_DREL32 in the short format (V37 loader compatibility)', () => {
+    const data = buildWithTail([
+      ...u32(0x000003F7),
+      ...u16(1), ...u16(0), ...u16(0),
+      ...u16(0),
+      ...u32(0x000003F2),
+    ]);
+    const result = parseHunkFile(data);
+    const reloc = result.hunks.find((h) => h.type === 'HUNK_DREL32');
+    expect(reloc!.relocations).toEqual([{ targetHunk: 0, offsets: [0] }]);
+    expect(result.hunks[result.hunks.length - 1].type).toBe('HUNK_END');
+  });
+
+  it('labels 0x3F6 as HUNK_BREAK', () => {
+    const data = buildWithTail([...u32(0x000003F6), ...u32(0x000003F2)]);
+    const result = parseHunkFile(data);
+    expect(result.hunks.map((h) => h.type)).toEqual(['HUNK_CODE', 'HUNK_BREAK', 'HUNK_END']);
+  });
+});

@@ -131,28 +131,28 @@ export const HUNK_HEADER = 0x000003F3;
 export const HUNK_OVERLAY = 0x000003F5;
 
 /** HUNK_BREAK -- end of overlay */
-export const HUNK_BREAK = 0x000003F7;
+export const HUNK_BREAK = 0x000003F6;
 
 /** HUNK_DREL32 -- 32-bit data-relative relocation (short format) */
-export const HUNK_DREL32 = 0x000003F8;
+export const HUNK_DREL32 = 0x000003F7;
 
 /** HUNK_DREL16 -- 16-bit data-relative relocation */
-export const HUNK_DREL16 = 0x000003F9;
+export const HUNK_DREL16 = 0x000003F8;
 
 /** HUNK_DREL8 -- 8-bit data-relative relocation */
-export const HUNK_DREL8 = 0x000003FA;
+export const HUNK_DREL8 = 0x000003F9;
 
 /** HUNK_LIB -- start of a library */
-export const HUNK_LIB = 0x000003FB;
+export const HUNK_LIB = 0x000003FA;
 
 /** HUNK_INDEX -- library index */
-export const HUNK_INDEX = 0x000003FC;
+export const HUNK_INDEX = 0x000003FB;
 
 /** HUNK_RELOC32SHORT -- 32-bit relocation (short/compact format) */
 export const HUNK_RELOC32SHORT = 0x000003FC;
 
 /** HUNK_ABSRELOC16 -- absolute 16-bit relocation */
-export const HUNK_ABSRELOC16 = 0x000003FD;
+export const HUNK_ABSRELOC16 = 0x000003FE;
 
 // ============================================================================
 // Memory flag schema
@@ -226,8 +226,8 @@ export const HUNK_TYPE_MAP: Record<number, HunkType> = {
   [HUNK_DREL32]: 'HUNK_DREL32',
   [HUNK_DREL16]: 'HUNK_DREL16',
   [HUNK_DREL8]: 'HUNK_DREL8',
-  // HUNK_LIB and HUNK_INDEX share 0x3FC with HUNK_RELOC32SHORT
-  // In executable context, 0x3FC is HUNK_RELOC32SHORT
+  // HUNK_LIB (0x3FA) and HUNK_INDEX (0x3FB) occur only in link libraries,
+  // not in executables, so they are not mapped here.
   [HUNK_RELOC32SHORT]: 'HUNK_RELOC32SHORT',
   [HUNK_ABSRELOC16]: 'HUNK_ABSRELOC16',
 };
