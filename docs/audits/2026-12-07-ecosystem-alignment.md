@@ -11,7 +11,7 @@ This is a full re-review of the repository against the current Claude Code, gsd-
 - **Fixed in this milestone: 51 canonical findings**, in the commits from `24ab693ee` to the v1.49.1135 release. Each fix was written test-first: failing tests were confirmed red at the baseline, then green after the fix, followed by `tsc`, `cargo check` and the full suite. One fix is partly blocked: the hook half of b01-gsd-core-1 needs the vendored `gsd-check-update.js` to change upstream.
 - **Guard changes approved by the operator** (2026-12-07). The four policy PreToolUse guards fail closed. The installer now replaces the hook entries it owns. The self-modification guard judges the path an action really hits. The response-scan hook no longer warns on the harness envelope or on emoji. Details are in "Guards" below.
 - **Node.** The floor is now Node 22 (`engines >=22.0.0`, README and docs). tree-sitter moved to 0.25.1 so `npm ci` works on Node 24. CI has a staged Node 24 leg.
-- **Left as a workplan:** 34 operator decisions, 20 guard or policy items not yet approved, 33 security items (generic lines only), 35 high or medium items, 185 low items, and 5 low items from the ship review.
+- **Left as a workplan:** 34 operator decisions, 20 guard or policy items not yet approved, 33 security items (generic lines only), 35 high or medium items, 185 low items, and 5 items from the ship review (four low, one medium).
 - **Release-history lessons.** 11,918 lessons are still marked "investigate". Of the 11,390 distinct ones, 6,191 were in triaged groups (the agents classed 6,178 of them) against the current tree; the rest were not. In the triaged part, 197 recurring engineering and release-pipeline statements were found: 55 enforced by code, 73 written down but not enforced, 62 not addressed, 7 obsolete. See "Release-history lessons".
 
 ## Method
@@ -521,7 +521,7 @@ The ship review ran three rounds on another model. Its fixed findings are in the
 | p1-kb-lookup-miss | low | A KB lookup miss opens every registered project database and can evict the cached ones (performance on misses) | `src/intelligence/kb/store.ts` |
 | p1-file-lock-race | low | A narrow interleaving in stale-lock removal can lose a displaced lock | `src/safety/file-lock.ts` |
 | p1-bridge-host | low | Input-handling or access defect; the details stay in the private review register until it is fixed. | `src/intelligence/` |
-| p1-guard-residuals | low | Some command forms are still outside what self-mod-guard canonicalises; listed in the private review register | `project-claude/hooks/` |
+| p1-guard-residuals | medium | Some command forms are still outside what self-mod-guard canonicalises (two medium, the rest low; none is a regression against v1.49.1134); listed in the private review register | `project-claude/hooks/` |
 
 ## Release-history lessons
 

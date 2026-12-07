@@ -53,7 +53,8 @@ files changed, +11,258 / −1,067 outside the release notes, 105 of them under
 - `onFailure: block` was not exercised on a real timeout in a live client.
 - Still open: 34 operator decisions, 20 guard or policy items not approved, 33
   security findings (by ID and directory only in the audit record), 35 high or
-  medium and 185 low workplan items, and 5 low items from the ship review.
+  medium and 185 low workplan items, and 5 items from the ship review
+  (four low; the guard residuals row is medium).
 - After the ship: the gsd-core upgrade and a redeploy of the user-global
   `~/.claude` hooks, which predate these fixes and run twice.
 - A clean `npm ci` with npm 11 installs none of the optional embedding

@@ -63,7 +63,8 @@ under `.college/`, 9 under `docs/`, 7 new files under `tests/`, 2 under
   state, and a session-length check no longer trips the perf lint.
 - **Left as a workplan:** 34 operator decisions, 20 guard or policy items not
   approved this time, 33 security items, 35 high or medium items and 185 low
-  items, plus 5 low items from the ship review.
+  items, plus 5 items from the ship review (one of them, the guard
+  residuals, holds two medium forms).
 - **Release-history lessons.** 6,191 of 11,390 distinct lessons were triaged
   against the current tree. In that part, 197 recurring engineering and
   release-pipeline statements were found: 55 enforced by code, 73 written down
@@ -75,7 +76,7 @@ Node floor. 41 commits fix findings and carry the line "Found in
 the 2026-12 ecosystem alignment review". The last part is the tree-sitter
 update, the two guard commits, the grove-benchmark skip, the Node 24 CI job, the
 audit record, two test-isolation fixes, four hook fixes from the ship review and
-four corrections to the audit record.
+three corrections to the audit record.
 
 ## Mission Overview
 
@@ -219,7 +220,8 @@ the approved changes, fixed in commits of their own.
   `tar --remove-files` (which deletes the archived members) and `tar`
   extraction with `--one-top-level`. Member-rewriting options are judged too,
   and a wrapper chain longer than the 16-step unwrap bound is judged on its
-  remaining words instead of being left unjudged. The self-mod test now holds
+  remaining words instead of being left unjudged. That last fix is partial:
+  round 3 found one form behind such a chain still unjudged. The self-mod test now holds
   1,376 cases; 224 of the new block cases failed before.
 
 **Open points from the guard work.** `onFailure: block` comes from the Claude
@@ -402,16 +404,17 @@ inputs for guard findings are kept in the private register.
   - 1 fell away: the reviewer could not confirm the Haiku model ID; it is a
     current Claude model ID.
 - **Round 2: 9 findings.**
-  - 6 fixed: three regressions that `e63a427c6` introduced and a wrapper-chain
-    gap (`4ab387681`), the FE0F rule for non-ASCII symbols (`887ee37bc`), and
+  - 5 fixed and 1 fixed in part: three regressions that `e63a427c6`
+    introduced and, in part, a wrapper-chain gap (`4ab387681`), the FE0F rule for non-ASCII symbols (`887ee37bc`), and
     stale counts in the audit record (`761d73c02`).
   - 3 left open: forms of building a protected path that the guard does not
     track (low, not new), Windows name aliases (low, not run on Windows), and
     the hook scripts not running in CI (the same item as in round 1).
 - **Round 3: 5 findings,** reviewing `887ee37bc` and `4ab387681`. It
   confirmed the round-2 items fixed and ordinary emoji silent. None of the five
-  is a regression; the earlier guard gave the same decision or the new one
-  blocks. They are two medium and three low residual forms, left open and
+  is a regression against v1.49.1134: probed against the guard as shipped
+  there, each of these forms got the same decision, or the new guard blocks
+  where v1.49.1134 allowed. They are two medium and three low residual forms, left open and
   recorded privately. They are counted in the audit record's "guard residuals"
   row.
 
@@ -518,7 +521,8 @@ install-parity after redeploying the changed hooks.
 - **Security: 33 findings** (3 high, 5 medium, 25 low), listed in the audit
   record by ID and directory only.
 - **Workplan: 35 high or medium items and 185 low items,** the low ones not
-  verified, and 5 low items from the ship review.
+  verified, and 5 items from the ship review (four low; the guard residuals
+  row is medium).
 - **User-global hooks.** `~/.claude/settings.json` still registers older
   copies of `validate-commit`, `gsd-config-guard`, `gsd-response-scan` and
   other project hooks from an earlier `--global` install, so those run twice
