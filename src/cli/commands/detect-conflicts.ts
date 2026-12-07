@@ -16,6 +16,8 @@ import {
 } from '../../conflicts/index.js';
 import type { ConflictResult, ConflictPair } from '../../types/conflicts.js';
 import type { RewriteSuggestion } from '../../conflicts/rewrite-suggester.js';
+import { ProcessContextDenied } from '../../security/process-context.js';
+import { EgressContextDenied } from '../../security/egress-context.js';
 
 /**
  * Options for the detect-conflicts command.
@@ -207,10 +209,18 @@ export async function detectConflictsCommand(
     suggestSpinner = p.spinner();
     suggestSpinner.start('Generating suggestions...');
 
-    for (const conflict of result.conflicts) {
-      const conflictSuggestions = await suggester.suggest(conflict);
-      const key = `${conflict.skillA}:${conflict.skillB}`;
-      suggestions.set(key, conflictSuggestions);
+    try {
+      for (const conflict of result.conflicts) {
+        const conflictSuggestions = await suggester.suggest(conflict);
+        const key = `${conflict.skillA}:${conflict.skillB}`;
+        suggestions.set(key, conflictSuggestions);
+      }
+    } catch (err) {
+      // A chokepoint denial is policy: report it and exit non-zero.
+      if (!(err instanceof ProcessContextDenied || err instanceof EgressContextDenied)) throw err;
+      suggestSpinner.stop('Suggestions denied');
+      p.log.error(`LLM suggestions denied by policy: ${err.message}`);
+      return 1;
     }
 
     suggestSpinner.stop('Suggestions ready');

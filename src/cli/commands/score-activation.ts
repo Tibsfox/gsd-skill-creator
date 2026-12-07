@@ -15,6 +15,8 @@ import {
   LLMActivationAnalyzer,
 } from '../../activation/index.js';
 import type { CombinedActivationResult } from '../../types/activation.js';
+import { ProcessContextDenied } from '../../security/process-context.js';
+import { EgressContextDenied } from '../../security/egress-context.js';
 
 /**
  * Options for the score-activation command.
@@ -138,7 +140,20 @@ export async function scoreActivationCommand(
             llmSpinner.start('Analyzing with Claude...');
           }
 
-          llmResult = await llmAnalyzer.analyze({ name: skillName, description });
+          try {
+            llmResult = await llmAnalyzer.analyze({ name: skillName, description });
+          } catch (err) {
+            // A chokepoint denial is policy, not a read failure: report it as such.
+            if (!(err instanceof ProcessContextDenied || err instanceof EgressContextDenied)) throw err;
+            llmSpinner?.stop('LLM analysis denied');
+            const message = `LLM analysis denied by policy: ${err.message}`;
+            if (json) {
+              console.log(JSON.stringify({ error: message }));
+            } else {
+              p.log.error(message);
+            }
+            return 1;
+          }
           llmSpinner?.stop(llmResult ? 'LLM analysis complete' : 'LLM analysis failed');
         }
       }
