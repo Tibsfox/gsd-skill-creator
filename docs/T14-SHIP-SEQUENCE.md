@@ -160,7 +160,7 @@ P.   Adversarial ship review (PRE-PUSH; v1.49.968 Ship 1.1 — REQUIRED as of v1
          append from step 2.5 + any citation-debt.json updates from step 2.6
          + the adoption baseline/trends/dashboard from step 2.7.
 
-4.   git tag v<X>
+4.   git tag -a v<X> -m "v<X> <subtitle>"   (annotated; release tags are annotated)
 
 5.   git push origin v<X>
 
@@ -264,7 +264,7 @@ N3.  Bump chain: node scripts/bump-version.mjs <X>
        -> node tools/adoption-trends.mjs --write
        -> node scripts/append-story-entry.mjs        (AFTER bump — INV-1)
 N4.  chore(release): git add the 9 manifest/baseline files, then git commit
-N5.  git tag v<X> <chore-release-sha>
+N5.  git tag -a v<X> -m "v<X> <subtitle>" <chore-release-sha>   (annotated)
 N6.  git push origin dev && git push origin v<X>
 N7.  git push origin dev:main && git branch -f main dev   (single-step FF, Lesson #10184)
 N8.  bash tools/gh-release-publish.sh <X>
