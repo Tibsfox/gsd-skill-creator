@@ -17,15 +17,15 @@ description: >
   deciding whether to delegate and on writing or reading a subagent handoff.
 description-frequency: on-demand
 user-invocable: true
-version: 1.2.2
+version: 1.3.0
 format: 2025-10-02
 triggers:
   - "should I delegate this to a subagent or do it myself"
   - "write the brief for a subagent"
   - "can I build on this subagent report"
-updated: 2026-11-30
+updated: 2026-12-07
 status: ACTIVE
-source: arxiv 2607.16133 (relay information bottleneck in multi-agent systems), arxiv 2608.27299 (instruction privilege escalation through harness context construction), arxiv 2610.03769 (receiver-relative message utility), arxiv 2609.02702 (condition-before-context ordering)
+source: arxiv 2607.16133 (relay information bottleneck in multi-agent systems), arxiv 2608.27299 (instruction privilege escalation through harness context construction), arxiv 2610.03769 (receiver-relative message utility), arxiv 2609.02702 (condition-before-context ordering), arxiv 2611.08615 (prompt-example leakage and coverage of done reports in agent swarms)
 ---
 
 # Relay Sufficiency Gate
@@ -112,7 +112,12 @@ same boundary.
    long context beat the same findings appended after it in 26 of 27
    reported combinations of model, task and metric (arxiv 2609.02702).
    Applying that order to a first brief is this skill's extension of the
-   paper's retry setting.
+   paper's retry setting. Write any example values in the brief as visible
+   placeholders (`<number>`, `EXAMPLE-ID`), not realistic ones: in an agent
+   swarm study (arxiv 2611.08615) the single example number in the prompt
+   accounted for a quarter of all misstated numbers in the agents' messages,
+   and the example message's wording turned up in nearly a quarter of their
+   late messages.
 3. **Test the brief.** It is *near-sufficient* when every item on the
    needs-list is either stated in the brief or addressed by an absolute path
    the child can read. Any item that is neither stated nor pointed to makes
@@ -129,7 +134,12 @@ same boundary.
 4. **Specify the report (up).** State the return shape in the brief: a verdict,
    the evidence as paths or command output, what was not checked, and anything
    the child changed. A report is near-sufficient when you can take your next
-   decision from it plus the disk, without redoing the child's work.
+   decision from it plus the disk, without redoing the child's work. When the
+   child is to report that something is done, absent or exhausted, ask for the
+   concrete list of what it checked, so that full or partial coverage can be
+   read off the list instead of taken from the claim; in the same study, about
+   two thirds of the wrong "exhausted" reports from agents that had seen at
+   most half of a branch still asserted that every part had been checked.
 5. **Decide.** On every branch: when the alternative is a top-tier model
    holding the full context, near-sufficient here means clearly
    near-sufficient (step 6); and for a child that will write shared state
@@ -216,3 +226,7 @@ nothing beyond what the disk confirms.
   execute it; the trial behind the receiver test of step 3.
 - **tool-result-status-declaration** — the per-retrieval status line to ask
   for in the return shape of step 4.
+- **execution-grounded-selection** — before splitting a search across several
+  children, its fan-out section says whether more workers help at all
+  (can one worker finish alone?) and gives the claim-and-report protocol the
+  children share.

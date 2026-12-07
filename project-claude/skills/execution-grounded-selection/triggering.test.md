@@ -20,12 +20,14 @@ both hold.
 | "Most candidates agree, so that is the answer" | Any execution-based selector beats output-majority voting by 19-52pp (arxiv 2605.08680v1) |
 | "More samples will fix it" | From three to thirty calls accuracy rose by up to 17 points on some tasks and by at most four on others, for every architecture (arxiv 2609.36104) |
 | "With thirty agents one of them will be right" | On disjunctive tasks the chance that at least one agent is right grew by 5-20 points, and plurality voting over direct answers realised almost none of it (arxiv 2609.31563) |
+| "Ten agents searching will find it faster than four" | Independent agents already succeed with probability 1-(1-p)^N; a coordinated swarm beat same-budget independent agents only at small N and by nothing once independent search neared its ceiling (arxiv 2611.08615) |
 | "A dominant cluster proves correctness" | Candidates can collapse onto one coherent wrong reading of an underspecified prompt (arxiv 2607.01953) |
 
 ## SHOULD trigger
 - "Pick the best of these five generated patches." — run them; cluster by behaviour.
 - "Let us sample twenty answers instead of five and vote." — check coverage headroom and conversion first.
 - A fixer proposes three fixes for one finding — select by execution, not by which reads best.
+- "Split the bug hunt across eight subagents." — ask whether one agent could finish alone; compare with independent agents at the same budget; share claims and coverage-listed reports.
 
 ## SHOULD NOT trigger
 - "Add a second reviewer to double-check the plan." — independence of a checker; redundancy-independence-check.
