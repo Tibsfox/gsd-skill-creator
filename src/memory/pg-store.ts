@@ -541,9 +541,16 @@ export class PgStore implements MemoryStore {
         name = EXCLUDED.name,
         description = EXCLUDED.description,
         content = EXCLUDED.content,
+        type = EXCLUDED.type,
+        scope = EXCLUDED.scope,
+        visibility = EXCLUDED.visibility,
+        temporal_class = EXCLUDED.temporal_class,
+        tags = EXCLUDED.tags,
+        confidence = EXCLUDED.confidence,
+        valid_to = EXCLUDED.valid_to,
         updated_at = now(),
         last_accessed = now(),
-        access_count = gsd_memory.memories.access_count + 1
+        access_count = EXCLUDED.access_count
     `;
 
     const p = record.provenance;
