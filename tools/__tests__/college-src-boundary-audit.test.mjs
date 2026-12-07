@@ -156,6 +156,41 @@ export const ok = true;
     expect(stdout).toContain('PASS');
   });
 
+  // ── Case 5c: dynamic import()/require() into src/ fails ────────────────────
+  // import() and require() with a static specifier cross the same boundary as a
+  // static import declaration, so the detector must report them too.
+  it('fails when a dynamic import() or require() with a static src/ specifier is introduced', () => {
+    writeCollegeFile('departments/mathematics/dyn.ts', `
+export async function load() {
+  const a = await import('../../../src/cli/index.js');
+  const b = await import(\`../../../src/types/openstack.js\`);
+  const c = require("../../../src/orchestration/selector.js");
+  return [a, b, c];
+}
+`);
+    const { exitCode, stderr } = runAudit('--strict');
+    expect(exitCode).toBe(1);
+    expect(stderr).toContain('CROSS_ROOTDIR_VIOLATION');
+    expect(stderr).toContain('src/cli/index.js');
+    expect(stderr).toContain('src/types/openstack.js');
+    expect(stderr).toContain('src/orchestration/selector.js');
+  });
+
+  it('ignores dynamic import() of a computed specifier and import() inside comments', () => {
+    writeCollegeFile('departments/mathematics/dyn-ok.ts', `
+// await import('../../../src/cli/index.js') would cross the boundary.
+export async function load(p: string) {
+  const local = await import('./local.js');
+  const computed = await import(p);
+  const tpl = await import(\`./\${p}.js\`);
+  return [local, computed, tpl];
+}
+`);
+    const { exitCode, stdout } = runAudit();
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain('PASS');
+  });
+
   // ── Case 6: live regression — the real .college tree passes ────────────────
   // NON-hermetic by design: scans the actual .college/ surface (no --college-root
   // override). This is the standing gate (#10436 detector layer + #10461 Layer-2

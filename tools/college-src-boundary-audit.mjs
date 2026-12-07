@@ -2,8 +2,9 @@
 /**
  * college-src-boundary-audit.mjs — .college/ -> src/ cross-rootdir gate (v1.49.930)
  *
- * Walks .college/**\/*.ts and flags any import declaration whose specifier
- * resolves into the src/ rootdir. The src/ <-> .college/ boundary is ASYMMETRIC
+ * Walks .college/**\/*.ts and flags any import declaration, or dynamic
+ * import()/require() call with a static specifier, whose specifier resolves
+ * into the src/ rootdir. The src/ <-> .college/ boundary is ASYMMETRIC
  * (docs/cross-rootdir-wire-discipline.md #10435):
  *   - src/ -> .college/  is caught by tsc (`.college/` is outside the src rootDir).
  *   - .college/ -> src/  is NOT caught by tsc (`.college/` is excluded from the
@@ -81,6 +82,9 @@ function walkTs(dir, acc = []) {
 // Matches: import ... from '...'  / import '...'  / export ... from '...'
 const IMPORT_RE = /\bfrom\s+['"]([^'"]+)['"]/g;
 const IMPORT2_RE = /^\s*import\s+['"]([^'"]+)['"]/gm;
+// Matches: import('...') / import(`...`) / require('...') with a static
+// specifier (a template with ${...} is computed and is not matched).
+const DYNAMIC_RE = /\b(?:import|require)\s*\(\s*(['"`])([^'"`$]+)\1\s*\)/g;
 
 /**
  * Strip // line comments and block comments so we don't false-positive on
@@ -88,7 +92,7 @@ const IMPORT2_RE = /^\s*import\s+['"]([^'"]+)['"]/gm;
  * runbook-interface.ts had a comment mentioning 'src/dashboard'). Simple state
  * machine — verbatim sibling of tools/atlas-deps-audit.mjs.
  */
-function stripComments(source) {
+function stripComments(source, keepTemplates = false) {
   let result = '';
   let i = 0;
   const n = source.length;
@@ -106,8 +110,13 @@ function stripComments(source) {
     if (source[i] === '`') {
       result += source[i++];
       while (i < n && source[i] !== '`') {
-        if (source[i] === '\\') { result += ' '; i += 2; continue; }
-        result += ' '; i++;
+        if (source[i] === '\\') {
+          result += keepTemplates ? source.slice(i, i + 2) : ' ';
+          i += 2;
+          continue;
+        }
+        result += keepTemplates ? source[i] : ' ';
+        i++;
       }
       if (i < n) { result += source[i++]; }
       continue;
@@ -125,6 +134,11 @@ function extractSpecifiers(source) {
   while ((m = IMPORT_RE.exec(stripped)) !== null) specs.push(m[1]);
   IMPORT2_RE.lastIndex = 0;
   while ((m = IMPORT2_RE.exec(stripped)) !== null) specs.push(m[1]);
+  // Dynamic import()/require() may use a backtick specifier, so match them on a
+  // comment-stripped copy that keeps template-literal text.
+  const withTemplates = stripComments(source, true);
+  DYNAMIC_RE.lastIndex = 0;
+  while ((m = DYNAMIC_RE.exec(withTemplates)) !== null) specs.push(m[2]);
   return specs;
 }
 
@@ -170,7 +184,7 @@ for (const file of allFiles) {
       const lines = source.split('\n');
       let lineNum = '?';
       for (let i = 0; i < lines.length; i++) {
-        if (lines[i].includes(`'${spec}'`) || lines[i].includes(`"${spec}"`)) {
+        if (lines[i].includes(`'${spec}'`) || lines[i].includes(`"${spec}"`) || lines[i].includes(`\`${spec}\``)) {
           lineNum = i + 1;
           break;
         }
