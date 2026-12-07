@@ -15,7 +15,7 @@
 
 ## Entry Point
 
-log-classification-principles
+log-propositions-truth-values
 
 ## Concepts
 

@@ -15,7 +15,7 @@
 
 ## Entry Point
 
-envr-ecosystem-organization
+envr-ecosystem-structure
 
 ## Concepts
 

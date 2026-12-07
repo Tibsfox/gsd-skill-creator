@@ -15,7 +15,7 @@
 
 ## Entry Point
 
-tech-simple-machines
+tech-hand-tools
 
 ## Concepts
 

@@ -15,7 +15,7 @@
 
 ## Entry Point
 
-psych-perception-construction
+psych-attention-memory
 
 ## Concepts
 

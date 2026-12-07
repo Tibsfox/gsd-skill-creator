@@ -16,7 +16,7 @@ The unifying engineering commitment across all four panels: **feedback drives pa
 
 ## Entry Point
 
-`adapt-feedback-parameter-update` — the shared concept that unifies all four panels: a system measures an error signal (behavioural: reward mismatch; control: tracking error; physical: loss gradient; biological: prediction error) and adjusts its internal parameters in proportion to that signal.
+`adaptive-systems-self-tuning-regulator` — a concrete instance of the idea that unifies all four panels: a system measures an error signal (behavioural: reward mismatch; control: tracking error; physical: loss gradient; biological: prediction error) and adjusts its internal parameters in proportion to that signal.
 
 ## Calibration Model
 

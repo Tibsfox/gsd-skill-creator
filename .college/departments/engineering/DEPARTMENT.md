@@ -15,7 +15,7 @@
 
 ## Entry Point
 
-engr-design-cycle
+engr-engineering-design-process
 
 ## Concepts
 

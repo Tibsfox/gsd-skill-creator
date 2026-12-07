@@ -95,6 +95,10 @@
 
 > **ID-prefix note (intentional):** most concept IDs use the `math-` prefix, but the Phase-744 additions (Coherent Functor, Ollivier-Ricci Curvature, Hourglass Persistence, Tonnetz Lattice) and Cramér-Wold Slicing carry `mathematics-` IDs. Cross-reference resolution treats both prefixes as dept-local — the split is expected, not a defect.
 
+## Entry Point
+
+math-ratios
+
 ## Panels
 
 All active panels (Python, C++, Java, Lisp, Pascal, Fortran, Perl, ALGOL, Unison)

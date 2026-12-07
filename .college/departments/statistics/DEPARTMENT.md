@@ -15,7 +15,7 @@
 
 ## Entry Point
 
-stat-accounting-equation
+stat-double-entry
 
 ## Concepts
 

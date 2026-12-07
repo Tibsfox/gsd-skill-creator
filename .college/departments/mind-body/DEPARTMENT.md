@@ -17,7 +17,7 @@
 
 ## Entry Point
 
-mb-diaphragmatic-breathing
+mb-breath-diaphragmatic
 
 ## Cross-references — Adaptive Systems
 

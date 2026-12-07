@@ -15,7 +15,7 @@
 
 ## Entry Point
 
-geo-plate-tectonics
+geo-lithosphere
 
 ## Concepts
 

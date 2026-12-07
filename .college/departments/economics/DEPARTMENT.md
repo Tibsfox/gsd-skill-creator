@@ -15,7 +15,7 @@
 
 ## Entry Point
 
-econ-scarcity-choice
+econ-scarcity-tradeoffs
 
 ## Concepts
 

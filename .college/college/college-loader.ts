@@ -225,7 +225,9 @@ function parseDepartmentMd(content: string): ParsedDepartment {
 
     // Parse entry point
     if (section === 'entry point' && trimmed && !trimmed.startsWith('#')) {
-      entryPoint = trimmed;
+      // The entry point is the first token of the line (a concept id, with
+      // optional backticks); any prose after it is commentary.
+      entryPoint = trimmed.split(/\s+/)[0].replace(/^`+|`+$/g, '');
       section = ''; // Only take the first non-empty line
       continue;
     }
@@ -517,19 +519,26 @@ export class CollegeLoader {
    * This is a simple parser that extracts id, name, domain, description.
    */
   private parseConceptFile(content: string, filename: string): RosettaConcept | null {
+    // Key the scalar fields on the exported RosettaConcept literal. Objects
+    // declared before it (for example a creditTradition({ id, name, ... })
+    // record) carry their own id/name/description, which must not be taken
+    // for the concept's. Files without such an export are parsed whole.
+    const exportAt = content.search(/export\s+const\s+\w+\s*:\s*RosettaConcept\s*=\s*\{/);
+    const body = exportAt >= 0 ? content.slice(exportAt) : content;
+
     // Extract id
-    const idMatch = content.match(/id:\s*['"]([^'"]+)['"]/);
-    const nameMatch = content.match(/name:\s*['"]([^'"]+)['"]/);
-    const domainMatch = content.match(/domain:\s*['"]([^'"]+)['"]/);
+    const idMatch = body.match(/id:\s*['"]([^'"]+)['"]/);
+    const nameMatch = body.match(/name:\s*['"]([^'"]+)['"]/);
+    const domainMatch = body.match(/domain:\s*['"]([^'"]+)['"]/);
 
     // Extract description -- handle multiline string concatenation
     let description = '';
-    const descMatch = content.match(/description:\s*['"]([^'"]*)['"]/);
+    const descMatch = body.match(/description:\s*['"]([^'"]*)['"]/);
     if (descMatch) {
       description = descMatch[1];
     } else {
       // Try multiline concatenation: description: 'part1' +\n    'part2'
-      const multiDescMatch = content.match(/description:\s*((?:['"][^'"]*['"]\s*\+?\s*\n?\s*)+)/);
+      const multiDescMatch = body.match(/description:\s*((?:['"][^'"]*['"]\s*\+?\s*\n?\s*)+)/);
       if (multiDescMatch) {
         const parts = multiDescMatch[1].match(/['"]([^'"]*)['"]/g);
         if (parts) {
@@ -540,7 +549,7 @@ export class CollegeLoader {
 
     // Extract relationships
     const relationships: Array<{ type: 'dependency' | 'analogy' | 'cross-reference'; targetId: string; description: string }> = [];
-    const relMatch = content.match(/relationships:\s*\[([\s\S]*?)\]/);
+    const relMatch = body.match(/relationships:\s*\[([\s\S]*?)\]/);
     if (relMatch) {
       const relContent = relMatch[1];
       const relEntries = relContent.match(/\{[\s\S]*?\}/g);

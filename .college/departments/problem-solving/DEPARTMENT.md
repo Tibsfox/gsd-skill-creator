@@ -15,7 +15,7 @@
 
 ## Entry Point
 
-prob-problem-representation
+prob-problem-definition
 
 ## Concepts
 
