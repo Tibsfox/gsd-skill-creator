@@ -34,7 +34,6 @@ import type {
   TemporalClass,
   MemoryScope,
 } from './types.js';
-import { isStorageAllowed, temporalRelevance } from './types.js';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -52,7 +51,7 @@ export interface PgStoreConfig {
   /** Database name. Default: tibsfox */
   database?: string;
 
-  /** Schema for memory tables. Default: gsd_memory */
+  /** Schema for memory tables, a plain SQL identifier. Default: gsd_memory */
   schema?: string;
 
   /** Username. */
@@ -110,9 +109,9 @@ interface ConversationTurnRow {
 /**
  * Minimal embedder used to vectorize conversation turns at store time (PG-5).
  * `EmbeddingService` is the intended production implementation (it satisfies
- * this structurally); tests pass a stub. No production caller wires an embedder
- * yet — turns are embedded only once a conversation source is wired to a
- * PgStore constructed with one (a separate ConversationStore follow-up).
+ * this structurally) and is what `gateway --pg`, `ingest-conversations --pg` and
+ * `reembed-conversations` pass; tests pass a stub. A PgStore built without one
+ * stores turns with no embedding.
  */
 export interface TurnEmbedder {
   embed(text: string): Promise<{ embedding: number[]; method?: string }>;
@@ -120,12 +119,13 @@ export interface TurnEmbedder {
 
 // ─── SQL Migrations ──────────────────────────────────────────────────────────
 
-const MIGRATIONS = [
+/** DDL for the memory tables, qualified with the configured schema `s`. */
+const migrations = (s: string): string[] => [
   // Enable pgvector extension
   `CREATE EXTENSION IF NOT EXISTS vector;`,
 
   // Memory tables
-  `CREATE TABLE IF NOT EXISTS gsd_memory.memories (
+  `CREATE TABLE IF NOT EXISTS ${s}.memories (
     id              UUID PRIMARY KEY,
     type            TEXT NOT NULL,
     name            TEXT NOT NULL,
@@ -165,14 +165,14 @@ const MIGRATIONS = [
   );`,
 
   // Memory indexes
-  `CREATE INDEX IF NOT EXISTS idx_memories_type ON gsd_memory.memories (type);`,
-  `CREATE INDEX IF NOT EXISTS idx_memories_scope ON gsd_memory.memories (scope);`,
-  `CREATE INDEX IF NOT EXISTS idx_memories_visibility ON gsd_memory.memories (visibility);`,
-  `CREATE INDEX IF NOT EXISTS idx_memories_temporal ON gsd_memory.memories (valid_from, valid_to);`,
-  `CREATE INDEX IF NOT EXISTS idx_memories_tags ON gsd_memory.memories USING gin (tags);`,
-  `CREATE INDEX IF NOT EXISTS idx_memories_project ON gsd_memory.memories (project);`,
-  `CREATE INDEX IF NOT EXISTS idx_memories_branch ON gsd_memory.memories (branch);`,
-  `CREATE INDEX IF NOT EXISTS idx_memories_fulltext ON gsd_memory.memories
+  `CREATE INDEX IF NOT EXISTS idx_memories_type ON ${s}.memories (type);`,
+  `CREATE INDEX IF NOT EXISTS idx_memories_scope ON ${s}.memories (scope);`,
+  `CREATE INDEX IF NOT EXISTS idx_memories_visibility ON ${s}.memories (visibility);`,
+  `CREATE INDEX IF NOT EXISTS idx_memories_temporal ON ${s}.memories (valid_from, valid_to);`,
+  `CREATE INDEX IF NOT EXISTS idx_memories_tags ON ${s}.memories USING gin (tags);`,
+  `CREATE INDEX IF NOT EXISTS idx_memories_project ON ${s}.memories (project);`,
+  `CREATE INDEX IF NOT EXISTS idx_memories_branch ON ${s}.memories (branch);`,
+  `CREATE INDEX IF NOT EXISTS idx_memories_fulltext ON ${s}.memories
     USING gin (to_tsvector('english', name || ' ' || description || ' ' || content));`,
 
   // pgvector index — HNSW for cosine similarity. HNSW needs no training data,
@@ -185,29 +185,29 @@ const MIGRATIONS = [
   // TARGET table's schema. A bare `pg_indexes WHERE indexname = ...` guard does
   // not — index names collide across schemas, so a same-named index in another
   // schema would make the guard skip creation here silently.
-  `CREATE INDEX IF NOT EXISTS idx_memories_embedding ON gsd_memory.memories
+  `CREATE INDEX IF NOT EXISTS idx_memories_embedding ON ${s}.memories
     USING hnsw (embedding vector_cosine_ops);`,
 
   // Memory relations
-  `CREATE TABLE IF NOT EXISTS gsd_memory.memory_relations (
+  `CREATE TABLE IF NOT EXISTS ${s}.memory_relations (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    subject_id  UUID NOT NULL REFERENCES gsd_memory.memories(id) ON DELETE CASCADE,
+    subject_id  UUID NOT NULL REFERENCES ${s}.memories(id) ON DELETE CASCADE,
     predicate   TEXT NOT NULL,
-    object_id   UUID NOT NULL REFERENCES gsd_memory.memories(id) ON DELETE CASCADE,
+    object_id   UUID NOT NULL REFERENCES ${s}.memories(id) ON DELETE CASCADE,
     valid_from  TIMESTAMPTZ NOT NULL DEFAULT now(),
     valid_to    TIMESTAMPTZ,
     confidence  REAL NOT NULL DEFAULT 1.0,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
   );`,
 
-  `CREATE INDEX IF NOT EXISTS idx_relations_subject ON gsd_memory.memory_relations (subject_id);`,
-  `CREATE INDEX IF NOT EXISTS idx_relations_object ON gsd_memory.memory_relations (object_id);`,
-  `CREATE INDEX IF NOT EXISTS idx_relations_predicate ON gsd_memory.memory_relations (predicate);`,
+  `CREATE INDEX IF NOT EXISTS idx_relations_subject ON ${s}.memory_relations (subject_id);`,
+  `CREATE INDEX IF NOT EXISTS idx_relations_object ON ${s}.memory_relations (object_id);`,
+  `CREATE INDEX IF NOT EXISTS idx_relations_predicate ON ${s}.memory_relations (predicate);`,
 
   // Conversation sessions (PRIVATE — never synced externally).
   // source_hash/source_path stamp the ingest provenance and drive idempotent
   // re-ingest (MEM-7). ADD COLUMN migrations below back-fill existing DBs.
-  `CREATE TABLE IF NOT EXISTS gsd_memory.conversation_sessions (
+  `CREATE TABLE IF NOT EXISTS ${s}.conversation_sessions (
     id          UUID PRIMARY KEY,
     started_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     ended_at    TIMESTAMPTZ,
@@ -223,9 +223,9 @@ const MIGRATIONS = [
   // Conversation turns (PRIVATE — never synced externally). embedding_method
   // records which embedder produced `embedding` ('model' vs 'heuristic') so a
   // cross-process mismatch can be guarded at query time (MEM-7).
-  `CREATE TABLE IF NOT EXISTS gsd_memory.conversation_turns (
+  `CREATE TABLE IF NOT EXISTS ${s}.conversation_turns (
     id               TEXT PRIMARY KEY,
-    session_id       UUID NOT NULL REFERENCES gsd_memory.conversation_sessions(id) ON DELETE CASCADE,
+    session_id       UUID NOT NULL REFERENCES ${s}.conversation_sessions(id) ON DELETE CASCADE,
     role             TEXT NOT NULL,
     content          TEXT NOT NULL,
     timestamp        TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -236,18 +236,18 @@ const MIGRATIONS = [
     embedding_method TEXT
   );`,
 
-  `CREATE INDEX IF NOT EXISTS idx_turns_session ON gsd_memory.conversation_turns (session_id);`,
-  `CREATE INDEX IF NOT EXISTS idx_turns_role ON gsd_memory.conversation_turns (role);`,
-  `CREATE INDEX IF NOT EXISTS idx_turns_timestamp ON gsd_memory.conversation_turns (timestamp);`,
-  `CREATE INDEX IF NOT EXISTS idx_turns_fulltext ON gsd_memory.conversation_turns
+  `CREATE INDEX IF NOT EXISTS idx_turns_session ON ${s}.conversation_turns (session_id);`,
+  `CREATE INDEX IF NOT EXISTS idx_turns_role ON ${s}.conversation_turns (role);`,
+  `CREATE INDEX IF NOT EXISTS idx_turns_timestamp ON ${s}.conversation_turns (timestamp);`,
+  `CREATE INDEX IF NOT EXISTS idx_turns_fulltext ON ${s}.conversation_turns
     USING gin (to_tsvector('english', content));`,
 
   // ── v2 (MEM-7 follow-ups) — back-fill columns on databases already at v1.
   // Idempotent (ADD COLUMN IF NOT EXISTS); no-ops on a fresh DB where the
   // CREATE TABLE above already declared them.
-  `ALTER TABLE gsd_memory.conversation_sessions ADD COLUMN IF NOT EXISTS source_hash TEXT;`,
-  `ALTER TABLE gsd_memory.conversation_sessions ADD COLUMN IF NOT EXISTS source_path TEXT;`,
-  `ALTER TABLE gsd_memory.conversation_turns ADD COLUMN IF NOT EXISTS embedding_method TEXT;`,
+  `ALTER TABLE ${s}.conversation_sessions ADD COLUMN IF NOT EXISTS source_hash TEXT;`,
+  `ALTER TABLE ${s}.conversation_sessions ADD COLUMN IF NOT EXISTS source_path TEXT;`,
+  `ALTER TABLE ${s}.conversation_turns ADD COLUMN IF NOT EXISTS embedding_method TEXT;`,
 ];
 
 /**
@@ -298,12 +298,18 @@ export class PgStore implements MemoryStore {
       const env = loadPgEnv();
       if (env.ok) connectionString = env.url;
     }
+    const schema = config.schema ?? 'gsd_memory';
+    // The schema is interpolated into every statement as an identifier, so only
+    // a plain unquoted SQL identifier is allowed.
+    if (!/^[A-Za-z_][A-Za-z0-9_]{0,62}$/.test(schema)) {
+      throw new Error(`PgStore: schema must be a plain SQL identifier, got ${JSON.stringify(schema)}`);
+    }
     this.config = {
       connectionString,
       host: config.host ?? 'localhost',
       port: config.port ?? 5432,
       database: config.database ?? 'tibsfox',
-      schema: config.schema ?? 'gsd_memory',
+      schema,
       user: config.user ?? process.env.PGUSER ?? 'foxy',
       password: config.password ?? process.env.PGPASSWORD ?? '',
       autoMigrate: config.autoMigrate ?? true,
@@ -351,7 +357,7 @@ export class PgStore implements MemoryStore {
         `SELECT COALESCE(embedding_method, 'none') AS method,
                 count(*)::int AS n,
                 count(embedding)::int AS embedded
-           FROM gsd_memory.conversation_turns
+           FROM ${this.config.schema}.conversation_turns
           GROUP BY COALESCE(embedding_method, 'none')`,
       );
       const byMethod: Record<string, number> = {};
@@ -476,7 +482,7 @@ export class PgStore implements MemoryStore {
       );
       if ((rows[0]?.v ?? 0) >= SCHEMA_VERSION) return; // already up to date
 
-      for (const sql of MIGRATIONS) {
+      for (const sql of migrations(s)) {
         try {
           await client.query(sql);
         } catch (err: any) {
@@ -525,7 +531,7 @@ export class PgStore implements MemoryStore {
 
     // Enforce visibility — never store private data if target is external
     const sql = `
-      INSERT INTO gsd_memory.memories (
+      INSERT INTO ${this.config.schema}.memories (
         id, type, name, description, content,
         scope, visibility, temporal_class, domains, project, branch, worktree, mission, phase,
         tags, confidence, valid_from, valid_to,
@@ -623,7 +629,7 @@ export class PgStore implements MemoryStore {
           to_tsvector('english', name || ' ' || description || ' ' || content),
           plainto_tsquery('english', ${searchParam})
         ) AS text_rank
-      FROM gsd_memory.memories
+      FROM ${this.config.schema}.memories
       WHERE ${conditions.join(' AND ')}
         AND (
           to_tsvector('english', name || ' ' || description || ' ' || content)
@@ -644,7 +650,7 @@ export class PgStore implements MemoryStore {
 
     // Update access tracking
     const sql = `
-      UPDATE gsd_memory.memories
+      UPDATE ${this.config.schema}.memories
       SET last_accessed = now(), access_count = access_count + 1
       WHERE id = $1
       RETURNING *
@@ -656,19 +662,19 @@ export class PgStore implements MemoryStore {
 
   async remove(id: string): Promise<boolean> {
     if (!await this.ensureReady()) return false;
-    const result = await this.pool.query('DELETE FROM gsd_memory.memories WHERE id = $1', [id]);
+    const result = await this.pool.query(`DELETE FROM ${this.config.schema}.memories WHERE id = $1`, [id]);
     return result.rowCount > 0;
   }
 
   async has(id: string): Promise<boolean> {
     if (!await this.ensureReady()) return false;
-    const result = await this.pool.query('SELECT 1 FROM gsd_memory.memories WHERE id = $1', [id]);
+    const result = await this.pool.query(`SELECT 1 FROM ${this.config.schema}.memories WHERE id = $1`, [id]);
     return result.rows.length > 0;
   }
 
   async count(): Promise<number> {
     if (!await this.ensureReady()) return 0;
-    const result = await this.pool.query('SELECT count(*) FROM gsd_memory.memories');
+    const result = await this.pool.query(`SELECT count(*) FROM ${this.config.schema}.memories`);
     return parseInt(result.rows[0].count, 10);
   }
 
@@ -697,7 +703,7 @@ export class PgStore implements MemoryStore {
     const sql = `
       SELECT *,
         1 - (embedding <=> $1::vector) AS similarity
-      FROM gsd_memory.memories
+      FROM ${this.config.schema}.memories
       WHERE embedding IS NOT NULL
         AND valid_to IS NULL
         ${visFilter}
@@ -720,7 +726,7 @@ export class PgStore implements MemoryStore {
   async storeEmbedding(id: string, embedding: number[]): Promise<void> {
     if (!await this.ensureReady()) return;
     await this.pool.query(
-      `UPDATE gsd_memory.memories SET embedding = $2::vector WHERE id = $1`,
+      `UPDATE ${this.config.schema}.memories SET embedding = $2::vector WHERE id = $1`,
       [id, `[${embedding.join(',')}]`],
     );
   }
@@ -737,7 +743,7 @@ export class PgStore implements MemoryStore {
     if (!await this.ensureReady()) return null;
 
     const sql = `
-      INSERT INTO gsd_memory.memory_relations (subject_id, predicate, object_id, confidence)
+      INSERT INTO ${this.config.schema}.memory_relations (subject_id, predicate, object_id, confidence)
       VALUES ($1, $2, $3, $4)
       RETURNING *
     `;
@@ -760,7 +766,7 @@ export class PgStore implements MemoryStore {
     if (!await this.ensureReady()) return [];
 
     const sql = `
-      SELECT * FROM gsd_memory.memory_relations
+      SELECT * FROM ${this.config.schema}.memory_relations
       WHERE (subject_id = $1 OR object_id = $1)
         AND valid_to IS NULL
       ORDER BY created_at DESC
@@ -788,23 +794,23 @@ export class PgStore implements MemoryStore {
     const sql = `
       WITH RECURSIVE graph AS (
         SELECT object_id AS id, 1 AS depth
-        FROM gsd_memory.memory_relations
+        FROM ${this.config.schema}.memory_relations
         WHERE subject_id = $1 AND valid_to IS NULL
         UNION
         SELECT subject_id AS id, 1 AS depth
-        FROM gsd_memory.memory_relations
+        FROM ${this.config.schema}.memory_relations
         WHERE object_id = $1 AND valid_to IS NULL
         UNION
         SELECT
           CASE WHEN r.subject_id = g.id THEN r.object_id ELSE r.subject_id END,
           g.depth + 1
-        FROM gsd_memory.memory_relations r
+        FROM ${this.config.schema}.memory_relations r
         JOIN graph g ON (r.subject_id = g.id OR r.object_id = g.id)
         WHERE g.depth < $2 AND r.valid_to IS NULL
       )
       SELECT DISTINCT m.*
       FROM graph g
-      JOIN gsd_memory.memories m ON m.id = g.id
+      JOIN ${this.config.schema}.memories m ON m.id = g.id
       WHERE m.id != $1 AND m.valid_to IS NULL
       ORDER BY m.last_accessed DESC
       LIMIT 50
@@ -833,15 +839,15 @@ export class PgStore implements MemoryStore {
     if (!await this.ensureReady()) return;
 
     await this.pool.query(`
-      INSERT INTO gsd_memory.conversation_sessions (id, started_at, ended_at, project, branch, summary, topics, source_hash, source_path)
+      INSERT INTO ${this.config.schema}.conversation_sessions (id, started_at, ended_at, project, branch, summary, topics, source_hash, source_path)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
       ON CONFLICT (id) DO UPDATE SET
-        ended_at = COALESCE(EXCLUDED.ended_at, gsd_memory.conversation_sessions.ended_at),
-        turn_count = gsd_memory.conversation_sessions.turn_count,
-        summary = COALESCE(EXCLUDED.summary, gsd_memory.conversation_sessions.summary),
-        topics = COALESCE(EXCLUDED.topics, gsd_memory.conversation_sessions.topics),
-        source_hash = COALESCE(EXCLUDED.source_hash, gsd_memory.conversation_sessions.source_hash),
-        source_path = COALESCE(EXCLUDED.source_path, gsd_memory.conversation_sessions.source_path)
+        ended_at = COALESCE(EXCLUDED.ended_at, ${this.config.schema}.conversation_sessions.ended_at),
+        turn_count = ${this.config.schema}.conversation_sessions.turn_count,
+        summary = COALESCE(EXCLUDED.summary, ${this.config.schema}.conversation_sessions.summary),
+        topics = COALESCE(EXCLUDED.topics, ${this.config.schema}.conversation_sessions.topics),
+        source_hash = COALESCE(EXCLUDED.source_hash, ${this.config.schema}.conversation_sessions.source_hash),
+        source_path = COALESCE(EXCLUDED.source_path, ${this.config.schema}.conversation_sessions.source_path)
     `, [
       session.id, session.startedAt, session.endedAt ?? null,
       session.project ?? null, session.branch ?? null,
@@ -886,7 +892,7 @@ export class PgStore implements MemoryStore {
     }
 
     const inserted = await this.pool.query(`
-      INSERT INTO gsd_memory.conversation_turns (id, session_id, role, content, timestamp, tool_calls, files_accessed, tags, embedding, embedding_method)
+      INSERT INTO ${this.config.schema}.conversation_turns (id, session_id, role, content, timestamp, tool_calls, files_accessed, tags, embedding, embedding_method)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::vector, $10)
       ON CONFLICT (id) DO NOTHING
     `, [
@@ -898,7 +904,7 @@ export class PgStore implements MemoryStore {
     // conflict (idempotent re-ingest of the same turn id) must not inflate it.
     if (inserted.rowCount && inserted.rowCount > 0) {
       await this.pool.query(`
-        UPDATE gsd_memory.conversation_sessions
+        UPDATE ${this.config.schema}.conversation_sessions
         SET turn_count = turn_count + 1
         WHERE id = $1
       `, [turn.sessionId]);
@@ -910,7 +916,7 @@ export class PgStore implements MemoryStore {
   async hasSession(sessionId: string): Promise<boolean> {
     if (!await this.ensureReady()) return false;
     const r = await this.pool.query(
-      'SELECT 1 FROM gsd_memory.conversation_sessions WHERE id = $1',
+      `SELECT 1 FROM ${this.config.schema}.conversation_sessions WHERE id = $1`,
       [sessionId],
     );
     return r.rows.length > 0;
@@ -923,11 +929,11 @@ export class PgStore implements MemoryStore {
   async clearSessionTurns(sessionId: string): Promise<void> {
     if (!await this.ensureReady()) return;
     await this.pool.query(
-      'DELETE FROM gsd_memory.conversation_turns WHERE session_id = $1',
+      `DELETE FROM ${this.config.schema}.conversation_turns WHERE session_id = $1`,
       [sessionId],
     );
     await this.pool.query(
-      'UPDATE gsd_memory.conversation_sessions SET turn_count = 0 WHERE id = $1',
+      `UPDATE ${this.config.schema}.conversation_sessions SET turn_count = 0 WHERE id = $1`,
       [sessionId],
     );
   }
@@ -940,7 +946,7 @@ export class PgStore implements MemoryStore {
   async deleteSession(sessionId: string): Promise<void> {
     if (!await this.ensureReady()) return;
     await this.pool.query(
-      'DELETE FROM gsd_memory.conversation_sessions WHERE id = $1',
+      `DELETE FROM ${this.config.schema}.conversation_sessions WHERE id = $1`,
       [sessionId],
     );
   }
@@ -983,7 +989,7 @@ export class PgStore implements MemoryStore {
       while (true) {
         const page = await this.pool.query(
           `SELECT id, content, timestamp
-             FROM gsd_memory.conversation_turns
+             FROM ${this.config.schema}.conversation_turns
             WHERE embedding_method IS DISTINCT FROM $1
               AND ($3::timestamptz IS NULL OR (timestamp, id) > ($3, $4))
             ORDER BY timestamp ASC, id ASC
@@ -998,7 +1004,7 @@ export class PgStore implements MemoryStore {
             const res = await this.embedder.embed(row.content);
             if (Array.isArray(res.embedding) && res.embedding.length > 0) {
               await this.pool.query(
-                `UPDATE gsd_memory.conversation_turns
+                `UPDATE ${this.config.schema}.conversation_turns
                     SET embedding = $2::vector, embedding_method = $3
                   WHERE id = $1`,
                 [row.id, `[${res.embedding.join(',')}]`, target],
@@ -1046,7 +1052,7 @@ export class PgStore implements MemoryStore {
     const sql = `
       SELECT *,
         ts_rank_cd(to_tsvector('english', content), plainto_tsquery('english', $1)) AS rank
-      FROM gsd_memory.conversation_turns
+      FROM ${this.config.schema}.conversation_turns
       WHERE ${conditions.join(' AND ')}
       ORDER BY rank DESC, timestamp DESC
       LIMIT ${limit}
@@ -1112,7 +1118,7 @@ export class PgStore implements MemoryStore {
     const sql = `
       SELECT *,
         1 - (embedding <=> $1::vector) AS score
-      FROM gsd_memory.conversation_turns
+      FROM ${this.config.schema}.conversation_turns
       WHERE ${conditions.join(' AND ')}
       ORDER BY embedding <=> $1::vector
       LIMIT $2
@@ -1127,7 +1133,7 @@ export class PgStore implements MemoryStore {
     if (!await this.ensureReady()) return [];
 
     const result = await this.pool.query(`
-      SELECT * FROM gsd_memory.conversation_turns
+      SELECT * FROM ${this.config.schema}.conversation_turns
       ORDER BY timestamp DESC
       LIMIT $1
     `, [limit]);
@@ -1147,7 +1153,7 @@ export class PgStore implements MemoryStore {
     if (!await this.ensureReady()) return [];
 
     const result = await this.pool.query(`
-      SELECT * FROM gsd_memory.memories
+      SELECT * FROM ${this.config.schema}.memories
       WHERE visibility = 'public'
         AND valid_to IS NULL
       ORDER BY updated_at DESC
@@ -1198,13 +1204,13 @@ export class PgStore implements MemoryStore {
 
   private rowToResult(row: MemoryRow & { text_rank?: number }): MemoryResult {
     const record = this.rowToRecord(row);
-    const ageDays = (Date.now() - record.createdAt.getTime()) / (1000 * 60 * 60 * 24);
+    // Base text relevance only: MemoryService.query applies temporal decay to
+    // results from every tier, so applying it here too would decay twice.
     const baseScore = row.text_rank ?? 0.5;
-    const temporal = temporalRelevance(record.temporalClass, ageDays);
 
     return {
       record,
-      score: baseScore * temporal,
+      score: baseScore,
       sourceLod: LodLevel.FABRICATION,
       tokenEstimate: Math.ceil(record.content.length / 4),
     };

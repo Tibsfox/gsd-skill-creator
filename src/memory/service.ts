@@ -142,7 +142,7 @@ const CASCADE_ORDER: LodLevel[] = [
   LodLevel.SCHEMATIC,     // 200 — MEMORY.md index
   LodLevel.DETAILED,      // 300 — File store
   LodLevel.CONSTRUCTION,  // 350 — ChromaDB vectors
-  LodLevel.FABRICATION,   // 400 — PostgreSQL (future)
+  LodLevel.FABRICATION,   // 400 — PostgreSQL (when pgConnectionString is set)
 ];
 
 // ─── Memory Service ─────────────────────────────────────────────────────────

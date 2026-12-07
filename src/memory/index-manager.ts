@@ -1,13 +1,16 @@
 /**
  * LOD 200 — Memory Index (MEMORY.md Manager)
  *
- * Manages the MEMORY.md file that serves as the always-loaded index
- * for Claude's context. Each entry is a one-line pointer to a deeper
- * markdown file containing the full memory.
+ * Manages the MEMORY.md index file. Each entry is a one-line pointer to a
+ * deeper markdown file containing the full memory. Claude Code does not load
+ * this file on its own (its auto memory lives under
+ * ~/.claude/projects/<project>/memory/); it reaches context only when a
+ * caller reads it, chiefly the memory.wakeup gateway tool.
  *
  * Format: `- [Title](file.md) — one-line hook`
  *
- * The index is capped at 200 lines to stay within context budget.
+ * The index should stay within 200 lines. store() only warns past that
+ * limit; it does not truncate or demote entries.
  * Individual .md files are LOD 300 (loaded on demand).
  *
  * @module memory/index-manager
@@ -136,8 +139,8 @@ export interface IndexManagerConfig {
 /**
  * LOD 200 memory store — manages the MEMORY.md index file.
  *
- * The index is always loaded into Claude's context window. Each line
- * points to a deeper .md file (LOD 300) that contains the full memory.
+ * The index is read by memory.wakeup (not auto-loaded by Claude Code). Each
+ * line points to a deeper .md file (LOD 300) that contains the full memory.
  * This class handles reading, writing, querying, and syncing the index.
  */
 export class IndexManager implements MemoryStore {

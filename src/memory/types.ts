@@ -3,7 +3,7 @@
  *
  * Six storage tiers mapped to BIM-derived LOD levels:
  *   LOD 100 (RAM)        — Process memory, session facts
- *   LOD 200 (Index)      — MEMORY.md pointers, always in context
+ *   LOD 200 (Index)      — MEMORY.md pointers, read by memory.wakeup
  *   LOD 300 (Files)      — Individual markdown files, on-demand
  *   LOD 350 (Vectors)    — ChromaDB semantic search
  *   LOD 400 (Database)   — PostgreSQL + pgvector relational store
@@ -155,9 +155,12 @@ export function inferVisibility(
 /**
  * Database routing based on visibility.
  *
- * Returns which PostgreSQL database/schema a memory should be stored in.
- * Private + internal → local PostgreSQL (localhost:5432, artemis schema)
+ * Describes which PostgreSQL database/schema a memory would be stored in.
+ * Private + internal → local PostgreSQL (localhost, 'artemis' schema)
  * Public → can ALSO sync to external PostgreSQL (configured via EXTERNAL_DB_HOST)
+ *
+ * Not called by any production code. PgStore does not use this routing: it
+ * writes to its own configured schema (default gsd_memory), not 'artemis'.
  */
 export interface DatabaseRoute {
   /** Local database connection (always present). */
