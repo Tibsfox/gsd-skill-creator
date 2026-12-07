@@ -14,11 +14,22 @@
  * removes the mechanical step.
  */
 
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import {
+  closeSync,
+  constants as fsConstants,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  openSync,
+  realpathSync,
+  writeSync,
+} from 'node:fs';
+import type { Stats } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { loadCartridge } from './loader.js';
 import { findChipsets } from './types.js';
-import { assertSafePath } from '../validation/path-safety.js';
+import { validateCartridgeOrThrow } from './validator.js';
+import { assertSafePath, PathTraversalError } from '../validation/path-safety.js';
 
 export interface ScaffoldCompanionsOptions {
   /** Path to `cartridge.yaml` (or its directory). */
@@ -40,6 +51,9 @@ export function scaffoldCompanions(
   const cartridge = loadCartridge(inputPath, {
     allowedRoots: [process.cwd()],
   });
+  // loadCartridge only does a schema parse; refuse a cartridge the validator
+  // rejects (unsafe companion names among others) before writing anything.
+  validateCartridgeOrThrow(cartridge);
   const cartridgeDir = resolve(cartridgeDirFrom(inputPath));
 
   const filesWritten: string[] = [];
@@ -110,13 +124,64 @@ function writeIfAbsent(
   // name like '../../evil' would escape the cartridge dir. Reject before mkdir/write
   // — defense-in-depth behind the validateCartridge name check.
   assertSafePath(abs, root);
+  // The check above is lexical; mkdirSync / writeFileSync follow symlinks. A
+  // symlinked companion directory or file must not carry the write outside.
+  assertNoSymlinkEscape(root, abs);
   if (existsSync(abs) && !overwrite) {
     skipped.push(relPath);
     return;
   }
   mkdirSync(dirname(abs), { recursive: true });
-  writeFileSync(abs, content, 'utf8');
+  assertNoSymlinkEscape(root, abs);
+  writeNoFollow(abs, content);
   written.push(relPath);
+}
+
+/**
+ * Refuse a write whose target is a symlink, or whose existing parent
+ * directories resolve (through symlinks) outside the cartridge root.
+ */
+function assertNoSymlinkEscape(root: string, abs: string): void {
+  const realRoot = realpathSync(root);
+  // Final component: never write through a symlink, dangling or not.
+  const target = lstatOrNull(abs);
+  if (target?.isSymbolicLink()) {
+    throw new PathTraversalError(`Refusing to write through symlink: "${abs}"`);
+  }
+  // Deepest existing ancestor of the target must resolve inside the root.
+  let dir = dirname(abs);
+  while (!lstatOrNull(dir)) {
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  const realDir = realpathSync(dir);
+  if (realDir !== realRoot && !realDir.startsWith(realRoot + sep)) {
+    throw new PathTraversalError(
+      `Path escapes cartridge directory via symlink: "${relative(root, abs)}" resolves outside "${realRoot}"`,
+    );
+  }
+}
+
+function lstatOrNull(p: string): Stats | null {
+  try {
+    return lstatSync(p);
+  } catch {
+    return null;
+  }
+}
+
+function writeNoFollow(abs: string, content: string): void {
+  // O_NOFOLLOW (where the platform has it) closes the window between the
+  // lstat check and the open for the final component.
+  const flags =
+    fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_TRUNC | (fsConstants.O_NOFOLLOW ?? 0);
+  const fd = openSync(abs, flags, 0o666);
+  try {
+    writeSync(fd, content, null, 'utf8');
+  } finally {
+    closeSync(fd);
+  }
 }
 
 function renderSkillStub(
