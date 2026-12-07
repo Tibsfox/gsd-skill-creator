@@ -51,13 +51,12 @@ Read the request file. Extract `id`, `type`, `project`, `branch`, `payload`,
 
 ### 2. Load KB context
 
-Run `bash scripts/load-kb-context.sh <project>` to extract a redacted JSON
+Run `bash ${CLAUDE_SKILL_DIR}/scripts/load-kb-context.sh <project>` to extract a redacted JSON
 context summary. The script:
 
 - Reads top 30 findings by `severity × confidence` from the per-project DB
 - Reads in-flight bundles + decisions
 - Reads recent meeting record paths (last 3)
-- Reads recent snapshot diffs (last 3)
 - **Redacts secrets** (API keys, tokens, password fragments, SSH keys) before
   emitting context (S14, D-25-31)
 - **NEVER** emits raw source-file content (D-25-30)
@@ -98,7 +97,7 @@ any source findings is acceptable only if it's a forward-looking move (e.g.,
 
 ### 5. Self-check the briefing
 
-Run `bun scripts/verify-briefing.ts <briefing-json-path>` (or `node` if bun is
+Run `bun ${CLAUDE_SKILL_DIR}/scripts/verify-briefing.ts <briefing-json-path>` (or `node` if bun is
 unavailable). Exit 0 = pass; exit 1 = fail with violation list.
 
 If self-check fails:
@@ -113,7 +112,7 @@ pattern + valid confidence label. Failed self-check → no KB write.
 
 ### 6. Write briefing to KB
 
-Run `node scripts/write-briefing.ts <projectId> <briefing-json-path>`. The
+Run `node ${CLAUDE_SKILL_DIR}/scripts/write-briefing.ts <projectId> <briefing-json-path>`. The
 script:
 
 - Validates required fields (causal hypothesis, uncertainty, confidence)
