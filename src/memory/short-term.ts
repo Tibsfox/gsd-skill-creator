@@ -17,6 +17,7 @@
 
 import type { MemoryEntry } from '../types/memory.js';
 import { MemoryScorer, type ScorerConfig } from './scorer.js';
+import { selectEvictions } from './lifecycle-policy.js';
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -30,6 +31,32 @@ export interface ShortTermConfig {
   reflectAt?: number;
   /** αβγ scorer config forwarded to MemoryScorer. */
   scorer?: ScorerConfig;
+  /**
+   * Which entries leave when the deque is over capacity. 'fifo' (default)
+   * evicts the oldest. 'scored' evicts the lowest feature score via
+   * lifecycle-policy selectEvictions (selective retention, arxiv 2606.29178),
+   * so an old but important entry can outlive a newer trivial one. Set by
+   * ReadWriteReflect from the `memory_scored_eviction` feature flag.
+   */
+  evictionPolicy?: 'fifo' | 'scored';
+  /**
+   * Feature extractor for 'scored' eviction. Default: shortTermEvictionFeatures
+   * (age rank, importance hint, stored score). Keys match the weights.
+   */
+  evictionFeatures?: (entry: MemoryEntry, deque: readonly MemoryEntry[]) => Record<string, number>;
+}
+
+/**
+ * Default eviction features for a short-term entry. `age` is the entry's rank
+ * from newest (0) to oldest (1); `specificity` is the writer's importance
+ * hint (gamma); `success` is the stored score. All in [0, 1] for typical
+ * entries, so the chosen ±1 weights of DEFAULT_EVICTION_WEIGHTS apply.
+ */
+export function shortTermEvictionFeatures(entry: MemoryEntry, deque: readonly MemoryEntry[]): Record<string, number> {
+  const idx = deque.indexOf(entry);
+  const age = deque.length > 1 ? (deque.length - 1 - idx) / (deque.length - 1) : 0;
+  const clamp01 = (x: number): number => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0);
+  return { age, specificity: clamp01(entry.gamma), success: clamp01(entry.score) };
 }
 
 // ─── Callback types ───────────────────────────────────────────────────────────
@@ -64,8 +91,10 @@ export class ShortTermMemory {
   private readonly capacity: number;
   private readonly reflectAt: number;
   private readonly scorer: MemoryScorer;
+  private readonly evictionPolicy: 'fifo' | 'scored';
+  private readonly evictionFeatures: (entry: MemoryEntry, deque: readonly MemoryEntry[]) => Record<string, number>;
 
-  /** Called when entries are evicted (oldest-first). */
+  /** Called when entries are evicted (oldest-first under 'fifo'; deque order under 'scored'). */
   onEvict: EvictCallback | null = null;
 
   /** Called when deque reaches the reflectAt threshold. */
@@ -75,6 +104,23 @@ export class ShortTermMemory {
     this.capacity  = config.capacity  ?? 256;
     this.reflectAt = config.reflectAt ?? Math.floor(this.capacity / 2);
     this.scorer    = new MemoryScorer(config.scorer);
+    this.evictionPolicy   = config.evictionPolicy ?? 'fifo';
+    this.evictionFeatures = config.evictionFeatures ?? shortTermEvictionFeatures;
+  }
+
+  /** Remove and return the entries over capacity, per the eviction policy. */
+  private takeEvicted(): MemoryEntry[] {
+    if (this.deque.length <= this.capacity) return [];
+    if (this.evictionPolicy === 'fifo') {
+      return this.deque.splice(0, this.deque.length - this.capacity);
+    }
+    const items = this.deque.map((e, i) => ({ id: String(i), features: this.evictionFeatures(e, this.deque) }));
+    const drop = new Set(selectEvictions(items, this.capacity).map(Number));
+    const evicted: MemoryEntry[] = [];
+    const kept: MemoryEntry[] = [];
+    this.deque.forEach((e, i) => (drop.has(i) ? evicted : kept).push(e));
+    this.deque.splice(0, this.deque.length, ...kept);
+    return evicted;
   }
 
   // ─── Write ──────────────────────────────────────────────────────────────────
@@ -99,12 +145,10 @@ export class ShortTermMemory {
       void Promise.resolve(this.onReflect(snapshot));
     }
 
-    // Evict oldest entries when capacity exceeded.
-    if (this.deque.length > this.capacity) {
-      const evicted = this.deque.splice(0, this.deque.length - this.capacity);
-      if (this.onEvict && evicted.length > 0) {
-        void Promise.resolve(this.onEvict(evicted));
-      }
+    // Evict when capacity exceeded (oldest first by default).
+    const evicted = this.takeEvicted();
+    if (this.onEvict && evicted.length > 0) {
+      void Promise.resolve(this.onEvict(evicted));
     }
   }
 
@@ -122,11 +166,9 @@ export class ShortTermMemory {
       await this.onReflect([...this.deque]);
     }
 
-    if (this.deque.length > this.capacity) {
-      const evicted = this.deque.splice(0, this.deque.length - this.capacity);
-      if (this.onEvict && evicted.length > 0) {
-        await this.onEvict(evicted);
-      }
+    const evicted = this.takeEvicted();
+    if (this.onEvict && evicted.length > 0) {
+      await this.onEvict(evicted);
     }
   }
 

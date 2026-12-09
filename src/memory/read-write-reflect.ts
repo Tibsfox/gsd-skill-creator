@@ -22,6 +22,8 @@ import { ShortTermMemory, type ShortTermConfig } from './short-term.js';
 import { LongTermMemory, type LongTermConfig } from './long-term.js';
 import { Reflector, type ReflectionConfig } from './reflection.js';
 import { ChromaStore } from './chroma-store.js';
+import { runDreamPass, type DreamPassResult } from './dream-pass.js';
+import { readBooleanFlag } from '../settings/read-settings.js';
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -55,6 +57,24 @@ export interface ReadWriteReflectConfig {
    * Default: false (write is async; Chroma is used on read fallback).
    */
   writeToChroma?: boolean;
+  /**
+   * Opt-in memory-lifecycle features (memory-systems arXiv campaign, Dec 2026).
+   * Each defaults to the matching `gsd-skill-creator.feature_flags` slot in
+   * settings, which ships false; an explicit value here overrides the flag.
+   *   perishabilityRecency  memory_perishability_recency  content-type recency decay
+   *   scoredEviction        memory_scored_eviction        feature-scored short-term eviction
+   *   dreamPass             memory_dream_pass             advisory dream pass on each reflection
+   */
+  features?: {
+    perishabilityRecency?: boolean;
+    scoredEviction?: boolean;
+    dreamPass?: boolean;
+  };
+}
+
+/** Read one opt-in memory feature flag (false on any error or absence). */
+function memoryFlag(name: string): boolean {
+  return readBooleanFlag(['feature_flags', name]);
 }
 
 /** Default ChromaDB endpoint. CF-M2-05: must be :8100, NOT :8000. */
@@ -97,9 +117,23 @@ export class ReadWriteReflect {
   /** Last reflection batch produced by reflect(). */
   private _lastBatch: ReflectionBatch | null = null;
 
+  private readonly dreamPassEnabled: boolean;
+  private _lastDreamPass: DreamPassResult | null = null;
+  private _lastDreamTs = 0;
+  private _reflectionsSinceDream = 0;
+
   constructor(config: ReadWriteReflectConfig = {}) {
-    this.scorer    = new MemoryScorer(config.scorer);
-    this.shortTerm = new ShortTermMemory(config.shortTerm);
+    const f = config.features ?? {};
+    const perishability = f.perishabilityRecency ?? memoryFlag('memory_perishability_recency');
+    const scored        = f.scoredEviction       ?? memoryFlag('memory_scored_eviction');
+    this.dreamPassEnabled = f.dreamPass          ?? memoryFlag('memory_dream_pass');
+    const scorerCfg = { ...config.scorer, perishability: config.scorer?.perishability ?? perishability };
+    this.scorer    = new MemoryScorer(scorerCfg);
+    this.shortTerm = new ShortTermMemory({
+      ...config.shortTerm,
+      scorer: { ...config.shortTerm?.scorer, perishability: config.shortTerm?.scorer?.perishability ?? perishability },
+      evictionPolicy: config.shortTerm?.evictionPolicy ?? (scored ? 'scored' : 'fifo'),
+    });
     this.longTerm  = new LongTermMemory(config.longTerm);
     this.reflector = new Reflector(config.reflection);
     this.topK      = config.topK ?? 10;
@@ -204,6 +238,16 @@ export class ReadWriteReflect {
     return this._lastBatch;
   }
 
+  /**
+   * Last advisory dream-pass result (null until a reflection runs with the
+   * dream pass enabled). Advisory: the pass plans merges, rules, provenance
+   * relations and an undo record, but nothing here applies them to the
+   * stores; the caller reviews `committed`, `ledger` and `proposals` first.
+   */
+  get lastDreamPass(): DreamPassResult | null {
+    return this._lastDreamPass;
+  }
+
   // ─── Housekeeping ────────────────────────────────────────────────────────────
 
   /** Flush all short-term entries to long-term JSONL and clear. */
@@ -221,6 +265,21 @@ export class ReadWriteReflect {
   private async _runReflection(entries: MemoryEntry[]): Promise<ReflectionBatch> {
     const result = this.reflector.reflect(entries);
     this._lastBatch = result.batch;
+
+    if (this.dreamPassEnabled) {
+      this._reflectionsSinceDream += 1;
+      const now = Date.now();
+      try {
+        const dream = runDreamPass(
+          entries.map((entry) => ({ entry, outcome: 'neutral' as const })),
+          { passId: `rwr-${now}`, now, lastPassTs: this._lastDreamTs, sessionsSinceLast: this._reflectionsSinceDream, recentOutcomes: [] },
+        );
+        this._lastDreamPass = dream;
+        if (dream.fired) { this._lastDreamTs = now; this._reflectionsSinceDream = 0; }
+      } catch {
+        console.warn('[ReadWriteReflect] dream pass failed — reflection unaffected');
+      }
+    }
 
     // Persist summaries to long-term JSONL.
     try {

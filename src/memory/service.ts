@@ -35,6 +35,8 @@ import { RamCache } from './ram-cache.js';
 import { IndexManager } from './index-manager.js';
 import { FileStore } from './file-store.js';
 import { FileRelationStore } from './relation-store.js';
+import { DerivedMemoryGraph, type ImpactReport } from './derived-memory-graph.js';
+import { readBooleanFlag } from '../settings/read-settings.js';
 import { ArenaFileStore } from './arena-file-store.js';
 import type { RustArena, TierKind } from './rust-arena.js';
 import { ChromaStore } from './chroma-store.js';
@@ -81,6 +83,12 @@ export interface Lod300Config {
 export interface MemoryServiceConfig {
   /** Directory for LOD 300 memory files. */
   memoryDir: string;
+
+  /**
+   * Compute advisory derived-memory impact on each 'supersedes' relate().
+   * Default: the `memory_derived_invalidation` feature flag (ships false).
+   */
+  derivedInvalidation?: boolean;
 
   /** Filename of the LOD-200 index (e.g. `MEMORY.md`), resolved under `memoryDir`. */
   indexFile: string;
@@ -152,9 +160,12 @@ export class MemoryService {
   private lodService: LodService;
   /** Durable relation graph (MEM-5) — persisted, survives restarts. */
   private relationStore: FileRelationStore;
+  private _lastDerivedImpact: ImpactReport | null = null;
+  private readonly derivedInvalidation: boolean;
 
   constructor(config: MemoryServiceConfig) {
     this.lodService = new LodService();
+    this.derivedInvalidation = config.derivedInvalidation ?? readBooleanFlag(['feature_flags', 'memory_derived_invalidation']);
     this.stores = new Map();
 
     // Relation sidecar — persisted next to the LOD-300 files by default so
@@ -608,6 +619,40 @@ export class MemoryService {
     if (predicate === 'supersedes' || predicate === 'contradicts') {
       await this.deprecate(objectId, `${predicate} by ${subjectId}`);
     }
+
+    // Opt-in (feature flag memory_derived_invalidation): list the derived
+    // memories that the supersession leaves without support, in re-derive
+    // order. Advisory only: nothing is deprecated here (DUNE, arxiv 2612.03740).
+    if (predicate === 'supersedes' && this.derivedInvalidation) {
+      try {
+        // Evaluate against the graph as it stood before this relation, so the
+        // superseded version is still standing and its dependents show up.
+        this._lastDerivedImpact = await this.derivedImpact([objectId], relation.id);
+      } catch {
+        this._lastDerivedImpact = null;
+      }
+    }
+  }
+
+  /**
+   * Impact of changed or retracted memories on what was derived from them.
+   * Builds a DerivedMemoryGraph from the durable relation sidecar
+   * ('supersedes' chains and 'derives-from' support) and returns the derived
+   * memories that lose every support set, the ones re-grounded by an
+   * independent path, and a topological re-derive order. Read-only. Ids the
+   * graph does not know are ignored. `excludeRelationId` evaluates the graph
+   * without one relation (relate() uses it to see the state before the change).
+   */
+  async derivedImpact(changedIds: string[], excludeRelationId?: string): Promise<ImpactReport> {
+    const relations = (await this.relationStore.all()).filter((r) => r.id !== excludeRelationId);
+    const { graph } = DerivedMemoryGraph.fromRelations(relations);
+    const known = changedIds.filter((id) => graph.status(id) !== undefined);
+    return graph.impactOf(known);
+  }
+
+  /** Last advisory impact computed by relate() under memory_derived_invalidation. */
+  get lastDerivedImpact(): ImpactReport | null {
+    return this._lastDerivedImpact;
   }
 
   // ─── Relations Query ──────────────────────────────────────────────────────

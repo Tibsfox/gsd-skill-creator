@@ -21,6 +21,7 @@
  */
 
 import type { MemoryEntry } from '../types/memory.js';
+import { classifyPerishability, perishableUtility } from './lifecycle-policy.js';
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 
@@ -33,6 +34,14 @@ export interface ScorerConfig {
   gamma?: number;
   /** Recency decay half-life in hours. Default: 24. */
   halfLifeHours?: number;
+  /**
+   * When true, recency decays by content type instead of one half-life:
+   * classifyPerishability(content) gives a decay rate and horizon, and
+   * recency = perishableUtility(1, pi, tau, ageSec), which stays in [0, 1]
+   * (Scrub Jay perishability, arxiv 2608.04746). Default: false. Set by
+   * ReadWriteReflect from the `memory_perishability_recency` feature flag.
+   */
+  perishability?: boolean;
 }
 
 export const DEFAULT_ALPHA = 0.4;
@@ -100,6 +109,15 @@ export function recencyScore(tsMs: number, nowMs: number, halfLifeHours: number)
   return Math.exp((-Math.LN2 * ageHours) / halfLifeHours);
 }
 
+/**
+ * Content-type recency in [0, 1]: a fact decays slowly, an ephemeral note fast.
+ * Uses the keyword fallback classifier of lifecycle-policy (arxiv 2608.04746).
+ */
+export function perishableRecency(entry: MemoryEntry, nowMs: number): number {
+  const { pi, tauSec } = classifyPerishability(entry.content);
+  return perishableUtility(1, pi, tauSec, Math.max(0, nowMs - entry.ts) / 1000);
+}
+
 // ─── Importance ───────────────────────────────────────────────────────────────
 
 /**
@@ -140,6 +158,7 @@ export class MemoryScorer {
   readonly beta: number;
   readonly gamma: number;
   readonly halfLifeHours: number;
+  readonly perishability: boolean;
 
   constructor(config: ScorerConfig = {}) {
     const alpha = config.alpha ?? DEFAULT_ALPHA;
@@ -154,6 +173,7 @@ export class MemoryScorer {
     this.beta  = beta;
     this.gamma = gamma;
     this.halfLifeHours = config.halfLifeHours ?? DEFAULT_HALF_LIFE_HOURS;
+    this.perishability = config.perishability ?? false;
   }
 
   /**
@@ -165,7 +185,9 @@ export class MemoryScorer {
     queryTokens: Set<string>,
     nowMs = Date.now(),
   ): ScoreComponents {
-    const recency    = recencyScore(entry.ts, nowMs, this.halfLifeHours);
+    const recency    = this.perishability
+      ? perishableRecency(entry, nowMs)
+      : recencyScore(entry.ts, nowMs, this.halfLifeHours);
     const relevance  = keywordRelevance(queryTokens, tokenize(entry.content));
     const importance = importanceScore(entry);
     const score      = this.alpha * recency + this.beta * relevance + this.gamma * importance;
