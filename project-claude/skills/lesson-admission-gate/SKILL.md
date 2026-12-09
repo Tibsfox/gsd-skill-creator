@@ -6,8 +6,8 @@ description: >
   instruction file. Require external verification of the outcome it rests on (your own
   judgment of success is not evidence), an independent check of the lesson,
   a record (situation, original and corrected action, evidence, conditions
-  of use), and conditions that keep it off look-alike cases. Admit, narrow once, or
-  reject; a reject writes nothing. Distinct
+  of use), and conditions that keep it off look-alike cases. Admit, narrow once, reject,
+  or hold as pending; only an admit writes. Distinct
   from cue-anchored-memory (how a fact is delivered), memory-authority-label
   (who said it and its scope), memory-hubness-gate (vector-memory writes) and
   trace-to-skill-inducer (whole skills from traces). Runs before
