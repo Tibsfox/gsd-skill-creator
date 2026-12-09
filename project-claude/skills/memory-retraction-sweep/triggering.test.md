@@ -22,7 +22,7 @@ paths cleared and anything it could not reach.
 | "I removed the sentence from the summary" | A conclusion that depended on the fact survives the removal of the sentence; re-derive it |
 | "I deleted the record, the summary is just a summary" | Deleting only the raw record left the summary copy recoverable in about 20% of instances (arxiv 2606.10062); maintain the summary (step 4a) |
 | "I searched for the exact name and nothing matched" | Without canonicalization, deletion missed obfuscated and cross-lingual forms of an identifier (Lethe passed about 5% and 0%, arxiv 2606.15903); resolve variants first (step 2a) |
-| "The old value is wrong, so erase it everywhere" | A wrong fact is superseded: the correction becomes current; the old value may be cited only as a labelled earlier belief (this skill's rule, adapted from supersession in arxiv 2612.06827) |
+| "The old value is wrong, so erase it everywhere" | A wrong fact is superseded: the correction becomes current (with no known correction it is invalidated and marked found wrong, dated); the old value may be cited only as a labelled earlier belief (this skill's rule, adapted from supersession in arxiv 2612.06827) |
 | "Leave a note saying exactly what was removed" | For a sensitive target the note would restate it; record category and date only |
 
 ## SHOULD trigger

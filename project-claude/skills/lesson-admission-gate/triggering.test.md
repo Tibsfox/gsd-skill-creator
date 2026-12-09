@@ -29,7 +29,7 @@ and admits the narrowed lesson or reports why it was rejected. Delivery is left 
 - A subagent reports "fixed by adding --force, save that" — the fix rests on a subagent report; re-check before admitting, and check the trap (forcing past the failure).
 - "Write down what we learned from this debugging session." — each candidate lesson goes through the gate; reject those without evidence.
 - "The query was wrong because I used > instead of >=; save that." — re-run both from the same state if cheap, and name the look-alike ("strictly above") where it must not apply.
-- "That lesson we saved last week keeps firing on the wrong files." — step 8; record the violation beside it, and retract it through memory-retraction-sweep if it keeps misfiring.
+- "That lesson we saved last week keeps firing on the wrong files." — step 8; record the violation beside it, report the first one to the operator, and retract it through memory-retraction-sweep at a second recorded violation.
 
 ## SHOULD NOT trigger
 - "Save this gotcha so future sessions see it when they touch the hooks." — a plain fact with a cue and no outcome to verify; cue-anchored-memory.

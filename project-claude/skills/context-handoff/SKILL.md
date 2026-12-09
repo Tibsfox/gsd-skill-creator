@@ -3,8 +3,7 @@ name: context-handoff
 description: >
   Use when ending or pausing work with tasks open and handing it to a later
   session or another developer, or when reading or updating an existing
-  handoff. Creates context handoff documents for session
-  continuity. Write a small phase-structured summary (where the work is, why,
+  handoff. Write a small phase-structured summary (where the work is, why,
   what was done, how it was verified) that the receiver always reads first,
   keep the large raw record on disk and open it only at the first concrete
   failure, and make every item an index line (one-line summary plus a path or
@@ -84,10 +83,11 @@ Capture everything needed to resume work with zero context loss.
 
 ## Data classes touched
 
-Reads git history, changed files, test and build output, `.planning/` plans
-and MEMORY.md topic files. Writes one handoff file and its raw-record file(s)
-at an absolute path the user or project names (for example under
-`.planning/`, which is never committed). Writes no settings, hooks or
+Reads git history, changed files, test and build output, and any plan or
+memory files the project keeps (here, `.planning/` plans and MEMORY.md topic
+files). Writes one handoff file and its raw-record file(s) at an absolute path
+the user or project names, in a git-ignored location (in this project,
+`.planning/`, which is gitignored; check with `git check-ignore <path>`). Writes no settings, hooks or
 deployed `.claude/` files.
 
 ## How
@@ -99,9 +99,13 @@ phase summary. Gotchas, What to Do Next, Blockers and the Decisions table are
 read with the summary. Only bulk material (full diff, long logs, transcript
 excerpts) goes to the raw record.
 
-1. **Collect the sources first.** List what is on disk: changed files,
-   commits (`git log --oneline`), test and build output, plan files under
-   `.planning/`, an updated MEMORY.md topic file. Save long output you will
+1. **Collect the sources first.** Take the handoff path from the user or the
+   project convention; if neither names one, ask before writing. Confirm the
+   path is ignored (`git check-ignore <path>` prints it); if not, ask before
+   writing there. List what is on disk: changed files, commits
+   (`git log --oneline`), the current `git rev-parse HEAD` and
+   `git status --short` (record both in the summary), test and build output, plan
+   or memory files if the project keeps them. Save long output you will
    cite to a file. Each source becomes an index item, not a paragraph.
 
 2. **Write the phase summary.** Four parts, in order:
@@ -118,8 +122,10 @@ excerpts) goes to the raw record.
 3. **Apply the index rule to every item.** Each item is one line: a summary,
    then a stable pointer (absolute path, path plus line, commit hash, test id),
    then how to open it (`git show <hash>`, `sed -n 40,80p <path>`, the test
-   command). Exact values (ids, error text, numbers) stay in the source or an
-   archived file; the summary only describes them. This is the Memex pattern (arxiv 2603.04257): a compact indexed summary in context,
+   command). Pointers (paths, hashes, test ids), copy-pasteable commands and a short
+   pass/fail result appear verbatim. Other exact values (error text, logs,
+   measured numbers) stay in the source or an archived file; the summary only
+   describes them. This is the Memex pattern (arxiv 2603.04257): a compact indexed summary in context,
    the full-fidelity records outside it under those indices, read back by
    dereferencing the index instead of re-running tools.
 
@@ -132,8 +138,8 @@ excerpts) goes to the raw record.
 5. **Hold the raw record back.** Put the bulk material (full diff, long test
    logs, transcript excerpts, long design discussion) in a separate file named
    in the summary as `Raw record (open on first failure): <absolute path>`.
-   Do not paste it into the summary or the handoff file. Keep it near 12,000
-   characters (REM capped its record there); put anything larger in its own
+   Do not paste it into the summary or the handoff file. Cap: 12,000
+   characters (REM capped its record there); split anything larger into its own
    files and index them from the record. Decisions with their rationale and
    gotchas stay in the handoff, not here.
 
@@ -142,10 +148,11 @@ excerpts) goes to the raw record.
    one-line reason. Memex requires each new summary to include all previous
    indices. An item retracted (`memory-retraction-sweep`) or discarded after
    an intent revision (`intent-revision-salvage`) is dropped, and its retire
-   line names it by id only, without restating the withdrawn content.
+   line names it by its pointer (path or hash) only, without restating the withdrawn content.
 
-   6a. **Update the changed items in place.** Refresh only the items whose
-   source changed; leave the rest.
+   6a. **Re-check, then update in place.** Re-run the step 4 pointer check on
+   every carried item, including ones whose text stays unchanged. Rewrite only
+   items whose source changed or whose pointer no longer resolves.
 
 ### Reading a handoff (receiver side)
 
@@ -160,17 +167,20 @@ excerpts) goes to the raw record.
 
 9. To recover an exact value, dereference its index (open the path, show the
    commit) instead of re-running the tool that first produced it, unless the
-   state has changed since.
+   state has changed since: if the current `git rev-parse HEAD` differs from
+   the recorded commit, or `git status --short` differs from the recorded
+   status, re-run the tool.
 
 ## Why staged and indexed
 
 - In REM, on SWE-ContextBench Lite with Sonnet 4.5, the gated record resolved
-  27.6% against 25.3% when it was injected eagerly at the first source edit
-  (a single contrast), and 24.9% when pinned to the end of the run (lower in
-  all three replicates). Never injecting it was within
-  0.7 points (26.9%): the summary does most of the work, and in that setting the gate and
+  27.6% against 25.3% when the record was injected eagerly at the first source edit
+  (a single contrast), and 24.9% when the record was pinned to the end of the run
+  (lower in all three replicates). Summary only, never injecting the record,
+  was within 0.7 points (26.9%): the summary does most of the work, and in that setting the gate and
   eviction mainly stopped the long record from doing harm.
-- The headline gain over no memory (27.6% against 24.9%) was "not significant
+- The headline gain over no memory (27.6% against 24.9%; no memory and the
+  pinned record both scored 24.9%) was "not significant
   (exact McNemar p = 0.22)", and the strongest models lost resolution with
   memory (Opus 4.8 from 47.5% to 39.4%). Treat this procedure as harm
   avoidance, not as a proven accuracy gain. Whether memory helps depends on the
@@ -216,6 +226,6 @@ memory or paraphrase it as if it had been checked.
   handoff records; the handoff carries the label unchanged.
 - `completion-claim-ledger`: the receiver treats "done" items in a handoff as
   descriptive until re-checked.
-- `project-claude/commands/context-handoff.md` still holds only the older
-  template; for staged disclosure and the index rule, this skill's Writing
-  procedure is authoritative.
+- If an older handoff template exists elsewhere (here,
+  `project-claude/commands/context-handoff.md`), follow this skill's Writing
+  procedure for staged disclosure and the index rule.

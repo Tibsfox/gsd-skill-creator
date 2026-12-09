@@ -32,7 +32,7 @@ values, and hands the spec to skill-forge instead of writing the SKILL.md.
 - Inducing from sessions in which a since-withdrawn skill was active — record the lineage and leave those sessions out.
 - "The sync failed the same way in three sessions and we patched it each time; induce a skill." — failure-only evidence repairs more than it transfers (arxiv 2610.22984); a repair note until a verified success exists.
 - "Five sessions hit the same pitfall that our existing ftp-sync skill does not mention; fold those lessons into it." — Deepening an existing skill from traces: a patch spec against it, for `skill-creator refine`, not skill-forge.
-- "Merge what these six traces teach into one spec, and cite which trace events back each step." — Batch merge with per-field event citations and a verification strength per trace.
+- "Merge what these six traces teach into one spec, and cite which trace events back each step." — Batch merge with per-field event citations and a verification strength per session.
 
 ## SHOULD NOT trigger
 

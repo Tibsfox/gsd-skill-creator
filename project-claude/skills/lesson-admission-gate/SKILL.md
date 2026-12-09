@@ -100,9 +100,12 @@ private values in it are not copied into the record.
    - *applies when*: a checkable condition that can be false on a
      look-alike case (step 4);
    - *source*: session or date, and who verified the outcome.
-   A field you cannot fill is a finding. A lesson with no original action
-   ("be careful with X") is advice, not a correction; keep it out of
-   memory or route it to cue-anchored-memory as a plain fact with a reason.
+   If situation, original action or corrected action is empty, reject
+   (step 6) and report which field. The exception is a plain fact with no
+   outcome behind it (see When to skip), which goes to cue-anchored-memory
+   instead. Advice such as "be careful with X" is not a plain fact and is
+   rejected. An empty evidence or applies-when field is decided by steps 2
+   and 4.
 2. **Check the outcome evidence.** Name the external check behind each
    outcome the lesson rests on: a test run, a tool result, a command exit
    code, a hook decision, a file state you read, or the operator's statement.
@@ -128,46 +131,52 @@ private values in it are not copied into the record.
    one look-alike case where it must not (a boundary case: same command,
    different flag; same file type, different directory; "at least" versus
    "strictly above"). If you cannot name a case where the condition is
-   false, it is too broad. Then read the existing lessons and rules in the
+   false, or the condition as written is true on the look-alike case you
+   named, it is too broad. Then read the existing lessons and rules in the
    target file: if the new one would change behaviour in a case they already
-   handle correctly, or contradicts one, narrow it or resolve the conflict
-   before admitting it.
+   handle correctly, or contradicts one, record that ("too broad", or
+   "conflicts with rule X"). Do not narrow here: a too-broad or conflicting
+   condition goes to step 6 *Narrow*, the only place narrowing happens,
+   before step 5.
 5. **Get an independent check of the lesson.** The author of the failing
    action is the weakest reviewer of the lesson drawn from it. Prefer, in
    order: a deterministic check that encodes the lesson (a test that fails
    on the original action, passes on the corrected one, and leaves the
    look-alike case of step 4 unchanged); the operator; a reviewer that
-   differs from you in model, brief or evidence. Apply redundancy-independence-check: a second instance of the
+   differs from you in model or brief. Apply redundancy-independence-check: a second instance of the
    same model with the same brief and evidence counts as one vote with you,
    not two. The reviewer gets the same evidence and defaults to reject;
-   every reviewer must approve, and approving none is a valid outcome.
+   every reviewer must approve, and one rejection rejects the lesson. A
+   malformed reply, or a reply without an explicit approval, is a reject;
+   no reply yet means pending.
    If none of these is available, the lesson is not admitted now: report it
    to the operator as pending, with the check it needs.
 6. **Decide once.**
    - *Admit*: steps 2 to 5 pass. Write the record (step 7).
-   - *Narrow*: the evidence holds, but the condition also covers the
-     look-alike case named in step 4, or it conflicts with an existing rule,
-     and a narrower condition would exclude that case. Narrow the condition
+   - *Narrow*: the evidence holds, but step 4 recorded the condition as too
+     broad or conflicting, and a narrower condition would exclude that case. Narrow the condition
      once, name a new look-alike case that was not used to write it, and
      repeat steps 4 and 5. A narrowed lesson that still covers a look-alike
      case, or fails review, is rejected.
-   - *Reject*: no external evidence, a trap, failures that a narrower
-     condition does not separate, or a failed independent check. Nothing is
+   - *Reject*: an empty field of step 1, no external evidence, a trap, no
+     narrower condition excludes the look-alike case or resolves the
+     conflict, or a failed independent check. Nothing is
      written. Report the candidate and the reason, so the operator can
      supply the missing evidence.
-   - *Pending*: no independent check is available (step 5). Nothing is
+   - *Pending*: no independent check is available, or no reply yet (step 5). Nothing is
      written; report the candidate with the check it needs.
-7. **Write it with its record.** Keep the six fields, and what would show
-   the lesson wrong, in the topic file or skill source that holds the rule.
+7. **Write it with its record.** Keep the six fields, and the look-alike
+   case(s) of step 4 (what would show the lesson wrong; for a narrowed
+   lesson, both the original and the new one), in the topic file or skill source that holds the rule.
    An always-loaded file (`MEMORY.md`, `CLAUDE.md`) gets only the rule and
    a pointer to the record. Then hand delivery to cue-anchored-memory
    (trigger cue, enforcement level, reason) and the source label to
    memory-authority-label, so a later session can retire it.
 8. **Watch it after admission.** When an admitted lesson is followed and the
    task fails in a way the lesson caused, or the lesson fires on a case its
-   condition should have excluded, record the violation beside it. A lesson
-   that keeps misfiring, or whose evidence no longer holds (tool, schema or
-   rule changed), is retracted through memory-retraction-sweep, not left in
+   condition should have excluded, record the violation beside it and report the
+   first one to the operator. A lesson with a second recorded violation, or
+   whose evidence no longer holds (tool, schema or rule changed), is retracted through memory-retraction-sweep, not left in
    place with a caveat.
 
 ### Robustness rule
@@ -196,8 +205,9 @@ can share errors. CounterMem notes that a passed test supports the
 correction only in the setting tested and that records go stale. Fail-closed
 defaults: (a) missing external evidence means reject, not "save with a
 caveat"; (b) a lesson with no falsifiable condition is narrowed or
-rejected; (c) a malformed or missing reviewer reply counts as reject;
-(d) no independent check available means not admitted, reported as pending.
+rejected; (c) a malformed reviewer reply, or one without explicit approval, is a
+reject (step 5); (d) no independent check available, or no reply yet, means
+not admitted, reported as pending.
 
 ## When to skip
 

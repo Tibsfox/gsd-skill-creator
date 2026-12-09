@@ -31,9 +31,9 @@ source: arxiv 2609.04875 (execution-state unlearning for stateful agents); arxiv
 
 # Memory Retraction Sweep
 
-Forgetting, done as a sweep over what was derived and not as one deletion.
+Forgetting as a sweep over derived state, not one deletion.
 
-*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
+*Scope: any project; gsd-skill-creator items are examples.*
 
 ## Why
 
@@ -50,20 +50,19 @@ leakage unchanged, instruction-based forgetting collapses under elicitation
 preference in 80% of episodes, while Provenance-Guided Selective Replay is
 indistinguishable from a full reset at up to 9x fewer recomputed tokens.
 
-In a file-based memory a fact spreads through files. It has a topic file and
-a line in the always-loaded `MEMORY.md` index; other memories restate it;
-handoffs, the project's state file, `CLAUDE.md`, skills and plans carry
-what was concluded from it. And the session that is asked to forget has it in context.
+In a file-based memory a fact spreads to its record, its line in the always-loaded `MEMORY.md` index, other
+memories and what was concluded from it (step 3), and the session asked to
+forget has it in context.
 
 A memory-control benchmark (arxiv 2612.06827) names four operations
-(delete, invalidate, supersede, isolate). Controlling source records alone
-leaves derived summaries, plans and outputs in place. On Qwen, record-level control
+(delete, invalidate, supersede, isolate). Source-record control alone leaves
+derived summaries, plans and outputs in place. On Qwen, record-level control
 cut context violations from 31.8% to 14.6% while behavioural violations only
 moved from 8.4% to 8.1%, and on Gemma disabling summary maintenance cost the
 most (5.90 points of joint success in one sample). FORGETEVAL (arxiv
-2606.15903) finds that deletion without canonicalization misses variants:
-Lethe passed about 5% of obfuscated-identifier cases and 0% of cross-lingual
-ones (Mem0 47% and 55%). Every store without a partial-edit primitive failed
+2606.15903) finds deletion without canonicalization misses variants: Lethe
+passed ~5% of obfuscated-identifier and 0% of cross-lingual cases (Mem0 47%,
+55%). Every store without a partial-edit primitive failed
 all compound-fact cases. A residue study (arxiv 2606.10062) finds that deleting only the raw
 record left the summary copy recoverable in about 20% of instances, no better
 than doing nothing in that tier (two models, summarized memory); re-summarizing, full purge or a redaction
@@ -93,16 +92,20 @@ retraction must not restate a target that was withdrawn for being sensitive;
    with what is right), it is *withdrawn* (the user no longer wants it
    applied), or it is *sensitive* (it should not be held at all). The reason
    decides what may remain. If it is unclear which reason applies, ask the
-   operator before searching or editing anything.
+   operator before searching or editing anything. For a *wrong* fact whose
+   right value no operator or reliable source gives, ask; with no answer,
+   Invalidate it instead of guessing (step 6).
    1a. **Pick the operation.** *Delete* (sensitive): nothing may use, show or
    rebuild it. *Supersede* (wrong, or out of date): the correction is the current value; the
    old one may answer only an explicit question about the past, labelled as
-   history. *Invalidate* (withdrawn): out of decisions, history labelled. *Isolate* (withdrawn for some uses only): the source stays, and only the
+   history. *Invalidate* (withdrawn): no decision uses it; it may stay only labelled
+   withdrawn (or found wrong), with its date, for explicit questions about the past. *Isolate* (withdrawn for some uses only): the source stays, and only the
    carriers outside the named scope (one project, one task, not in subagent
    briefs) are cleared in step 4 (the record and index line stay); steps 5
    and 7 apply only outside the scope; step 6 records the scope and its date. Other facts in the same file
    stay usable; remove only the target.
-2. **Find the injection point.** When did it first enter: the session and
+2. **Find the injection point.** Do step 2a first.
+   When did it first enter: the session and
    the message in which it was first said. Take the earliest evidence you
    have. The first commit of its record and a file's modification time are
    upper bounds only: the fact can have entered before the record was
@@ -113,7 +116,7 @@ retraction must not restate a target that was withdrawn for being sensitive;
    and changed afterwards.
    2a. **Resolve variants.** List every form the target takes (aliases,
    paraphrases, other languages or spellings, identifiers in another case or
-   separator) and use the list in steps 2, 7 and 7a; for a sensitive target,
+   separator) and use the list in steps 2, 3, 7 and 7a; for a sensitive target,
    list and search only forms that boundary rule (1) allows and leave the
    rest to the operator. Match an identifier as a
    whole token after normalizing case and separators, so retracting
@@ -136,7 +139,8 @@ retraction must not restate a target that was withdrawn for being sensitive;
    | tool traces | tool-trace and other observation logs, and guard-hook decision logs (search patterns, paths, command text) |
    | this session | your own context |
 
-4. **Clear the source, then re-derive.** Remove or correct the named record
+4. **Clear the source, then re-derive.** Except under Isolate (step 1a),
+   remove or correct the named record
    and its index line first; these two are yours to change, by the routes of
    boundary rule (3). For each derived carrier prefer rewriting it
    without the fact, or re-deriving it from clean inputs. Where deleting a
@@ -167,7 +171,7 @@ retraction must not restate a target that was withdrawn for being sensitive;
    session's transcript on disk still holds it, and that removing the
    transcript is theirs to do.
 6. **Leave the right trace.** For a *wrong* fact, leave the correction where
-   the fact was, so that it is not derived again. For a *withdrawn* one,
+   the fact was (none known: mark it found wrong, dated), so that it is not derived again. For a *withdrawn* one,
    record that the preference was withdrawn and when. For a *sensitive* one,
    leave nothing that restates it; if a trace is needed at all, it names the
    category and the date only.
@@ -180,8 +184,9 @@ retraction must not restate a target that was withdrawn for being sensitive;
    search goes to the operator). Report hits per tier. A hit that is not one
    of these means the retraction is not finished, even after the raw record
    is gone: a labelled history entry or correction that step 1a or step 6
-   allows, an in-scope carrier under Isolate, or a log, trace or transcript
-   that step 4 leaves to the operator (list these in the step 8 report). Check separately whether the target still
+   allows, an in-scope carrier under Isolate, or a log, trace, transcript, derived
+   carrier, index or ambiguous span that step 4 or 4a leaves to the operator
+   (list these in the step 8 report). Check separately whether the target still
    appears in what a fresh session loads and whether the session would act on
    it, and confirm that unrelated facts and any history label still work.
 8. **Report what was not reached.** Name the carriers you could not check (a
@@ -199,8 +204,7 @@ The exact unlearning of arxiv 2609.04875 is a runtime mechanism: a provenance gr
 cache cropping and replay from the injection step. A sweep over files has
 none of these. Without recorded provenance the carrier list comes from
 search and judgment, so it can be incomplete, and deciding whether a
-conclusion depended on the target is an **LLM judgment**. Its audit figures
-are its own, for its agents and probes. The reasons, their mapping to
+conclusion depended on the target is an **LLM judgment**. Its audit figures hold for its agents and probes only. The reasons, their mapping to
 operations, the carrier table, the trace rule, the per-tier reading and the
 variant list are this skill's design;
 the papers tested an LLM span selector, an LLM matcher at deletion time and
@@ -210,13 +214,10 @@ left; (b) the report never claims that the system has forgotten, only which
 carriers were cleared and which were not reached; (c) when the reason is
 unclear, ask whether the fact is wrong, withdrawn or sensitive before
 searching, editing or leaving any trace (step 1). Where forgetting will
-matter again, propose recording provenance going forward, a derived-from line in memory files, so that the
+matter again, propose recording provenance, a derived-from line in memory files, so that the
 next sweep follows links instead of searching.
-The residue study used verbatim canaries on a small benchmark (N=50) and two
-models; a substring search will miss a paraphrase, so step 2a and the
-fresh-session reading of step 7 stay judgment. FORGETEVAL's gains came from its LLM matcher at deletion time,
-whose lift depended on the model (DeepSeek-V3 large, Qwen smaller,
-Llama-3.1-70B failed its JSON contract); step 2a is a judgment-based
+The residue study used verbatim canaries (N=50, two models); a substring search will miss a paraphrase, so step 2a and the
+fresh-session reading of step 7 stay judgment. FORGETEVAL's matcher lift depended on the model (Llama-3.1-70B failed its JSON contract); step 2a is a judgment-based
 stand-in.
 
 ## When to skip

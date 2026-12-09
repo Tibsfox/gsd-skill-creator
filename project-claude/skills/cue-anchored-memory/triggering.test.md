@@ -22,9 +22,9 @@ expires.
 | "Put everything in the always-loaded index to be safe" | The index is paid for in context every session; use one line that carries the cue and keep the detail in the topic file |
 | "It is in the handoff, the next session will see it" | A handoff crosses one boundary; in the cited probe, facts held only in conversation vanished at the first summary |
 | "Better save it, just in case" | Persisting is one of four outcomes, not the default; decide by authority and scope, keep session-scoped facts local, verify changing state, ask about unresolved scope (step 1a) |
-| "Just append the new lesson as another line" | Upsert: drop duplicates, merge conflicts into one entry with explicit conditions; in Hippo (arxiv 2610.24453), at the 400-task checkpoint, append-only memory scored 72.0 and 66.0 (revisited, unseen tasks) against 86.0 and 82.0 for add-and-delete |
+| "Just append the new lesson as another line" | Upsert: do not write a new duplicate, merge conflicts into one entry with explicit conditions; in Hippo (arxiv 2610.24453), at the 400-task checkpoint, append-only memory scored 72.0 and 66.0 (revisited, unseen tasks) against 86.0 and 82.0 for add-and-delete |
 | "This rule seems unhelpful, I will reword the file" | Name a check that exercises the rule's behaviour (not a format linter), propose the edit, and keep it only if the check run before and after shows it is not worse, otherwise restore the prior text; RACE (arxiv 2612.03366) restores the pre-edit state when its gate fails |
-| "It has two hurt entries, archive it" | Recorded helpful/harmful counts are a poor utility proxy (arxiv 2612.03366); archive only when a hurt entry names an observable effect and the before/after check confirms it |
+| "It has two hurt entries, archive it" | Recorded helpful/harmful counts are a poor utility proxy (arxiv 2612.03366); archive only when a hurt entry names an observable effect and the before/after check shows the archived state is not worse, or, with no check, on the operator's explicit go |
 | "It is delivered every session, so it works" | Delivered is not used: on 8,000 SWE-bench Verified episodes from three memory systems, most delivered entries were irrelevant and most relevant entries went unused (arxiv 2611.01718); look at what the agent did after the delivery |
 
 ## SHOULD trigger
