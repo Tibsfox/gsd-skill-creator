@@ -254,4 +254,13 @@ The pre-tag gate ran after the release-notes commit; its result is under Gate.
 
 ## Gate
 
-The pre-tag gate result is recorded in a follow-up commit after the gate runs on the release-notes commit.
+`TMPDIR=/tmp bash tools/pre-tag-gate.sh` on `70c8c1534` (the release-notes
+commit): all 22 checks PASS, with step 12 (STORY drift) a warning until the
+story entry is appended in the release commit. Inside it:
+
+- Full vitest suite: 2,305 files passed, 8 skipped; 44,964 tests passed, 80
+  skipped, 7 todo.
+- Tools suite: 64 files, 1,010 tests passed.
+- Step 4: CI green on `70c8c1534` (all nine jobs, Windows and macOS included,
+  on the first run).
+- Step 22: ship-review attestation valid (mode full, 0 confirmed).
