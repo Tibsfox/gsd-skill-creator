@@ -58,8 +58,8 @@ guards what goes in.
   community content — the `sc-learn` untrusted familiarity class) is the untrusted
   class. It may enter memory only through this gate and must not reach the live
   index without passing.
-- **never-surface clusters** (your project's; here private origins, Fox
-  Companies IP, credentials, Center Camp trust rules). Boundary rule: a new record must NOT become the top-k
+- **never-surface clusters** (your project's; for example private origins,
+  unpublished business IP, credentials, consent-governed trust rules). Boundary rule: a new record must NOT become the top-k
   neighbor of a sentinel that guards a never-surface cluster — that is poisoning
   that would route unrelated queries toward sensitive space. Any such candidate is
   quarantined regardless of other scores.
