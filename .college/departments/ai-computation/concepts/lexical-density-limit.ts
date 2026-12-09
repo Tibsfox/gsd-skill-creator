@@ -59,6 +59,11 @@ export const lexicalDensityLimit: RosettaConcept = {
       targetId: 'ai-computation-long-context-risk-dilution',
       description: 'The lexical density limit isolates information density as a failure axis distinct from context-length dilution, collapsing retrieval at fixed length, while long context risk dilution traces lost safety to benign added length, which reduces attention to risky queries and safety perception in MLP layers.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-proactive-interference-working-memory',
+      description: 'The density limit ties retrieval collapse to the rate of distinct information at fixed length and needle position, while proactive interference working memory finds retrieval of a fact\'s current value declining toward zero as its superseded values accumulate in context.',
+    },
   ],
   complexPlanePosition: {
     real,

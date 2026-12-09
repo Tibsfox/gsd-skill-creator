@@ -46,6 +46,11 @@ export const memoryAblationIdentifiabilityConditions: RosettaConcept = {
       targetId: "agent-experience-memory-reference-leakage",
       description: "The identifiability conditions require resetting stored traces between conditions and checking that one item's stored trace can inform another, while experience memory reference leakage asks for held-out tasks split by target group and a model-free copy baseline beside any memory gain.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-retention-selection-disentanglement",
+      description: "These conditions ask whether a workload leaves any memory effect for an ablation to detect, while retention selection disentanglement splits a reported memory gain into what was retained, what was selected once a query appeared, and what history was accessible.",
+    },
   ],
   complexPlanePosition: {
     real,

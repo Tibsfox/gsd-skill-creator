@@ -306,3 +306,8 @@ export { completionInvariantAuthorizationGate } from './multi-agent-orchestratio
 export { pullBasedInbox } from './multi-agent-orchestration/pull-based-inbox.js';
 export { populationReproductionSafetyCertificates } from './security/population-reproduction-safety-certificates.js';
 export { improvementDynamicsForecasting } from './skill-design/improvement-dynamics-forecasting.js';
+
+// memory-2025-2026 (3 concepts)
+export { semanticInterferenceCollapse } from './agent-memory/semantic-interference-collapse.js';
+export { proactiveInterferenceWorkingMemory } from './agent-memory/proactive-interference-working-memory.js';
+export { retentionSelectionDisentanglement } from './agent-memory/retention-selection-disentanglement.js';

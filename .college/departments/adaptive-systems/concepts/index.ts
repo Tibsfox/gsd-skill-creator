@@ -54,3 +54,6 @@ export { chainRecurrenceCompleteLyapunovFunctions } from './chain-recurrence-com
 export { softUpdateEquilibriumSelection } from './soft-update-equilibrium-selection.js';
 export { transportSeparationCooperativeMarl } from './transport-separation-cooperative-marl.js';
 export { trustWeightedBregmanConsensus } from './trust-weighted-bregman-consensus.js';
+
+// memory-2025-2026 (1 concepts)
+export { consolidationGranularity } from './consolidation-granularity.js';

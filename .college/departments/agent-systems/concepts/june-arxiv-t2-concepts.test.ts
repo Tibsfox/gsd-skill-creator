@@ -161,6 +161,8 @@ import { operationalAmbiguityGuaranteePlacement } from './integration-evaluation
 import { completionInvariantAuthorizationGate } from './multi-agent-orchestration/completion-invariant-authorization-gate.js';
 import { improvementDynamicsForecasting } from './skill-design/improvement-dynamics-forecasting.js';
 import { populationReproductionSafetyCertificates } from './security/population-reproduction-safety-certificates.js';
+import { retentionSelectionDisentanglement } from './agent-memory/retention-selection-disentanglement.js';
+import { semanticInterferenceCollapse } from './agent-memory/semantic-interference-collapse.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -361,6 +363,8 @@ const allDeptConcepts: RosettaConcept[] = [
   completionInvariantAuthorizationGate,
   improvementDynamicsForecasting,
   populationReproductionSafetyCertificates,
+  retentionSelectionDisentanglement,
+  semanticInterferenceCollapse,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv T2 concepts', () => {

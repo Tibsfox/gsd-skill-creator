@@ -40,6 +40,11 @@ export const unlearningSuppressionReversal: RosettaConcept = {
       targetId: 'agent-revoked-skill-resurrection',
       description: 'Unlearning leaves a fact in the shared early-layer latent space where a steering direction can resurface it, much as in revoked skill resurrection a deployed agent may reconstruct a skill deleted from the registry out of archives, transcripts, schemas or memory entries.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'ai-computation-spurious-forgetting',
+      description: 'Here a steering direction resurfaces facts that deliberate unlearning only suppressed near the output, while spurious forgetting restores old facts hidden during finetuning on new facts by removing a single common direction from each weight update.',
+    },
   ],
   complexPlanePosition: {
     real,

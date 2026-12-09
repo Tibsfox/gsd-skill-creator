@@ -113,3 +113,6 @@ export { strategicConfidenceMiscalibration } from './strategic-confidence-miscal
 export { proxyRewardDataBudgetScaling } from './proxy-reward-data-budget-scaling.js';
 export { adversarialParameterDecomposition } from './adversarial-parameter-decomposition.js';
 export { functionRepresentationDissociation } from './function-representation-dissociation.js';
+
+// memory-2025-2026 (1 concepts)
+export { spuriousForgetting } from './spurious-forgetting.js';

@@ -69,6 +69,7 @@ import { longContextRiskDilution } from './long-context-risk-dilution.js';
 import { adversarialParameterDecomposition } from './adversarial-parameter-decomposition.js';
 import { functionRepresentationDissociation } from './function-representation-dissociation.js';
 import { proxyRewardDataBudgetScaling } from './proxy-reward-data-budget-scaling.js';
+import { spuriousForgetting } from './spurious-forgetting.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -147,6 +148,7 @@ const allDeptConcepts: RosettaConcept[] = [
   adversarialParameterDecomposition,
   functionRepresentationDissociation,
   proxyRewardDataBudgetScaling,
+  spuriousForgetting,
 ];
 
 describe('AI Computation Department -- June-2026 arXiv T2 concepts', () => {

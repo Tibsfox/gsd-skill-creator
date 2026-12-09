@@ -68,6 +68,7 @@ A system passes this benchmark if: (a) it maintains an internal representation o
 | Soft Update Equilibrium Selection | Panel A — Behavioural Roots | Python, C++, Lisp | adaptive-systems-self-consistent-adaptive-equilibrium, adaptive-systems-optimization-algorithms-as-feedback-systems, adaptive-systems-tool-reliance-bistability · Q4-2026 arXiv picks 2611.33228 |
 | Transport Separation Cooperative MARL | Panel A — Behavioural Roots | Python, C++, Lisp | math-optimal-transport, adaptive-systems-cost-controllability-predictive-control, adaptive-systems-dual-control-hyperstate-belief-propagation · Q4-2026 arXiv picks 2611.09644 |
 | Trust Weighted Bregman Consensus | Panel B — Control-Theoretic Roots | Python, C++, Lisp | math-frechet-barycenters-cat-kappa-spaces, math-bregman-projection, adaptive-systems-optimization-algorithms-as-feedback-systems · Q4-2026 arXiv picks 2609.35930 |
+| Consolidation Granularity | Panel D — Biological Roots | Python, C++, Lisp | data-science-compression-spectrum, adaptive-systems-koopman-generator-edmd-approximation, adaptive-systems-internal-model-principle-observers · memory-2025-2026 2508.11646 |
 
 ## Cross-References
 

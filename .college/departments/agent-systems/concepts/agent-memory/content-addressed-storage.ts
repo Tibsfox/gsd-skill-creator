@@ -36,6 +36,11 @@ export const contentAddressedStorage: RosettaConcept = {
       targetId: 'git-content-addressing',
       description: 'Grove records are to skills/agents/teams as git blobs are to source-tree content',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-semantic-interference-collapse',
+      description: 'Content addressing keys each record by its hash for byte-identity and verifiability, while semantic interference collapse explains why memory keyed by embedding similarity fails as semantic density rises, where hash-based retrieval maintained 100%.',
+    },
   ],
   complexPlanePosition: {
     real: -0.4,

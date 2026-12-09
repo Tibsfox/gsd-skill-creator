@@ -135,6 +135,9 @@
 - ai-computation-adversarial-parameter-decomposition — Decompose a model's parameters into simple subcomponents, few active per input, optimized to preserve behavior under ablations chosen adversarially to destroy it (arXiv:2610.20748) — Representation Probing
 - ai-computation-function-representation-dissociation — Representational and functional similarity come apart both ways; robustness to parameter noise, unlike input noise or generalization error, forces task-specific codes (arXiv:2609.38998) — Representation Probing
 
+### memory-2025-2026 (1 concept)
+- ai-computation-spurious-forgetting — Apparent finetuning forgetting splits into a shared, reversible shift that hides old facts and a slow per-fact erosion, and only the erosion is catastrophic (arXiv:2610.08718) — Representation Probing
+
 ## Cross-References
 
 | Department | Bridge Type | Entry Point |

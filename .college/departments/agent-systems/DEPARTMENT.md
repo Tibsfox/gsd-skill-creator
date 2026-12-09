@@ -422,6 +422,13 @@ agent-skill-as-artifact
 **Security & Governance**
 - agent-population-reproduction-safety-certificates — When agents copy, modify and are selected, per-agent checks do not bound population harm; certify reproduction, inheritance and selection together (arXiv:2611.31312)
 
+### memory-2025-2026 (3 concepts)
+
+**Agent Memory**
+- agent-semantic-interference-collapse — Semantic embeddings cannot give facts orthogonal keys, so shared-parameter recall collapses as semantic density rises; hash identity with version chains does not (arXiv:2601.15313)
+- agent-proactive-interference-working-memory — Streaming many updates to one key degrades retrieval of its latest value log-linearly toward zero, and telling the model to ignore earlier values barely helps (arXiv:2506.08184)
+- agent-retention-selection-disentanglement — Memory evaluations confound what is retained, what is selected and what history is accessible; hold access fixed and report retention and selection separately (arXiv:2610.00366)
+
 ## Learning Path
 
 1. agent-skill-as-artifact (start here) — what an agent skill IS

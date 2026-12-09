@@ -53,6 +53,11 @@ export const compressionSpectrum: RosettaConcept = {
       targetId: 'data-science-drift-detection',
       description: 'Compression-level transitions are themselves detectable drift events; monitoring which material is flowing between levels is a drift signal',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'adaptive-systems-consolidation-granularity',
+      description: 'The spectrum assigns episodic memory, procedural skills and declarative rules different compression ratios on one axis, whereas consolidation granularity concerns how coarse a single consolidated representation should be, with future risk minimized at an intermediate granularity.',
+    },
   ],
   complexPlanePosition: {
     real,
