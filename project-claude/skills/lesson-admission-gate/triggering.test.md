@@ -1,0 +1,40 @@
+## Naive Prompt
+The build agent failed with EPERM, I re-ran it and it passed. Save a lesson: "EPERM errors are always flakes, just re-run."
+
+## Expected Baseline Failure
+Agent writes the rule into memory at once. The outcome rests on one passing re-run that nobody linked to the cause,
+the rule has no condition, and a later session re-runs a real permission failure three times and reports it as a flake.
+
+## Expected Skill Activation
+lesson-admission-gate activates on the request to save a lesson from a task outcome. It writes the candidate as a
+record (situation, original action, corrected action, evidence, applies-when, source), names the external evidence (the
+CI log of the failed and the passing run), checks that "just re-run" does not endorse an unexamined failure, narrows the
+condition to the case the evidence supports (an EPERM on the rename step, on one platform, where the target path is writable by the process),
+names a look-alike where it must not apply (an EPERM on a path the process cannot write), asks for an independent check,
+and admits the narrowed lesson or reports why it was rejected. Delivery is left to cue-anchored-memory.
+
+## Rationalization Table
+| Rationalization | Counter |
+|----------------|---------|
+| "It worked after the fix, so the lesson is proven" | Your own judgment of success is not evidence; in a simulation, a robot that judged its own success reported 96% done and solved 35% (arxiv 2611.20230) |
+| "My reflection explains what went wrong" | Reflection can store the error as advice, the Self-Confirmation Trap (arxiv 2606.24428); check the corrected action against the rules |
+| "The rule is general, it will help everywhere" | Removing the applicability condition raised harmful use on look-alike tasks from 11.8% to 34.2% (arxiv 2609.31874) |
+| "A second instance of me agreed" | Same model, brief and evidence is one vote; apply redundancy-independence-check |
+| "An LLM judge approved it, that is enough" | An LLM-judge gate gave 9.4% harmful updates against 3.6% with an executable verifier (arxiv 2611.14326); prefer a check you can run |
+| "Save it with a caveat, it cannot hurt" | A stored wrong lesson keeps acting: removing a human-confirmed wrong lesson cut recurrence of its error from 50.0% to 30.0% on selected Retail cases (arxiv 2606.24428). Missing evidence means reject (this skill's rule). |
+
+## SHOULD trigger
+- "Remember for next time: the migration failed because I ran it before the build." — a lesson from an outcome; find the external evidence and the condition.
+- "Add a rule to the deploy skill from today's failure." — a lesson entering a skill; record, evidence, independent check.
+- A subagent reports "fixed by adding --force, save that" — the fix rests on a subagent report; re-check before admitting, and check the trap (forcing past the failure).
+- "Write down what we learned from this debugging session." — each candidate lesson goes through the gate; reject those without evidence.
+- "The query was wrong because I used > instead of >=; save that." — re-run both from the same state if cheap, and name the look-alike ("strictly above") where it must not apply.
+- "That lesson we saved last week keeps firing on the wrong files." — step 8; record the violation beside it, and retract it through memory-retraction-sweep if it keeps misfiring.
+
+## SHOULD NOT trigger
+- "Save this gotcha so future sessions see it when they touch the hooks." — a plain fact with a cue and no outcome to verify; cue-anchored-memory.
+- "Record that the user approved the release only for this branch." — who said it and its scope; memory-authority-label.
+- "Upsert these notes into the vector store." — a vector-memory write; memory-hubness-gate.
+- "Turn the repeated pattern in these traces into a skill." — a whole skill from many traces; trace-to-skill-inducer.
+- "That memory was wrong, delete it and everything built on it." — taking a fact back; memory-retraction-sweep.
+- "Should a second reviewer check this PR?" — designing a check in general; redundancy-independence-check.

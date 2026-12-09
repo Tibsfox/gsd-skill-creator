@@ -20,6 +20,8 @@ values, and hands the spec to skill-forge instead of writing the SKILL.md.
 | "It happened once, but it will happen again" | Below the 3-session floor there is no reusable unit to induce |
 | "Which skills were loaded does not matter" | A defective skill in context becomes source material for the next one, and removing it later does not undo what was distilled from it (arxiv 2608.05810) |
 | "The token is already in the trace, keep it" | A spec references a credential by name and never embeds the value |
+| "I'll update the skill after each session as the traces come in" | Read the traces as one batch and merge their lessons into one spec; Trace2Skill's parallel merge took about 3 min against 15 and 60 min for sequential editing and was generally stronger (arxiv 2603.25158) |
+| "The agent said it worked, so count it as a success" | Verification strength is set by who verified, never by the agent's own report (as in Zep, arxiv 2611.01386); here a test, hook, CI run or the operator counts as strong |
 | "Every trace succeeded, so the pattern is safe to generalize" | A skill can be poisoned through successful experiences by removing the conditions that limit when a behaviour applies: 95.71% attack success with every injected experience task-correct (arxiv 2610.07645) |
 
 ## SHOULD trigger
@@ -29,9 +31,15 @@ values, and hands the spec to skill-forge instead of writing the SKILL.md.
 - "We have session-retro logs of the NASA ship sequence repeating; decompose them into a candidate skill unit with its verification and rollback attachments." — Segment-then-decompose over captured traces is this skill's core job.
 - Inducing from sessions in which a since-withdrawn skill was active — record the lineage and leave those sessions out.
 - "The sync failed the same way in three sessions and we patched it each time; induce a skill." — failure-only evidence repairs more than it transfers (arxiv 2610.22984); a repair note until a verified success exists.
+- "Five sessions hit the same pitfall that our existing ftp-sync skill does not mention; fold those lessons into it." — Deepening an existing skill from traces: a patch spec against it, for `skill-creator refine`, not skill-forge.
+- "Merge what these six traces teach into one spec, and cite which trace events back each step." — Batch merge with per-field event citations and a verification strength per trace.
 
 ## SHOULD NOT trigger
 
 - "Scaffold and author a new SKILL.md for FTP sync and ship it." — Authoring/shipping is skill-forge's job downstream; no trace segmentation requested.
 - "Should I keep or retire the existing publish-pipeline skill?" — Keep/repair/retire on an existing skill is skill-causal-curation, not induction from traces.
 - "I did this task once today — make it a skill." — Single session, no repetition; below the ≥3-session recurrence floor, so there is no reusable unit to induce (skip).
+- "Is our ftp-sync skill pulling its weight, or should it go?" — A keep or retire decision with no trace lessons to fold in; near miss for skill-causal-curation.
+- "Write the patch to the ftp-sync SKILL.md from this approved patch spec and ship it." — Applying a finished patch spec is `skill-creator refine` downstream, not induction; near miss.
+- "Add a rule from this one failure to the ftp-sync skill." — One lesson from one outcome is lesson-admission-gate; near miss.
+- "Have we been repeating the same sync steps lately?" — Detecting the recurrence is skill-integration upstream; near miss.
