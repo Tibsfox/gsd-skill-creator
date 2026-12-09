@@ -1,9 +1,9 @@
 # The Story of This Project
 
 Read this directory like a book. Each subdirectory is a chapter. Each chapter is a release.
-The story begins at `v1.0` and continues to `v1.49.1136`.
+The story begins at `v1.0` and continues to `v1.49.1137`.
 
-**1179 chapters.** 1178 have retrospectives.
+**1180 chapters.** 1179 have retrospectives.
 For the structural view, read `INDEX.md`. For the backlog of open lessons, read `RETROSPECTIVE-TRACKER.md`.
 
 ## Chapters
@@ -1187,3 +1187,4 @@ For the structural view, read `INDEX.md`. For the backlog of open lessons, read 
 - **[v1.49.1134](v1.49.1134/00-summary.md)** — The November-2026 arXiv College Campaign · 2026-12-06
 - **[v1.49.1135](v1.49.1135/00-summary.md)** — The December-2026 Ecosystem Alignment · 2026-12-07
 - **[v1.49.1136](v1.49.1136/00-summary.md)** — The Q4-2026 Picks, December Week and Low-Tier Follow-Up · 2026-12-07
+- **[v1.49.1137](v1.49.1137/00-summary.md)** — The Memory-Systems Campaign · 2026-12-09
