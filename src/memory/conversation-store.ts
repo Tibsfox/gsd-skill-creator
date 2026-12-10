@@ -89,6 +89,13 @@ export interface ToolUse {
   name: string;
   path?: string;
   via?: 'input' | 'command';
+  /**
+   * For a path found in a command or code input: 'write' when the text
+   * writes the whole file there (REPL write(), writeFileSync, shell `>`),
+   * 'edit' when it changes it in place (REPL edit(), `>>`, `sed -i`, tee -a).
+   * Absent when the path is only named (read, listed, grepped).
+   */
+  op?: 'write' | 'edit';
 }
 
 /** Origin of a human turn (see {@link ConversationTurn.origin}). */
@@ -242,8 +249,11 @@ function extractTranscriptText(content: unknown): string {
  *       token usage, Claude Code bookkeeping entry types skipped.
  *   3 — prompts typed while a turn ran (queued_command attachments) kept as
  *       human turns; a stale chunk file is replaced, never appended to.
+ *   4 — a memory path named in a command or code input carries op
+ *       'write' | 'edit' when the text writes it (REPL write()/edit(), shell
+ *       redirection, sed -i), so those writes stop counting as reads.
  */
-export const TRANSCRIPT_PARSER_VERSION = 3;
+export const TRANSCRIPT_PARSER_VERSION = 4;
 
 /** Entry types that carry conversation; other typed entries are Claude Code bookkeeping. */
 const CONVERSATION_TYPES = new Set(['user', 'human', 'assistant', 'system', 'summary']);
@@ -284,6 +294,34 @@ function memoryPathsInText(text: string): string[] {
   return out;
 }
 
+const WRITE_BEFORE_PATH: ReadonlyArray<[RegExp, 'write' | 'edit']> = [
+  [/\b(?:edit|appendFileSync|appendFile)\s*\(\s*[`'"]?[^,()\n]*$/, 'edit'],
+  [/\b(?:write|writeFileSync|writeFile)\s*\(\s*[`'"]?[^,()\n]*$/, 'write'],
+  [/>>\s*[`'"]?[^\s|;&]*$/, 'edit'],
+  [/\btee\s+-a\s+[`'"]?[^\s|;&]*$/, 'edit'],
+  [/\bsed\s+-i\b[^\n|;&]*$/, 'edit'],
+  [/(?:^|[^>0-9&=-])>\s*[`'"]?[^\s|;&>]*$/, 'write'],
+  [/\btee\s+[`'"]?[^\s|;&]*$/, 'write'],
+];
+
+/**
+ * How a command or code text changes the memory path `p` it names: 'write',
+ * 'edit', or undefined when no occurrence of `p` is the target of a write
+ * form on its own line. Literal paths only: a path built from variables
+ * (`dir + 'x.md'`) is not seen. Exported for tests.
+ */
+export function writeOpOfPath(text: string, p: string): 'write' | 'edit' | undefined {
+  let op: 'write' | 'edit' | undefined;
+  for (let i = text.indexOf(p); i >= 0; i = text.indexOf(p, i + p.length)) {
+    const lineStart = text.lastIndexOf('\n', i - 1) + 1;
+    const before = text.slice(Math.max(lineStart, i - 200), i);
+    for (const [re, kind] of WRITE_BEFORE_PATH) {
+      if (re.test(before)) { if (kind === 'write') return 'write'; op = 'edit'; break; }
+    }
+  }
+  return op;
+}
+
 /** Command-like inputs scanned for memory-file paths (the strings themselves are never kept). */
 const COMMAND_INPUT_KEYS = ['command', 'code'] as const;
 
@@ -309,14 +347,18 @@ function extractToolUses(entry: {
         uses.push({ name: block.name, path: input[pathKey] as string, via: 'input' });
         continue;
       }
-      const found: string[] = [];
+      const found = new Map<string, 'write' | 'edit' | undefined>();
       for (const k of COMMAND_INPUT_KEYS) {
         const text = input[k];
         if (typeof text !== 'string') continue;
-        for (const p of memoryPathsInText(text)) if (!found.includes(p)) found.push(p);
+        for (const p of memoryPathsInText(text)) {
+          const op = writeOpOfPath(text, p);
+          const prev = found.get(p);
+          found.set(p, prev === 'write' || op === 'write' ? 'write' : prev ?? op);
+        }
       }
-      if (found.length === 0) uses.push({ name: block.name });
-      else for (const p of found) uses.push({ name: block.name, path: p, via: 'command' });
+      if (found.size === 0) uses.push({ name: block.name });
+      else for (const [p, op] of found) uses.push({ name: block.name, path: p, via: 'command', ...(op ? { op } : {}) });
     }
   }
   if (Array.isArray(entry?.tool_calls)) {

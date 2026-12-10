@@ -101,8 +101,9 @@ export function correctionCueOf(text: string): CorrectionCue | null {
 
 const WRITE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 
-function traceToolOf(name: string, via: 'input' | 'command' | undefined): TraceTool {
-  if (via === 'command') return 'Bash';
+function traceToolOf(name: string, via: 'input' | 'command' | undefined, op?: 'write' | 'edit'): TraceTool {
+  // A command or code input that writes a memory file (REPL write()/edit(), shell redirection) is a write.
+  if (via === 'command') return op === 'write' ? 'Write' : op === 'edit' ? 'Edit' : 'Bash';
   if (name === 'Write') return 'Write';
   if (WRITE_TOOLS.has(name)) return 'Edit';
   return 'Read';
@@ -137,7 +138,7 @@ export function factsOfTurns(
         if (typeof use.path !== 'string') continue;
         const name = memoryBasename(use.path, opts.projectSlug);
         if (!name || opts.withheldIds?.has(name)) continue;
-        const tool = traceToolOf(use.name, use.via);
+        const tool = traceToolOf(use.name, use.via, use.op);
         (tool === 'Write' || tool === 'Edit' ? writes : reads).push({ t, tool, memoryFile: name });
       }
     } else if (turn.role === 'human') {

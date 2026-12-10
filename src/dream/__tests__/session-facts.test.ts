@@ -130,3 +130,25 @@ describe('extractSessionFacts', () => {
     expect(existsSync(missing)).toBe(false);
   });
 });
+
+describe('session-facts: memory writes made from command or code inputs', () => {
+  it('counts REPL write()/edit() and shell redirection of a literal memory path as writes, and naming it as a read', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'sf-op-'));
+    try {
+      const storePath = join(dir, 'store');
+      const store = new ConversationStore({ storePath });
+      const p = join(dir, SID + '.jsonl');
+      await writeFile(p, lines([
+        prompt(0, 'go'),
+        asst(1, 'r1', [{ type: 'tool_use', id: 'a', name: 'REPL', input: { code: "await write('" + MDIR + "project_delta.md', body);\nawait edit(\"" + MDIR + "project_eps.md\", 'a', 'b');\nconst x = await $\`cat " + MDIR + "reference_zeta.md\`;" } }]),
+        asst(2, 'r2', [{ type: 'tool_use', id: 'b', name: 'Bash', input: { command: 'echo hi > ' + MDIR + 'project_eta.md && grep y ' + MDIR + 'project_theta.md 2>&1' } }]),
+      ]));
+      await store.ingestSessionLog(p);
+      const [f] = await extractSessionFacts(store);
+      expect(f.memoryWrites.map((m) => [m.tool, m.memoryFile])).toEqual([['Write', 'project_delta.md'], ['Edit', 'project_eps.md'], ['Write', 'project_eta.md']]);
+      expect(f.memoryReads.map((m) => [m.tool, m.memoryFile])).toEqual([['Bash', 'reference_zeta.md'], ['Bash', 'project_theta.md']]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
