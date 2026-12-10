@@ -128,6 +128,7 @@ These were written for this project, never came from upstream, and carry the `gs
 - `worktree-init.cjs`
 - `worktree-cleanup.sh`
 - `lib/hook-output.cjs`
+- `cue-memory-inject.cjs` — PreToolUse + SessionStart, advisory. Adds a fact to context when its cue (path glob, symbol, or event) fires, at most once per session; SessionStart (after compaction too) re-arms the session. Facts come only from the operator-owned registry `~/.claude/projects/<slug>/memory/cues.json` (or `$SC_CUES_FILE`), never from memory bodies or the dream; only records with `delivery: "inject"` fire. Record format: the header of the file and the cue record in the cue-anchored-memory skill.
 
 A subsequent hardening pass should stamp each state-C file with `gsd-skill-creator-hook-version: v1.49.x` per ADR 0001 to make origin explicit. Until then, the absence of `gsd-hook-version` is treated as state-C-pending-confirmation by `gsd update`.
 

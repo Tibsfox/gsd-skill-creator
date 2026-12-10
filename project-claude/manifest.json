@@ -456,6 +456,11 @@
         "source": "hooks/dev-memory-session-end.cjs",
         "target": ".claude/hooks/dev-memory-session-end.cjs",
         "description": "SessionEnd hook: opt-in dev-session memory mining (default off)"
+      },
+      {
+        "source": "hooks/cue-memory-inject.cjs",
+        "target": ".claude/hooks/cue-memory-inject.cjs",
+        "description": "PreToolUse + SessionStart hook: inject operator cue-registry facts when their path/symbol/event cue fires (advisory, once per session)"
       }
     ],
     "claudeMd": {

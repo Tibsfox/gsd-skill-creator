@@ -9,6 +9,16 @@
             "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-state.cjs"
           }
         ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cue-memory-inject.cjs",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -53,6 +63,16 @@
             "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/git-add-blocker.js",
             "timeout": 30,
             "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cue-memory-inject.cjs",
+            "timeout": 5
           }
         ]
       }

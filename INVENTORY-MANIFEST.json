@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-09T12:06:24Z",
+  "generated_at": "2026-12-10T08:41:56Z",
   "generator_version": "1.0.0",
   "milestone": "v1.49.576",
   "counts": {
     "commands": 4,
     "agents_total": 48,
     "agents_gsd_prefix": 34,
-    "hooks": 28,
+    "hooks": 29,
     "src_subsystems": 155
   },
   "commands": [
@@ -297,6 +297,11 @@
     {
       "name": "worktree-cleanup.sh",
       "path": "project-claude/hooks/worktree-cleanup.sh",
+      "origin": "local"
+    },
+    {
+      "name": "cue-memory-inject.cjs",
+      "path": "project-claude/hooks/cue-memory-inject.cjs",
       "origin": "local"
     },
     {
