@@ -29,6 +29,7 @@ import { registerSessionTools } from './tools/session-tools.js';
 import { SessionStore } from './tools/session-store.js';
 import { registerMemoryTools } from './tools/memory-tools.js';
 import type { PgConversationSearcher } from './tools/memory-tools.js';
+import { registerDreamTools, type DreamToolsConfig } from './tools/dream-tools.js';
 import type { MemoryService } from '../../memory/service.js';
 import type { ConversationStore } from '../../memory/conversation-store.js';
 import { registerResourceProviders } from './resources/resource-providers.js';
@@ -100,6 +101,13 @@ export interface GatewayFactoryOptions {
    * the conversationStore when it is empty. Supplied by the gateway under --pg.
    */
   pgConversationSearch?: PgConversationSearcher;
+  /**
+   * Dream wiki configuration. When provided, the factory registers the four
+   * read-only dream tools (dream_latest, dream_ideas, dream_memory,
+   * dream_search) over `<wikiDir>/api/latest.json`. Omit to leave them
+   * unregistered (default).
+   */
+  dream?: DreamToolsConfig;
 }
 
 // ============================================================================
@@ -118,6 +126,8 @@ export interface GatewayFactoryOptions {
  * - Session tools (session.query, session.patterns)
  * - Memory tools (memory.query/store/recall/relate/get_relations/deprecate/
  *   wakeup/stats/search_conversations) -- only when options.memoryService is provided
+ * - Dream tools (dream_latest, dream_ideas, dream_memory, dream_search) --
+ *   read-only, only when options.dream is provided
  * - Resource providers (project config, skill registry, agent telemetry, chipset state)
  * - Prompt templates (added by Plan 298-02)
  *
@@ -180,6 +190,14 @@ export function createGsdGatewayFactory(
     // so existing callers are unaffected.
     if (options?.memoryService) {
       registerMemoryTools(server, options.memoryService, options?.conversationStore, options?.pgConversationSearch);
+    }
+
+    // Register dream tools (dream_latest, dream_ideas, dream_memory,
+    // dream_search) only when a dream wiki directory is supplied. Read-only
+    // and opt-in: the gateway CLI supplies one only with --dream (or
+    // --dream=<dir>), and --no-memory turns them off.
+    if (options?.dream) {
+      registerDreamTools(server, options.dream);
     }
 
     // Register resource providers

@@ -106,3 +106,13 @@ export { registerSessionTools } from './session-tools.js';
 
 // Memory tools
 export { registerMemoryTools } from './memory-tools.js';
+
+// Dream tools (read-only view of the dream wiki api/ export)
+export {
+  type DreamToolsConfig,
+  type DreamSearchHit,
+  registerDreamTools,
+  loadLatestDream,
+  searchDream,
+  DREAM_TOOL_NAMES,
+} from './dream-tools.js';

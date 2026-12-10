@@ -12,13 +12,15 @@
  * server itself.
  */
 
-import { resolve, join } from 'node:path';
+import { existsSync, statSync } from 'node:fs';
+import { resolve, join, relative, isAbsolute, basename } from 'node:path';
 import { startGateway, type GatewayHandle } from '../../mcp/gateway/server.js';
 import { createGsdGatewayFactory } from '../../mcp/gateway/create-gateway-server.js';
 import { MemoryService } from '../../memory/service.js';
 import { ConversationStore } from '../../memory/conversation-store.js';
 import { getEmbeddingService } from '../../embeddings/index.js';
 import { loadPgEnv } from '../../scribe/pg-runtime/env-loader.js';
+import { defaultMemoryDir } from '../../dream/gather.js';
 import {
   DEFAULT_GATEWAY_PORT,
   DEFAULT_GATEWAY_HOST,
@@ -32,6 +34,54 @@ function readFlag(args: string[], name: string): string | undefined {
   const idx = args.indexOf(name);
   if (idx >= 0 && idx + 1 < args.length) return args[idx + 1];
   return undefined;
+}
+
+/**
+ * Resolve the opt-in dream tools: `--dream` (default wiki dir),
+ * `--dream <wikiDir>` or `--dream=<wikiDir>`. A value after `--dream` that
+ * does not start with `--` is the directory, as with every other option. Off
+ * unless given, and always off under --no-memory, because the dream export
+ * carries file-memory names and descriptions.
+ */
+export function resolveDreamOption(args: string[], cwd: string): { wikiDir: string } | undefined {
+  if (args.includes('--no-memory')) return undefined;
+  const def = join(cwd, '.planning', 'dream-wiki');
+  const eq = args.find((a) => a.startsWith('--dream='));
+  if (eq !== undefined) {
+    const v = eq.slice('--dream='.length).trim();
+    return { wikiDir: v === '' ? def : resolve(cwd, v) };
+  }
+  const idx = args.indexOf('--dream');
+  if (idx < 0) return undefined;
+  const next = args[idx + 1];
+  if (next !== undefined && !next.startsWith('--') && next.trim() !== '') return { wikiDir: resolve(cwd, next) };
+  return { wikiDir: def };
+}
+
+/**
+ * The file-memory directory (the one holding MEMORY.md) whose withheld flags
+ * the dream tools apply at read time: `--dream-memory-dir <dir>` (or
+ * `=<dir>`), else the Claude Code project memory dir for cwd. Distinct from
+ * `--memory-dir`, which names the memory.* FileStore.
+ */
+export function resolveDreamMemoryDir(args: string[], cwd: string, home: string | undefined): string {
+  const v = readFlag(args, '--dream-memory-dir');
+  if (v !== undefined && v.trim() !== '' && !v.startsWith('--')) return resolve(cwd, v);
+  return defaultMemoryDir(cwd.replace(/[\\/]+$/, ''), home);
+}
+
+/** What the gateway can read of a dream memory dir, for the banner. */
+export function dreamMemoryDirStatus(dir: string): 'ok' | 'no-index' | 'missing' {
+  try {
+    if (!statSync(dir).isDirectory()) return 'missing';
+  } catch { return 'missing'; }
+  return existsSync(join(dir, 'MEMORY.md')) ? 'ok' : 'no-index';
+}
+
+/** A path for the banner: repo-relative when under cwd, else its base name. */
+function displayPath(p: string, cwd: string): string {
+  const rel = relative(cwd, p);
+  return rel === '' ? '.' : rel.startsWith('..') || isAbsolute(rel) ? basename(p) : rel;
 }
 
 /**
@@ -129,7 +179,23 @@ export async function gatewayCommand(args: string[]): Promise<number> {
       }
     : undefined;
 
-  const factory = createGsdGatewayFactory({ memoryService, conversationStore, pgConversationSearch });
+  // Read-only dream tools over the dream wiki's api/ export (dream_latest,
+  // dream_ideas, dream_memory, dream_search). Opt-in via --dream: they expose
+  // file-memory names and descriptions. The file-memory dir is passed so that
+  // memories withheld after the last dream (index flags, frontmatter and body
+  // markers) stay withheld. A missing dir makes the tools refuse (fail closed).
+  const dreamOpt = resolveDreamOption(args, process.cwd());
+  const dream = dreamOpt
+    ? {
+        ...dreamOpt,
+        memoryDir: resolveDreamMemoryDir(args, process.cwd(), process.env.HOME ?? process.env.USERPROFILE),
+      }
+    : undefined;
+
+  const factory = createGsdGatewayFactory({
+    memoryService, conversationStore, pgConversationSearch,
+    ...(dream ? { dream } : {}),
+  });
 
   let handle: GatewayHandle;
   try {
@@ -156,6 +222,14 @@ export async function gatewayCommand(args: string[]): Promise<number> {
     console.error(
       `[gateway] conversation search: on (${pgConversationSearch ? 'PG semantic + ' : ''}keyword at ${conversationsDir})`,
     );
+  }
+  console.error(`[gateway] dream tools: ${dream ? `on (${displayPath(dream.wikiDir, process.cwd())})` : 'off'}`);
+  if (dream) {
+    const st = dreamMemoryDirStatus(dream.memoryDir);
+    const shown = displayPath(dream.memoryDir, process.cwd());
+    if (st === 'ok') console.error(`[gateway] dream withheld flags: ${shown} (MEMORY.md found)`);
+    else if (st === 'no-index') console.error(`[gateway] dream withheld flags: ${shown} (no MEMORY.md; frontmatter and body markers only)`);
+    else console.error(`[gateway] WARNING: dream memory dir ${shown} not found; the dream tools will refuse to serve until it exists. Pass --dream-memory-dir <dir>.`);
   }
   console.error('[gateway] press Ctrl+C to stop');
 
@@ -196,7 +270,14 @@ Options:
   --token <path>      Bearer token file (default ${DEFAULT_TOKEN_PATH})
   --memory-dir <dir>  Memory FileStore directory (default <cwd>/.claude/memory)
   --conversations-dir <dir>  Conversation history directory (default <cwd>/.claude/conversations)
-  --no-memory         Disable the memory.* tools
+  --no-memory         Disable the memory.* tools (and the dream tools)
+  --dream [<dir>]     Enable the read-only dream_* tools over a dream wiki
+                      (default <cwd>/.planning/dream-wiki; --dream=<dir> also
+                      works). They expose memory note names, descriptions and
+                      findings. Off by default.
+  --dream-memory-dir <dir>  Memory dir (holding MEMORY.md) whose withheld flags
+                      the dream tools apply at read time (default: the Claude
+                      Code project memory dir for cwd). Missing = tools refuse.
   --pg                Enable the LOD-400 PostgreSQL tier (uses RH_POSTGRES_URL)
   --json              Return JSON responses instead of SSE streams
   --help, -h          Show this help message

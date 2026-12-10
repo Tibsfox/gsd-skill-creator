@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-13T16:52:02Z",
+  "generated_at": "2026-12-09T12:06:24Z",
   "generator_version": "1.0.0",
   "milestone": "v1.49.576",
   "counts": {
@@ -7,7 +7,7 @@
     "agents_total": 48,
     "agents_gsd_prefix": 34,
     "hooks": 28,
-    "src_subsystems": 154
+    "src_subsystems": 155
   },
   "commands": [
     {
@@ -468,6 +468,7 @@
     "disclosure",
     "discovery",
     "dogfood",
+    "dream",
     "drift",
     "eligibility",
     "embeddings",

@@ -309,6 +309,10 @@ export const REGISTRY: readonly CommandEntry[] = [
     const { collegeCommand } = await import('./commands/college.js');
     process.exitCode = await collegeCommand(ctx.args.slice(1));
   } },
+  { aliases: ['dream'], handler: async (ctx) => {
+    const { dreamCommand } = await import('./commands/dream.js');
+    process.exitCode = await dreamCommand(ctx.args.slice(1));
+  } },
   { aliases: ['flywheel', 'fw'], handler: async (ctx) => {
     const { flywheelCommand } = await import('./commands/flywheel.js');
     process.exitCode = await flywheelCommand(ctx.args.slice(1));

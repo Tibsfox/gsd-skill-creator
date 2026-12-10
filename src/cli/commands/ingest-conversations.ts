@@ -20,6 +20,7 @@ import type { ConversationSession, ConversationTurn } from '../../memory/convers
 import { PgStore } from '../../memory/pg-store.js';
 import { getEmbeddingService } from '../../embeddings/index.js';
 import { loadPgEnv } from '../../scribe/pg-runtime/env-loader.js';
+import { extractSessionFacts, summarizeSessionFacts } from '../../dream/session-facts.js';
 
 /** Read a `--flag value` or `--flag=value` option; undefined if absent. */
 function readFlag(args: string[], name: string): string | undefined {
@@ -201,6 +202,13 @@ export async function ingestConversationsCommand(args: string[]): Promise<number
       pg ? ' + PostgreSQL LOD-400 (embedded)' : ''
     }`,
   );
+  // --facts: aggregate session facts over the whole store (counts only; no
+  // message text, no memory names). Read-only.
+  if (args.includes('--facts')) {
+    const summary = summarizeSessionFacts(await extractSessionFacts(conversationStore));
+    console.log(JSON.stringify(summary, null, 2));
+  }
+
   // Success when at least one transcript ingested, re-ingested, or was an
   // intentional no-op skip; failure only when every transcript errored.
   return ingested + reingested + skipped > 0 ? 0 : 1;
@@ -224,7 +232,13 @@ Ingestion is idempotent: identity comes from the transcript's own session id
 (or a hash of its path), so re-running on the same transcript is a no-op. A
 transcript whose content has changed (a grown session) is re-ingested cleanly.
 Pass --reingest to force a replace even when the content is unchanged — also the
-way to repair a divergent or partially-written mirror.
+way to repair a divergent or partially-written mirror. A session written by an
+older transcript parser is re-ingested automatically.
+
+Transcripts are streamed line by line, so files of any size ingest. Besides the
+text of each turn, the store keeps tool names with the file path each call
+named (never other tool input), whether a user turn was typed or a tool result,
+and per-session token usage.
 
 Arguments:
   <path>              A .jsonl transcript file, or a directory of them.
@@ -234,6 +248,9 @@ Options:
                       (uses RH_POSTGRES_URL; degrades to JSONL-only if absent).
   --reingest, --force Replace an already-ingested session even if unchanged.
   --conversations-dir <dir>  ConversationStore directory (default <cwd>/.claude/conversations)
+  --facts             After ingesting, print aggregate session facts for the whole
+                      store as JSON (counts only: sessions, memory reads and writes,
+                      candidate corrections, tokens).
   --help, -h          Show this help message.
 `);
 }

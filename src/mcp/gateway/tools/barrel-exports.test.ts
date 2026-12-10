@@ -10,6 +10,7 @@ describe('gateway barrels (MEM-8)', () => {
     expect(toolsBarrel).not.toHaveProperty('registerAllTools');
     expect(toolsBarrel).not.toHaveProperty('createGatewayServerFactory');
     expect(toolsBarrel).toHaveProperty('registerMemoryTools');
+    expect(toolsBarrel).toHaveProperty('registerDreamTools');
   });
 
   it('gateway barrel exports the production factory, not the removed narrow one', () => {

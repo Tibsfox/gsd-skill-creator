@@ -142,6 +142,12 @@ const TOOL_SCOPE_MAP: Record<string, GatewayScope> = {
   'memory.relate': 'write',
   'memory.deprecate': 'write',
 
+  // Dream tools (read-only view of the dream wiki api/ export)
+  'dream_latest': 'read',
+  'dream_ideas': 'read',
+  'dream_memory': 'read',
+  'dream_search': 'read',
+
   // Admin tools (none yet, but scope exists for future use)
 };
 

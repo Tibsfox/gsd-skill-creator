@@ -1,0 +1,471 @@
+# Dream: operator guide
+
+The dream is an offline, advisory pass over the project's file-based memory
+(the memory directory that holds `MEMORY.md` and one markdown file per memory)
+and over the session streams. It audits the store, proposes consolidations,
+replays recent sessions, surveys the repository, collects ideas, and renders the
+results into a static wiki, by default under `.planning/dream-wiki`.
+
+It never edits memory. Every finding is a proposal for a human to accept or
+ignore.
+
+Sources: `src/cli/commands/dream.ts` (the CLI), `src/dream/session.ts` (the
+phases), `src/dream/wiki.ts` (`ABOUT_STAGES`, the rendered pages),
+`src/dream/run.ts` (what gets written), `src/dream/memory-docs.ts` and
+`src/dream/privacy.ts` (withholding), `src/cli/commands/gateway.ts` and
+`src/mcp/gateway/tools/dream-tools.ts` (the MCP tools).
+
+## Invocation
+
+The dream is in the TypeScript CLI. Run it from the repository root with:
+
+```sh
+npx tsx src/cli.ts dream --help
+```
+
+`skill-creator dream` (the built `dist/cli.js`) works only after a build that
+includes the dream command; a stale build answers `Unknown command: dream`.
+The examples below use the `npx tsx src/cli.ts` form.
+
+## Quick start
+
+```sh
+# 1. See what a dream would find, writing nothing
+npx tsx src/cli.ts dream --dry-run
+
+# 2. Dream for real: saves a record under data/ and renders the wiki
+npx tsx src/cli.ts dream
+
+# 3. Read the short digest (or open .planning/dream-wiki/report.html)
+npx tsx src/cli.ts dream digest --limit 5
+```
+
+A run prints one line per phase, for example (invented numbers):
+
+```
+Dream dream-2026-01-01T00-00-00Z (since last dream)
+  memories 120, withheld 6, session signals 40, sessions since last 3
+  cadence gate: not due, dreamed on demand
+  Hypnagogia            Index and store audit           4 findings 1 review
+  ...
+  Lucid dreaming        Lucid exploration               9 findings 9 review
+  wiki: .planning/dream-wiki/index.html (210 files)
+```
+
+Findings carry a severity: `attention`, `review` or `info`. The run line
+counts the first two; the wiki's home page lists every `attention` finding.
+
+## Commands
+
+At most one subcommand per call. `run` is the default.
+
+| Command | What it does | Writes |
+|---|---|---|
+| `dream` / `dream run` | Dreams over memory written since the last dream, saves `data/<dream-id>.json`, re-renders the wiki | yes (not with `--dry-run`) |
+| `dream --full` | Same, over the whole store | yes (not with `--dry-run`) |
+| `dream render` | Re-renders the wiki from the saved records in `data/` (after editing `notes/`, `creative/` or `ideas-decisions.json`) | yes, always |
+| `dream digest [--limit n] [--json]` | Short markdown digest of the latest dream: top ideas, proposals, project summary, report link. Default limit 5 | no |
+| `dream eval [--json]` | Measures across all dreams: probe answerability (own and external probes), idea churn, reversals, stability | no |
+| `dream history [--json]` | One line per dream: counts, phases, ideas open and closed, deltas. `--json` gives per-idea lineage | no |
+| `dream rescrub` | Rewrites `data/*.json` through the current withheld filter | yes, always |
+| `dream decide <id> accept\|dismiss\|done [--note "..."]` | Records an operator decision on an idea in `ideas-decisions.json` (with `decidedAt`, for decision latency in eval). Writes nothing else | yes, only that file |
+
+Options:
+
+| Flag | Meaning | Default |
+|---|---|---|
+| `--memory-dir <d>` | File-memory directory | `~/.claude/projects/<cwd with non-alphanumerics as ->/memory` if it exists, else `<cwd>/.claude/memory` |
+| `--sessions-dir <d>` | Session streams | `.planning/sessions` |
+| `--out <d>` | Wiki directory | `.planning/dream-wiki` |
+| `--conversations-dir <d>` | Code-side ConversationStore read for transcript facts | `.claude/conversations` |
+| `--dry-run` | Compute and print, write nothing | off |
+| `--force` | Write a full record even when inputs and engine are unchanged (run only) | off |
+| `--full` | Consolidate the whole store | off |
+| `--json` | Machine-readable output (run: the session record; eval, history, digest: their reports) | off |
+| `--limit <n>` | Items per list in `digest` (positive integer) | board quotas: 5 work, 2 research |
+
+Flags take `--flag value` or `--flag=value`. Argument rules, checked after
+parsing so order does not matter:
+
+- `--full` applies only to a run; `dream digest --full` exits 2.
+- `--dry-run` is accepted by a run and by the read-only `digest`, `eval` and
+  `history` (where it changes nothing). `render` and `rescrub` always write,
+  so they refuse `--dry-run` with exit 2 instead of ignoring it.
+- An unknown argument, a flag with no value, a `--limit` that is not a
+  positive integer, or two subcommands exits 2 and prints the help.
+
+With `--json` a run's warnings go to stderr, so stdout stays parseable.
+
+## What a run reads and writes
+
+Reads (read-only): every memory file and `MEMORY.md` in the memory directory,
+the session streams and tool traces, the code-side ConversationStore
+(`.claude/conversations`, see below), `git` facts for the repository, the
+saved records in `data/`, and `ideas-decisions.json`.
+
+Writes, only without `--dry-run`, and only under `--out`:
+
+1. rescrubs existing `data/*.json` through the current withheld set;
+2. saves the new record as `data/<dream-id>.json`;
+3. renders every page and the `api/` export, removes generated pages
+   (`sessions/dream-*.html`, `api/sessions/dream-*.json`, `memories/*.html`,
+   `studio/w-*.html`) whose record is gone, and leaves other files alone.
+
+### Input fingerprint and stub records
+
+Each record carries a `fingerprint` (hashes only: the memory store, the
+session streams except the live `current.*` files, repo HEAD, decisions,
+seeds and transcript facts) and `engineVersion` (`ENGINE_VERSION` in
+`src/dream/run.ts`; bump it whenever an engine change can change what a
+dream records). When both match the latest full record, the run saves a small
+stub (`stubOf: <dream-id>`) instead of another full record. Stubs are listed
+as "unchanged inputs" in history and the timeline and are never "latest".
+`--force` always writes a full record. Eval splits churn by cause: input
+changed, engine only, or unknown (records from before fingerprints).
+
+### Transcript facts (code-side memory store)
+
+`skill-creator ingest-conversations ~/.claude/projects/<slug>/` copies the
+native Claude Code transcripts into the private ConversationStore
+(`.claude/conversations`, gitignored, local only) before Claude Code ages
+them out (about two weeks). Ingest streams each file, so transcripts of any
+size load; `--reingest` rebuilds sessions after a parser change and
+`--facts` prints aggregate counts. The dream reads per-session facts from the
+store (`src/dream/session-facts.ts`): memory-file reads and writes
+(basenames, withheld names dropped), heuristic candidate corrections (label
+and time only, never message text) and token totals. In the window the
+transcripts cover they replace tool-trace events for the replay region,
+provenance and index promotion, and they count as traced days. The ledger
+stays on the observe traces. Run the ingest regularly; a dream without the
+store falls back to traces.
+
+### Session outcomes
+
+`node tools/session-retro/observe.mjs end [success|failure|neutral|auto]`
+records an outcome in the archived `.meta.json`; `auto` gives success when
+commits landed since the session started, else neutral. The dream's
+failure-spike gate and the ledger phase prefer a recorded outcome over the
+keyword guess; ledger rows mark it `recorded: true`.
+
+### Which memory stores the dream reads (scope)
+
+Decided 2026-12-10. The dream reads three stores: the file memory directory
+(its own fail-closed parser in `memory-docs.ts`, never FileStore's, because
+withholding depends on it), the observe session streams and traces, and the
+code-side ConversationStore. It does not read the runtime memory of
+`src/memory` (ReadWriteReflect, its long-term JSONL, Chroma, PG, Grove):
+
+- ReadWriteReflect's own advisory dream pass (`memory_dream_pass`) keeps its
+  ledger, proposals and undo record in process (`lastDreamPass`) and never
+  persists them, so there is nothing on disk to read.
+- The long-term JSONL (`.planning/memory/long-term.jsonl`) holds reflection
+  summaries, not operator memory, and does not exist in this checkout.
+
+To bring the runtime in, first persist its dream-pass result (append-only,
+under `.planning/memory/`), then add a read-only adapter here that goes
+through `privacy.ts` like every other input.
+
+### Declared memory keys
+
+A memory may declare, at the top level or under `metadata:`: `source`
+(user-instruction, one-time-approval, user-fact, observation, own-inference,
+external), `scope`, `verifiedBy`, `supersedes` (id or list),
+`perishability` (a lifecycle-policy label such as factual or
+task_specific) and `outcome`. The authority, verifier-census, edge and
+perishability phases check a declared value instead of guessing from text.
+Release-state claims (HEAD, LATEST, SHIPPED v…, "next =", N of M) are
+classified task_specific when nothing is declared.
+
+### Idea boards
+
+Ideas sit on three boards: work (module-wiring, follow-up, memory-gap,
+code-note), research (open-question, paper) and inventory (concept-gap). The
+rank adds an actionability term (a named locator, a done-check). The digest
+shows up to 5 work and 2 research ideas; an idea left undecided for more than
+5 distinct input states (`IDEA_WIP_DREAMS`) leaves the digest but stays in
+the record. MEMORY.md index lines no longer seed ideas.
+
+The incremental region is memory written since the newest saved dream. On a
+first dream, or with `--full`, session replay looks back 30 days.
+
+## The phases
+
+A dream evaluates a cadence gate and then runs up to 15 phases in this order.
+Nine always run; six run only when their input exists. The run output and the
+report list the phases a given dream actually ran.
+
+| # | Phase id | Stage | What it finds | Runs when |
+|---|---|---|---|---|
+| 0 | (gate) | Gate | Whether the cadence gate would fire (see Cadence). Recorded, never blocks | always |
+| 1 | `index-audit` | Hypnagogia | Every always-loaded index pointer must resolve: orphan memories, dangling index lines, unwritten `[[links]]`, missing frontmatter, index line budget (200 lines) | always |
+| 2 | `authority` | Hypnagogia | Recorded approvals that lost their source, kind or scope; hard rules with no reason; feedback or project memories with no Why or How to apply. Lexical: each flag is a prompt to recover the source, not a verdict | always |
+| 3 | `index-drift` | Hypnagogia | Shas, tag claims and paths stated on index lines checked against git and the linked topic files: dead or off-branch commits, tags on the wrong commit, missing paths, versions the topic no longer carries | repository facts and the raw index were gathered |
+| 4 | `verifier-census` | Hypnagogia | Classifies each feedback memory by the verifier it cites (hook, test, tool, commit or none), checks the verifier still exists, lists rules a live hook enforces that no memory names | verifier facts were gathered from the repository |
+| 5 | `replay` | NREM | Replays the region since the last dream: clustered failure memories become one pending rule candidate, predictable records become redundancy candidates; a per-memory probe refuses any plan that loses an answer | always |
+| 6 | `echo` | NREM | Near-duplicates grouped into provenance families, so one claim does not count several times; a merge is proposed only under keep-every-fact | always |
+| 7 | `provenance` | NREM | Candidate derives-from edges from tool traces (a memory written shortly after other memories were read in the same session), scored against explicit `[[links]]` | tool traces exist |
+| 8 | `perishability` | Synaptic homeostasis | Decays each memory by the perishability of its kind and flags low-utility ones for re-verification, never deletion | always |
+| 9 | `rem` | REM | Cross-domain bridges between memories that share rare terms, shown beside a shuffled partner for scale only (the ratio exceeds 1 by construction) | always |
+| 10 | `session-replay` | REM | Recurring corrections and gaps from the session streams checked against the store; an uncovered theme is a lesson candidate for lesson-admission-gate; recurring friction listed with evidence pointers | always |
+| 11 | `thresholds` | NREM | Echo and cluster thresholds one step either side of their defaults; a default where one step moves a count by more than 30% is flagged as a cliff | always |
+| 12 | `ledger` | REM | Per session: memory stored, delivered, work (tool calls) and outcome, with hygiene labels | session signals or tool traces exist |
+| 13 | `index-promotion` | Synaptic homeostasis | Memories several sessions opened with no index line (propose indexing); index lines nobody read or changed for 90 days (propose fading), only when traces cover that window. Current-head and hot sections never fade | tool traces and the raw index exist |
+| 14 | `survey` | Dream walk | Walks tracked areas of the repository (src modules, College departments, other top-level folders); unwired modules and unwritten concepts become idea seeds | the dream surveys the repository (`runDream` does by default) |
+| 15 | `lucid` | Lucid dreaming | Open questions, deferred papers, follow-ups and memory gaps grouped into ranked ideas, aged, checked against what src already names, paired with papers | always |
+
+The papers each phase cites, and the experiment notes the newer phases rest on
+(`notes/experiment-*.md`), are on the wiki's About page (`about.html`),
+generated from `ABOUT_STAGES`. Each session page ends with a "Deviations and
+limits" list naming the chosen (non-paper) values and heuristics.
+
+## Cadence
+
+`shouldDream` (`src/memory/dream-pass.ts`) says a dream is due when either:
+
+- 10 or more sessions have passed since the last dream (`cadenceSessions`), or
+- at least 3 sessions have passed and at least half of the last 10 session
+  outcomes were failures (a failure spike).
+
+The CLI only reports this verdict ("cadence gate: due (cadence)" or "not due,
+dreamed on demand"). It has no if-due mode: every call dreams. Choosing when to
+run is the operator's job: `dream --dry-run` shows the gate verdict without
+writing anything. The dream command itself installs no hook or scheduler.
+
+## The wiki directory
+
+Default `.planning/dream-wiki` (`--out` to change it). `.planning/` is
+gitignored, so nothing here can be restored from git. Never delete the
+directory wholesale.
+
+| Path | Owner | Notes |
+|---|---|---|
+| `data/<dream-id>.json` | the dream | One saved record per dream. The wiki is rebuilt from these; they cannot be regenerated. Changed only by a run, `render` or `rescrub` (rescrub only removes withheld material) |
+| `notes/*.md` | operator | Hand-written notes, rendered to `notes/<slug>.html`. `assessment.md` also appears in the report. A hand-written `brainstorm.md` replaces the generated brainstorm note |
+| `creative/*.md` | operator | Hand-written pieces shown in the Studio |
+| `ideas-decisions.json` | operator | Decisions on ideas. The dream reads it and never writes it |
+| `api/` | the dream | JSON export (`index.json`, `latest.json`, `ideas.json`, `memories.json`, `project.json`, `sessions/`, plus `search.js`, `graph.js`) regenerated on every render; the gateway tools read `api/latest.json` |
+| `*.html`, `sessions/`, `memories/`, `studio/`, `style.css` | the dream | Generated pages, rewritten on every render |
+
+Pages include: `index.html` (home), `report.html` (ideas, proposals, next
+moves), `ideas.html`, `project.html`, `studio.html`, `lineage.html`,
+`search.html`, `eval.html`, `about.html` and a page per dream and per
+memory. Memory pages show name, description, type, links and findings, never
+the memory body.
+
+To record a decision on an idea, add an entry to `ideas-decisions.json` and
+re-render:
+
+```json
+{
+  "idea-0123abcd": { "status": "dismissed", "note": "covered by an existing check" }
+}
+```
+
+Status is one of `accepted`, `dismissed` or `done`; ideas with no entry are
+`open`. Idea ids are shown on the idea board and in `dream digest`.
+
+## Withholding a memory
+
+Withheld memories are dropped before any phase reports, and everything that
+touches or quotes them (findings, links, edges, ideas and their seeds, notes,
+brainstorms) is scrubbed from records, pages, the `api/` export and the MCP
+tools. The wiki counts withheld memories but never names them. One scrub
+(`scrubDreamRecord` in `src/dream/privacy.ts`) serves every reader.
+
+A memory is withheld by any of these routes.
+
+### 1. Frontmatter (explicit)
+
+Any of these keys in the memory file's frontmatter (quotes optional):
+
+```yaml
+---
+name: example-topic
+description: an example memory
+type: project
+surface: never          # or one of:
+# private: true         (true or yes)
+# withheld: true
+# never-surface: true   (also never_surface, neversurface)
+# visibility: private   (or never, withheld)
+---
+```
+
+If the frontmatter fails to parse, these keys are still honoured in the first
+20 lines (fail closed).
+
+### 2. A marker in the body (explicit)
+
+A `never-surface` or `never-publish` marker (any of the spellings
+never surface, never-surface, never_surface, neversurface) withholds the whole
+memory when it stands as a marker: at the start of a line (optionally after a
+list bullet, `>` or a heading `#`, optionally bold), after a label colon, after
+an em or en dash, or after an opening bracket or parenthesis. For example:
+
+```markdown
+**never-surface**
+Status: never surface
+- (never publish)
+```
+
+Ordinary prose such as "the bug never surfaced" or "never published yet" does
+not withhold. A few protected classes in the body also withhold; see
+`BODY_WITHHELD_PATTERN` in `src/dream/memory-docs.ts`.
+
+### 3. The `MEMORY.md` index (explicit)
+
+- An upper-case `PRIVATE`, or a never-surface or never-publish marker in any
+  case, anywhere in a list item withholds every link in that item, including
+  its wrapped continuation lines. Malformed `.md` link targets in a marked item
+  are withheld too.
+- A heading (`##` style, or a line underlined with `===` or `---`) that
+  carries such a marker, or whose text is in a withheld class (for example
+  `## Private notes`), withholds every entry under it until the next heading
+  of the same or a higher level. A `---` underline can open a marked section
+  but never closes one.
+- Nested list items inherit a withheld parent, and an unindented line directly
+  after an item is part of it (a lazy continuation, as markdown renders it).
+  Structure inside blockquotes, tables whose header row carries a marker,
+  reference-style links (`[title][ref]` with `[ref]: file.md`) and en or em
+  dashes in a marker (`never–surface`) are all honoured: a CommonMark lexer
+  pass runs alongside the line scanner and their withheld sets are combined.
+- Prefer `## PRIVATE` style headings. Put a blank line before a heading
+  written with an `===` or `---` underline: directly after a list item,
+  markdown reads such a line as part of the item, not as a heading, and the
+  entries below it are then not covered by the heading.
+
+```markdown
+- [Example topic](example_topic.md) — PRIVATE, keep out of reports
+
+## Never surface
+- [Another topic](another_topic.md) — hook text
+```
+
+### 4. Pattern (automatic)
+
+A memory whose file name, name or description falls in a withheld class is
+withheld without any marker: the word private (whole word, any case),
+never-surface or never-publish, credential and password words, secrets and API
+keys, `.env`, and a few project-specific protected classes. Spelling variants
+(CamelCase, underscores, joined) are checked too. On a `MEMORY.md` line, a
+lower-case pattern hit flags only the link whose title, target or hook text
+carries it (text before the first link labels the whole item). The full list
+is `WITHHELD_PATTERN` in `src/dream/memory-docs.ts`.
+
+Names of explicitly withheld memories (6 characters or longer, not a common
+word) also become text keys: any finding, idea or note text that quotes such a
+name is dropped, even in records written before the memory was withheld.
+
+### `verifiedBy`: not a withholding key
+
+`verifiedBy` (also `verified_by` or `verified-by`) names the hook, test or tool
+that enforces a feedback rule; the verifier census reads it.
+
+```yaml
+verifiedBy: tools/example-check.mjs
+# or: verifiedBy: [example.test.ts, tools/example-check.mjs]
+# or a block list:
+# verifiedBy:
+#   - example.test.ts
+```
+
+Values are classed as a hook (a path under `.claude/hooks/` or
+`project-claude/hooks/`, or a known hook name), a test (`*.test.*`,
+`*.spec.*`), a tool (`tools/`, `scripts/` or another path with an extension)
+or a commit sha. A body line `verifiedBy:` or `**Verified by:**` also counts.
+Withheld memories are never re-read for it.
+
+## After withholding: rescrub, then render
+
+A new withholding flag takes effect at the next read, but the saved records and
+the pages on disk still hold what earlier dreams wrote. Purge both:
+
+```sh
+npx tsx src/cli.ts dream rescrub   # rewrite data/*.json through the current withheld set
+npx tsx src/cli.ts dream render    # rebuild every page and api/ from the cleaned records
+```
+
+`rescrub` rewrites only records whose content changes and prints how many. If
+the memory directory is missing or empty it warns and applies only the pattern
+(route 4); point it at the right store with `--memory-dir`. A normal run or
+render also rescrubs `data/` first, but run the pair explicitly after
+withholding, so the purge does not wait for the next dream. Check the result:
+
+- `dream --dry-run` prints the current withheld count, which confirms the flag
+  was read (the count `dream history` shows per record is as dreamed and does
+  not change after a rescrub);
+- a second `dream rescrub` reports 0 records, since only changed files are
+  rewritten;
+- a search of the wiki directory for the memory's name finds nothing.
+
+The gateway tools apply the current withheld set at read time, so they stop
+serving a newly withheld memory at once, even before the rescrub.
+
+## MCP gateway tools
+
+`gateway` can serve four read-only tools over the wiki's `api/` export:
+
+```sh
+npx tsx src/cli.ts gateway --dream --dream-memory-dir <memory-dir>
+npx tsx src/cli.ts gateway --dream=<wiki-dir> --dream-memory-dir=<memory-dir>
+```
+
+| Tool | Inputs | Returns |
+|---|---|---|
+| `dream_latest` | `limit` 1-20 (default 5) | The digest (attention findings, top ideas, proposals), counts, gate verdict |
+| `dream_ideas` | `status` (open, accepted, dismissed, done), `kind` (open-question, paper, followup, memory-thread, memory-gap, module-wiring, concept-gap, code-note), `limit` 1-50 (default 10) | Ranked ideas |
+| `dream_memory` | `id` (memory file name) | One memory note: name, description, type, links, findings. Never the body |
+| `dream_search` | `q`, `limit` 1-50 (default 10) | Keyword hits over ideas, findings and memory notes |
+
+- **Opt-in.** Off unless `--dream` is given (bare `--dream` means
+  `<cwd>/.planning/dream-wiki`). Always off under `--no-memory`.
+- **Read scope.** All four map to the `read` scope in
+  `src/mcp/gateway/auth.ts`; any token with read, write or admin may call them.
+  They write nothing.
+- **`--dream-memory-dir` is not `--memory-dir`.** `--dream-memory-dir` is the
+  file-memory directory (with `MEMORY.md`) whose withheld flags are applied at
+  read time; default the Claude Code project memory directory for cwd.
+  `--memory-dir` names the gateway's `memory.*` FileStore.
+- **Fail closed.** If the dream memory directory is missing or unreadable, or
+  holds more than 5000 memory files, every dream tool refuses. Without a
+  `MEMORY.md` there, only frontmatter and body markers apply (the startup banner
+  says so).
+- **Bounds.** Strings are clipped to 300 characters (digest markdown 4000),
+  `api/latest.json` over 8 MiB is refused, home-directory paths are scrubbed
+  from every value.
+
+## Advisory-only guarantee
+
+- The dream never writes to the memory directory. `runDreamSession` is pure (no
+  IO, no clock); the CLI writes only under `--out`.
+- `--dry-run` writes nothing at all.
+- Rule candidates are shown as shared terms plus their source memories, never as
+  new memory text; no model summarizes or judges.
+- Ideas fade without deletion; stale memories are flagged for re-verification,
+  never deleted; merges are proposed only under keep-every-fact.
+- Lesson candidates are marked pending and unverified and must pass
+  lesson-admission-gate before anyone saves them.
+- Follow-up resolution is shown as advice; it never closes an idea. Only
+  `ideas-decisions.json`, edited by the operator, changes an idea's status.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `Unknown command: dream` | The built CLI predates the dream. Use `npx tsx src/cli.ts dream` or rebuild |
+| Exit 2: `--dry-run is not supported by dream render` (or `rescrub`) | They always write. Drop `--dry-run`, or use `dream --dry-run` to preview a dream |
+| Exit 2: `--full applies only to a dream run` | Use `--full` only with `dream` / `dream run` |
+| `No dream yet. Run: skill-creator dream` (exit 0) | No records in `<out>/data`. Run a dream, or check `--out` |
+| `dream eval: memory directory not found or empty` (exit 1) | Pass `--memory-dir <d>`. Eval will not measure against an empty store |
+| `memory dir not found or empty: eval skipped` warning on render or run | Same cause; `eval.html` keeps its previous content |
+| `dream rescrub: ... only the withheld pattern is applied` | The memory directory was not found; explicit flags were not read. Re-run with `--memory-dir` |
+| `memories 0` in a run | Wrong memory directory; check the default above or pass `--memory-dir` |
+| Withheld count higher than expected, or a finding disappeared | Pattern route 4 caught a name, description or file name, or a text quoted an explicitly withheld name. Rename the memory or reword its description if the hit is wrong |
+| A withheld memory still appears in pages | Run `dream rescrub` then `dream render` against the right `--memory-dir` and `--out` |
+| Session replay or ledger shows nothing | No session streams or traces in `--sessions-dir`, or none since the last dream; `--full` widens the replay window to 30 days |
+| An optional phase is missing | Its input was absent (see "Runs when" above) |
+| Gateway logs `dream tools: off` | `--dream` not given, or `--no-memory` set |
+| Dream tools return the "memory directory ... missing or unreadable" error | Pass `--dream-memory-dir <dir>` naming the directory that holds `MEMORY.md` |
+| Dream tools return "No dream found in the wiki directory" | `api/latest.json` missing: run a dream (or `dream render`), or point `--dream` at the right wiki |
+| Edited `notes/`, `creative/` or `ideas-decisions.json` but pages unchanged | Run `dream render` |
+| `ideas-decisions.json` ignored | It must be a JSON object keyed by idea id; an unparsable file is read as empty |

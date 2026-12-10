@@ -1,0 +1,966 @@
+/**
+ * The dream session: one offline, advisory pass over the memory directory and
+ * the session streams, composed from the existing pure memory modules.
+ *
+ * Phases (each cites what it takes, from docs/research/memory-systems-2025-2026):
+ *
+ *   0. Gate             shouldDream: every S = 10 sessions or a failure spike
+ *                       (arXiv 2610.25561). The CLI dreams on demand anyway and
+ *                       records the verdict.
+ *   1. Hypnagogia       Index and store audit: orphans, dangling index lines,
+ *                       unwritten [[links]], missing frontmatter, index budget
+ *                       (arXiv 2609.05510 health gate, 2607.26637 curation).
+ *   2. NREM replay      runDreamPass over the store with description probes:
+ *                       failure clusters become pending lesson candidates,
+ *                       predictable records become redundancy candidates, and
+ *                       the probe gate refuses anything that loses an answer
+ *                       (arXiv 2605.20616, 2610.25561, 2611.07631, 2603.18718).
+ *   3. Echo scan        Near-duplicate provenance families; serve one per
+ *                       family, merge only under keep-every-fact
+ *                       (arXiv 2610.17763, 2607.26637).
+ *   4. Perishability    ScrubJay type-conditioned decay on each memory's age;
+ *                       low-utility memories are flagged for re-verification,
+ *                       never deleted (arXiv 2608.04746, 2605.06527).
+ *   5. REM              Cross-domain recombination proposals, scored against a
+ *                       shuffled-partner control (arXiv 2607.16256).
+ *   6. Session replay   Recurring corrections and gaps since the last dream,
+ *                       checked against the store: an uncovered theme is a
+ *                       lesson candidate for lesson-admission-gate; recurring
+ *                       friction hotspots are listed with evidence pointers
+ *                       (arXiv 2610.24453, 2608.05784, 2611.14326, 2606.24428).
+ *
+ *   Emission order of the 15 phases (the about page's ABOUT_STAGES in wiki.ts
+ *   is the operator-facing copy): index-audit, authority (origin and authority
+ *   labels, 2608.01679, 2610.20927, 2605.28009), index-drift (only when index
+ *   drift facts and the raw index are given, 2609.05510), verifier-census
+ *   (only when verifier facts are given), replay, echo, provenance (only when
+ *   tool traces exist, 2612.03740, 2611.02912), perishability, rem,
+ *   session-replay, thresholds (echo and cluster threshold sensitivity),
+ *   ledger (four-column ledger, only when signals or traces exist,
+ *   2608.31057), index-promotion (only when tool traces and the raw index
+ *   exist), survey (project areas), lucid (exploration ideas). The four
+ *   newest phases rest on the dream-wiki experiment notes named in
+ *   ABOUT_STAGES.
+ *
+ * Advisory only: nothing here writes to a store. Pure and deterministic: no
+ * IO, no clock, randomness only from a PRNG seeded by the dream id.
+ *
+ * @module dream/session
+ */
+
+import type { MemoryEntry } from '../types/memory.js';
+import {
+  runDreamPass,
+  shouldDream,
+  proposeRecombinations,
+  type DreamProbe,
+  type DreamRecord,
+} from '../memory/dream-pass.js';
+import { tokenize, keywordRelevance } from '../memory/scorer.js';
+import {
+  classifyPerishability,
+  perishableUtility,
+  PERISHABILITY_FALLBACK,
+  type PerishabilityLabel,
+} from '../memory/lifecycle-policy.js';
+import { isWithheldText, withheldIdsOf } from './memory-docs.js';
+import { runIdeation, type IdeaEntry, type IdeaSeed } from './ideation.js';
+import { surveyProject } from './survey.js';
+import { phaseAuthority, memoryEdges } from './authority.js';
+import { detectResolution } from './resolution.js';
+import { brainstormIdeas } from './brainstorm-bridge.js';
+import { phaseProvenance } from './provenance.js';
+import { phaseLedger, isAutomatic } from './ledger.js';
+import type { TraceEvent } from './trace-events.js';
+import { phaseIndexDrift } from './index-drift.js';
+import { verifierCensus } from './verifier-census.js';
+import { indexPromotion } from './index-promotion.js';
+import { thresholdSensitivity } from './threshold-sensitivity.js';
+
+/** Stem of the live session's trace: no stream, and a dream run in it reads every memory file. */
+const LIVE_SESSION = 'current';
+
+/**
+ * Memory touches for the "which memories did sessions open" phases: trace
+ * events before the transcripts' coverage starts, then transcript events
+ * (complete: every session, not only observe sessions). Without transcript
+ * events this is the trace list unchanged. Exported for tests.
+ */
+export function memoryTouchEvents(input: Pick<DreamSessionInput, 'traceEvents' | 'transcriptEvents'>): TraceEvent[] | undefined {
+  const tx = input.transcriptEvents;
+  if (!tx || tx.length === 0) return input.traceEvents;
+  const coverStart = tx.reduce((m, e) => Math.min(m, e.t), Number.POSITIVE_INFINITY);
+  return [...(input.traceEvents ?? []).filter((e) => e.t < coverStart), ...tx];
+}
+import type {
+  DreamFinding,
+  DreamPhase,
+  DreamSessionInput,
+  DreamSessionRecord,
+  MemoryDoc,
+  MemoryNote,
+  SessionSignal,
+} from './types.js';
+
+// ─── Configuration ───────────────────────────────────────────────────────────
+
+/** Session configuration. Values marked CHOSEN have no paper source. */
+export interface DreamSessionConfig {
+  /** CHOSEN: dream-pass region cap in words, raised from 4000 so a whole memory directory fits. */
+  maxRegionTokens: number;
+  /** CHOSEN: dream-pass cluster threshold, raised from 0.1 (over-merges full markdown bodies). */
+  clusterThreshold: number;
+  /**
+   * Dream-pass evokeTau: the Jaccard at which an outside memory counts as a
+   * neighbour that predicts a region memory (the prediction-residue arm).
+   * Kept at the dream-pass default 0.7 after calibration on 2026-12-10: on 377
+   * visible memories the highest pairwise Jaccard is 0.48, and every pair at
+   * or above 0.3 (195 pairs) is a sibling in a release series (NASA degree
+   * notes, ship notes, monthly campaigns) holding distinct facts, not a
+   * duplicate. A lower tau would propose dropping those siblings as
+   * "predictable", which is wrong; series siblings are handled by rollup
+   * memories instead. Override per run only for a store with real duplicates.
+   */
+  evokeTau: number;
+  /** CHOSEN: Jaccard at which two memories are one provenance family. */
+  echoThreshold: number;
+  /** CHOSEN: perishable utility below which a memory is flagged for re-verification. */
+  staleUtility: number;
+  /** CHOSEN: MEMORY.md line budget. */
+  indexLineBudget: number;
+  /** CHOSEN: replay window on a first dream, ms. */
+  firstReplayWindowMs: number;
+  /** CHOSEN: Jaccard for clustering correction and gap labels. */
+  signalClusterThreshold: number;
+  /** CHOSEN: keyword relevance at which a memory covers a replayed theme. */
+  coverThreshold: number;
+  /** CHOSEN: sessions a friction pattern must span to be a hotspot. */
+  hotspotMinSessions: number;
+  /** CHOSEN: most friction hotspots listed, so mechanical findings cannot crowd out corrections and gaps. */
+  maxHotspots: number;
+  maxProposals: number;
+  maxListed: number;
+}
+
+export const DEFAULT_SESSION_CONFIG: Readonly<DreamSessionConfig> = Object.freeze({
+  maxRegionTokens: 250_000,
+  clusterThreshold: 0.12,
+  evokeTau: 0.7,
+  echoThreshold: 0.35,
+  staleUtility: 0.1,
+  indexLineBudget: 200,
+  firstReplayWindowMs: 30 * 86_400_000,
+  signalClusterThreshold: 0.3,
+  coverThreshold: 0.6,
+  hotspotMinSessions: 3,
+  maxHotspots: 5,
+  maxProposals: 12,
+  maxListed: 25,
+});
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+/** Failure vocabulary for the outcome heuristic on feedback memories. */
+const FAILURE_VOCAB = /\b(gotcha|footgun|flake|flaky|fail(?:s|ed|ure)?|broke|broken|bug|trip(?:s|ped)?|clobber\w*|regress\w*)\b/i;
+
+function jaccard(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
+  if (a.size === 0 && b.size === 0) return 1;
+  if (a.size === 0 || b.size === 0) return 0;
+  let inter = 0;
+  for (const t of a) if (b.has(t)) inter++;
+  return inter / (a.size + b.size - inter);
+}
+
+function cmp(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** FNV-1a 32-bit, for seeding. */
+function hash32(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/** mulberry32 PRNG. */
+function prng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function docText(d: MemoryDoc): string {
+  return d.name + '\n' + d.description + '\n' + d.body;
+}
+
+/** Corpus document frequency, for distinctiveness ranking. */
+type DocFreq = { df: ReadonlyMap<string, number>; n: number };
+
+function docFreq(texts: readonly string[]): DocFreq {
+  const df = new Map<string, number>();
+  for (const t of texts) for (const w of tokenize(t)) df.set(w, (df.get(w) ?? 0) + 1);
+  return { df, n: texts.length };
+}
+
+/**
+ * Terms present in at least half the members, ranked by share of members
+ * times inverse document frequency in the corpus, so generic words sink.
+ */
+function sharedTerms(texts: readonly string[], corpus: DocFreq, limit = 10): string[] {
+  const count = new Map<string, number>();
+  for (const t of texts) for (const w of tokenize(t)) count.set(w, (count.get(w) ?? 0) + 1);
+  const need = Math.max(2, Math.ceil(texts.length / 2));
+  const score = (w: string, c: number) => (c / texts.length) * Math.log((corpus.n + 1) / ((corpus.df.get(w) ?? 0) + 1));
+  return [...count.entries()]
+    .filter(([w, c]) => c >= need && w.length > 3 && !/^[\d-]+$/.test(w) && !w.startsWith('-'))
+    .map(([w, c]) => [w, score(w, c)] as const)
+    .sort((a, b) => b[1] - a[1] || cmp(a[0], b[0]))
+    .slice(0, limit)
+    .map(([w]) => w);
+}
+
+/**
+ * Replace absolute per-user prefixes with ~ so no user path is shown: home
+ * directories (/home, /Users, C:\Users) and per-user mount points (/media,
+ * /run/media, /mnt), whose second segment is the user or volume name. Only
+ * a path that starts there is touched: relative paths and URL paths such as
+ * docs/media/x or ../home/y are left as they are.
+ */
+export function scrubHomePaths(s: string): string {
+  return s.replace(/(?<![\w.~-])(?:\/home|\/Users|\/run\/media|\/media|\/mnt|[A-Za-z]:[\\/]Users)[\\/][^\\/\s"'`)]+/g, '~');
+}
+
+function fmtDays(ms: number): string {
+  return (ms / 86_400_000).toFixed(1) + ' d';
+}
+
+// ─── Phase 1: index audit ────────────────────────────────────────────────────
+
+function phaseIndexAudit(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSessionConfig): DreamPhase {
+  const findings: DreamFinding[] = [];
+  const ids = new Set(input.docs.map((d) => d.id));
+  const visible = new Set(docs.map((d) => d.id));
+  const index = input.index;
+  let orphanCount = 0;
+  if (!index) {
+    findings.push({
+      id: 'index-0', title: 'No MEMORY.md index', severity: 'attention',
+      detail: 'The memory directory has no MEMORY.md, so no memory is always loaded.',
+      memoryIds: [], evidence: [], action: 'Create a MEMORY.md with one line per memory.',
+    });
+  } else {
+    const indexed = new Set(index.entries.map((e) => e.file));
+    const dangling = index.entries.filter((e) => !ids.has(e.file));
+    for (const e of dangling) {
+      const title = e.flagged || isWithheldText(e.title) || isWithheldText(e.file) ? '(withheld)' : e.title;
+      findings.push({
+        id: 'index-' + findings.length, severity: 'attention',
+        title: 'Index line points at a missing file',
+        detail: 'MEMORY.md line ' + e.line + ' links "' + title + '" to a file that does not exist.',
+        memoryIds: [], evidence: ['MEMORY.md:' + e.line],
+        action: 'Fix the link or remove the line; a dangling index line is a silent failure (2609.05510).',
+      });
+    }
+    const orphans = docs.filter((d) => !indexed.has(d.id)).map((d) => d.id).sort(cmp);
+    orphanCount = orphans.length;
+    if (orphans.length > 0) {
+      findings.push({
+        id: 'index-' + findings.length, severity: 'review',
+        title: orphans.length + ' memories are not in the index',
+        detail: 'These files are read only when an agent chooses to open them. Some are reachable through [[links]] from indexed memories.',
+        memoryIds: orphans, evidence: [],
+        action: 'Index the load-bearing ones or link them from an indexed memory; leave the rest as on-demand detail.',
+      });
+    }
+    if (index.lineCount > cfg.indexLineBudget) {
+      findings.push({
+        id: 'index-' + findings.length, severity: 'attention',
+        title: 'MEMORY.md is over its line budget',
+        detail: 'MEMORY.md has ' + index.lineCount + ' lines against a budget of ' + cfg.indexLineBudget + '; lines past the budget may not be loaded.',
+        memoryIds: [], evidence: ['MEMORY.md'],
+        action: 'Move detail into topic files and keep one short line per memory.',
+      });
+    }
+  }
+  const names = new Set<string>();
+  for (const d of input.docs) { names.add(d.name); names.add(d.id); names.add(d.id.replace(/\.md$/, '')); }
+  const unwritten = new Map<string, string[]>();
+  for (const d of docs) {
+    for (const l of d.links) {
+      if (names.has(l) || isWithheldText(l)) continue;
+      const list = unwritten.get(l) ?? [];
+      list.push(d.id);
+      unwritten.set(l, list);
+    }
+  }
+  for (const [slug, from] of [...unwritten.entries()].sort((a, b) => b[1].length - a[1].length || cmp(a[0], b[0])).slice(0, cfg.maxListed)) {
+    findings.push({
+      id: 'index-' + findings.length, severity: 'info',
+      title: 'Unwritten link target [[' + slug + ']]',
+      detail: 'Linked from ' + from.length + ' memor' + (from.length === 1 ? 'y' : 'ies') + ' but no memory has this name yet.',
+      memoryIds: [...new Set(from)], evidence: [],
+      action: 'Write the memory if it is worth having, or point the link at an existing one.',
+    });
+  }
+  const missing = docs.filter((d) => d.missingFields.length > 0);
+  if (missing.length > 0) {
+    findings.push({
+      id: 'index-' + findings.length, severity: 'review',
+      title: missing.length + ' memories lack frontmatter fields',
+      detail: 'Missing name, description or type makes a memory hard to recall by description.',
+      memoryIds: missing.map((d) => d.id), evidence: [],
+      action: 'Add the missing fields.',
+    });
+  }
+  return {
+    id: 'index-audit', title: 'Index and store audit', stage: 'Hypnagogia',
+    summary: 'Checks that every always-loaded pointer resolves and that the store is reachable, before any consolidation.',
+    papers: [
+      { arxiv: '2609.05510', use: 'Memory as infrastructure: health checks that make every failure visible, none silent.' },
+      { arxiv: '2607.26637', use: 'Filesystem memory: organization buys search economy; maintain the whole store, keep every fact.' },
+    ],
+    findings,
+    stats: {
+      'memories': input.docs.length,
+      'indexed lines': index ? index.entries.length : 0,
+      'not indexed': orphanCount,
+      'unwritten links': unwritten.size,
+      'index lines': index ? index.lineCount : 0,
+    },
+  };
+}
+
+// ─── Phase 2: NREM replay (dream pass) ───────────────────────────────────────
+
+function buildProbes(docs: MemoryDoc[]): DreamProbe[] {
+  const df = new Map<string, number>();
+  const sets = docs.map((d) => tokenize(docText(d)));
+  for (const s of sets) for (const t of s) df.set(t, (df.get(t) ?? 0) + 1);
+  const probes: DreamProbe[] = [];
+  docs.forEach((d, i) => {
+    if (d.description.trim().length === 0) return;
+    const own = sets[i];
+    const cands = [...tokenize(d.name)].filter((t) => t.length >= 4 && own.has(t) && !/^\d+$/.test(t));
+    cands.sort((a, b) => (df.get(a) ?? 0) - (df.get(b) ?? 0) || cmp(a, b));
+    const answer = cands.slice(0, 2);
+    if (answer.length === 0) return;
+    probes.push({ id: 'probe:' + d.id, question: d.description, answer: answer.join(' ') });
+  });
+  return probes;
+}
+
+/**
+ * Older memories read since the last dream, for the "retrieved" half of the
+ * dream-pass region (2605.20616: region = new writes plus retrieved older
+ * entries). A retrieval is a Read of, or a Bash command naming, a memory
+ * file in a session trace after `sinceMs`; writes are not retrievals (a
+ * write already makes the memory new). The live session (a dream reads
+ * every file) is skipped. Trace basenames map to visible doc ids; withheld
+ * and unknown files are dropped, so no withheld id reaches the pass. Sorted.
+ */
+export function retrievedIdsFrom(
+  events: readonly Pick<TraceEvent, 'sessionId' | 't' | 'tool' | 'memoryFile'>[],
+  docs: readonly Pick<MemoryDoc, 'id'>[],
+  sinceMs: number,
+  withheldIds: ReadonlySet<string> = new Set(),
+): string[] {
+  const base = (id: string) => id.split('/').pop() ?? id;
+  const withheldBase = new Set([...withheldIds].map(base));
+  const byBase = new Map<string, string>();
+  for (const d of docs) if (!withheldIds.has(d.id) && !withheldBase.has(base(d.id)) && !isWithheldText(d.id)) byBase.set(base(d.id), d.id);
+  const out = new Set<string>();
+  for (const e of events) {
+    if (e.sessionId === LIVE_SESSION || !(e.t > sinceMs)) continue;
+    if (e.tool !== 'Read' && e.tool !== 'Bash') continue;
+    const id = byBase.get(base(e.memoryFile));
+    if (id !== undefined) out.add(id);
+  }
+  return [...out].sort(cmp);
+}
+
+/** Older memories read since the last dream (empty on a full dream, whose region is already everything). */
+function replayRetrievedIds(input: DreamSessionInput, docs: readonly MemoryDoc[], withheldIds: ReadonlySet<string>): string[] {
+  return input.full ? [] : retrievedIdsFrom(memoryTouchEvents(input) ?? [], docs as MemoryDoc[], input.lastDreamTs, withheldIds);
+}
+
+function phaseReplay(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSessionConfig, withheldIds: ReadonlySet<string> = new Set()): DreamPhase {
+  const records: DreamRecord[] = docs.map((d) => {
+    const entry: MemoryEntry = {
+      id: d.id, content: docText(d), ts: d.modifiedMs,
+      alpha: 1, beta: 1, gamma: d.type === 'feedback' ? 0.5 : 0.25, score: 0.5,
+    };
+    const failure = d.type === 'feedback' && FAILURE_VOCAB.test(d.description + ' ' + d.body);
+    return { entry, outcome: failure ? 'failure' : 'neutral', domain: d.type, context: d.type };
+  });
+  const probes = buildProbes(docs);
+  const lastPassTs = input.full ? 0 : input.lastDreamTs;
+  // Older memories read since the last dream join the region (a full dream's region is already everything).
+  const retrievedIds = replayRetrievedIds(input, docs, withheldIds);
+  // Why 'redundant' (the prediction-residue arm) stays 0 on this store, measured 2026-12-10:
+  // (1) a --full dream puts every memory in the region, so nothing is "outside" to predict
+  //     from, the expectation is empty and every residue is 1;
+  // (2) an incremental dream predicts from outside neighbours with Jaccard >= evokeTau
+  //     (cfg.evokeTau, 0.7; see DreamSessionConfig.evokeTau), but whole markdown bodies never get
+  //     that close: the echo phase's max pairwise Jaccard is 0.42 on 377 visible memories.
+  //     So the expectation is again empty (nearest-neighbour Jaccard: median 0.19, p90 0.33).
+  //     Not a code bug: evokeTau suits short records. At 0.3, 44 of 377 would fall below
+  //     minResidue before the probe check; lowering it is a calibration decision, not made here.
+  const pass = () => runDreamPass(records, {
+    passId: input.dreamId, now: input.now, lastPassTs, retrievedIds,
+    sessionsSinceLast: input.sessionsSinceLast, recentOutcomes: input.recentOutcomes,
+    probes, force: true,
+  }, { maxRegionTokens: cfg.maxRegionTokens, clusterThreshold: cfg.clusterThreshold, evokeTau: cfg.evokeTau });
+  // The probe gate refuses the whole plan when any answer is lost. Hold back
+  // the failure memories whose probes were lost (they stay as they are) and
+  // re-plan the rest, at most three times; the gate itself is unchanged.
+  let res = pass();
+  const heldBack: string[] = [];
+  for (let attempt = 0; attempt < 3 && res.fired && !res.committed; attempt++) {
+    const lost = new Set(res.probeReport.lostIds.map((p) => p.replace(/^probe:/, '')));
+    let changed = false;
+    for (const r of records) {
+      if (r.outcome === 'failure' && lost.has(r.entry.id)) { r.outcome = 'neutral'; heldBack.push(r.entry.id); changed = true; }
+    }
+    if (!changed) break;
+    res = pass();
+  }
+
+  const byId = new Map(docs.map((d) => [d.id, d] as const));
+  const corpus = docFreq(docs.map(docText));
+  const findings: DreamFinding[] = [];
+  for (const rule of res.rules) {
+    const texts = rule.sourceIds.map((id) => docText(byId.get(id) as MemoryDoc));
+    const terms = sharedTerms(texts, corpus);
+    findings.push({
+      id: 'replay-' + findings.length, severity: 'review',
+      title: 'Failure cluster of ' + rule.sourceIds.length + ' feedback memories' + (terms.length ? ': ' + terms.slice(0, 4).join(', ') : ''),
+      detail: 'These failure-bearing memories share the terms ' + (terms.join(', ') || '(none above threshold)') +
+        '. Instability ' + rule.instability.toFixed(2) + ' (share of similar successes); level ' + rule.level + '.',
+      memoryIds: [...rule.sourceIds], evidence: [],
+      action: 'Pending, unverified: write one rule with explicit conditions of use and keep the sources as evidence. Run lesson-admission-gate before saving it.',
+    });
+  }
+  if (res.droppedRoutineIds.length > 0) {
+    findings.push({
+      id: 'replay-' + findings.length, severity: 'info',
+      title: res.droppedRoutineIds.length + ' memories are predictable from their neighbours',
+      detail: 'Most of their tokens already appear in similar memories outside the region (prediction residue below 0.5), and no probe depends on them alone.',
+      memoryIds: [...res.droppedRoutineIds], evidence: [],
+      action: 'Candidates for merging into a neighbour. Keep every fact when merging (2607.26637).',
+    });
+  }
+  for (const r of res.refusedMerges) {
+    findings.push({
+      id: 'replay-' + findings.length, severity: 'info',
+      title: 'Merge refused (' + r.reasons.join(', ') + ')',
+      detail: 'A failure cluster could not be certified as a lossless merge.',
+      memoryIds: [...r.sourceIds], evidence: [],
+      action: 'Leave these memories separate.',
+    });
+  }
+  if (heldBack.length > 0 && res.committed) {
+    findings.push({
+      id: 'replay-' + findings.length, severity: 'review',
+      title: heldBack.length + ' memories held back by the probe gate',
+      detail: 'Merging them would have made their own description probe unanswerable, so they were left out of every rule candidate.',
+      memoryIds: [...heldBack], evidence: [],
+      action: 'Keep them separate; if they belong to a rule, the rule must carry their distinctive detail.',
+    });
+  }
+  if (!res.committed && res.fired) {
+    findings.push({
+      id: 'replay-' + findings.length, severity: 'attention',
+      title: 'Commit gate refused the consolidation plan',
+      detail: res.probeReport.lostIds.length + ' description probes would stop being answerable.',
+      memoryIds: res.probeReport.lostIds.map((p) => p.replace(/^probe:/, '')), evidence: [],
+      action: 'No change proposed; the plan would have lost recall.',
+    });
+  }
+  return {
+    id: 'replay', title: 'Replay and consolidation', stage: 'NREM',
+    summary: 'Replays the region written since the last dream, collapses clusters of failure memories into pending rules, finds redundant records, and refuses any plan that would lose a probe answer.',
+    papers: [
+      { arxiv: '2605.20616', use: 'Auto-Dreamer: region = new writes plus retrieved older entries, bank = (bank minus region) plus replacements, provenance and undo.' },
+      { arxiv: '2610.25561', use: 'Let Them Sleep: cadence S = 10 or failure spike; cluster failures into rules with decaying strength and context promotion.' },
+      { arxiv: '2508.03341', use: 'What Deserves Memory: what is predictable from neighbours is redundant (prediction residue).' },
+      { arxiv: '2611.07631', use: 'MEMOIR: certified merges (coverage and length gates); consolidation can silently destroy needed evidence.' },
+      { arxiv: '2603.18718', use: 'MemMA: probe answerability before and after; refuse a commit that loses one.' },
+    ],
+    findings,
+    stats: {
+      region: res.regionIds.length,
+      retrieved: retrievedIds.length,
+      deferred: res.deferredIds.length,
+      'failure memories': records.filter((r) => r.outcome === 'failure').length,
+      'rule candidates': res.rules.length,
+      redundant: res.droppedRoutineIds.length,
+      probes: probes.length,
+      'probe distortion': res.probeReport.distortion.toFixed(3),
+      'held back': heldBack.length,
+      committed: res.committed ? 'yes' : 'no',
+    },
+  };
+}
+
+// ─── Phase 3: echo scan ──────────────────────────────────────────────────────
+
+function phaseEcho(docs: MemoryDoc[], cfg: DreamSessionConfig): DreamPhase {
+  const sets = docs.map((d) => tokenize(docText(d)));
+  const parent = docs.map((_, i) => i);
+  const find = (i: number): number => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+  let pairs = 0;
+  let maxSim = 0;
+  for (let i = 0; i < docs.length; i++) {
+    for (let j = i + 1; j < docs.length; j++) {
+      const s = jaccard(sets[i], sets[j]);
+      if (s > maxSim) maxSim = s;
+      if (s >= cfg.echoThreshold) {
+        pairs++;
+        const a = find(i), b = find(j);
+        if (a !== b) parent[Math.max(a, b)] = Math.min(a, b);
+      }
+    }
+  }
+  const fam = new Map<number, number[]>();
+  docs.forEach((_, i) => { const r = find(i); fam.set(r, [...(fam.get(r) ?? []), i]); });
+  const families = [...fam.values()].filter((f) => f.length > 1).sort((a, b) => b.length - a.length || a[0] - b[0]);
+  const corpus = docFreq(docs.map(docText));
+  const findings: DreamFinding[] = families.slice(0, cfg.maxListed).map((f, k) => {
+    const members = f.map((i) => docs[i]);
+    const newest = [...members].sort((a, b) => b.modifiedMs - a.modifiedMs || cmp(a.id, b.id))[0];
+    return {
+      id: 'echo-' + k, severity: 'review' as const,
+      title: 'Echo family of ' + f.length + ': ' + sharedTerms(members.map(docText), corpus, 4).join(', '),
+      detail: 'These memories overlap at Jaccard >= ' + cfg.echoThreshold + ' and can fill several recall slots with one claim. Newest: ' + newest.id + '.',
+      memoryIds: members.map((m) => m.id), evidence: [],
+      action: 'Serve one per family; if merging, keep every fact and the newest correction.',
+    };
+  });
+  return {
+    id: 'echo', title: 'Echo scan', stage: 'NREM',
+    summary: 'Groups memories that say nearly the same thing into provenance families, so one claim does not count several times.',
+    papers: [
+      { arxiv: '2610.17763', use: 'Memory Echo: derived copies of one claim crowd recall and compete with corrections; serve one per family.' },
+      { arxiv: '2607.26637', use: 'A reorganizing pass condenses silently unless told to keep every fact.' },
+    ],
+    findings,
+    stats: { pairs, families: families.length, 'max similarity': maxSim.toFixed(2) },
+  };
+}
+
+// ─── Phase 4: perishability ──────────────────────────────────────────────────
+
+/** A declared perishability value as a lifecycle-policy label, or null when it is not one. */
+export function declaredPerishability(v: unknown): PerishabilityLabel | null {
+  if (typeof v !== 'string') return null;
+  const k = v.trim().toLowerCase().replace(/-/g, '_');
+  return Object.prototype.hasOwnProperty.call(PERISHABILITY_FALLBACK, k) ? (k as PerishabilityLabel) : null;
+}
+
+/**
+ * Type-conditioned perishability (2608.04746 conditions decay on content
+ * type). Mapping CHOSEN: user, reference and feedback memories are factual
+ * (feedback holds standing rules, which age does not stale); project
+ * memories use the keyword fallback classifier. A memory that declares
+ * `perishability:` in its frontmatter (MemoryDoc.declared) with a label
+ * lifecycle-policy.ts defines (factual, procedural, task_specific,
+ * ephemeral; case and '-' for '_' tolerated) gets that label instead; any
+ * other declared value is ignored and the fallback applies unchanged.
+ */
+export function perishabilityFor(d: Pick<MemoryDoc, 'type' | 'name' | 'description' | 'declared'>): { label: PerishabilityLabel; pi: number; tauSec: number } {
+  const declared = declaredPerishability(d.declared?.perishability);
+  if (declared) return { label: declared, ...PERISHABILITY_FALLBACK[declared] };
+  if (d.type === 'user' || d.type === 'reference' || d.type === 'feedback') return { label: 'factual', ...PERISHABILITY_FALLBACK.factual };
+  return classifyPerishability(d.name + '. ' + d.description);
+}
+
+function phasePerishability(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSessionConfig, notes: Map<string, MemoryNote>): DreamPhase {
+  const rows = docs.map((d) => {
+    const c = perishabilityFor(d);
+    const elapsed = Math.max(0, input.now - d.modifiedMs) / 1000;
+    const u = perishableUtility(1, c.pi, c.tauSec, elapsed);
+    const note = notes.get(d.id);
+    if (note) note.perishability = { label: c.label, utility: Number(u.toFixed(4)) };
+    return { d, label: c.label, u, age: input.now - d.modifiedMs };
+  });
+  const byLabel: Record<string, number> = {};
+  for (const r of rows) byLabel[r.label] = (byLabel[r.label] ?? 0) + 1;
+  const stale = rows.filter((r) => r.u < cfg.staleUtility).sort((a, b) => a.u - b.u || cmp(a.d.id, b.d.id));
+  const groups = new Map<string, typeof stale>();
+  for (const r of stale) groups.set(r.label, [...(groups.get(r.label) ?? []), r]);
+  const findings: DreamFinding[] = [...groups.entries()].sort((a, b) => cmp(a[0], b[0])).map(([label, rs], k) => ({
+    id: 'perish-' + k, severity: 'review' as const,
+    title: rs.length + ' ' + label.replace('_', '-') + ' memories have decayed below ' + cfg.staleUtility,
+    detail: 'Oldest: ' + rs.slice(0, 3).map((r) => r.d.id + ' (' + fmtDays(r.age) + ')').join(', ') + '.',
+    memoryIds: rs.map((r) => r.d.id), evidence: [],
+    action: 'Re-verify against the current code or state before acting on them; update or mark superseded. Nothing is deleted.',
+  }));
+  return {
+    id: 'perishability', title: 'Perishability and staleness', stage: 'Synaptic homeostasis',
+    summary: 'Decays each memory by how perishable its kind of content is, and flags the ones whose utility has fallen so far that they should be re-checked before use.',
+    papers: [
+      { arxiv: '2608.04746', use: 'ScrubJay: type-conditioned decay U = V exp(-pi dt / tau); memory type picks the class, the keyword fallback covers project memories.' },
+      { arxiv: '2605.06527', use: 'STALE: agents rarely notice that a stored belief is outdated; detection has to be explicit.' },
+    ],
+    findings,
+    stats: { ...byLabel, 'below threshold': stale.length },
+  };
+}
+
+// ─── Phase 5: REM recombination ──────────────────────────────────────────────
+
+function phaseRem(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSessionConfig): DreamPhase {
+  const records: DreamRecord[] = docs.map((d) => ({
+    entry: { id: d.id, content: docText(d), ts: d.modifiedMs, alpha: 1, beta: 1, gamma: 0.25, score: 0.5 },
+    outcome: 'neutral', domain: d.type,
+  }));
+  const proposals = proposeRecombinations(records, { maxProposals: cfg.maxProposals });
+  const sets = new Map(docs.map((d) => [d.id, tokenize(docText(d))] as const));
+  const df = new Map<string, number>();
+  for (const s of sets.values()) for (const t of s) df.set(t, (df.get(t) ?? 0) + 1);
+  const byDomain = new Map<string, string[]>();
+  for (const d of docs) byDomain.set(d.type, [...(byDomain.get(d.type) ?? []), d.id]);
+  const rand = prng(hash32(input.dreamId));
+  const shared = (a: string, b: string): number => {
+    const x = sets.get(a) as Set<string>, y = sets.get(b) as Set<string>;
+    let n = 0; for (const t of x) if (y.has(t)) n++; return n;
+  };
+  let real = 0, ctrl = 0;
+  for (const p of proposals) {
+    real += p.sharedTokens.length;
+    const pool = (byDomain.get(p.domains[1]) ?? []).filter((id) => id !== p.objectId);
+    const partner = pool.length > 0 ? pool[Math.floor(rand() * pool.length)] : p.objectId;
+    ctrl += shared(p.subjectId, partner);
+  }
+  const lift = ctrl > 0 ? real / ctrl : 0;
+  const findings: DreamFinding[] = proposals.map((p, k) => {
+    const bridge = [...p.sharedTokens].filter((t) => t.length > 3 && !/^\d+$/.test(t))
+      .sort((a, b) => (df.get(a) ?? 0) - (df.get(b) ?? 0) || cmp(a, b)).slice(0, 8);
+    return {
+      id: 'rem-' + k, severity: 'info' as const,
+      title: p.domains[0] + ' x ' + p.domains[1] + ': ' + bridge.slice(0, 4).join(', '),
+      detail: 'A ' + p.domains[0] + ' memory and a ' + p.domains[1] + ' memory share ' + p.sharedTokens.length +
+        ' terms; rarest bridge terms: ' + bridge.join(', ') + '. Domain distance ' + p.domainDistance.toFixed(2) + ', confidence ' + p.confidence.toFixed(2) + '.',
+      memoryIds: [p.subjectId, p.objectId], evidence: [],
+      action: 'A proposal, not a fact: read both and link them only if a real shared mechanism exists.',
+    };
+  });
+  return {
+    id: 'rem', title: 'Cross-domain recombination', stage: 'REM',
+    summary: 'Pairs memories from different domains that share vocabulary, as candidate bridges. A shuffled partner from the same domain is shown for scale only: proposals are selected for overlap, so the ratio exceeds 1 by construction and does not validate any bridge.',
+    papers: [
+      { arxiv: '2607.16256', use: 'Discovery by Dreaming: value lies in recombining domains that have not co-occurred; confidence multiplies; test against a shuffled control; within-domain rehearsal was null.' },
+      { arxiv: '2611.21648', use: 'Can an LLM dream?: noise injection before a rewrite did not help, so this dream injects none.' },
+    ],
+    findings,
+    stats: { proposals: proposals.length, 'mean shared terms': proposals.length ? (real / proposals.length).toFixed(1) : '0', 'shared vs random partner': lift.toFixed(2) },
+  };
+}
+
+// ─── Phase 6: session replay ─────────────────────────────────────────────────
+
+function phaseSessionReplay(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSessionConfig, withheldIds: ReadonlySet<string>): DreamPhase {
+  const since = input.full || input.lastDreamTs <= 0 ? input.now - cfg.firstReplayWindowMs : input.lastDreamTs;
+  const fileWithheld = (f?: string) => f !== undefined && (isWithheldText(f) || withheldIds.has(f.split('/').pop() as string));
+  const window = input.signals.filter((s) => s.t > since && s.t <= input.now && !isWithheldText(s.label) && !fileWithheld(s.file));
+  const semantic = window.filter((s) => s.kind === 'correction' || s.kind === 'gap').sort((a, b) => a.t - b.t || cmp(a.sessionId, b.sessionId));
+  const clusters: { tokens: Set<string>; items: SessionSignal[] }[] = [];
+  for (const s of semantic) {
+    const t = tokenize(s.label);
+    let best = -1, bestSim = -1;
+    clusters.forEach((c, i) => { const sim = jaccard(t, c.tokens); if (sim > bestSim) { bestSim = sim; best = i; } });
+    if (best >= 0 && bestSim >= cfg.signalClusterThreshold) {
+      clusters[best].items.push(s);
+      for (const x of t) clusters[best].tokens.add(x);
+    } else clusters.push({ tokens: new Set(t), items: [s] });
+  }
+  const docSets = docs.map((d) => ({ d, t: tokenize(docText(d)) }));
+  const findings: DreamFinding[] = [];
+  let uncovered = 0;
+  for (const c of clusters) {
+    const sessions = [...new Set(c.items.map((i) => i.sessionId))];
+    const q = tokenize(c.items[0].label);
+    let best: MemoryDoc | null = null, bestRel = 0;
+    for (const { d, t } of docSets) { const r = keywordRelevance(q, t); if (r > bestRel) { bestRel = r; best = d; } }
+    const covered = best !== null && bestRel >= cfg.coverThreshold;
+    if (!covered) uncovered++;
+    findings.push({
+      id: 'session-' + findings.length, severity: covered ? 'info' : (sessions.length > 1 ? 'attention' : 'review'),
+      title: (covered ? 'Covered: ' : 'Uncaptured: ') + c.items[0].label.slice(0, 120),
+      detail: c.items.length + ' ' + [...new Set(c.items.map((i) => i.kind))].join('/') + ' signal(s) across ' + sessions.length +
+        ' session(s).' + (best ? ' Closest memory: ' + best.id + ' (relevance ' + bestRel.toFixed(2) + ').' : ''),
+      memoryIds: covered && best ? [best.id] : [],
+      evidence: c.items.slice(0, 6).map((i) => i.sessionId + ' @ ' + new Date(i.t).toISOString()),
+      action: covered ? 'Check that the memory still says what this replay shows.' :
+        'Lesson candidate: verify the outcome externally and run lesson-admission-gate before writing a memory.',
+    });
+  }
+  // Heuristic labels (every friction label, and the automatic win/friction labels the
+  // ledger lists in AUTOMATIC_LABELS) describe tool-call shape, and one session can emit
+  // thousands. Before replay they become one aggregate per session per label (digits
+  // read as N), carrying the session's event count and rate, so a session weighs one
+  // observation per label and cannot swamp the hand-recorded corrections and gaps above,
+  // which keep a weight of one per event and are listed first and never cut.
+  const heuristic = window.filter((s) => s.kind === 'friction' || isAutomatic(s));
+  const aggregates = new Map<string, { sessionId: string; kind: string; label: string; n: number }>();
+  for (const s of heuristic) {
+    const label = s.label.replace(/\d+/g, 'N');
+    const key = s.sessionId + '\u0000' + s.kind + '\u0000' + label;
+    const g = aggregates.get(key) ?? { sessionId: s.sessionId, kind: s.kind, label, n: 0 };
+    g.n++;
+    aggregates.set(key, g);
+  }
+  const heuristicSessions = new Set(heuristic.map((s) => s.sessionId));
+  // Hotspots stay per label and file, ranked by distinct sessions (one vote per session).
+  const groups = new Map<string, { label: string; file?: string; sessions: Set<string>; n: number; last: number; calls: number }>();
+  for (const s of heuristic) {
+    if (s.kind !== 'friction') continue;
+    const label = s.label.replace(/\d+/g, 'N');
+    const key = label + '\u0000' + (s.file ?? '');
+    const g = groups.get(key) ?? { label, file: s.file, sessions: new Set<string>(), n: 0, last: 0, calls: 0 };
+    if (!g.sessions.has(s.sessionId)) g.calls += input.toolCalls?.get(s.sessionId) ?? 0;
+    g.sessions.add(s.sessionId); g.n++; g.last = Math.max(g.last, s.t);
+    groups.set(key, g);
+  }
+  const hotspots = [...groups.values()].filter((g) => g.sessions.size >= cfg.hotspotMinSessions)
+    .sort((a, b) => b.sessions.size - a.sessions.size || b.n - a.n || cmp(a.label, b.label));
+  for (const h of hotspots.slice(0, Math.min(cfg.maxListed, cfg.maxHotspots))) {
+    const rate = h.calls > 0 ? ' (' + ((100 * h.n) / h.calls).toFixed(2) + ' per 100 tool calls in those sessions)' : '';
+    findings.push({
+      id: 'session-' + findings.length, severity: 'info',
+      title: 'Friction hotspot: ' + h.label + (h.file ? ' on ' + h.file : ''),
+      detail: 'Seen in ' + h.sessions.size + ' sessions; ' + h.n + ' raw events' + rate + '; last ' + new Date(h.last).toISOString() + '.',
+      memoryIds: [], evidence: [...h.sessions].slice(0, 6),
+      action: 'Recurring mechanical friction; a candidate for trace-to-skill-inducer or a batching habit, not a memory.',
+    });
+  }
+  // Kinds as replayed: hand-recorded signals one each, heuristic labels one per aggregate.
+  const kinds: Record<string, number> = {};
+  for (const s of window) if (!(s.kind === 'friction' || isAutomatic(s))) kinds[s.kind] = (kinds[s.kind] ?? 0) + 1;
+  for (const g of aggregates.values()) kinds[g.kind] = (kinds[g.kind] ?? 0) + 1;
+  const replayed = window.length - heuristic.length + aggregates.size;
+  return {
+    id: 'session-replay', title: 'Session replay', stage: 'REM',
+    summary: 'Replays the session streams since the last dream: recurring corrections and gaps are checked against the store, and recurring friction is listed with evidence pointers. Heuristic labels (friction, parallel-burst wins) count once per session per label, so they cannot outweigh hand-recorded corrections and gaps.',
+    papers: [
+      { arxiv: '2610.24453', use: 'Hippo: replay surprising attempts; upsert with explicit conditions of use instead of appending.' },
+      { arxiv: '2608.05784', use: 'Activity Frames: a deterministic compile of session observations, with evidence pointers back to raw rows.' },
+      { arxiv: '2611.14326', use: 'FGSE: a candidate lesson is a hypothesis to falsify before it is committed.' },
+      { arxiv: '2606.24428', use: 'EDV: self-reflection stores errors as guidance (Self-Confirmation Trap); verify independently.' },
+    ],
+    findings,
+    stats: {
+      signals: replayed, ...kinds,
+      'heuristic events': heuristic.length,
+      'heuristic aggregates': aggregates.size,
+      'heuristic events/session': heuristicSessions.size ? (heuristic.length / heuristicSessions.size).toFixed(1) : '0',
+      themes: clusters.length, uncaptured: uncovered, hotspots: hotspots.length,
+    },
+  };
+}
+
+// ─── Phase 7: lucid exploration ──────────────────────────────────────────────
+
+function phaseLucid(input: DreamSessionInput, docs: MemoryDoc[], earlier: DreamPhase[], surveySeeds: IdeaSeed[] = []): { phase: DreamPhase; ideas: IdeaEntry[] } {
+  const gapSeeds: IdeaSeed[] = [];
+  for (const ph of earlier) for (const f of ph.findings) {
+    const m = /^Unwritten link target \[\[(.+)\]\]$/.exec(f.title);
+    if (m) gapSeeds.push({ kind: 'memory-gap', source: 'memory links', line: 0, text: 'Write the missing memory ' + m[1] + ' (' + f.detail + ')', ts: input.now });
+    if (f.title.startsWith('Uncaptured: ')) gapSeeds.push({ kind: 'memory-gap', source: 'session replay', line: 0, text: f.title.slice(12), ts: input.now });
+  }
+  const recent = docs.filter((d) => input.now - d.modifiedMs <= 14 * 86_400_000).map((d) => d.name + ' ' + d.description);
+  const { ideas, archived, seedCounts } = runIdeation({
+    dreamId: input.dreamId, now: input.now,
+    seeds: [...(input.seeds ?? []), ...gapSeeds, ...surveySeeds],
+    srcTerms: input.srcTerms ?? new Set(),
+    recentMemoryTexts: recent,
+    decisions: input.decisions ?? {},
+    history: input.ideaHistory ?? new Map(),
+  });
+  const open = ideas.filter((i) => i.status === 'open' || i.status === 'accepted');
+  const findings: DreamFinding[] = open.slice(0, 15).map((i, k) => ({
+    id: 'lucid-' + k,
+    severity: i.status === 'accepted' ? 'attention' as const : 'review' as const,
+    title: i.title,
+    detail: i.kinds.join(', ') + '; support ' + i.support + ' source(s), freshness ' + i.freshness.toFixed(2) + ', momentum ' + i.momentum.toFixed(2) +
+      (i.builtOverlap >= 0.6 ? ', may already be built' : '') + (i.bridge ? '; bridge to arXiv ' + i.bridge.arxiv : '') + '.',
+    memoryIds: [],
+    evidence: i.seeds.slice(0, 4).map((s) => s.source + (s.line ? ':' + s.line : '')),
+    action: i.bridge ? 'Read arXiv ' + i.bridge.arxiv + ' against this question; if it answers it, scope a spike.' : 'Decide in ideas-decisions.json: accept, dismiss or done.',
+  }));
+  return {
+    ideas,
+    phase: {
+      id: 'lucid', title: 'Lucid exploration', stage: 'Lucid dreaming',
+      summary: 'Harvests open questions, deferred papers, follow-ups and memory gaps across the project and research, groups them into ideas, ages them, and pairs questions with papers that share rare terms.',
+      papers: [
+        { arxiv: '2607.16256', use: 'Recombination across sources that have not co-occurred: a paper paired with an open question.' },
+        { arxiv: '2608.04746', use: 'Decay by kind: handoff next-steps perish fast, research questions slowly.' },
+        { arxiv: '2611.02216', use: 'The offline phase decides what to keep and what to let go; archived ideas fade without deletion.' },
+      ],
+      findings,
+      stats: {
+        seeds: Object.values(seedCounts).reduce((a, b) => a + b, 0),
+        ...Object.fromEntries(Object.entries(seedCounts).map(([k, v]) => ['seeds: ' + k, v])),
+        ideas: ideas.length,
+        archived,
+        bridges: ideas.filter((i) => i.bridge).length,
+        'new this dream': ideas.filter((i) => i.timesSeen === 1).length,
+      },
+    },
+  };
+}
+
+// ─── Index drift, verifier census, thresholds, index promotion ───────────────
+
+function phaseVerifierCensus(allDocs: readonly MemoryDoc[], facts: NonNullable<DreamSessionInput['verifierFacts']>, withheldIds: ReadonlySet<string>): DreamPhase {
+  const vc = verifierCensus(allDocs, facts, withheldIds);
+  return {
+    id: 'verifier-census', title: 'Verifier census', stage: 'Hypnagogia',
+    summary: 'Classifies what each feedback memory cites as its verifier (hook, test, tool, commit or none), checks that the cited verifier still exists, and lists rules a live hook enforces although no memory names it.',
+    papers: [],
+    findings: vc.findings,
+    stats: vc.stats,
+  };
+}
+
+function phaseThresholds(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSessionConfig, withheldIds: ReadonlySet<string>): DreamPhase {
+  const ts = thresholdSensitivity({
+    docs, withheldIds,
+    echoThreshold: cfg.echoThreshold, clusterThreshold: cfg.clusterThreshold,
+    replay: { dreamId: input.dreamId, now: input.now, lastDreamTs: input.lastDreamTs, full: input.full, sessionsSinceLast: input.sessionsSinceLast, recentOutcomes: input.recentOutcomes, maxRegionTokens: cfg.maxRegionTokens, retrievedIds: replayRetrievedIds(input, docs, withheldIds) },
+  });
+  return {
+    id: 'thresholds', title: 'Threshold sensitivity', stage: 'NREM',
+    summary: 'Counts echo pairs and families at echoThreshold +/-0.05 and rule candidates at clusterThreshold +/-0.01, and flags a default where a one-step move changes a count by more than 30%.',
+    papers: [],
+    findings: ts.findings,
+    stats: ts.stats,
+  };
+}
+
+function phaseIndexPromotion(input: DreamSessionInput, withheldIds: ReadonlySet<string>): DreamPhase {
+  const r = indexPromotion(input.index, input.indexRaw ?? '', input.docs, memoryTouchEvents(input) ?? [], {
+    nowMs: input.now, ignoreSessions: new Set([LIVE_SESSION]),
+    ...(input.tracedDays ? { tracedDays: input.tracedDays } : {}),
+  }, withheldIds);
+  return {
+    id: 'index-promotion', title: 'Index promotion and fade', stage: 'Synaptic homeostasis',
+    summary: 'Proposes indexing memories that several sessions opened although no index line points at them, and fading index lines nobody read or changed for 90 days, when the tool traces cover enough of that window. Current-head and hot sections never fade.',
+    papers: [],
+    findings: r.findings,
+    stats: r.stats,
+  };
+}
+
+// ─── Session ─────────────────────────────────────────────────────────────────
+
+/** Run one dream session. Pure; the caller persists and renders the record. */
+export function runDreamSession(input: DreamSessionInput, config?: Partial<DreamSessionConfig>): DreamSessionRecord {
+  const cfg: DreamSessionConfig = { ...DEFAULT_SESSION_CONFIG, ...(config ?? {}) };
+  // Compared by base name, as withheldIdsOf does: an index line may say sub/x.md for the doc x.md.
+  const baseName = (id: string) => id.split('/').pop() ?? id;
+  const flagged = new Set((input.index?.entries ?? []).filter((e) => e.flagged).map((e) => baseName(e.file)));
+  const isWithheld = (d: MemoryDoc) => d.withheld || flagged.has(baseName(d.id));
+  const docs = input.docs.filter((d) => !isWithheld(d) && d.id !== 'MEMORY.md').sort((a, b) => cmp(a.id, b.id));
+  const withheldIds = new Set(input.docs.filter(isWithheld).map((d) => d.id));
+  const gate = shouldDream({ sessionsSinceLast: input.sessionsSinceLast, recentOutcomes: input.recentOutcomes });
+  const indexed = new Set((input.index?.entries ?? []).map((e) => e.file));
+  const withheldNames = new Set<string>();
+  for (const d of input.docs) if (isWithheld(d)) { withheldNames.add(d.name); withheldNames.add(d.id); withheldNames.add(d.id.replace(/\.md$/, '')); }
+  const notes = new Map<string, MemoryNote>(docs.map((d) => [d.id, {
+    id: d.id, name: d.name, description: scrubHomePaths(d.description), type: d.type, modifiedMs: d.modifiedMs,
+    withheld: false, indexed: indexed.has(d.id), findingIds: [],
+    links: d.links.filter((l) => !withheldNames.has(l) && !isWithheldText(l)),
+  }]));
+
+  // The index-reading phases also skip the index lines and files withheldIdsOf lists.
+  const indexWithheld = withheldIdsOf(input.docs, input.index);
+  for (const id of withheldIds) indexWithheld.add(id);
+
+  const phases: DreamPhase[] = [
+    phaseIndexAudit(input, docs, cfg),
+    phaseAuthority(docs, withheldIds),
+    // Full input.docs: withheld names are needed to skip lines that mention them unlinked.
+    ...(input.indexDriftFacts && input.indexRaw !== undefined ? [phaseIndexDrift(input.index, input.indexRaw, input.docs, input.indexDriftFacts, indexWithheld)] : []),
+    ...(input.verifierFacts ? [phaseVerifierCensus(input.docs, input.verifierFacts, indexWithheld)] : []),
+    phaseReplay(input, docs, cfg, withheldIds),
+    phaseEcho(docs, cfg),
+    // Full input.docs, so the gold link set matches memoryEdges below.
+    ...(memoryTouchEvents(input) ? [phaseProvenance({ docs: input.docs, withheldIds, events: memoryTouchEvents(input)!.filter((e) => e.sessionId !== LIVE_SESSION) })] : []),
+    phasePerishability(input, docs, cfg, notes),
+    phaseRem(input, docs, cfg),
+    phaseSessionReplay(input, docs, cfg, withheldIds),
+    phaseThresholds(input, docs, cfg, withheldIds),
+  ];
+  if (input.ledgerSignals || input.traceEvents) {
+    phases.push(phaseLedger({
+      signals: input.ledgerSignals ?? [], trace: input.traceEvents ?? [], toolCalls: input.toolCalls,
+      recordedOutcomes: input.recordedOutcomes,
+      now: input.now, excludeSessionIds: new Set([LIVE_SESSION]), withheldIds,
+    }));
+  }
+  if (memoryTouchEvents(input) && input.indexRaw !== undefined) {
+    phases.push(phaseIndexPromotion(input, indexWithheld));
+  }
+  const survey = input.project ? surveyProject(input.project, input.now) : null;
+  if (survey) phases.push(survey.phase);
+  const lucid = phaseLucid(input, docs, phases, survey?.seeds ?? []);
+  phases.push(lucid.phase);
+  if (input.repoFacts) {
+    const facts = input.repoFacts;
+    for (const i of lucid.ideas) if (i.status === 'open') i.resolution = detectResolution(i, facts);
+  }
+  const brainstorm = brainstormIdeas(lucid.ideas, { limit: 5, seed: input.dreamId });
+  for (const ph of phases) {
+    for (const f of ph.findings) {
+      f.id = ph.id + '/' + f.id;
+      f.title = scrubHomePaths(f.title);
+      f.detail = scrubHomePaths(f.detail);
+      f.memoryIds = f.memoryIds.filter((id) => notes.has(id));
+      for (const id of f.memoryIds) notes.get(id)?.findingIds.push(f.id);
+    }
+  }
+  return {
+    schema: 1,
+    dreamId: input.dreamId,
+    now: input.now,
+    lastDreamTs: input.lastDreamTs,
+    full: input.full === true,
+    sourceLabel: input.sourceLabel ?? 'memory directory',
+    gate: { fire: gate.fire, reason: gate.reason },
+    counts: {
+      docs: input.docs.filter((d) => d.id !== 'MEMORY.md').length,
+      withheld: input.docs.filter((d) => isWithheld(d) && d.id !== 'MEMORY.md').length,
+      signals: input.signals.length,
+      sessionsSinceLast: input.sessionsSinceLast,
+    },
+    phases,
+    ideas: lucid.ideas,
+    ...(input.project ? { project: input.project } : {}),
+    edges: memoryEdges(input.docs, withheldIds),
+    brainstorm,
+    memories: [...notes.values()],
+    deviations: [
+      'Dream-pass region cap raised from 4000 to ' + cfg.maxRegionTokens + ' words so a whole memory directory fits one region (chosen).',
+      'Dream-pass cluster threshold raised from 0.1 to ' + cfg.clusterThreshold + ' because 0.1 over-merges full markdown bodies (chosen).',
+      'Failure outcomes are inferred from feedback memories by keyword (heuristic), not observed task outcomes.',
+      'Perishability class comes from the memory type (user, reference and feedback factual, since standing rules do not age); project memories use the ScrubJay keyword fallback (chosen mapping). A valid perishability declared in a memory\'s frontmatter overrides both.',
+      'The REM "shared vs random partner" ratio is inflated by selection: proposals are the pairs with the most shared terms, so a random partner shares fewer by construction. It is a sanity floor, not evidence that a bridge is real.',
+      'When the probe gate refuses the plan, failure memories whose probes were lost are held back and the rest is re-planned, at most three times (chosen).',
+      'Ideas are ranked by a kind prior (open question 1, paper 0.9, memory gap 0.8, memory thread 0.7, follow-up 0.6) times freshness times log2(1 + support), plus half the momentum and a bridge bonus (chosen); seed ages come from the last git commit of the source file, falling back to its modification time for untracked or ignored files (so a tracked file with uncommitted edits looks as old as its last commit); support, freshness, momentum and looks-built are shown separately. Looks-built is a term-overlap heuristic against src names.',
+      'No summarizer or judge is injected: rule candidates are shown as shared terms plus their source memories, never as new memory text.',
+      'The authority audit is lexical (approval words, label lines, Why/How-to-apply headings); authority is judged by source, so each flag is a prompt to recover the source, not a verdict (chosen).',
+      'Follow-up resolution is checked against repository facts (tracked files, branch sync, skill deploy parity) and shown as advice; it never closes an idea (chosen).',
+      'Every output is advisory. The dream writes no memory file, index line or store record.',
+    ],
+  };
+}
