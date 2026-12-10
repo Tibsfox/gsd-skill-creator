@@ -6,7 +6,7 @@
  * @module dream/run
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { gatherCommits, gatherLedgerInputs, gatherVerifierFacts, gatherTraceDays, gatherDecisions, gatherMemory, gatherNotes, gatherRecords, gatherSeeds, gatherSessions, gatherSrcTerms, gatherCodeNotes, gatherProject, gatherCreative } from './gather.js';
 import { runDreamSession, DEFAULT_SESSION_CONFIG, type DreamSessionConfig } from './session.js';
@@ -24,6 +24,8 @@ import { projectSlugFor } from './trace-events.js';
 import { factsToSignals, factsToTraceEvents, type SessionFacts } from './session-facts.js';
 import type { SessionSignal } from './types.js';
 import { isStubRecord } from './types.js';
+import { formatAgenda, type DreamAgenda } from './agenda.js';
+import { sweepAwareDates } from './clock.js';
 import { inputsFingerprint, memoryFingerprint, repoHeadOf, sameFingerprint, sessionsFingerprint, type DreamFingerprint } from './fingerprint.js';
 
 /**
@@ -32,7 +34,7 @@ import { inputsFingerprint, memoryFingerprint, repoHeadOf, sameFingerprint, sess
  * dream records, so a dream over unchanged inputs is not saved as a stub of
  * a record the old engine wrote.
  */
-export const ENGINE_VERSION = '2026-12-10.5';
+export const ENGINE_VERSION = '2026-12-10.9';
 
 export { withheldIdsOf };
 
@@ -241,6 +243,15 @@ export function writeWiki(outDir: string, input: readonly DreamSessionRecord[], 
       generatedBrainstorm = true;
     }
   }
+  // Generated note: the newest session agenda with its coverage (src/dream/agenda.ts).
+  const handAgenda = (opts.notes ?? []).some((n) => n.slug === 'agenda');
+  const agendas = readAgendas(outDir);
+  const newestAgenda = agendas[agendas.length - 1];
+  if (newestAgenda && !handAgenda) {
+    const older = agendas.slice(0, -1).reverse().map((a) => '- ' + a.id + ' (' + a.items.filter((i) => i.status !== 'open').length + '/' + a.items.length + ' covered)');
+    const markdown = formatAgenda(newestAgenda).replace(/^# Dream session agenda /, '# Dream session agenda (generated) ') + (older.length ? '\n## Earlier agendas\n\n' + older.join('\n') + '\n' : '');
+    opts.notes = [...(opts.notes ?? []), { slug: 'agenda', markdown, generated: true }];
+  }
   const haveDocs = docs !== undefined && docs.length > 0;
   if (haveDocs && full.length > 0) {
     const commits = (wopts.probes?.commits ?? []).filter((c): c is CommitInfo & { ms: number } => typeof c.ms === 'number').map((c) => ({ ms: c.ms, subject: c.subject, files: c.files, ...(c.sha ? { sha: c.sha } : {}) }));
@@ -255,6 +266,8 @@ export function writeWiki(outDir: string, input: readonly DreamSessionRecord[], 
   // A generated brainstorm page with no current note behind it is stale.
   const brainstormPage = join(outDir, 'notes', 'brainstorm.html');
   if (!generatedBrainstorm && !handBrainstorm && existsSync(brainstormPage)) unlinkSync(brainstormPage);
+  const agendaPage = join(outDir, 'notes', 'agenda.html');
+  if (!newestAgenda && !handAgenda && existsSync(agendaPage)) unlinkSync(agendaPage);
   // Remove generated session pages whose record is gone; other files (notes, decisions) are never touched.
   for (const [dir, re] of [['sessions', /^dream-.*\.html$/], ['api/sessions', /^dream-.*\.json$/], ['memories', /\.html$/], ['studio', /^w-.*\.html$/]] as const) {
     const d = join(outDir, dir);
@@ -300,11 +313,14 @@ export function runDream(opts: RunDreamOptions): RunDreamResult {
     // rawSeeds, not seeds: git ages are relative to now, so they change every dream.
     inputs: inputsFingerprint({ decisions, seeds: rawSeeds, srcTerms, full: opts.full, config: opts.config ?? null, ...(opts.sessionFacts?.length ? { transcripts: opts.sessionFacts.map((f) => [f.sessionId, f.turnsRead, f.memoryReads.length, f.memoryWrites.length, f.corrections.length]) } : {}) }),
   };
+  // Sweep-aware dates (clock.ts): a bulk re-stamp of many memories at once does not make them new.
+  const clock = sweepAwareDates(docs.map((d) => ({ id: d.id, modifiedMs: d.modifiedMs })), previous.filter((r) => !isStubRecord(r)).map((r) => ({ now: r.now, memories: r.memories })));
+  const datedDocs = clock.adjusted.size ? docs.map((d) => (clock.adjusted.has(d.id) ? { ...d, modifiedMs: clock.adjusted.get(d.id)! } : d)) : docs;
   const rawRecord = runDreamSession({
     dreamId: dreamIdFor(opts.now),
     now: opts.now,
     lastDreamTs,
-    docs,
+    docs: datedDocs,
     index,
     signals: [...sessions.signals, ...factsToSignals(opts.sessionFacts ?? []).filter((s) => s.t >= sinceMs)],
     sessionsSinceLast: sessions.sessionsSinceLast,
@@ -327,6 +343,10 @@ export function runDream(opts: RunDreamOptions): RunDreamResult {
     ...(verifierFacts ? { verifierFacts } : {}),
     tracedDays: [...new Set([...gatherTraceDays(opts.sessionsDir), ...transcriptDays(opts.sessionFacts ?? [])])].sort(),
   }, opts.config);
+  if (clock.sweeps.length) {
+    rawRecord.deviations.push('Memory dates: ' + clock.sweeps.map((s) => s.size + ' memories re-stamped together at ' + new Date(s.at).toISOString().slice(0, 16) + 'Z').join('; ') +
+      ' (bulk metadata passes, clock.ts). ' + clock.adjusted.size + ' memories are dated by their last date before the sweep, so the timeline, perishability and momentum do not count them as new writes.');
+  }
   // Scrubbed once, here: dry-run --json, data/*.json and the wiki all see the same record.
   const fullRecord: DreamSessionRecord = { ...scrubDreamRecord(rawRecord, withheld), fingerprint, engineVersion: ENGINE_VERSION };
   // A re-run with the same `now` replaces its own record: never stub against it.
@@ -367,4 +387,33 @@ export function stubRecord(r: DreamSessionRecord, stubOf: string): DreamSessionR
     gate: r.gate, counts: r.counts, phases: [], memories: [], deviations: [],
     ...(r.fingerprint ? { fingerprint: r.fingerprint } : {}), engineVersion: r.engineVersion ?? ENGINE_VERSION, stubOf,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Session agendas (<outDir>/agenda/<agenda-id>.json), see agenda.ts
+// ---------------------------------------------------------------------------
+
+/** Every saved agenda, oldest first. A file that does not parse as an agenda is skipped. */
+export function readAgendas(outDir: string): DreamAgenda[] {
+  const dir = join(outDir, 'agenda');
+  if (!existsSync(dir)) return [];
+  const out: DreamAgenda[] = [];
+  for (const f of readdirSync(dir).filter((x) => /^agenda-.*\.json$/.test(x)).sort()) {
+    try {
+      const v = JSON.parse(readFileSync(join(dir, f), 'utf8')) as DreamAgenda;
+      if (v && v.schema === 1 && typeof v.id === 'string' && Array.isArray(v.items) && Array.isArray(v.stations)) out.push(v);
+    } catch { /* not an agenda */ }
+  }
+  return out.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+/** Save an agenda as <outDir>/agenda/<id>.json via a temp file and rename. */
+export function writeAgenda(outDir: string, a: DreamAgenda): string {
+  const dir = join(outDir, 'agenda');
+  mkdirSync(dir, { recursive: true });
+  const p = join(dir, a.id.replace(/[^A-Za-z0-9._-]/g, '-') + '.json');
+  const tmp = p + '.tmp-' + process.pid;
+  writeFileSync(tmp, JSON.stringify(a, null, 2) + '\n', 'utf8');
+  renameSync(tmp, p);
+  return p;
 }

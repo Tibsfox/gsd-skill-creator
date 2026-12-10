@@ -95,7 +95,7 @@ Commands:
   event, ev         Manage skill events (list, emit, consume, suggest, expire)
   dashboard, db     Generate GSD Planning Docs Dashboard from .planning/
   college, col      Explore the .college/ departments (list, explore, translate, try)
-  dream             Offline advisory dream over project memory; renders .planning/dream-wiki (run, render, digest, eval, history, rescrub)
+  dream             Offline advisory dream over project memory; renders .planning/dream-wiki (run, render, digest, eval, history, rescrub, decide, agenda)
   flywheel, fw      Navigable lineage: source -> concept -> skill -> activations -> corrections (status)
   intelligence, intel  Mirror intelligence-KB findings into pgvector memory (mirror-findings)
   source, src       Inspect the unified source ledger (ledger list, show, dedup-check)

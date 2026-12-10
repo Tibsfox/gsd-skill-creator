@@ -318,6 +318,25 @@ export function areaOf(path: string): { path: string; kind: AreaKind } | null {
   return { path: parts[0], kind: 'top-level' };
 }
 
+/**
+ * src top-level dirs that tools/module-reachability.mjs reaches from a shipped
+ * entry point now (read-only; it walks imports). Null when the tool is absent
+ * or fails, so the caller falls back to the baseline alone.
+ */
+function liveReachedModules(repoRoot: string): Set<string> | null {
+  const tool = join(repoRoot, 'tools', 'module-reachability.mjs');
+  if (!existsSync(tool)) return null;
+  ensureProcessAllowed(undefined, 'dream/gather', 'exec-file-sync', process.execPath, [tool, '--json']);
+  try {
+    const out = execFileSync(process.execPath, [tool, '--json'], { cwd: repoRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], timeout: 120_000 });
+    const j = JSON.parse(out) as { src?: { reached?: unknown } };
+    const reached = j.src?.reached;
+    return Array.isArray(reached) ? new Set(reached.filter((x): x is string => typeof x === 'string')) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Newest docs/ADOPTION-BASELINE-v*.json, read from disk (it may be untracked). */
 function readAdoptionBaseline(repoRoot: string): { version: string | null; byModule: Map<string, AdoptionInfo> } {
   const byModule = new Map<string, AdoptionInfo>();
@@ -407,12 +426,17 @@ export function gatherProject(repoRoot: string, now: number, windowDays = 365): 
     }
   }
 
-  // Adoption baseline for src modules.
+  // Adoption baseline for src modules, corrected by the live reachability
+  // tool: the baseline is written at release time, so a module wired since
+  // then would otherwise stay "unwired" until the next release (found by the
+  // 2026-12-10 dream session: token-budget, skilldex-auditor, brainstorm).
   const baseline = readAdoptionBaseline(repoRoot);
+  const live = liveReachedModules(repoRoot);
   for (const s of areas.values()) {
     if (s.kind !== 'src-module') continue;
     const info = baseline.byModule.get(s.path.slice(4));
-    if (info) s.adoption = info;
+    if (!info) continue;
+    s.adoption = live && !info.reachable && live.has(s.path.slice(4)) ? { ...info, reachable: true, reachedLive: true } : info;
   }
 
   // College cross-references to ids no concept defines.
@@ -439,6 +463,12 @@ export function gatherProject(repoRoot: string, now: number, windowDays = 365): 
     u.from.push({ file: r.file, line: r.line });
     u.ts = Math.max(u.ts, r.ts);
   }
+  // Near misses: a target that matches exactly one defined id once the department
+  // prefix and degree number are stripped (elec-x vs elc-1.13-x) is a typo to retarget.
+  const stem = (id: string) => id.replace(/^[a-z]+-(?:\d+(?:\.\d+)*-)?/, '');
+  const byStem = new Map<string, string[]>();
+  for (const id of ids) { const s = stem(id); if (s && s !== id) byStem.set(s, [...(byStem.get(s) ?? []), id]); }
+  for (const u of unwrittenMap.values()) { const m = byStem.get(stem(u.target)); if (m && m.length === 1 && m[0] !== u.target) u.nearMiss = m[0]; }
   const unwritten = [...unwrittenMap.values()].sort((a, b) => b.from.length - a.from.length || (a.target < b.target ? -1 : 1));
   for (const u of unwritten) {
     const s = areas.get('.college/departments/' + u.dept);
@@ -449,6 +479,7 @@ export function gatherProject(repoRoot: string, now: number, windowDays = 365): 
     areas: [...areas.values()].sort((a, b) => (a.path < b.path ? -1 : 1)),
     unwritten,
     baselineVersion: baseline.version,
+    ...(live ? { liveReach: true } : {}),
     gitAvailable,
     gitWindowDays: windowDays,
   };

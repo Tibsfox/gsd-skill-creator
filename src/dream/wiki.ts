@@ -872,7 +872,7 @@ function renderProject(files: Map<string, string>, sessions: readonly DreamSessi
   const phase = rec.phases.find((p) => p.id === 'survey');
   let h = '<h1>Project map</h1><p class="dim">Every tracked area of the repository as surveyed by ' +
     '<a href="sessions/' + esc(sessionSlug(rec.dreamId)) + '.html#survey">' + esc(rec.dreamId) + '</a>. Wiring and test counts come from the adoption baseline ' +
-    esc(sv.baselineVersion ?? '(none found)') + ', which may predate the newest modules; activity comes from ' + (sv.gitAvailable ? 'the last ' + sv.gitWindowDays + ' days of git history' : 'nowhere (git was unavailable)') +
+    esc(sv.baselineVersion ?? '(none found)') + (sv.liveReach ? ', with reachability re-checked live at dream time (tools/module-reachability.mjs), so modules wired since the baseline count as wired' : ', which may predate the newest modules') + '; activity comes from ' + (sv.gitAvailable ? 'the last ' + sv.gitWindowDays + ' days of git history' : 'nowhere (git was unavailable)') +
     '. "Ideas" counts open ideas whose evidence lies in the area.</p>';
   h += '<p class="small toc">On this page: <a href="#unexplored">Areas no idea points at</a> · <a href="#unwired">Built, not shipped</a> · <a href="#unwritten">Unwritten concepts</a> · <a href="#src">src modules</a> · <a href="#college">College departments</a> · <a href="#other">Other areas</a></p>';
   if (phase) h += tiles(phase.stats);

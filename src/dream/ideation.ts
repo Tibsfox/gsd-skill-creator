@@ -265,9 +265,22 @@ export function applyDecisions(ideas: readonly IdeaEntry[], decisions: IdeaDecis
   });
 }
 
-/** FNV-1a hex, for stable idea ids. */
+/**
+ * Counts that survey seeds state in their text (files, test importers,
+ * referring concepts). They change between dreams, so they are left out of
+ * the id: otherwise a recorded decision stops applying when a count moves
+ * (found by the 2026-12-10 dream session, work station).
+ */
+export const VOLATILE_ID_TEXT: readonly RegExp[] = Object.freeze([
+  /\s*\(adoption [^)]*\)/gi,
+  /;\s*\d+ concepts? already refers? to it/gi,
+  /\s*\(\d+ concepts?\)/gi,
+]);
+
+/** FNV-1a hex, for stable idea ids. Volatile counts (VOLATILE_ID_TEXT) do not change the id. */
 export function ideaId(source: string, text: string): string {
-  const s = source + '\u0000' + text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const stable = VOLATILE_ID_TEXT.reduce((t, re) => t.replace(re, ''), text);
+  const s = source + '\u0000' + stable.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return 'idea-' + (h >>> 0).toString(16).padStart(8, '0');

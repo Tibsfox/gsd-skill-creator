@@ -23,7 +23,7 @@
 import { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import pc from 'picocolors';
-import { defaultMemoryDir, gatherCommits, gatherDecisions, gatherMemory, gatherRecords, gatherSessions } from '../../dream/gather.js';
+import { defaultMemoryDir, gatherCommits, gatherDecisions, gatherMemory, gatherNotes, gatherRecords, gatherSessions } from '../../dream/gather.js';
 import { evaluateDreams, formatEvalMarkdown } from '../../dream/eval.js';
 import { applyDecisions, DECIDE_ACTIONS, withDecision, type IdeaDecisions } from '../../dream/ideation.js';
 import { externalProbeReport, rescrubData, runDream, withheldIdsOf, writeWiki, type ExternalProbeInputs, type RunDreamOptions } from '../../dream/run.js';
@@ -34,9 +34,18 @@ import { formatProbeMarkdown } from '../../dream/probes.js';
 import { formatHistoryMarkdown, ideaLineage } from '../../dream/lineage.js';
 import { scrubDecisionsWithheld } from '../../dream/privacy.js';
 import { dreamDigest, formatDigest } from '../../dream/digest.js';
+import { agendaCoverage, buildAgenda, formatAgenda, markAgendaItem } from '../../dream/agenda.js';
+import { readAgendas, writeAgenda } from '../../dream/run.js';
 
 export interface ParsedDreamArgs {
-  subcommand: 'run' | 'render' | 'digest' | 'eval' | 'rescrub' | 'history' | 'decide';
+  subcommand: 'run' | 'render' | 'digest' | 'eval' | 'rescrub' | 'history' | 'decide' | 'agenda';
+  /** dream agenda: start a new agenda even when the newest one is still open. */
+  newAgenda?: boolean;
+  /** dream agenda <item> done: the artifact that covers the item. */
+  artifact?: string;
+  /** dream agenda <item> done|skip|open. */
+  agendaItem?: string;
+  agendaMark?: 'done' | 'skipped' | 'open';
   limit: number;
   /** True when --limit was given (digest: otherwise the per-board quotas alone bound the ideas). */
   limitGiven?: boolean;
@@ -74,6 +83,8 @@ export function parseDreamArgs(args: string[]): ParsedDreamArgs {
     else if (a === '--full') p.full = true;
     else if (a === '--force') p.force = true;
     else if (a === '--note' || a.startsWith('--note=')) p.note = take('--note');
+    else if (a === '--artifact' || a.startsWith('--artifact=')) p.artifact = take('--artifact');
+    else if (a === '--new') p.newAgenda = true;
     else if (a === '--dry-run') p.dryRun = true;
     else if (a === '--json') p.json = true;
     else if (a === '--memory-dir' || a.startsWith('--memory-dir=')) p.memoryDir = take('--memory-dir');
@@ -85,11 +96,11 @@ export function parseDreamArgs(args: string[]): ParsedDreamArgs {
       const n = v === undefined ? NaN : Number(v);
       if (Number.isInteger(n) && n > 0) { p.limit = n; p.limitGiven = true; } else if (v !== undefined) p.error = '--limit needs a positive integer';
     }
-    else if (seen !== 'decide' && (a === 'render' || a === 'run' || a === 'digest' || a === 'eval' || a === 'rescrub' || a === 'history' || a === 'decide')) {
+    else if (seen !== 'decide' && seen !== 'agenda' && (a === 'render' || a === 'run' || a === 'digest' || a === 'eval' || a === 'rescrub' || a === 'history' || a === 'decide' || a === 'agenda')) {
       if (seen !== undefined) p.error = 'one subcommand at a time (got ' + seen + ' and ' + a + ')';
       else { seen = a; p.subcommand = a; }
     }
-    else if (seen === 'decide' && !a.startsWith('-')) positional.push(a);
+    else if ((seen === 'decide' || seen === 'agenda') && !a.startsWith('-')) positional.push(a);
     else p.error = 'unknown argument: ' + a;
   }
   if (!p.error && p.subcommand === 'decide') {
@@ -100,8 +111,20 @@ export function parseDreamArgs(args: string[]): ParsedDreamArgs {
     else if (!Object.prototype.hasOwnProperty.call(DECIDE_ACTIONS, action)) p.error = 'unknown decision: ' + action + ' (use accept, dismiss or done)';
     else { p.ideaId = id; p.action = action as keyof typeof DECIDE_ACTIONS; }
   }
-  if (!p.error && p.note !== undefined && p.subcommand !== 'decide') p.error = '--note applies only to dream decide';
+  if (!p.error && p.subcommand === 'agenda' && positional.length) {
+    const [item, mark, ...extra] = positional;
+    const marks: Record<string, 'done' | 'skipped' | 'open'> = { done: 'done', skip: 'skipped', skipped: 'skipped', open: 'open', reopen: 'open' };
+    if (mark === undefined) p.error = 'dream agenda needs an item and a mark: dream agenda <item> done --artifact <path> | skip --note "why" | open';
+    else if (extra.length) p.error = 'unknown argument: ' + extra[0];
+    else if (!/^[a-z]+-\d+$/.test(item!)) p.error = 'not an agenda item id: ' + item + ' (expected station-n, as dream agenda prints it)';
+    else if (!marks[mark]) p.error = 'unknown mark: ' + mark + ' (use done, skip or open)';
+    else { p.agendaItem = item; p.agendaMark = marks[mark]; }
+  }
+  if (!p.error && p.artifact !== undefined && p.agendaMark !== 'done') p.error = '--artifact applies only to dream agenda <item> done';
+  if (!p.error && p.newAgenda && (p.subcommand !== 'agenda' || p.agendaItem)) p.error = '--new applies only to dream agenda (without an item)';
+  if (!p.error && p.note !== undefined && p.subcommand !== 'decide' && !p.agendaItem) p.error = '--note applies only to dream decide and dream agenda <item>';
   if (!p.error && p.force && p.subcommand !== 'run') p.error = '--force applies only to a dream run, not to dream ' + p.subcommand;
+  if (!p.error && p.dryRun && p.subcommand === 'agenda') p.error = '--dry-run is not supported by dream agenda, which writes only <out>/agenda/';
   if (!p.error && p.dryRun && p.subcommand === 'decide') p.error = '--dry-run is not supported by dream decide, which writes only ideas-decisions.json';
   // Checked after the loop, so flag order does not matter.
   if (!p.error && p.full && p.subcommand !== 'run') p.error = '--full applies only to a dream run, not to dream ' + p.subcommand;
@@ -126,6 +149,11 @@ function printDreamHelp(): void {
     '  dream rescrub            Rewrite saved dream records (data/*.json) through the current withheld filter',
     '  dream decide <id> accept|dismiss|done [--note "..."]',
     '                           Record a decision on an idea in <out>/ideas-decisions.json (only that file is written)',
+    '  dream agenda [--new] [--limit n] [--json]',
+    '                           Show the open session agenda, or build one from the latest dream: the work a dream',
+    '                           session covers, station by station (writes only <out>/agenda/)',
+    '  dream agenda <item> done --artifact <path> [--note "..."] | skip --note "why" | open',
+    '                           Mark an agenda item; the session is over when every item is done or skipped',
     '',
     'Options:',
     '  --memory-dir <d>   File-memory directory (default: the Claude Code project memory dir)',
@@ -256,6 +284,45 @@ export async function dreamCommand(args: string[]): Promise<number> {
     const rec = latest.ideas ? { ...latest, ideas: applyDecisions(latest.ideas, scrubDecisionsWithheld(gatherDecisions(outDir), withheldIds) ?? {}) } : latest;
     const digest = dreamDigest(rec, parsed.limitGiven ? parsed.limit : undefined, Date.now(), digestWikiLink(outDir, cwd));
     console.log(parsed.json ? JSON.stringify(digest, null, 2) : formatDigest(digest));
+    return 0;
+  }
+  if (parsed.subcommand === 'agenda') {
+    const agendas = readAgendas(outDir);
+    let current = agendas[agendas.length - 1];
+    if (parsed.agendaItem) {
+      if (!current) { console.error(pc.red('dream agenda: no agenda yet; run dream agenda first')); return 1; }
+      let artifact: string | undefined;
+      if (parsed.agendaMark === 'done') {
+        const abs = resolve(cwd, parsed.artifact ?? '');
+        if (!parsed.artifact || !existsSync(abs)) { console.error(pc.red('dream agenda: the artifact must exist on disk (' + (parsed.artifact ?? 'none given') + ')')); return 1; }
+        artifact = displayDir(abs, cwd);
+      }
+      try {
+        current = markAgendaItem(current, parsed.agendaItem, parsed.agendaMark!, { now: Date.now(), ...(artifact ? { artifact } : {}), ...(parsed.note ? { note: parsed.note } : {}) });
+      } catch (e) { console.error(pc.red('dream agenda: ' + (e instanceof Error ? e.message : String(e)))); return 1; }
+      writeAgenda(outDir, current);
+      const c = agendaCoverage(current);
+      console.log('Marked ' + parsed.agendaItem + ' ' + parsed.agendaMark + '. Coverage ' + (c.done + c.skipped) + '/' + c.total + (c.complete ? ': the session is complete. Run dream render.' : ', ' + c.open + ' open.'));
+      return 0;
+    }
+    if (current && !parsed.newAgenda && agendaCoverage(current).complete && !parsed.json) console.log(pc.dim('The newest agenda is complete. Start the next session with: dream agenda --new (after a fresh dream run).'));
+    if (!current || parsed.newAgenda) {
+      const { docs, index } = gatherMemory(memoryDirFor());
+      const withheldIds = withheldIdsOf(docs, index);
+      const latest = latestNonStub(gatherRecords(outDir, withheldIds));
+      if (!latest) { console.log('No dream yet. Run: skill-creator dream --full'); return 0; }
+      const notes = gatherNotes(outDir);
+      current = buildAgenda(latest, {
+        now: Date.now(),
+        ...(parsed.limitGiven ? { perStation: parsed.limit } : {}),
+        notes,
+        decisions: scrubDecisionsWithheld(gatherDecisions(outDir), withheldIds) ?? {},
+        previous: agendas,
+      });
+      writeAgenda(outDir, current);
+      if (!parsed.json) console.log(pc.dim('New agenda ' + current.id + ' from ' + latest.dreamId + ' (' + current.items.length + ' items).'));
+    }
+    console.log(parsed.json ? JSON.stringify({ ...current, coverage: agendaCoverage(current) }, null, 2) : formatAgenda(current, { protocol: true }));
     return 0;
   }
   if (parsed.subcommand === 'decide') {

@@ -1,0 +1,193 @@
+import { describe, it, expect } from 'vitest';
+import { buildAgenda, markAgendaItem, agendaCoverage, formatAgenda, coveredRefs, MIN_SKIP_NOTE } from '../agenda.js';
+import { parseDreamArgs } from '../../cli/commands/dream.js';
+import { ideaId } from '../ideation.js';
+import { isUnwired, surveyProject } from '../survey.js';
+import type { DreamSessionRecord } from '../types.js';
+import type { IdeaEntry } from '../ideation.js';
+
+const NOW = Date.UTC(2026, 11, 10, 12, 0, 0);
+
+function idea(id: string, board: 'work' | 'research' | 'inventory', extra: Partial<IdeaEntry> = {}): IdeaEntry {
+  return { id, title: 'idea ' + id, kinds: [board === 'work' ? 'followup' : board === 'research' ? 'open-question' : 'unwritten-concept'] as IdeaEntry['kinds'],
+    seeds: [], support: 1, freshness: 0.5, ageDays: 3, momentum: 0, builtOverlap: 0, status: 'open', board, firstSeen: 'd0', timesSeen: 1, ...extra };
+}
+
+function record(): DreamSessionRecord {
+  return {
+    schema: 1, dreamId: 'dream-x', now: NOW, lastDreamTs: 0, full: true, sourceLabel: 's', gate: { fire: false, reason: '' },
+    counts: { docs: 1, withheld: 0, signals: 0, sessionsSinceLast: 0 },
+    phases: [
+      { id: 'authority', title: 'Authority', stage: 'Hypnagogia', summary: '', papers: [{ arxiv: '2608.01679', use: 'labels' }],
+        findings: [{ id: 'auth-1', title: 'no why', detail: '', memoryIds: [], evidence: [], action: '', severity: 'review' }], stats: {} },
+      { id: 'rem', title: 'REM', stage: 'REM', summary: '', papers: [{ arxiv: '2607.16256', use: 'bridges' }],
+        findings: [{ id: 'rem-1', title: 'bridge', detail: '', memoryIds: [], evidence: [], action: '', severity: 'info' }], stats: {} },
+      { id: 'survey', title: 'Survey', stage: 'Dream walk', summary: '', papers: [],
+        findings: [{ id: 's-1', title: 'unwired', detail: '', memoryIds: [], evidence: [], action: '', severity: 'review' }], stats: {} },
+    ],
+    memories: [], deviations: [],
+    ideas: [idea('idea-00000001', 'work'), idea('idea-00000002', 'work'), idea('idea-00000003', 'research', { bridge: { arxiv: '2601.00001', text: '', source: '' } }),
+      idea('idea-00000004', 'inventory'), idea('idea-00000005', 'work', { status: 'done' })],
+    project: { areas: [{ path: 'src/foo', kind: 'src', files: 20, tests: 2, lastChangeMs: null, commits90: 0, adoption: { wired: false } as never }], unwritten: [], gitAvailable: true, gitWindowDays: 365 } as never,
+  };
+}
+
+describe('dream agenda', () => {
+  it('builds one item per flagged phase, open ideas per board, papers, notes and the fixed stations', () => {
+    const a = buildAgenda(record(), { now: NOW, notes: [{ slug: 'old', markdown: '# Old\nVerdict: FAIL', mtimeMs: 1 }, { slug: 'quiet', markdown: '# Quiet\nall good' }] });
+    const by = (s: string) => a.items.filter((i) => i.station === s).map((i) => i.ref);
+    expect(by('findings')).toEqual(['authority']); // rem has only info findings; survey goes to the project station
+    expect(by('work')).toEqual(['idea-00000001', 'idea-00000002']); // the done idea is not on the agenda
+    expect(by('research')).toEqual(['idea-00000003']);
+    expect(by('inventory')).toEqual(['idea-00000004']);
+    expect(by('papers').sort()).toEqual(['2607.16256', '2608.01679']);
+    expect(by('notes')).toEqual(['old']);
+    expect(by('explore')).toEqual(['leverage', 'connection']);
+    expect(by('synthesis')).toEqual(['index', 'operator']);
+    expect(new Set(a.items.map((i) => i.id)).size).toBe(a.items.length);
+    expect(a.items.every((i) => i.status === 'open')).toBe(true);
+  });
+
+  it('leaves out ideas the operator decided and refs an earlier agenda covered', () => {
+    const first = buildAgenda(record(), { now: NOW });
+    const marked = markAgendaItem(first, first.items.find((i) => i.ref === 'idea-00000001')!.id, 'skipped', { now: NOW + 60_000, note: 'already shipped in an earlier release' });
+    expect(coveredRefs([marked]).get('work')?.has('idea-00000001')).toBe(true);
+    const next = buildAgenda(record(), { now: NOW + 1, previous: [marked], decisions: { 'idea-00000002': { status: 'accepted' } } as never });
+    expect(next.items.filter((i) => i.station === 'work')).toEqual([]);
+    // findings repeat every session
+    expect(next.items.some((i) => i.station === 'findings')).toBe(true);
+  });
+
+  it('requires an artifact for done and a reason for skip, and tracks coverage', () => {
+    let a = buildAgenda(record(), { now: NOW });
+    const [x, y] = a.items;
+    expect(() => markAgendaItem(a, x!.id, 'done', { now: NOW })).toThrow(/artifact/);
+    expect(() => markAgendaItem(a, x!.id, 'skipped', { now: NOW, note: 'short' })).toThrow(String(MIN_SKIP_NOTE));
+    expect(() => markAgendaItem(a, 'nope-1', 'done', { now: NOW, artifact: 'a.md' })).toThrow(/no item/);
+    a = markAgendaItem(a, x!.id, 'done', { now: NOW + 30 * 60_000, artifact: 'notes/a.md' });
+    a = markAgendaItem(a, y!.id, 'skipped', { now: NOW + 90 * 60_000, note: 'nothing to do: the finding is a known false positive' });
+    let c = agendaCoverage(a);
+    expect([c.done, c.skipped, c.open + 2, c.complete, c.elapsedMin, c.artifacts]).toEqual([1, 1, a.items.length, false, 90, 1]);
+    for (const i of a.items) if (i.status === 'open') a = markAgendaItem(a, i.id, 'done', { now: NOW + 100 * 60_000, artifact: 'notes/b.md' });
+    c = agendaCoverage(a);
+    expect(c.complete).toBe(true);
+    expect(formatAgenda(a)).toContain('The session is complete.');
+    // reopen clears the mark
+    a = markAgendaItem(a, x!.id, 'open', { now: NOW });
+    expect(a.items[0]).not.toHaveProperty('artifact');
+    expect(agendaCoverage(a).complete).toBe(false);
+  });
+
+  it('moves the findings station past findings an earlier agenda judged', () => {
+    const r = record();
+    r.phases[0]!.findings = Array.from({ length: 5 }, (_, k) => ({ id: 'auth-' + k, title: 'flag ' + k, detail: '', memoryIds: [], evidence: [], action: '', severity: 'review' as const }));
+    let a = buildAgenda(r, { now: NOW });
+    const f = a.items.find((i) => i.station === 'findings')!;
+    expect(f.covers!.map((c) => c.split('|').slice(0, 2).join('|'))).toEqual(['authority|flag 0', 'authority|flag 1', 'authority|flag 2']);
+    a = markAgendaItem(a, f.id, 'done', { now: NOW, artifact: 'n.md' });
+    expect(a.items.find((i) => i.id === f.id)!.covers).toHaveLength(3);
+    // positional ids shift; the content key does not
+    r.phases[0]!.findings = [...r.phases[0]!.findings].reverse().map((x, k) => ({ ...x, id: 'auth-' + k }));
+    const next = buildAgenda(r, { now: NOW + 1, previous: [a] });
+    const g = next.items.find((i) => i.station === 'findings')!;
+    expect(g.covers!.map((c) => c.split('|').slice(0, 2).join('|'))).toEqual(['authority|flag 4', 'authority|flag 3']);
+    expect(g.title).toContain('3 judged before');
+    const b = markAgendaItem(next, g.id, 'done', { now: NOW, artifact: 'n.md' });
+    expect(buildAgenda(r, { now: NOW + 2, previous: [a, b] }).items.filter((i) => i.station === 'findings')).toEqual([]);
+  });
+
+  it('tells templated findings apart by their members, and keeps memory ids out of the key', () => {
+    const r = record();
+    r.phases[0]!.findings = Array.from({ length: 4 }, (_, k) => ({ id: 'd-' + k, title: 'Index line 84 names a path that does not exist', detail: '', memoryIds: ['m' + k + '.md'], evidence: ['line 84'], action: '', severity: 'review' as const }));
+    let a = buildAgenda(r, { now: NOW });
+    const f = a.items.find((i) => i.station === 'findings')!;
+    expect(new Set(f.covers).size).toBe(3);
+    expect(f.covers!.join(' ')).not.toContain('m0.md');
+    a = markAgendaItem(a, f.id, 'done', { now: NOW, artifact: 'n.md' });
+    const g = buildAgenda(r, { now: NOW + 1, previous: [a] }).items.find((i) => i.station === 'findings')!;
+    expect(g.covers).toHaveLength(1);
+  });
+
+  it('leaves out notes an earlier agenda produced', () => {
+    let a = buildAgenda(record(), { now: NOW });
+    a = markAgendaItem(a, 'measure-1', 'done', { now: NOW, artifact: '.planning/dream-wiki/notes/s2-measure.md' });
+    const notes = [{ slug: 's2-measure', markdown: '# M\nproposal', mtimeMs: 9 }, { slug: 'older-spec', markdown: '# Spec\nnext step', mtimeMs: 1 }];
+    expect(buildAgenda(record(), { now: NOW + 1, previous: [a], notes }).items.filter((i) => i.station === 'notes').map((i) => i.ref)).toEqual(['older-spec']);
+  });
+
+  it('does not put an area on the project station when a work item already covers it', () => {
+    const r = record();
+    r.ideas = [idea('idea-0000000a', 'work', { title: 'Wire src/foo into a shipped entry point' })];
+    const a = buildAgenda(r, { now: NOW });
+    expect(a.items.filter((i) => i.station === 'work').map((i) => i.ref)).toEqual(['idea-0000000a']);
+    expect(a.items.filter((i) => i.station === 'project')).toEqual([]);
+  });
+
+  it('prints the protocol and station methods', () => {
+    const md = formatAgenda(buildAgenda(record(), { now: NOW }), { protocol: true });
+    expect(md).toContain('## How to run the session');
+    expect(md).toContain('not when time runs out');
+    expect(md).toContain('The session is not over.');
+  });
+});
+
+describe('idea ids ignore volatile survey counts', () => {
+  it('keeps the id when file, test or reference counts change', () => {
+    const w = (t: number, f: number) => 'Wire src/agc into a shipped entry point or record why it stays off (adoption test-only, ' + t + ' test importers, ' + f + ' files).';
+    expect(ideaId('src/agc', w(33, 96))).toBe(ideaId('src/agc', w(34, 97)));
+    const c = (n: number) => 'Write the College concept elec-x (electronics); ' + n + ' concept' + (n === 1 ? '' : 's') + ' already refer to it.';
+    expect(ideaId('d', c(1))).toBe(ideaId('d', c(3)));
+    expect(ideaId('d', 'Grow the thin College department x (2 concepts).')).toBe(ideaId('d', 'Grow the thin College department x (5 concepts).'));
+    // other text still changes the id
+    expect(ideaId('src/agc', w(33, 96))).not.toBe(ideaId('src/aminet', w(33, 96)));
+    expect(ideaId('d', 'Rename build target 2')).not.toBe(ideaId('d', 'Rename build target 3'));
+  });
+});
+
+describe('survey with live reach', () => {
+  it('does not list a module the live tool reached as unwired, and counts it', () => {
+    const ad = { status: 'test-only', reachable: false, realCallers: 0, testCount: 3, allowlisted: false };
+    const areas = [
+      { path: 'src/a', kind: 'src-module' as const, files: 5, tests: 1, lastChangeMs: null, commits90: 0, adoption: ad },
+      { path: 'src/b', kind: 'src-module' as const, files: 5, tests: 1, lastChangeMs: null, commits90: 0, adoption: { ...ad, reachable: true, reachedLive: true } },
+    ];
+    expect(areas.map(isUnwired)).toEqual([true, false]);
+    const { phase, seeds } = surveyProject({ areas, unwritten: [], baselineVersion: 'v1', gitAvailable: false, gitWindowDays: 365, liveReach: true }, NOW);
+    expect(seeds.filter((s) => s.kind === 'module-wiring').map((s) => s.source)).toEqual(['src/a']);
+    expect(phase.stats['wired since baseline']).toBe(1);
+    expect(phase.stats['adoption baseline']).toBe('v1 + live reach');
+  });
+});
+
+describe('survey near-miss concepts', () => {
+  it('seeds a retarget, not a write, when the target matches an existing id but for the prefix', () => {
+    const unwritten = [
+      { target: 'elec-bolometer-ppm', dept: 'electronics', nearMiss: 'elc-1.13-bolometer-ppm', from: [{ file: 'a.ts', line: 1 }], ts: 0 },
+      { target: 'elec-load-line', dept: 'electronics', from: [{ file: 'b.ts', line: 2 }, { file: 'c.ts', line: 3 }], ts: 0 },
+    ];
+    const { phase, seeds } = surveyProject({ areas: [], unwritten, baselineVersion: null, gitAvailable: false, gitWindowDays: 365 }, NOW);
+    expect(seeds.map((s) => s.text)).toEqual([
+      'Retarget elec-bolometer-ppm to the existing College concept elc-1.13-bolometer-ppm (electronics); 1 concept already refer to it.',
+      'Write the College concept elec-load-line (electronics); 2 concepts already refer to it.',
+    ]);
+    expect(phase.findings.find((f) => f.id === 'unwritten-electronics')!.detail).toContain('1 of them differ from an existing concept id only in the prefix');
+  });
+});
+
+describe('dream agenda arguments', () => {
+  it('parses show, new and marks', () => {
+    expect(parseDreamArgs(['agenda'])).toMatchObject({ subcommand: 'agenda' });
+    expect(parseDreamArgs(['agenda', '--new', '--limit', '3'])).toMatchObject({ subcommand: 'agenda', newAgenda: true, limit: 3 });
+    expect(parseDreamArgs(['agenda', 'work-2', 'done', '--artifact', 'notes/x.md'])).toMatchObject({ agendaItem: 'work-2', agendaMark: 'done', artifact: 'notes/x.md' });
+    expect(parseDreamArgs(['agenda', 'work-2', 'skip', '--note', 'nothing to do here at all'])).toMatchObject({ agendaMark: 'skipped' });
+  });
+  it('rejects malformed marks and misplaced flags', () => {
+    expect(parseDreamArgs(['agenda', 'work-2']).error).toMatch(/needs an item and a mark/);
+    expect(parseDreamArgs(['agenda', 'Work', 'done']).error).toMatch(/not an agenda item id/);
+    expect(parseDreamArgs(['agenda', 'work-2', 'maybe']).error).toMatch(/unknown mark/);
+    expect(parseDreamArgs(['agenda', 'work-2', 'skip', '--artifact', 'x']).error).toMatch(/--artifact/);
+    expect(parseDreamArgs(['digest', '--new']).error).toMatch(/--new/);
+    expect(parseDreamArgs(['agenda', '--dry-run']).error).toMatch(/dry-run/);
+    expect(parseDreamArgs(['digest', '--note', 'x']).error).toMatch(/--note/);
+  });
+});

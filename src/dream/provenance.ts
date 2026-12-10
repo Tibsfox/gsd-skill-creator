@@ -341,7 +341,7 @@ export function phaseProvenance(input: ProvenancePhaseInput): DreamPhase {
       ' Advisory: nothing is written to any store.',
     papers: [
       { arxiv: '2612.03740', use: 'DUNE: derived memories need dependency edges; its constructed evidence graphs score 37.38% edge F1 (mean of two manual annotation rounds on 50 instances, Table 2), the band this phase is compared with.' },
-      { arxiv: '2611.02912', use: 'StateGraph: a dependent loses support only through its premise edges; candidate recall 62.5%.' },
+      { arxiv: '2611.02912', use: 'StateGraph: a dependent loses support only through its premise edges (that cascade lives in src/memory/derived-memory-graph.ts, not in this phase). Its 62.5% candidate recall comes from an LLM step on dialogue cases and is not comparable to the trace recall reported here.' },
     ],
     findings,
     stats: {

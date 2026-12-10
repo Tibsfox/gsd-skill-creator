@@ -27,6 +27,8 @@ export interface AdoptionInfo {
   realCallers: number;
   testCount: number;
   allowlisted: boolean;
+  /** Set when the live reachability tool reached a module the baseline had as unreachable (wired since the baseline). */
+  reachedLive?: boolean;
 }
 
 export interface AreaStat {
@@ -51,6 +53,8 @@ export interface AreaStat {
 /** A concept id that College concepts reference but no concept defines. */
 export interface UnwrittenConcept {
   target: string;
+  /** A defined concept id the target differs from only in its prefix (elec- vs elc-1.13-): likely a typo to retarget, not a concept to write. */
+  nearMiss?: string;
   /** Department of the first referencing concept. */
   dept: string;
   from: { file: string; line: number }[];
@@ -66,6 +70,8 @@ export interface ProjectInput {
   gitAvailable: boolean;
   /** Days of git history read. */
   gitWindowDays: number;
+  /** True when tools/module-reachability.mjs ran at dream time and its live reach was applied over the baseline. */
+  liveReach?: boolean;
 }
 
 /** What the record keeps (the input, bounded). */
@@ -141,7 +147,8 @@ export function surveyProject(p: ProjectInput, now: number, config: Partial<Surv
       id: 'unwritten-' + dept,
       title: 'Unwritten College concepts in ' + dept + ': ' + list.length,
       detail: 'Concepts in this department cross-reference ids that no concept defines. Most referenced: ' +
-        top.slice(0, 6).map((u) => u.target + ' (' + u.from.length + ')').join(', ') + '.',
+        top.slice(0, 6).map((u) => u.target + ' (' + u.from.length + ')').join(', ') + '.' +
+        (list.some((u) => u.nearMiss) ? ' ' + list.filter((u) => u.nearMiss).length + ' of them differ from an existing concept id only in the prefix (likely typos to retarget).' : ''),
       memoryIds: [],
       evidence: top.slice(0, 4).map((u) => u.from[0].file + ':' + u.from[0].line),
       action: 'Write the most-referenced ones (each is a concept the College already expects), or fix the id if it is a typo. .college/CONCEPT-AUTHORING.md (D-13) accepts dangling ids and defers this sweep; this list is that sweep\'s input.',
@@ -149,9 +156,12 @@ export function surveyProject(p: ProjectInput, now: number, config: Partial<Surv
     });
   }
   for (const u of p.unwritten) {
+    const n = u.from.length + ' concept' + (u.from.length === 1 ? '' : 's') + ' already refer to it.';
     seeds.push({
       kind: 'concept-gap', source: u.from[0].file, line: u.from[0].line, ts: u.ts,
-      text: 'Write the College concept ' + u.target + ' (' + u.dept + '); ' + u.from.length + ' concept' + (u.from.length === 1 ? '' : 's') + ' already refer to it.',
+      text: u.nearMiss
+        ? 'Retarget ' + u.target + ' to the existing College concept ' + u.nearMiss + ' (' + u.dept + '); ' + n
+        : 'Write the College concept ' + u.target + ' (' + u.dept + '); ' + n,
     });
   }
 
@@ -216,7 +226,8 @@ export function surveyProject(p: ProjectInput, now: number, config: Partial<Surv
         'unwritten concepts': p.unwritten.length,
         'thin departments': thin.length,
         'dormant areas': dormant.length,
-        'adoption baseline': p.baselineVersion ?? 'none found',
+        'adoption baseline': (p.baselineVersion ?? 'none found') + (p.liveReach ? ' + live reach' : ''),
+        ...(p.liveReach ? { 'wired since baseline': mods.filter((a) => a.adoption?.reachedLive).length } : {}),
         'git history': p.gitAvailable ? p.gitWindowDays + ' days' : 'unavailable',
       },
     },

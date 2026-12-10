@@ -13,7 +13,8 @@
  *   2. NREM replay      runDreamPass over the store with description probes:
  *                       failure clusters become pending lesson candidates,
  *                       predictable records become redundancy candidates, and
- *                       the probe gate refuses anything that loses an answer
+ *                       the probe gate refuses a plan that loses a name-term
+ *                       probe answer (paraphrase and numbers are not judged)
  *                       (arXiv 2605.20616, 2610.25561, 2611.07631, 2603.18718).
  *   3. Echo scan        Near-duplicate provenance families; serve one per
  *                       family, merge only under keep-every-fact
@@ -493,7 +494,7 @@ function phaseReplay(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSess
       { arxiv: '2610.25561', use: 'Let Them Sleep: cadence S = 10 or failure spike; cluster failures into rules with decaying strength and context promotion.' },
       { arxiv: '2508.03341', use: 'What Deserves Memory: what is predictable from neighbours is redundant (prediction residue).' },
       { arxiv: '2611.07631', use: 'MEMOIR: certified merges (coverage and length gates); consolidation can silently destroy needed evidence.' },
-      { arxiv: '2603.18718', use: 'MemMA: probe answerability before and after; refuse a commit that loses one.' },
+      { arxiv: '2603.18718', use: 'MemMA: probe memory with questions and repair before committing. The refuse-a-commit-that-loses-an-answer gate is this project\'s adaptation (closer to MEMOIR, 2611.07631), and its probes are name-term matches, not model-written questions.' },
     ],
     findings,
     stats: {
@@ -534,13 +535,22 @@ function phaseEcho(docs: MemoryDoc[], cfg: DreamSessionConfig): DreamPhase {
   docs.forEach((_, i) => { const r = find(i); fam.set(r, [...(fam.get(r) ?? []), i]); });
   const families = [...fam.values()].filter((f) => f.length > 1).sort((a, b) => b.length - a.length || a[0] - b[0]);
   const corpus = docFreq(docs.map(docText));
+  // Declared supersession (frontmatter supersedes:): a family whose members are all but one
+  // superseded already has its consolidation (a series rollup, say). Two dream sessions on
+  // 2026-12-10 judged such families false positives, so they are shown as info, not review.
+  const supersededBy = new Map<string, string>();
+  for (const d of docs) for (const s of d.declared?.supersedes ?? []) { const key = s.endsWith('.md') ? s : s + '.md'; if (!supersededBy.has(key)) supersededBy.set(key, d.id); }
   const findings: DreamFinding[] = families.slice(0, cfg.maxListed).map((f, k) => {
     const members = f.map((i) => docs[i]);
     const newest = [...members].sort((a, b) => b.modifiedMs - a.modifiedMs || cmp(a.id, b.id))[0];
+    const by = [...new Set(members.flatMap((m) => (supersededBy.has(m.id) ? [supersededBy.get(m.id)!] : [])))].sort();
+    const covered = members.filter((m) => supersededBy.has(m.id)).length;
+    const consolidated = covered >= members.length - 1 && covered > 0;
     return {
-      id: 'echo-' + k, severity: 'review' as const,
+      id: 'echo-' + k, severity: consolidated ? ('info' as const) : ('review' as const),
       title: 'Echo family of ' + f.length + ': ' + sharedTerms(members.map(docText), corpus, 4).join(', '),
-      detail: 'These memories overlap at Jaccard >= ' + cfg.echoThreshold + ' and can fill several recall slots with one claim. Newest: ' + newest.id + '.',
+      detail: 'These memories overlap at Jaccard >= ' + cfg.echoThreshold + ' and can fill several recall slots with one claim. Newest: ' + newest.id + '.' +
+        (consolidated ? ' Already consolidated: ' + covered + ' of ' + members.length + ' are superseded by ' + by.join(', ') + '.' : ''),
       memoryIds: members.map((m) => m.id), evidence: [],
       action: 'Serve one per family; if merging, keep every fact and the newest correction.',
     };
@@ -553,7 +563,7 @@ function phaseEcho(docs: MemoryDoc[], cfg: DreamSessionConfig): DreamPhase {
       { arxiv: '2607.26637', use: 'A reorganizing pass condenses silently unless told to keep every fact.' },
     ],
     findings,
-    stats: { pairs, families: families.length, 'max similarity': maxSim.toFixed(2) },
+    stats: { pairs, families: families.length, 'max similarity': maxSim.toFixed(2), 'already consolidated': findings.filter((x) => x.severity === 'info').length },
   };
 }
 
@@ -754,7 +764,7 @@ function phaseSessionReplay(input: DreamSessionInput, docs: MemoryDoc[], cfg: Dr
     papers: [
       { arxiv: '2610.24453', use: 'Hippo: replay surprising attempts; upsert with explicit conditions of use instead of appending.' },
       { arxiv: '2608.05784', use: 'Activity Frames: a deterministic compile of session observations, with evidence pointers back to raw rows.' },
-      { arxiv: '2611.14326', use: 'FGSE: a candidate lesson is a hypothesis to falsify before it is committed.' },
+      { arxiv: '2611.14326', use: 'FGSE: a candidate lesson is a hypothesis to falsify before it is committed. Used for routing only: this phase runs no probe or verifier, and FGSE gates only verifier-checkable lessons.' },
       { arxiv: '2606.24428', use: 'EDV: self-reflection stores errors as guidance (Self-Confirmation Trap); verify independently.' },
     ],
     findings,

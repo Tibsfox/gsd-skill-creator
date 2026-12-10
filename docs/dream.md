@@ -69,6 +69,8 @@ At most one subcommand per call. `run` is the default.
 | `dream history [--json]` | One line per dream: counts, phases, ideas open and closed, deltas. `--json` gives per-idea lineage | no |
 | `dream rescrub` | Rewrites `data/*.json` through the current withheld filter | yes, always |
 | `dream decide <id> accept\|dismiss\|done [--note "..."]` | Records an operator decision on an idea in `ideas-decisions.json` (with `decidedAt`, for decision latency in eval). Writes nothing else | yes, only that file |
+| `dream agenda [--new] [--limit n]` | Shows the open session agenda, or builds one from the latest dream (see Running a dream session) | yes, only `agenda/` |
+| `dream agenda <item> done --artifact <path> \| skip --note "why" \| open` | Marks an agenda item | yes, only `agenda/` |
 
 Options:
 
@@ -201,10 +203,10 @@ report list the phases a given dream actually ran.
 | 2 | `authority` | Hypnagogia | Recorded approvals that lost their source, kind or scope; hard rules with no reason; feedback or project memories with no Why or How to apply. Lexical: each flag is a prompt to recover the source, not a verdict | always |
 | 3 | `index-drift` | Hypnagogia | Shas, tag claims and paths stated on index lines checked against git and the linked topic files: dead or off-branch commits, tags on the wrong commit, missing paths, versions the topic no longer carries | repository facts and the raw index were gathered |
 | 4 | `verifier-census` | Hypnagogia | Classifies each feedback memory by the verifier it cites (hook, test, tool, commit or none), checks the verifier still exists, lists rules a live hook enforces that no memory names | verifier facts were gathered from the repository |
-| 5 | `replay` | NREM | Replays the region since the last dream: clustered failure memories become one pending rule candidate, predictable records become redundancy candidates; a per-memory probe refuses any plan that loses an answer | always |
-| 6 | `echo` | NREM | Near-duplicates grouped into provenance families, so one claim does not count several times; a merge is proposed only under keep-every-fact. Families are lexical: on this store every echo pair was a linked ancestor pair, but echo found only about 2% of linked pairs (templated restatements, not rephrased ones) | always |
+| 5 | `replay` | NREM | Replays the region since the last dream: clustered failure memories become one pending rule candidate, predictable records become redundancy candidates; a per-memory probe refuses any plan that loses a name-term probe answer (it does not judge paraphrase or changed numbers) | always |
+| 6 | `echo` | NREM | Near-duplicates grouped into provenance families, so one claim does not count several times; a merge is proposed only under keep-every-fact. Families are lexical: on this store every echo pair was a linked ancestor pair, but echo found only about 2% of linked pairs (templated restatements, not rephrased ones). A family whose members a later memory already supersedes (a series rollup) is shown as info, not review | always |
 | 7 | `provenance` | NREM | Candidate derives-from edges from tool traces (a memory written shortly after other memories were read, written or edited in the same session), scored against explicit `[[links]]`. Write chains joined the premises on 2026-12-10 (precision 20% to 28%, recall 7% to 12% against links); still below the wiring band, so candidates stay suggestions | tool traces exist |
-| 8 | `perishability` | Synaptic homeostasis | Decays each memory by the perishability of its kind and flags low-utility ones for re-verification, never deletion | always |
+| 8 | `perishability` | Synaptic homeostasis | Decays each memory by the perishability of its kind and flags low-utility ones for re-verification, never deletion. A memory's date ignores bulk re-stamps (10 or more existing memories re-dated within 5 minutes, seen across saved records), so a metadata sweep does not make old memories look new. A real edit made inside the sweep's window is carried back with it | always |
 | 9 | `rem` | REM | Cross-domain bridges between memories that share rare terms, shown beside a shuffled partner for scale only (the ratio exceeds 1 by construction) | always |
 | 10 | `session-replay` | REM | Recurring corrections and gaps from the session streams checked against the store; an uncovered theme is a lesson candidate for lesson-admission-gate; recurring friction listed with evidence pointers | always |
 | 11 | `thresholds` | NREM | Echo and cluster thresholds one step either side of their defaults; a default where one step moves a count by more than 30% is flagged as a cliff | always |
@@ -217,6 +219,64 @@ The papers each phase cites, and the experiment notes the newer phases rest on
 (`notes/experiment-*.md`), are on the wiki's About page (`about.html`),
 generated from `ABOUT_STAGES`. Each session page ends with a "Deviations and
 limits" list naming the chosen (non-paper) values and heuristics.
+
+## Running a dream session
+
+A dream run (above) is the engine: deterministic, about a minute. A dream
+**session** is the work on top of it: reading the wiki section by section,
+checking findings against the repository, researching outward, exploring ideas
+and writing notes. `dream agenda` defines that work, so a session does not end
+just because the agent running it stopped.
+
+```sh
+npx tsx src/cli.ts ingest-conversations ~/.claude/projects/<slug>/   # refresh transcripts
+npx tsx src/cli.ts dream --full                                       # fresh record
+npx tsx src/cli.ts dream agenda --new                                 # build the agenda (prints the protocol)
+# ... work the stations, writing notes under notes/ and pieces under creative/ ...
+npx tsx src/cli.ts dream agenda findings-3 done --artifact .planning/dream-wiki/notes/<note>.md --note "two false positives"
+npx tsx src/cli.ts dream agenda work-2 skip --note "duplicate of work-1, same module"
+npx tsx src/cli.ts dream agenda                                       # coverage and what is still open
+npx tsx src/cli.ts dream render
+```
+
+The agenda (`src/dream/agenda.ts`) is built from the newest dream record, read
+through the withheld scrub, and saved as `<wiki>/agenda/<agenda-id>.json`.
+Stations, in order:
+
+| Station | Items | Pages |
+|---|---|---|
+| `findings` | one per engine phase with review or attention findings (survey and lucid go to other stations) | report, sessions |
+| `work` | top open work ideas by rank | ideas |
+| `research` | top open research ideas; real reading, arXiv ids resolved | ideas, papers |
+| `inventory` | unwritten College concepts: write, retarget or drop | ideas, project |
+| `project` | unwired modules a work item does not already cover: wiring sketch | project |
+| `papers` | arXiv ids the phases cite, rotated: follow each forward | papers, about |
+| `notes` | newest hand notes with an open thread (FAIL, inconclusive, proposal, follow-up) | notes |
+| `measure` | the weakest measure on eval.html | eval, timeline, journal |
+| `explore` | two new ideas developed from this session's findings (designs, prior art, a pre-registered prototype) | notes, ideas |
+| `studio` | one creative piece about this session | studio |
+| `synthesis` | the session index note and three ideas for the operator | notes |
+
+`--limit n` sets the items per list station (default 5, about 40 items in all).
+Ideas the operator has decided are left out, and refs that an earlier agenda
+covered (done or skipped) are passed over, so successive sessions work through
+the backlog instead of revisiting its head. Findings stations repeat every
+session.
+
+A session is over when every item is **done** (with an artifact that exists on
+disk) or **skipped** (with a reason of at least 20 characters). It is not over
+when time runs out. `dream agenda` with no item shows the newest agenda (and
+builds one only when none exists); start the next session with `--new`. The agenda records when each item
+was marked, so the generated note `notes/agenda.html` shows coverage and the
+time from start to last mark. The first agenda session (45 items) took about two hours of
+agent time and 34 minutes of wall-clock with the stations run in parallel; depth
+comes from the agenda, length from how the stations are run.
+
+The rules of the session are those of the dream: never edit memory, never
+record an idea decision (propose the `dream decide` command instead), and keep
+withheld material out of notes. Subagents get one station each, wiki pages or
+`--json` slices under 26k characters, and open a memory file only when the wiki
+has a page for it (`memories/<id>.html`); a memory without a page is withheld.
 
 ## Cadence
 
