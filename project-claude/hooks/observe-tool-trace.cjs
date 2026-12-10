@@ -50,6 +50,12 @@ function main() {
   // Tool-specific summaries.
   if (toolName === 'Read' || toolName === 'Edit' || toolName === 'Write' || toolName === 'NotebookEdit') {
     entry.file = input.file_path || input.notebook_path || null;
+    // Write reports whether it created the file or replaced one ('create' | 'update').
+    // The dream's provenance and append-vs-edit measurements need this; nothing else
+    // in a trace tells creation from overwrite.
+    if (toolName === 'Write' && (response.type === 'create' || response.type === 'update')) {
+      entry.created = response.type === 'create';
+    }
   }
   if (toolName === 'Bash') {
     const cmd = (input.command || '').slice(0, 200);
