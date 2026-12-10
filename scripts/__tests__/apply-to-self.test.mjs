@@ -174,6 +174,39 @@ describe('runApplyToSelf — synthetic fixtures', () => {
     expect(result.pass).toBe(true);
   });
 
+  it('does NOT flag .planning/ strings that are fixture data and never reach an fs call', () => {
+    setupFixtureRepo({
+      cleanTest: `
+        import { existsSync, readFileSync } from 'node:fs';
+        const seed = { source: '.planning/b/README.md', line: 9 };
+        describe('clean', () => {
+          it('formats a link', () => {
+            expect(existsSync(join(tmp, 'events.jsonl'))).toBe(false);
+            expect(format(seed)).toContain('.planning/b/README.md');
+          });
+        });
+      `,
+    });
+    const result = runApplyToSelf({ diffRange: 'v0.0.1..HEAD', cwd: tmpDir });
+    expect(result.newTestFiles).toContain('tests/clean.test.ts');
+    expect(result.findings).toEqual([]);
+  });
+
+  it('flags a .planning/ literal passed straight into readFileSync without skip-guard', () => {
+    setupFixtureRepo({
+      violatingTest: `
+        import { readFileSync } from 'node:fs';
+        describe('violator', () => {
+          it('reads', () => {
+            expect(readFileSync('.planning/STATE.md', 'utf8')).toContain('x');
+          });
+        });
+      `,
+    });
+    const result = runApplyToSelf({ diffRange: 'v0.0.1..HEAD', cwd: tmpDir });
+    expect(result.findings.map((f) => f.patternName)).toContain('existsSync-no-skip-guard');
+  });
+
   it('flags a perf assertion without visible warmup', () => {
     setupFixtureRepo({
       violatingTest: `

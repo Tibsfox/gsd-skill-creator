@@ -87,6 +87,18 @@ const KNOWN_PATTERNS = [
       const usesExistsSync = /\b(existsSync|fs\.accessSync|readFileSync)\b/.test(content);
       const looksAtPlanningPath = /['"`].*\.planning\//.test(content);
       if (!usesExistsSync || !looksAtPlanningPath) return null;
+      // The .planning/ path must reach a file-system call: as a literal in
+      // the call's arguments, or through a const/let/var bound to an
+      // expression holding the literal. A '.planning/...' string used only
+      // as fixture data (a field value, an expected message) is not a read
+      // of the gitignored tree and needs no skip-guard.
+      const FS_CALL = '\\b(?:existsSync|accessSync|readFileSync)\\s*\\(';
+      const literalInCall = new RegExp(FS_CALL + '[^)\\n]*[\'"`][^\'"`\\n]*\\.planning\\/').test(content);
+      let boundInCall = false;
+      for (const m of content.matchAll(/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*[^;\n]*['"`][^'"`\n]*\.planning\//g)) {
+        if (new RegExp(FS_CALL + '\\s*' + m[1].replace(/\$/g, '\\$') + '\\b').test(content)) { boundInCall = true; break; }
+      }
+      if (!literalInCall && !boundInCall) return null;
       // Skip-guard detection: must be a real code pattern, not a
       // mention in a comment. Match only the actual constructs:
       //   `if (!existsSync(...)) return`
