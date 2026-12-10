@@ -48,6 +48,13 @@ export interface MemoryEntry {
   beta: number;
   gamma: number;
   score: number;
+  /**
+   * Raw entry ids a summary was built from (set by LongTermMemory.summarize,
+   * flattened through summaries of summaries). Absent on raw entries and on
+   * summaries written before this field existed. ReadWriteReflect.forget uses
+   * it to find and rebuild every summary that carries a forgotten entry.
+   */
+  derivedFrom?: string[];
 }
 
 export interface ReflectionBatch {

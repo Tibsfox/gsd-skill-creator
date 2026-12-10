@@ -16,7 +16,7 @@
  * @module memory/index-manager
  */
 
-import { readFile, writeFile, readdir, stat, mkdir } from 'fs/promises';
+import { readFile, writeFile, readdir, stat, mkdir, unlink } from 'fs/promises';
 import { join, basename, relative, resolve } from 'path';
 import { randomUUID } from 'crypto';
 import { LodLevel } from '../lod/types.js';
@@ -273,7 +273,6 @@ export class IndexManager implements MemoryStore {
 
     // Apply limit
     const limited = results.slice(0, limit);
-
     // Apply token budget
     if (q.tokenBudget) {
       let tokenSum = 0;
@@ -295,15 +294,11 @@ export class IndexManager implements MemoryStore {
    * to reconstruct a full MemoryRecord.
    */
   async get(id: string): Promise<MemoryRecord | null> {
-    // ID can be a filename stem or UUID — try both patterns
+    // ID can be a record id (frontmatter) or a filename stem
     const entries = await this.parseIndex();
-    const entry = entries.find(e =>
-      e.file === id ||
-      e.file === `${id}.md` ||
-      e.file.replace(/\.md$/, '') === id
-    );
-
-    if (!entry) return null;
+    const at = await this.findEntryIndex(entries, id);
+    if (at < 0) return null;
+    const entry = entries[at];
 
     const mdPath = join(this.memoryDir, entry.file);
 
@@ -349,28 +344,104 @@ export class IndexManager implements MemoryStore {
    */
   async remove(id: string): Promise<boolean> {
     const entries = await this.parseIndex();
-    const initialLength = entries.length;
+    const drop = new Set<number>();
+    for (let at = await this.findEntryIndex(entries, id); at >= 0; at = await this.findEntryIndex(entries, id, drop)) {
+      drop.add(at);
+    }
+    if (drop.size === 0) return false;
 
-    const filtered = entries.filter(e =>
-      e.file !== id &&
-      e.file !== `${id}.md` &&
-      e.file.replace(/\.md$/, '') !== id
-    );
-
-    if (filtered.length === initialLength) return false;
-
-    await this.writeIndex(filtered);
+    await this.writeIndex(entries.filter((_, i) => !drop.has(i)));
     return true;
   }
 
-  /** Check if a memory has an entry in the index. */
+  /**
+   * Position of the index entry for `id`, or -1. A record id is matched
+   * against each topic file's frontmatter `id:` first, because the file is
+   * named from the record's name (`recordToFilename`), not its id. A
+   * filename stem still matches (callers that pass the id `query()`
+   * returns for files with no `id:`), but only when that file does not
+   * declare a different id, so a look-alike file named after another
+   * record's id is never taken for it. `skip` excludes positions already used.
+   */
+  private async findEntryIndex(entries: IndexEntry[], id: string, skip?: Set<number>): Promise<number> {
+    let byName = -1;
+    for (let i = 0; i < entries.length; i++) {
+      if (skip?.has(i)) continue;
+      const e = entries[i];
+      const fmId = await this.frontmatterId(e.file);
+      if (fmId === id) return i;
+      const nameMatch = e.file === id || e.file === `${id}.md` || e.file.replace(/\.md$/, '') === id;
+      if (nameMatch && fmId === undefined && byName < 0) byName = i;
+    }
+    return byName;
+  }
+
+  /** The frontmatter `id:` of a topic file, or undefined (none, unreadable). */
+  private async frontmatterId(file: string): Promise<string | undefined> {
+    try {
+      const v = parseFrontmatter(await readFile(join(this.memoryDir, file), 'utf-8')).meta.id;
+      return typeof v === 'string' && v ? v : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * Forget a memory: unlike `remove()` (demotion, which keeps the topic file),
+   * this deletes the index line AND every `.md` topic file in the memory
+   * directory whose frontmatter `id:` is exactly `id`. Used by
+   * MemoryService.forget.
+   *
+   * Safety: a file is deleted only on an exact frontmatter-id match, because
+   * the directory can hold hand-written memories. An index line that names the
+   * id by filename but whose file has no `id:` loses its line and keeps its
+   * file; one whose file carries a different id is left alone. Both are
+   * reported in `filesKept`.
+   */
+  async purge(id: string): Promise<{ indexLines: number; filesDeleted: string[]; filesKept: string[] }> {
+    const fmIdOf = (file: string) => this.frontmatterId(file);
+    const filesDeleted: string[] = [];
+    const filesKept: string[] = [];
+
+    const entries = await this.parseIndex();
+    const kept: IndexEntry[] = [];
+    for (const e of entries) {
+      const fmId = await fmIdOf(e.file);
+      const nameMatch = e.file === id || e.file === `${id}.md` || e.file.replace(/\.md$/, '') === id;
+      if (fmId === id) continue; // line goes; the file goes in the scan below
+      if (nameMatch && fmId === undefined) {
+        filesKept.push(e.file);
+        continue; // line goes, unidentified file stays
+      }
+      if (nameMatch) filesKept.push(e.file); // look-alike: another memory's id
+      kept.push(e);
+    }
+    const indexLines = entries.length - kept.length;
+    if (indexLines > 0) await this.writeIndex(kept);
+
+    let files: string[] = [];
+    try {
+      files = await readdir(this.memoryDir);
+    } catch {
+      files = [];
+    }
+    for (const f of files) {
+      if (!f.endsWith('.md') || f === this.indexFile) continue;
+      if ((await fmIdOf(f)) !== id) continue;
+      try {
+        await unlink(join(this.memoryDir, f));
+        filesDeleted.push(f);
+      } catch {
+        // already gone
+      }
+    }
+    return { indexLines, filesDeleted, filesKept: [...new Set(filesKept)] };
+  }
+
+  /** Check if a memory has an entry in the index (by record id or filename stem). */
   async has(id: string): Promise<boolean> {
     const entries = await this.parseIndex();
-    return entries.some(e =>
-      e.file === id ||
-      e.file === `${id}.md` ||
-      e.file.replace(/\.md$/, '') === id
-    );
+    return (await this.findEntryIndex(entries, id)) >= 0;
   }
 
   /** Count entries in the MEMORY.md index. */

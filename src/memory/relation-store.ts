@@ -139,6 +139,23 @@ export class FileRelationStore {
     return [...ids];
   }
 
+  /**
+   * Delete every relation (active or closed) that names the memory as subject
+   * or object, and persist. Returns how many were removed. Used by
+   * MemoryService.forget; a closed relation still records the memory's id.
+   */
+  async removeForMemory(memoryId: string): Promise<number> {
+    const relations = await this.all();
+    const before = relations.length;
+    // In place: the cache array is shared by reference with concurrent add()s.
+    for (let i = relations.length - 1; i >= 0; i--) {
+      if (relations[i].subjectId === memoryId || relations[i].objectId === memoryId) relations.splice(i, 1);
+    }
+    const removed = before - relations.length;
+    if (removed > 0) await this.persist(relations);
+    return removed;
+  }
+
   // ─── Private ──────────────────────────────────────────────────────────
 
   private async load(): Promise<MemoryRelation[]> {

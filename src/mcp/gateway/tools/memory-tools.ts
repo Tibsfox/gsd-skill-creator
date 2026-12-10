@@ -304,7 +304,7 @@ function registerGetRelationsTool(server: McpServer, memoryService: MemoryServic
 function registerDeprecateTool(server: McpServer, memoryService: MemoryService): void {
   server.tool(
     'memory.deprecate',
-    'Mark a memory as no longer valid (sets validTo timestamp)',
+    'Mark a memory as no longer valid (sets validTo timestamp). The content is kept in every tier and plain queries on the file and RAM tiers still return it; this does not forget it',
     {
       id: z.string().uuid().describe('Memory UUID to deprecate'),
       reason: z.string().max(500).optional().describe('Explanation for deprecation'),

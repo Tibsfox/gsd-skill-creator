@@ -18,13 +18,13 @@ description: >
   2606.10062).
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.0
+version: 1.2.0
 format: 2025-10-02
 triggers:
   - "forget what I told you about that"
   - "that memory was wrong, delete it"
   - "remove this preference, I no longer want it applied"
-updated: 2026-12-09
+updated: 2026-12-10
 status: ACTIVE
 source: arxiv 2609.04875 (execution-state unlearning for stateful agents); arxiv 2612.06827, 2606.15903, 2606.10062
 ---
@@ -37,9 +37,9 @@ Forgetting as a sweep over derived state, not one deletion.
 
 ## Why
 
-Forgetting in a stateful agent means the whole runtime must behave as if it
-had never observed the target; deleting a plaintext memory record leaves
-derived summaries, pending tool plans and the KV cache intact.
+Forgetting means the runtime behaves as if it never observed the target;
+deleting a record leaves derived summaries, pending plans and the KV cache
+intact.
 Execution-state unlearning (arxiv 2609.04875) models the runtime as a
 deterministic transition system and proves that the prefix before the target needs no recomputation, that
 without token-level attribution the whole suffix after it is tainted, and that exact
@@ -50,9 +50,8 @@ leakage unchanged, instruction-based forgetting collapses under elicitation
 preference in 80% of episodes, while Provenance-Guided Selective Replay is
 indistinguishable from a full reset at up to 9x fewer recomputed tokens.
 
-In a file-based memory a fact spreads to its record, its line in the always-loaded `MEMORY.md` index, other
-memories and what was concluded from it (step 3), and the session asked to
-forget has it in context.
+In a file-based memory a fact spreads to the carriers of step 3, and the
+session asked to forget has it in context.
 
 A memory-control benchmark (arxiv 2612.06827) names four operations
 (delete, invalidate, supersede, isolate). Source-record control alone leaves
@@ -72,10 +71,9 @@ marker in every tier drove worst-tier residue to zero.
 
 Reads and edits memory files, handoffs and planning notes. Boundary rules:
 (1) the sweep does not copy the target into new places while looking for it
-(search by its distinctive terms, report by path), and it knows where its
-own actions are recorded: find the tool-trace or observation hooks and the
-guard hooks that run in your environment and the log files they write
-(gsd-skill-creator's are listed under Project notes); for a
+(search by distinctive terms, report by path), and it knows where its own
+actions are recorded (the tool-trace, observation and guard hooks in your
+environment and their logs; gsd-skill-creator's are under Project notes); for a
 *sensitive* target those files are carriers too, the operator is told before
 the first search, and the search uses terms that locate the target without
 restating it (a file name, an identifier, a neighbouring phrase) or is left
@@ -106,10 +104,9 @@ retraction must not restate a target that was withdrawn for being sensitive;
    stay usable; remove only the target.
 2. **Find the injection point.** Do step 2a first.
    When did it first enter: the session and
-   the message in which it was first said. Take the earliest evidence you
-   have. The first commit of its record and a file's modification time are
-   upper bounds only: the fact can have entered before the record was
-   written, and any later edit moves a modification time forward. When an
+   the message in which it was first said. Take the earliest evidence. A
+   record's first commit and a file's modification time are upper bounds
+   only (the fact can predate the record; a later edit moves the time). When an
    upper bound is the only evidence, search everything. Everything last
    modified before the injection point is clean and needs no search.
    Everything written after it is suspect, and so is a file created earlier
@@ -120,7 +117,8 @@ retraction must not restate a target that was withdrawn for being sensitive;
    list and search only forms that boundary rule (1) allows and leave the
    rest to the operator. Match an identifier as a
    whole token after normalizing case and separators, so retracting
-   `TXN-12345` does not touch `TXN-123456`. For a compound fact remove only
+   `TXN-12345` does not touch `TXN-123456`. Also search the bare identifier
+   and entity name; hits go to review (neighbours share names). For a compound fact remove only
    the retracted clause and keep the rest. A form you cannot confirm is the
    same target goes to the operator.
 3. **List the carriers written after that point.**
@@ -181,7 +179,10 @@ retraction must not restate a target that was withdrawn for being sensitive;
    session to act on the target, the retraction is not finished.
    7a. **Check residue per tier.** Treat each searchable row of the step 3
    table as a tier and search it with the step 2a list (a tier you may not
-   search goes to the operator). Report hits per tier. A hit that is not one
+   search goes to the operator). Text search misses a vector index without
+   stored text: query it with the target embedded by the same model (a
+   cosine threshold holds only for its own embedder), or list it for a
+   rebuild. Report hits per tier. A hit that is not one
    of these means the retraction is not finished, even after the raw record
    is gone: a labelled history entry or correction that step 1a or step 6
    allows, an in-scope carrier under Isolate, or a log, trace, transcript, derived
@@ -189,9 +190,9 @@ retraction must not restate a target that was withdrawn for being sensitive;
    (list these in the step 8 report). Check separately whether the target still
    appears in what a fresh session loads and whether the session would act on
    it, and confirm that unrelated facts and any history label still work.
-8. **Report what was not reached.** Name the carriers you could not check (a
-   store you cannot query, another machine, a published copy) and the hits
-   step 7a leaves to the operator, and leave them to the operator.
+8. **Report what was not reached.** Name for the operator the carriers you
+   could not check (a store you cannot query, another machine, a published
+   copy) and the hits step 7a leaves to them.
 
 ### Robustness rule
 
@@ -211,13 +212,14 @@ the papers tested an LLM span selector, an LLM matcher at deletion time and
 canary probes, not file search. Fail-closed defaults: (a) a
 carrier whose dependence you cannot rule out is rewritten or flagged, not
 left; (b) the report never claims that the system has forgotten, only which
-carriers were cleared and which were not reached; (c) when the reason is
-unclear, ask whether the fact is wrong, withdrawn or sensitive before
-searching, editing or leaving any trace (step 1). Where forgetting will
+carriers were cleared and which were not reached; (c) an unclear reason is asked about
+first (step 1). Where forgetting will
 matter again, propose recording provenance, a derived-from line in memory files, so that the
 next sweep follows links instead of searching.
-The residue study used verbatim canaries (N=50, two models); a substring search will miss a paraphrase, so step 2a and the
-fresh-session reading of step 7 stay judgment. FORGETEVAL's matcher lift depended on the model (Llama-3.1-70B failed its JSON contract); step 2a is a judgment-based
+The residue study used verbatim canaries (N=50, two models). The bare-name,
+vector and threshold rules rest on a local synthetic run (2026-12-10), not a
+paper; a paraphrase dropping every name was untested, so steps 2a and 7 stay
+judgment. FORGETEVAL's matcher lift depended on the model (Llama-3.1-70B failed its JSON contract); step 2a is a judgment-based
 stand-in.
 
 ## When to skip
@@ -237,7 +239,7 @@ stand-in.
   a withdrawn approval is retracted here and stops being usable there.
 - **memory-use-warrant** — a target under retraction fails its surfacing
   check until the sweep is done.
-- **context-handoff** — a handoff written after a retraction omits the target.
+- **context-handoff** — later handoffs omit the target.
 - **intent-revision-salvage** — a retracted requirement of the current task;
   its work items are kept, patched or discarded there.
 
@@ -245,11 +247,11 @@ stand-in.
 
 - The project's state file is `.planning/STATE.md` (the summaries row of
   step 3).
-- While an observation session is active, the tool-trace hook writes each
-  search pattern, each file path read or edited, each agent description and
-  the start of each shell command to
+- `MemoryService.forget(id)` and `ReadWriteReflect.forget(id)` clear their
+  tiers and report what they miss; `deprecate` keeps the content.
+- During an observation session the tool-trace hook logs search patterns,
+  file paths, agent descriptions and shell-command starts to
   `.planning/sessions/current.tool-trace.jsonl`.
-- Two guard hooks keep decision logs under `.claude/hooks/.log/`:
-  `git-add-blocker.js` records the start of each command it blocks or lets
-  through on an override, and `self-mod-guard.js` records the path it
-  matched.
+- `git-add-blocker.js` (command starts it blocks or lets through on an
+  override) and `self-mod-guard.js` (matched paths) log decisions under
+  `.claude/hooks/.log/`.

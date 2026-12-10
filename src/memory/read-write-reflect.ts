@@ -82,6 +82,28 @@ export const DEFAULT_CHROMA_URL = 'http://localhost:8100';
 
 // ─── ReadWriteReflect ─────────────────────────────────────────────────────────
 
+/** Result of ReadWriteReflect.forget. */
+export interface RwrForgetReport {
+  id: string;
+  /** Copies of the entry removed from the short-term deque. */
+  shortTerm: number;
+  /** Copies of the entry removed from the long-term JSONL. */
+  longTermRaw: number;
+  /** Summaries whose recorded provenance named the entry (removed). */
+  summariesDropped: number;
+  /** Of those, how many were rebuilt from their remaining raw inputs. */
+  summariesRebuilt: number;
+  /** Inputs of dropped summaries no longer held, so absent from the rebuilds. */
+  inputsMissing: number;
+  /** Summaries without provenance that quoted the entry verbatim (removed, not rebuilt). */
+  unattributedSummaries: number;
+  /** Summaries without provenance left unchecked because no raw copy of the entry was held. */
+  legacyUnchecked: number;
+  chroma: 'removed' | 'absent' | 'skipped' | 'failed';
+  complete: boolean;
+  notes: string[];
+}
+
 /**
  * Unified M2 memory interface: read / write / reflect.
  *
@@ -246,6 +268,116 @@ export class ReadWriteReflect {
    */
   get lastDreamPass(): DreamPassResult | null {
     return this._lastDreamPass;
+  }
+
+  // ─── Forget ─────────────────────────────────────────────────────────────────
+
+  /**
+   * Remove an entry and what was derived from it, across this subsystem's tiers:
+   *   - every copy in the short-term deque and the long-term JSONL (the
+   *     reflector's as-is branch can append a raw entry a second time);
+   *   - every summary whose `derivedFrom` names the id, rebuilt from its
+   *     remaining raw inputs when any are still held (re-summarize from the
+   *     cleaned input, arxiv 2606.10062), dropped otherwise;
+   *   - legacy summaries (no `derivedFrom`) that contain a sentence of the
+   *     forgotten entry verbatim: dropped and counted as `unattributedSummaries`,
+   *     since their other inputs cannot be identified;
+   *   - the Chroma warm tier, when this instance writes to it;
+   *   - the in-process last dream-pass result, when it mentions the id.
+   * A legacy summary that paraphrases the entry is not found. `complete` is
+   * false when a tier failed.
+   */
+  async forget(id: string): Promise<RwrForgetReport> {
+    const notes: string[] = [];
+    let complete = true;
+    const hits = (e: MemoryEntry) => e.id === id || (Array.isArray(e.derivedFrom) && e.derivedFrom.includes(id));
+
+    let before: MemoryEntry[] = [];
+    try {
+      before = await this.longTerm.load();
+    } catch {
+      before = [];
+    }
+    const removedShort = this.shortTerm.removeWhere(hits);
+    const forgottenText = [...removedShort, ...before].filter((e) => e.id === id).map((e) => e.content);
+    const sentences = [...new Set(forgottenText.flatMap((t) => t.split(/[.!?\n]+/).map((s) => s.trim())))].filter((s) => s.length >= 12);
+    const legacyHit = (e: MemoryEntry) =>
+      e.id !== id && !Array.isArray(e.derivedFrom) && /^\[[^\]]+\] /.test(e.content) && sentences.some((s) => e.content.includes(s));
+
+    let removedLong: MemoryEntry[] = [];
+    try {
+      removedLong = await this.longTerm.removeWhere((e) => hits(e) || legacyHit(e));
+    } catch (err) {
+      complete = false;
+      notes.push(`long-term: ${(err as Error).message}`);
+    }
+
+    const removedAll = [...removedShort, ...removedLong];
+    const summaries = removedAll.filter((e) => e.id !== id && Array.isArray(e.derivedFrom));
+    const unattributedSummaries = removedAll.filter((e) => e.id !== id && !Array.isArray(e.derivedFrom)).length;
+
+    // Rebuild each attributed summary from the raw inputs still held.
+    let held: MemoryEntry[] = [];
+    try {
+      held = [...this.shortTerm.all(), ...(await this.longTerm.load())];
+    } catch {
+      held = this.shortTerm.all();
+    }
+    const byId = new Map<string, MemoryEntry>();
+    for (const e of held) if (!Array.isArray(e.derivedFrom) && !byId.has(e.id)) byId.set(e.id, e);
+    const rebuilt: MemoryEntry[] = [];
+    let inputsMissing = 0;
+    for (const s of summaries) {
+      const wanted = (s.derivedFrom ?? []).filter((x) => x !== id);
+      const inputs = wanted.map((x) => byId.get(x)).filter((e): e is MemoryEntry => !!e);
+      inputsMissing += wanted.length - inputs.length;
+      if (inputs.length === 0) continue;
+      const label = /^\[([^\]]+)\]/.exec(s.content)?.[1] ?? 'reflection';
+      rebuilt.push(this.longTerm.summarize(inputs, label));
+    }
+    if (rebuilt.length > 0) {
+      try {
+        await this.longTerm.appendMany(rebuilt);
+      } catch (err) {
+        complete = false;
+        notes.push(`rebuild: ${(err as Error).message}`);
+      }
+    }
+
+    if (inputsMissing > 0) notes.push(`${inputsMissing} input(s) of dropped summaries are no longer held (compacted or never stored); their facts are not in the rebuilt summaries`);
+    let legacyUnchecked = 0;
+    if (sentences.length === 0) {
+      legacyUnchecked = held.filter((e) => !Array.isArray(e.derivedFrom) && /^\[[^\]]+\] /.test(e.content)).length;
+      if (legacyUnchecked > 0) notes.push(`no raw copy of ${id} is held, so ${legacyUnchecked} summary(ies) without provenance could not be checked`);
+    }
+
+    let chroma: RwrForgetReport['chroma'] = 'skipped';
+    if (this.writeToChroma) {
+      try {
+        chroma = (await this.chroma.isAvailable()) ? ((await this.chroma.remove(id)) ? 'removed' : 'absent') : 'failed';
+        if (chroma === 'failed') notes.push('chroma: unavailable, warm-tier copy not removed');
+      } catch (err) {
+        chroma = 'failed';
+        notes.push(`chroma: ${(err as Error).message}`);
+      }
+      if (chroma === 'failed') complete = false;
+    }
+
+    if (this._lastDreamPass && JSON.stringify(this._lastDreamPass).includes(id)) this._lastDreamPass = null;
+
+    return {
+      id,
+      shortTerm: removedShort.filter((e) => e.id === id).length,
+      longTermRaw: removedLong.filter((e) => e.id === id).length,
+      summariesDropped: summaries.length,
+      summariesRebuilt: rebuilt.length,
+      inputsMissing,
+      unattributedSummaries,
+      legacyUnchecked,
+      chroma,
+      complete,
+      notes,
+    };
   }
 
   // ─── Housekeeping ────────────────────────────────────────────────────────────

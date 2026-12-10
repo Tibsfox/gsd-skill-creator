@@ -218,6 +218,18 @@ export class ShortTermMemory {
     if (this.onEvict) await this.onEvict(all);
   }
 
+  /**
+   * Remove every entry matching `pred` without notifying any callback.
+   * Returns the removed entries (used by ReadWriteReflect.forget).
+   */
+  removeWhere(pred: (e: MemoryEntry) => boolean): MemoryEntry[] {
+    const removed: MemoryEntry[] = [];
+    const kept: MemoryEntry[] = [];
+    for (const e of this.deque) (pred(e) ? removed : kept).push(e);
+    if (removed.length > 0) this.deque.splice(0, this.deque.length, ...kept);
+    return removed;
+  }
+
   /** Clear without notifying the evict callback (e.g. after reflection). */
   clear(): void {
     this.deque.length = 0;

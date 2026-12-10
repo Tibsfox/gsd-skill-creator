@@ -125,6 +125,21 @@ export interface MemoryServiceConfig {
   relationsPath?: string;
 }
 
+/** Result of MemoryService.forget: what each tier did, and what it cannot reach. */
+export interface ForgetReport {
+  id: string;
+  /** Per tier, keyed `lod<level>`: removed, absent (nothing held), or failed. */
+  tiers: Record<string, 'removed' | 'absent' | 'failed'>;
+  /** Index topic files deleted (exact frontmatter id) and kept (unidentified or another id). */
+  indexTopicFiles: { deleted: string[]; kept: string[] };
+  relationsRemoved: number;
+  /** False when any tier or the relation sidecar threw. */
+  complete: boolean;
+  errors: string[];
+  /** Carriers this call cannot reach; a retraction has to sweep them separately. */
+  notReached: string[];
+}
+
 // ─── Token Estimation ───────────────────────────────────────────────────────
 
 /** Estimate token count from text. Approximately 4 chars per token. */
@@ -670,10 +685,85 @@ export class MemoryService {
     return this.relationStore.getForMemory(memoryId);
   }
 
+  // ─── Forget ─────────────────────────────────────────────────────────────
+
+  /**
+   * Remove a memory's content from every tier this service holds, unlike
+   * `deprecate()` (which keeps it) and `demote()` (which moves it).
+   *
+   * Per tier: the LOD-300 store's `remove`, then the index tier's `purge`
+   * (the index line plus every topic file whose frontmatter id is exactly
+   * `id`; `IndexManager.remove` alone keeps that file), then `remove` on
+   * the RAM, Chroma and PostgreSQL tiers present, then every relation naming
+   * the id in the sidecar. A tier that throws is reported as `failed` and
+   * makes the report incomplete; the other tiers still run.
+   *
+   * Out of reach (listed in `notReached`): ReadWriteReflect, which is a
+   * separate subsystem (call its own `forget`); records that state this fact
+   * alongside others (no operation removes one clause); files written outside
+   * the memory directory; relations mirrored into PostgreSQL by `relate()`;
+   * a background Chroma write from `store()` that lands after this call; and
+   * deprecation notices that name the id.
+   *
+   * Measured on a synthetic plant (forget-residue study, 2026-12-10): the
+   * service-level `remove` on every tier left every index topic file behind.
+   */
+  async forget(id: string): Promise<ForgetReport> {
+    const tiers: ForgetReport['tiers'] = {};
+    const errors: string[] = [];
+    let indexTopicFiles: ForgetReport['indexTopicFiles'] = { deleted: [], kept: [] };
+    // LOD 300 first, so the index purge's file scan does not take its file.
+    const order = [LodLevel.DETAILED, ...[...this.stores.keys()].filter((l) => l !== LodLevel.DETAILED)];
+    for (const lod of order) {
+      const store = this.stores.get(lod);
+      if (!store) continue;
+      const key = `lod${lod}`;
+      try {
+        // A remote tier answers false both for "not held" and for "unreachable";
+        // ask first, so an unreachable tier is reported as failed, not absent.
+        const probe = store as { isAvailable?: () => Promise<boolean> };
+        if (typeof probe.isAvailable === 'function' && !(await probe.isAvailable())) {
+          tiers[key] = 'failed';
+          errors.push(`${key}: unavailable, not reached`);
+          continue;
+        }
+        if (store instanceof IndexManager) {
+          const r = await store.purge(id);
+          indexTopicFiles = { deleted: r.filesDeleted, kept: r.filesKept };
+          tiers[key] = r.indexLines > 0 || r.filesDeleted.length > 0 ? 'removed' : 'absent';
+        } else {
+          tiers[key] = (await store.remove(id)) ? 'removed' : 'absent';
+        }
+      } catch (err) {
+        tiers[key] = 'failed';
+        errors.push(`${key}: ${(err as Error).message}`);
+      }
+    }
+    let relationsRemoved = 0;
+    try {
+      relationsRemoved = await this.relationStore.removeForMemory(id);
+    } catch (err) {
+      errors.push(`relations: ${(err as Error).message}`);
+    }
+    const notReached = [
+      'ReadWriteReflect (separate subsystem; call ReadWriteReflect.forget)',
+      'records that state this fact together with other facts',
+      'files written outside the memory directory',
+      'relations mirrored into PostgreSQL by relate()',
+      'a background Chroma write from store() still in flight',
+      'deprecation notices that name this id',
+    ];
+    return { id, tiers, indexTopicFiles, relationsRemoved, complete: errors.length === 0, errors, notReached };
+  }
+
   // ─── Deprecate ──────────────────────────────────────────────────────────
 
   /**
-   * Mark a memory as no longer valid.
+   * Mark a memory as no longer valid. This does NOT remove it: the content
+   * stays in every tier. The file, RAM and Chroma tiers skip it only for a
+   * query that passes `asOf`, so a plain query there still returns it; the
+   * PostgreSQL tier's query skips it by default; relation expansion skips it.
+   * Use `forget()` to remove the content.
    *
    * Sets `validTo` to the current time. Optionally creates a new memory
    * explaining the deprecation reason.

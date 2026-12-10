@@ -6,7 +6,10 @@
  * state only — not a source artifact).
  *
  * Properties:
- *   - Append-only: lines are never modified, only appended.
+ *   - Append-only in normal use: lines are only appended. Two maintenance
+ *     paths rewrite the file: `compact()` and `removeWhere()` (used by
+ *     ReadWriteReflect.forget to retract entries and the summaries built
+ *     from them).
  *   - FIFO eviction: entries older than `maxAgeMs` are pruned on `compact()`.
  *   - Summarisation: `summarize()` produces a single merged summary entry
  *     from a batch, preserving the referenced-entity set.
@@ -168,6 +171,8 @@ export class LongTermMemory {
     }
 
     const content = `[${label}] ` + lines.join('. ');
+    // Provenance, flattened: a summary of summaries points at the raw entries.
+    const derivedFrom = [...new Set(entries.flatMap((e) => e.derivedFrom ?? [e.id]))];
     const ts      = Math.max(...entries.map((e) => e.ts));
     const alpha   = mean(entries.map((e) => e.alpha));
     const beta    = mean(entries.map((e) => e.beta));
@@ -181,7 +186,42 @@ export class LongTermMemory {
       beta,
       gamma,
       score: 0,
+      derivedFrom,
     };
+  }
+
+  // ─── Removal ─────────────────────────────────────────────────────────────────
+
+  /**
+   * Remove every line whose entry matches `pred` (all copies, not the first)
+   * and rewrite the file. Returns the removed entries. Malformed lines are
+   * kept as they are. No-op (no rewrite) when nothing matches.
+   */
+  async removeWhere(pred: (e: MemoryEntry) => boolean): Promise<MemoryEntry[]> {
+    let text: string;
+    try {
+      text = await readFile(this.path, 'utf-8');
+    } catch {
+      return [];
+    }
+    const kept: string[] = [];
+    const removed: MemoryEntry[] = [];
+    for (const line of text.split('\n')) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      let entry: MemoryEntry | null = null;
+      try {
+        entry = JSON.parse(trimmed) as MemoryEntry;
+      } catch {
+        entry = null;
+      }
+      if (entry && pred(entry)) removed.push(entry);
+      else kept.push(trimmed);
+    }
+    if (removed.length > 0) {
+      await writeFile(this.path, kept.length ? kept.join('\n') + '\n' : '', 'utf-8');
+    }
+    return removed;
   }
 
   // ─── Compaction ──────────────────────────────────────────────────────────────
