@@ -600,13 +600,23 @@ export function proposeRecombinations(
 
 // ─── Probe checks ────────────────────────────────────────────────────────────
 
-function answerable(probe: DreamProbe, entries: readonly MemoryEntry[], topK: number): boolean {
+/** Per-pass cache of tokenize(content). Cached sets are read-only. */
+export type TokenCache = Map<string, Set<string>>;
+
+function cachedTokens(cache: TokenCache | undefined, text: string): Set<string> {
+  if (!cache) return tokenize(text);
+  let t = cache.get(text);
+  if (t === undefined) { t = tokenize(text); cache.set(text, t); }
+  return t;
+}
+
+function answerable(probe: DreamProbe, entries: readonly MemoryEntry[], topK: number, cache?: TokenCache): boolean {
   const ans = tokenize(probe.answer);
   if (ans.size === 0) return false;
   const q = tokenize(probe.question);
   const scored: { e: MemoryEntry; rel: number; tokens: Set<string> }[] = [];
   for (const e of entries) {
-    const tokens = tokenize(e.content);
+    const tokens = cachedTokens(cache, e.content);
     const rel = keywordRelevance(q, tokens);
     if (rel > 0) scored.push({ e, rel, tokens });
   }
@@ -629,12 +639,13 @@ export function checkProbes(
   before: readonly MemoryEntry[],
   after: readonly MemoryEntry[],
   topK: number = DEFAULT_DREAM_CONFIG.probeTopK,
+  cache: TokenCache = new Map(),
 ): ProbeReport {
   const results: ProbeResult[] = [];
   for (const p of probes) {
     if (p.unanswerable) continue;
-    const b = answerable(p, before, topK);
-    const a = answerable(p, after, topK);
+    const b = answerable(p, before, topK, cache);
+    const a = answerable(p, after, topK, cache);
     results.push({ id: p.id, before: b, after: a, lost: b && !a });
   }
   const lostIds = results.filter((r) => r.lost).map((r) => r.id);
@@ -694,6 +705,8 @@ export function runDreamPass(
     recentOutcomes: readonly DreamOutcome[];
     probes?: readonly DreamProbe[];
     force?: boolean;
+    /** Optional tokenize cache shared across passes over the same bodies. */
+    tokenCache?: Map<string, Set<string>>;
   },
   config?: Partial<DreamConfig>,
 ): DreamPassResult {
@@ -730,9 +743,10 @@ export function runDreamPass(
   const regionIdSet = new Set(region.map((r) => r.entry.id));
   const outside = bank.filter((r) => !regionIdSet.has(r.entry.id));
   const outsideEntries = outside.map((r) => r.entry);
+  const tokenCache: TokenCache = input.tokenCache ?? new Map();
   const answerableFrom = (entries: readonly MemoryEntry[]): Set<string> => {
     const s = new Set<string>();
-    for (const p of probes) if (answerable(p, entries, cfg.probeTopK)) s.add(p.id);
+    for (const p of probes) if (answerable(p, entries, cfg.probeTopK, tokenCache)) s.add(p.id);
     return s;
   };
 
@@ -921,6 +935,7 @@ export function runDreamPass(
     bank.map((r) => r.entry),
     bankStar.map((r) => r.entry),
     cfg.probeTopK,
+    tokenCache,
   );
   const regionIds = region.map((r) => r.entry.id);
 

@@ -31,6 +31,8 @@
  */
 
 import { readFile, writeFile, mkdir, readdir, stat, rm } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { createInterface } from 'node:readline';
 import { join, basename } from 'node:path';
 import { createHash } from 'node:crypto';
 import { ensureAllowed, type LoaderContext } from '../security/loader-context.js';
@@ -59,11 +61,51 @@ export interface ConversationTurn {
   /** Tool calls made during this turn (assistant only). */
   toolCalls?: string[];
 
-  /** Files read or modified during this turn. */
+  /** Files read or modified during this turn (paths only, de-duplicated). */
   filesAccessed?: string[];
+
+  /**
+   * Tool calls of an assistant turn paired with the file path each one named.
+   * Only the tool name and a path are kept, never any other tool input: `path`
+   * comes from a `file_path` / `path` / `notebook_path` input (`via:
+   * 'input'`), or, for a tool whose input is a command or code (Bash, REPL),
+   * from a Claude Code memory-file path named in it (`via: 'command'`).
+   */
+  toolUses?: ToolUse[];
+
+  /**
+   * Where a human turn came from: `prompt` — typed by the user; `tool_result`
+   * — a tool's output returned to the model; `meta` — harness-injected
+   * (isMeta, compact summaries, command and notification wrappers).
+   */
+  origin?: TurnOrigin;
 
   /** Tags extracted from content. */
   tags: string[];
+}
+
+/** One tool call: its name and, when it named one, a file path. */
+export interface ToolUse {
+  name: string;
+  path?: string;
+  via?: 'input' | 'command';
+}
+
+/** Origin of a human turn (see {@link ConversationTurn.origin}). */
+export type TurnOrigin = 'prompt' | 'tool_result' | 'meta';
+
+/**
+ * Token usage summed over a session's distinct assistant messages. Claude Code
+ * repeats one message's usage block on every content-block entry of that
+ * message, so usage is counted once per `message.id`.
+ */
+export interface TokenUsage {
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadInputTokens: number;
+  cacheCreationInputTokens: number;
+  /** Distinct assistant messages that carried a usage block. */
+  messages: number;
 }
 
 /** A conversation session. */
@@ -101,6 +143,15 @@ export interface ConversationSession {
 
   /** Path of the transcript this session was ingested from (provenance). */
   sourcePath?: string;
+
+  /** Token usage over the session (absent when the transcript carried none). */
+  tokenUsage?: TokenUsage;
+
+  /**
+   * Version of the transcript parser that wrote this session. A session written
+   * by an older parser is re-ingested even when its sourceHash is unchanged.
+   */
+  parserVersion?: number;
 }
 
 /** Outcome of ingesting a transcript into the store (MEM-7 idempotency). */
@@ -184,55 +235,166 @@ function extractTranscriptText(content: unknown): string {
 }
 
 /**
- * Extract tool-call names from a transcript entry — from `tool_use` blocks in an
- * array `message.content`, or a flat top-level `tool_calls` array.
+ * Version of the transcript parser below. Bump it when a change makes the same
+ * transcript parse to different turns, so sessions written by the old parser
+ * are re-ingested instead of skipped as unchanged.
+ *   2 — tool_use-only entries kept, tool + path pairs, human-turn origin,
+ *       token usage, Claude Code bookkeeping entry types skipped.
+ *   3 — prompts typed while a turn ran (queued_command attachments) kept as
+ *       human turns; a stale chunk file is replaced, never appended to.
  */
-function extractToolNames(entry: {
+export const TRANSCRIPT_PARSER_VERSION = 3;
+
+/** Entry types that carry conversation; other typed entries are Claude Code bookkeeping. */
+const CONVERSATION_TYPES = new Set(['user', 'human', 'assistant', 'system', 'summary']);
+
+/** Tool input keys whose value is a file path (the only inputs ever copied). */
+const PATH_INPUT_KEYS = ['file_path', 'path', 'notebook_path'] as const;
+
+/** The tail of a Claude Code memory-file path, matched at a `.claude/` occurrence. */
+const MEMORY_PATH_TAIL = /\.claude\/(?:projects\/[^/\s"'`]+\/)?memory\/[A-Za-z0-9][A-Za-z0-9._-]*\.md(?![A-Za-z0-9._-])/y;
+
+/** Characters a path prefix may hold when scanning back from `.claude/`. */
+const PATH_PREFIX_CHAR = /[A-Za-z0-9._~\/-]/;
+/** Longest path prefix kept before `.claude/` (longer runs are not a path). */
+const MAX_PATH_PREFIX = 256;
+
+/**
+ * Memory-file paths named in a command or code string. Linear in the text:
+ * anchored on each `.claude/` occurrence, then scanned back to the token start
+ * (an unanchored leading wildcard backtracks quadratically on long tokens).
+ */
+function memoryPathsInText(text: string): string[] {
+  const out: string[] = [];
+  let from = 0;
+  for (;;) {
+    const i = text.indexOf('.claude/', from);
+    if (i < 0) break;
+    from = i + 8;
+    MEMORY_PATH_TAIL.lastIndex = i;
+    const m = MEMORY_PATH_TAIL.exec(text);
+    if (!m) continue;
+    let s = i;
+    while (s > 0 && i - s < MAX_PATH_PREFIX && PATH_PREFIX_CHAR.test(text[s - 1])) s--;
+    // A prefix that hit the cap is not a path start: keep the memory-dir part only.
+    if (i - s >= MAX_PATH_PREFIX && s > 0 && PATH_PREFIX_CHAR.test(text[s - 1])) s = i;
+    const p = text.slice(s, i) + m[0];
+    if (!out.includes(p)) out.push(p);
+  }
+  return out;
+}
+
+/** Command-like inputs scanned for memory-file paths (the strings themselves are never kept). */
+const COMMAND_INPUT_KEYS = ['command', 'code'] as const;
+
+/**
+ * Tool calls of a transcript entry, each paired with the file path it named.
+ * From `tool_use` blocks in an array `message.content`, or a flat top-level
+ * `tool_calls` array (names only). Copies no tool input except a path.
+ */
+function extractToolUses(entry: {
   message?: { content?: unknown };
   tool_calls?: Array<{ name?: unknown }>;
-}): string[] {
-  const names: string[] = [];
+}): ToolUse[] {
+  const uses: ToolUse[] = [];
   const content = entry?.message?.content;
   if (Array.isArray(content)) {
     for (const b of content) {
-      if (b && typeof b === 'object' && (b as { type?: unknown }).type === 'tool_use' &&
-          typeof (b as { name?: unknown }).name === 'string') {
-        names.push((b as { name: string }).name);
+      if (!b || typeof b !== 'object') continue;
+      const block = b as { type?: unknown; name?: unknown; input?: unknown };
+      if (block.type !== 'tool_use' || typeof block.name !== 'string') continue;
+      const input = (block.input && typeof block.input === 'object' ? block.input : {}) as Record<string, unknown>;
+      const pathKey = PATH_INPUT_KEYS.find((k) => typeof input[k] === 'string' && (input[k] as string).length > 0);
+      if (pathKey) {
+        uses.push({ name: block.name, path: input[pathKey] as string, via: 'input' });
+        continue;
       }
+      const found: string[] = [];
+      for (const k of COMMAND_INPUT_KEYS) {
+        const text = input[k];
+        if (typeof text !== 'string') continue;
+        for (const p of memoryPathsInText(text)) if (!found.includes(p)) found.push(p);
+      }
+      if (found.length === 0) uses.push({ name: block.name });
+      else for (const p of found) uses.push({ name: block.name, path: p, via: 'command' });
     }
   }
   if (Array.isArray(entry?.tool_calls)) {
     for (const tc of entry.tool_calls) {
-      if (tc && typeof tc.name === 'string') names.push(tc.name);
+      if (tc && typeof tc.name === 'string') uses.push({ name: tc.name });
     }
   }
-  return names;
+  return uses;
+}
+
+/** Origin of a human entry: typed prompt, tool output, or harness-injected. */
+function humanOrigin(entry: { isMeta?: unknown; isCompactSummary?: unknown; toolUseResult?: unknown }, rawContent: unknown, text: string): TurnOrigin {
+  if (entry.isMeta === true || entry.isCompactSummary === true) return 'meta';
+  if (Array.isArray(rawContent) && rawContent.some((b) => b && typeof b === 'object' && (b as { type?: unknown }).type === 'tool_result')) {
+    return 'tool_result';
+  }
+  if (entry.toolUseResult !== undefined) return 'tool_result';
+  const t = text.trimStart();
+  if (t.startsWith('<') || t.startsWith('[Request interrupted') || t.startsWith('Caveat:')) return 'meta';
+  return 'prompt';
+}
+
+/** Usage numbers of an assistant message, or undefined when it carries none. */
+function readUsage(u: unknown): Omit<TokenUsage, 'messages'> | undefined {
+  if (!u || typeof u !== 'object') return undefined;
+  const n = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0);
+  const o = u as Record<string, unknown>;
+  return {
+    inputTokens: n(o.input_tokens),
+    outputTokens: n(o.output_tokens),
+    cacheReadInputTokens: n(o.cache_read_input_tokens),
+    cacheCreationInputTokens: n(o.cache_creation_input_tokens),
+  };
 }
 
 /** Canonical UUID string shape (any version/variant; PG `uuid` accepts it). */
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * The transcript's own Claude Code session id, if present. Real transcripts
- * stamp `sessionId` (a UUID matching the filename) on every entry; it's the
- * natural stable identity for idempotent re-ingest. Returns undefined for
- * older/synthetic logs that lack it, and for subagent (sidechain) transcripts:
- * those carry their PARENT's sessionId, so keying on it would make each
- * subagent file replace the parent session. The caller then falls back to the
- * path-derived identity, which is distinct per file.
+ * The transcript's own Claude Code session id from one line: a string when the
+ * line carries one, null when it carries one that must not be used (a subagent
+ * (sidechain) transcript carries its PARENT's sessionId, so keying on it would
+ * make each subagent file replace the parent session), undefined when the line
+ * says nothing. The first line that says something decides; the caller then
+ * falls back to the path-derived identity, which is distinct per file.
  */
-function parseTranscriptSessionId(lines: string[]): string | undefined {
-  for (const line of lines) {
-    try {
-      const e = JSON.parse(line) as { sessionId?: unknown; isSidechain?: unknown };
-      if (typeof e.sessionId === 'string' && UUID_RE.test(e.sessionId)) {
-        return e.isSidechain === true ? undefined : e.sessionId;
-      }
-    } catch {
-      // skip malformed lines
+function transcriptSessionIdOf(line: string): string | null | undefined {
+  try {
+    const e = JSON.parse(line) as { sessionId?: unknown; isSidechain?: unknown };
+    if (typeof e.sessionId === 'string' && UUID_RE.test(e.sessionId)) {
+      return e.isSidechain === true ? null : e.sessionId;
     }
+  } catch {
+    // skip malformed lines
   }
   return undefined;
+}
+
+/**
+ * Stream a file line by line (any size: no whole-file string), calling onLine
+ * for each line and, when `hash` is given, feeding every raw byte chunk to it
+ * so the digest equals a hash of the whole file. Rejects on a read error.
+ */
+async function streamLines(path: string, onLine: (line: string) => void | Promise<void>, hash?: ReturnType<typeof createHash>): Promise<void> {
+  const input = createReadStream(path);
+  if (hash) input.on('data', (chunk) => hash.update(chunk as Buffer));
+  const failed = new Promise<never>((_, reject) => input.once('error', reject));
+  failed.catch(() => {});
+  const rl = createInterface({ input, crlfDelay: Infinity });
+  const consume = (async () => {
+    for await (const line of rl) await onLine(line);
+  })();
+  try {
+    await Promise.race([consume, failed]);
+  } finally {
+    rl.close();
+    input.destroy();
+  }
 }
 
 /**
@@ -244,6 +406,21 @@ function parseTranscriptSessionId(lines: string[]): string | undefined {
 function deterministicUuid(seed: string): string {
   const h = createHash('sha256').update(seed).digest('hex');
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
+}
+
+/** One chunk-file line for a turn (the sessionId is the file's name). */
+function serializeTurn(turn: ConversationTurn): string {
+  return JSON.stringify({
+    id: turn.id,
+    role: turn.role,
+    content: turn.content,
+    timestamp: turn.timestamp.toISOString(),
+    toolCalls: turn.toolCalls,
+    filesAccessed: turn.filesAccessed,
+    toolUses: turn.toolUses,
+    origin: turn.origin,
+    tags: turn.tags,
+  }) + '\n';
 }
 
 // ─── ConversationStore ───────────────────────────────────────────────────────
@@ -343,16 +520,7 @@ export class ConversationStore {
 
     // Persist turn to chunk file
     const chunkFile = join(this.chunksDir, `${turn.sessionId}.jsonl`);
-    const line = JSON.stringify({
-      id: turn.id,
-      role: turn.role,
-      content: turn.content,
-      timestamp: turn.timestamp.toISOString(),
-      toolCalls: turn.toolCalls,
-      filesAccessed: turn.filesAccessed,
-      tags: turn.tags,
-    }) + '\n';
-    await writeFile(chunkFile, line, { flag: 'a' });
+    await writeFile(chunkFile, serializeTurn(turn), { flag: 'a' });
 
     // Persist session index periodically (every 10 turns)
     if (session.turnCount % 10 === 0) {
@@ -380,33 +548,43 @@ export class ConversationStore {
     logPath: string,
     opts: { sessionId?: string; reingest?: boolean } = {},
   ): Promise<IngestSessionResult> {
-    // Gate on logPath BEFORE the readFile that's about to fire. The
-    // ingestTurn loop below performs writes that are out-of-scope per
-    // #10457; only the read of the external log file gates.
+    // Gate on logPath BEFORE the first read of it. The turn writes below are
+    // out-of-scope per #10457; only the read of the external log file gates.
     ensureAllowed(this.ctx, LOADER_SOURCE, 'read-file', logPath);
     await this.init();
 
-    const content = await readFile(logPath, 'utf-8');
-    const lines = content.trim().split('\n').filter(l => l.trim());
-    const sourceHash = createHash('sha256').update(content).digest('hex');
+    // Pass 1 — stream the transcript once to hash its bytes (the idempotency
+    // key: the same SHA-256 a whole-file read gave), find its own sessionId and
+    // count its non-blank lines. Streaming keeps memory flat, so transcripts
+    // larger than the maximum string length ingest too. Nothing in the store
+    // changes until this pass has succeeded.
+    const hasher = createHash('sha256');
+    let embeddedId: string | null | undefined;
+    let nonBlankLines = 0;
+    await streamLines(logPath, (line) => {
+      if (!line.trim()) return;
+      nonBlankLines++;
+      if (embeddedId === undefined) embeddedId = transcriptSessionIdOf(line);
+    }, hasher);
+    const sourceHash = hasher.digest('hex');
 
     // Stable identity: explicit override → the transcript's own sessionId → a
     // deterministic hash of the PATH (the file *is* the session): a grown
     // transcript keeps its identity and re-ingests cleanly; distinct paths stay
     // distinct. Content changes drive skip-vs-replace via sourceHash below.
     const sid = opts.sessionId
-      ?? parseTranscriptSessionId(lines)
+      ?? embeddedId
       ?? deterministicUuid(logPath);
 
     const existing = this.sessions.get(sid);
     let replacedId: string | undefined;
     if (existing) {
-      if (existing.sourceHash === sourceHash && !opts.reingest) {
-        // Identical transcript already ingested — true no-op.
+      if (existing.sourceHash === sourceHash && existing.parserVersion === TRANSCRIPT_PARSER_VERSION && !opts.reingest) {
+        // Identical transcript already ingested by this parser — true no-op.
         return { session: existing, status: 'skipped', turnsWritten: 0 };
       }
-      // Changed content or a forced re-ingest: drop the prior turns so we
-      // rebuild the session cleanly instead of appending duplicates.
+      // Changed content, an older parser, or a forced re-ingest: drop the prior
+      // turns so we rebuild the session cleanly instead of appending duplicates.
       await this.purgeSession(sid);
     } else {
       // Reconcile by source path: the same file previously ingested under a
@@ -422,69 +600,138 @@ export class ConversationStore {
       }
     }
 
+    // Pass 2 — parse turns. They are appended to the chunk file in batches and
+    // not cached in memory (getSessionTurns reads them back from disk), so a
+    // very long transcript does not accumulate in the process.
     let turnCount = 0;
+    let firstTimestamp: Date | undefined;
     let lastTimestamp: Date | undefined;
+    const usageById = new Map<string, Omit<TokenUsage, 'messages'>>();
+    let usageAnon = 0;
+    const chunkFile = join(this.chunksDir, `${sid}.jsonl`);
+    // The session is rebuilt whole: drop a chunk file left without an index
+    // entry (an interrupted run) so turns are never appended to stale ones.
+    await rm(chunkFile, { force: true });
+    let pending: string[] = [];
+    const flush = async (): Promise<void> => {
+      if (pending.length === 0) return;
+      const data = pending.join('');
+      pending = [];
+      await writeFile(chunkFile, data, { flag: 'a' });
+    };
 
-    for (const line of lines) {
+    await streamLines(logPath, async (line) => {
+      if (!line.trim()) return;
+      let entry;
       try {
-        const entry = JSON.parse(line);
-        // Claude Code JSONL: {type, message, timestamp, ...}. `type` is
-        // "user"/"human" | "assistant" | "system"/"summary"/other. Content is a
-        // bare string, {role, content} where content is a string or block array,
-        // or — for system/summary entries — a top-level `content`/`summary`.
-        const role: ConversationTurn['role'] =
-          entry.type === 'user' || entry.type === 'human' ? 'human'
-          : entry.type === 'assistant' ? 'assistant'
-          : 'system';
-
-        const rawContent =
-          typeof entry.message === 'string' ? entry.message
-          : entry.message?.content !== undefined ? entry.message.content
-          : typeof entry.content === 'string' ? entry.content      // system entries
-          : typeof entry.summary === 'string' ? entry.summary      // summary entries
-          : undefined;
-        const messageContent = extractTranscriptText(rawContent);
-
-        if (!messageContent || messageContent.length < 2) continue;
-
-        const toolCalls = extractToolNames(entry);
-        const timestamp = new Date(entry.timestamp ?? Date.now());
-
-        const turn: ConversationTurn = {
-          id: `${sid}-${turnCount}`,
-          sessionId: sid,
-          role,
-          content: messageContent.slice(0, 10000), // Cap at 10K chars per turn
-          timestamp,
-          toolCalls: toolCalls.length > 0 ? toolCalls : undefined,
-          filesAccessed: entry.files_accessed,
-          tags: [],
-        };
-
-        await this.ingestTurn(turn);
-        lastTimestamp = timestamp;
-        turnCount++;
+        entry = JSON.parse(line);
       } catch {
-        // Skip malformed lines
+        return; // Skip malformed lines
       }
-    }
+      if (!entry || typeof entry !== 'object') return;
+      // Claude Code JSONL: {type, message, timestamp, ...}. `type` is
+      // "user"/"human" | "assistant" | "system"/"summary" | bookkeeping types
+      // (attachments, request blobs, snapshots), which are skipped. Content is
+      // a bare string, {role, content} where content is a string or block
+      // array, or — for system/summary entries — a top-level `content`/`summary`.
+      // A prompt the user typed while a turn was running is recorded as a
+      // queued_command attachment; keep it as a human turn.
+      const queued = entry.type === 'attachment' && entry.attachment?.type === 'queued_command'
+        && entry.attachment.commandMode === 'prompt' && typeof entry.attachment.prompt === 'string';
+      if (queued) {
+        entry = {
+          ...entry,
+          type: 'user',
+          timestamp: entry.timestamp ?? entry.attachment.timestamp,
+          message: { role: 'user', content: entry.attachment.prompt },
+        };
+      }
+      else if (typeof entry.type === 'string' && !CONVERSATION_TYPES.has(entry.type)) return;
+      const role: ConversationTurn['role'] =
+        entry.type === 'user' || entry.type === 'human' ? 'human'
+        : entry.type === 'assistant' ? 'assistant'
+        : 'system';
+
+      // Token usage: once per assistant message id, whether or not the entry
+      // becomes a turn (thinking-only entries carry usage too).
+      if (role === 'assistant') {
+        const u = readUsage(entry.message?.usage);
+        if (u) {
+          const mid = typeof entry.message?.id === 'string' ? entry.message.id : undefined;
+          if (mid) usageById.set(mid, u);
+          else usageById.set(`anon-${usageAnon++}`, u);
+        }
+      }
+
+      const rawContent =
+        typeof entry.message === 'string' ? entry.message
+        : entry.message?.content !== undefined ? entry.message.content
+        : typeof entry.content === 'string' ? entry.content      // system entries
+        : typeof entry.summary === 'string' ? entry.summary      // summary entries
+        : undefined;
+      const messageContent = extractTranscriptText(rawContent);
+      const toolUses = role === 'assistant' || entry.tool_calls ? extractToolUses(entry) : [];
+
+      // Keep an entry with text, or an assistant entry whose only content is
+      // tool calls (most of a real session's tool activity).
+      if ((!messageContent || messageContent.length < 2) && toolUses.length === 0) return;
+
+      const ts = new Date(entry.timestamp ?? Date.now());
+      const timestamp = Number.isNaN(ts.getTime()) ? new Date() : ts;
+      const paths = [...new Set(toolUses.map((u) => u.path).filter((p): p is string => typeof p === 'string'))];
+      const legacyFiles = Array.isArray(entry.files_accessed)
+        ? (entry.files_accessed as unknown[]).filter((p): p is string => typeof p === 'string')
+        : [];
+      const filesAccessed = [...new Set([...paths, ...legacyFiles])];
+
+      const turn: ConversationTurn = {
+        id: `${sid}-${turnCount}`,
+        sessionId: sid,
+        role,
+        content: (messageContent ?? '').slice(0, 10000), // Cap at 10K chars per turn
+        timestamp,
+        toolCalls: toolUses.length > 0 ? toolUses.map((u) => u.name) : undefined,
+        filesAccessed: filesAccessed.length > 0 ? filesAccessed : undefined,
+        toolUses: toolUses.length > 0 ? toolUses : undefined,
+        origin: role === 'human' ? humanOrigin(entry, rawContent, messageContent ?? '') : undefined,
+        tags: [],
+      };
+      pending.push(serializeTurn(turn));
+      if (pending.length >= 500) await flush();
+      firstTimestamp ??= timestamp;
+      lastTimestamp = timestamp;
+      turnCount++;
+    });
+    await flush();
 
     let session = this.sessions.get(sid);
     if (!session) {
-      // No valid turns parsed (empty transcript, or only non-text/tool blocks):
-      // record an empty session rather than throwing on a non-null assertion.
-      session = { id: sid, startedAt: new Date(), endedAt: null, turnCount: 0, topics: [] };
+      session = { id: sid, startedAt: firstTimestamp ?? new Date(), endedAt: null, turnCount: 0, topics: [] };
       this.sessions.set(sid, session);
     }
+    session.turnCount = turnCount;
     // Deterministic end time (last turn) keeps re-ingested rows stable; the
     // hash + path stamp the idempotency provenance.
     session.endedAt = lastTimestamp ?? new Date();
     session.topics = [];
+    if (usageById.size > 0) {
+      const total: TokenUsage = { inputTokens: 0, outputTokens: 0, cacheReadInputTokens: 0, cacheCreationInputTokens: 0, messages: usageById.size };
+      for (const u of usageById.values()) {
+        total.inputTokens += u.inputTokens;
+        total.outputTokens += u.outputTokens;
+        total.cacheReadInputTokens += u.cacheReadInputTokens;
+        total.cacheCreationInputTokens += u.cacheCreationInputTokens;
+      }
+      session.tokenUsage = total;
+    } else {
+      delete session.tokenUsage;
+    }
     // A non-empty transcript that yields no turns usually means the transcript
     // format drifted. Leave it unstamped so a later run (after a parser fix)
     // re-reads it instead of skipping it as unchanged.
-    if (turnCount === 0 && lines.length > 0) delete session.sourceHash;
+    if (turnCount === 0 && nonBlankLines > 0) delete session.sourceHash;
     else session.sourceHash = sourceHash;
+    session.parserVersion = TRANSCRIPT_PARSER_VERSION;
     session.sourcePath = logPath;
     await this.saveSessionIndex();
 
@@ -693,13 +940,34 @@ export class ConversationStore {
     await writeFile(this.indexFile, JSON.stringify(sessions, null, 2));
   }
 
+  /**
+   * Read one session's turns from its chunk file without caching them, so a
+   * caller walking every session keeps only one session in memory at a time.
+   */
+  async readSessionTurns(sessionId: string): Promise<ConversationTurn[]> {
+    ensureAllowed(this.ctx, LOADER_SOURCE, 'read-dir', this.storePath);
+    await this.init();
+    return this.readChunk(sessionId);
+  }
+
   private async loadSessionFromDisk(sessionId: string): Promise<ConversationTurn[]> {
+    const turns = await this.readChunk(sessionId);
+    // Cache in memory for subsequent queries
+    if (turns.length > 0) {
+      this.turnIndex.set(sessionId, turns);
+    }
+    return turns;
+  }
+
+  private async readChunk(sessionId: string): Promise<ConversationTurn[]> {
     const chunkFile = join(this.chunksDir, `${sessionId}.jsonl`);
     const turns: ConversationTurn[] = [];
 
+    // Streamed line by line: a chunk file of a very long session can exceed
+    // the maximum string length, which a whole-file read would hit.
     try {
-      const content = await readFile(chunkFile, 'utf-8');
-      for (const line of content.trim().split('\n')) {
+      await streamLines(chunkFile, (line) => {
+        if (!line.trim()) return;
         try {
           const data = JSON.parse(line);
           turns.push({
@@ -710,19 +978,16 @@ export class ConversationStore {
             timestamp: new Date(data.timestamp),
             toolCalls: data.toolCalls,
             filesAccessed: data.filesAccessed,
+            toolUses: data.toolUses,
+            origin: data.origin,
             tags: data.tags ?? [],
           });
         } catch {
           // Skip malformed lines
         }
-      }
+      });
     } catch {
       // File doesn't exist
-    }
-
-    // Cache in memory for subsequent queries
-    if (turns.length > 0) {
-      this.turnIndex.set(sessionId, turns);
     }
 
     return turns;

@@ -21,6 +21,7 @@ import type {
   MemoryResult,
   MemoryStore,
   MemoryType,
+  MemoryVisibility,
 } from './types.js';
 import { ensureAllowed, type LoaderContext } from '../security/loader-context.js';
 
@@ -135,7 +136,25 @@ function parseFrontmatter(raw: string): { meta: Record<string, unknown>; content
   let currentKey: string | null = null;
   let currentArray: string[] | null = null;
 
+  let currentMap: Record<string, unknown> | null = null;
+
   for (const line of yamlBlock.split('\n')) {
+    // Nested mapping line under a bare `key:` (Claude Code memory files nest
+    // type and timestamps under `metadata:`). Values stay strings.
+    const nested = currentKey && !(currentArray && currentArray.length) ? line.match(/^\s+(\w[\w.-]*)\s*:\s*(.*)$/) : null;
+    if (currentKey && nested) {
+      if (!currentMap) currentMap = {};
+      currentMap[nested[1]] = nested[2].trim().replace(/^"(.*)"$/, '$1').replace(/^'(.*)'$/, '$1');
+      currentArray = null;
+      continue;
+    }
+    if (currentKey && currentMap && /^\s/.test(line) && line.trim() !== '') continue; // deeper nesting: ignored
+    if (currentKey && currentMap) {
+      meta[currentKey] = currentMap;
+      currentMap = null;
+      currentKey = null;
+    }
+
     // Array item
     if (currentKey && /^\s+-\s+/.test(line)) {
       const val = line.replace(/^\s+-\s+/, '').replace(/^"(.*)"$/, '$1');
@@ -183,38 +202,67 @@ function parseFrontmatter(raw: string): { meta: Record<string, unknown>; content
     currentKey = null;
   }
 
-  // Flush trailing array
-  if (currentKey && currentArray) {
+  // Flush trailing array or nested mapping
+  if (currentKey && currentMap) {
+    meta[currentKey] = currentMap;
+  } else if (currentKey && currentArray) {
     meta[currentKey] = currentArray;
   }
 
   return { meta, content };
 }
 
-/** Convert parsed frontmatter meta + content into a MemoryRecord. */
+const MEMORY_TYPES: ReadonlySet<string> = new Set(['user', 'feedback', 'project', 'reference', 'episodic', 'semantic', 'lesson', 'finding']);
+
+/**
+ * Explicit "never surface" markers a hand-written (Claude Code) memory may
+ * carry in frontmatter; such a record is classified private. The same keys
+ * the dream's privacy scrub honours (docs/dream.md, "Withholding a memory").
+ */
+export function declaresPrivate(get: (k: string) => unknown): boolean {
+  const yes = (v: unknown) => v === true || (typeof v === 'string' && /^(true|yes)$/i.test(v.trim()));
+  if (['private', 'withheld', 'never-surface', 'never_surface', 'neversurface'].some((k) => yes(get(k)))) return true;
+  const vis = get('visibility');
+  return typeof vis === 'string' && /^(private|never|withheld)$/i.test(vis.trim());
+}
+
+/**
+ * Convert parsed frontmatter meta + content into a MemoryRecord. Also reads
+ * Claude Code's hand-written memory format: no `id` (the file name is the
+ * id), `type`/`modified` nested under `metadata:`, no timestamps (the
+ * file mtime stands in, not "now", so ages stay real).
+ */
 function metaToRecord(
   meta: Record<string, unknown>,
   content: string,
   filePath: string,
+  mtime?: Date,
 ): MemoryRecord {
+  const md = meta.metadata && typeof meta.metadata === 'object' && !Array.isArray(meta.metadata) ? meta.metadata as Record<string, unknown> : {};
+  const get = (k: string): unknown => meta[k] !== undefined ? meta[k] : md[k];
+  const type = String(get('type') ?? '');
+  const fallbackDate = mtime ?? new Date();
+  const dateOr = (...vs: unknown[]): Date => { for (const v of vs) { const d = parseDate(v); if (d) return d; } return fallbackDate; };
+  const updatedAt = dateOr(meta.updatedAt, get('modified'));
+  const explicitVis = meta.visibility === 'internal' || meta.visibility === 'public' || meta.visibility === 'private' ? meta.visibility as MemoryVisibility : undefined;
   return {
-    id: String(meta.id ?? ''),
-    type: (meta.type as MemoryType) ?? 'reference',
+    id: meta.id !== undefined && meta.id !== null && String(meta.id) !== '' ? String(meta.id) : basename(filePath).replace(/\.md$/, ''),
+    type: (MEMORY_TYPES.has(type) ? type : 'reference') as MemoryType,
     name: String(meta.name ?? ''),
     description: String(meta.description ?? ''),
     content,
     lodCurrent: (meta.lodCurrent as LodLevel) ?? LodLevel.DETAILED,
     tags: Array.isArray(meta.tags) ? meta.tags.map(String) : [],
     confidence: typeof meta.confidence === 'number' ? meta.confidence : 1.0,
-    validFrom: requireDate(meta.validFrom),
+    validFrom: dateOr(meta.validFrom, meta.createdAt, get('created'), get('modified')),
     validTo: parseDate(meta.validTo),
-    createdAt: requireDate(meta.createdAt),
-    updatedAt: requireDate(meta.updatedAt),
-    lastAccessed: requireDate(meta.lastAccessed),
+    createdAt: dateOr(meta.createdAt, get('created'), get('modified')),
+    updatedAt,
+    lastAccessed: dateOr(meta.lastAccessed, meta.updatedAt, get('modified')),
     accessCount: typeof meta.accessCount === 'number' ? meta.accessCount : 0,
     provenance: {
       scope: (meta.scope as any) ?? 'project',
-      visibility: (meta.visibility as any) ?? 'internal',
+      visibility: declaresPrivate(get) ? 'private' : explicitVis ?? 'internal',
       domains: Array.isArray(meta.domains) ? meta.domains.map(String) : [],
     },
     temporalClass: (meta.temporalClass as any) ?? 'seasonal',
@@ -504,7 +552,9 @@ export class FileStore implements MemoryStore {
     try {
       const raw = await readFile(filePath, 'utf-8');
       const { meta, content } = parseFrontmatter(raw);
-      return metaToRecord(meta, content, filePath);
+      let mtime: Date | undefined;
+      try { mtime = (await stat(filePath)).mtime; } catch { /* keep undefined */ }
+      return metaToRecord(meta, content, filePath, mtime);
     } catch {
       return null;
     }
@@ -548,6 +598,9 @@ export class FileStore implements MemoryStore {
         if (idMatch) {
           const fileId = idMatch[1].trim().replace(/^["']|["']$/g, '');
           this.index.set(fileId, file);
+        } else {
+          // Hand-written memory without an id: the file name is the id (metaToRecord).
+          this.index.set(file.replace(/\.md$/, ''), file);
         }
       } catch {
         // Skip unreadable files

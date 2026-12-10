@@ -457,12 +457,61 @@ const PERISHABILITY_RULES: readonly [PerishabilityLabel, RegExp][] = [
 ];
 
 /**
+ * Release-state claims: text that records where a moving pointer stands at
+ * write time and is made wrong by the next release, not by a change in the
+ * world. CHOSEN (not from 2608.04746): such claims are task_specific. The
+ * upper-case tokens are matched case-sensitively so that prose such as "the
+ * latest version" or "head of the list" does not trip them, and a bare version
+ * number alone does not count (the scorer applies this classifier to runtime
+ * content with a 24 h horizon).
+ */
+const RELEASE_STATE_PATTERNS: readonly RegExp[] = [
+  /\bHEAD\b/,                                                   // "current HEAD", "LATEST HEAD"
+  /\bLATEST\b/,
+  /\b(?:SHIPPED|RELEASED|TAGGED)\s+(?:as\s+|in\s+)?v\d+(?:\.\d+)+/i,  // "SHIPPED v1.49.1137"
+  /\bv\d+(?:\.\d+)+\s+(?:SHIPPED|RELEASED|TAGGED)\b/i,          // "v1.49.1137 SHIPPED"
+  /\bnext\b[^.;\n=]{0,40}=\s*`?v?\d/i,                            // "next = v1.49.1138", "NEXT NASA = v…" (a number follows)
+  /\b(?:dev|main)\s*=\s*(?:main\s*=\s*)?`?[0-9a-f]{7,40}\b/i,       // "dev = main = `64d76c5`"
+];
+
+/**
+ * A progress count: "N of M" with 0 ≤ N ≤ M and M ≥ 2, or "N/M" when it is
+ * written after a state word (COMPLETE 221/221, CLOSED 169/169). A bare N/M is
+ * not counted, so dates (4/21) and fractions (1/2) do not match, nor do
+ * zero-padded pairs such as 06/07.
+ */
+const COUNT_OF_PATTERN = /(?<![\d/.])(?!0\d)(\d+)\s*(\/|\bof\b)\s*(?!0\d)(\d+)(?![\d/.])/g;
+const COUNT_STATE_WORD = /\b(?:complete[d]?|closed|done|passed|passing|published|shipped|refined|fixed|green|landed)\b[^.;\n]{0,24}$/i;
+
+function hasCountOf(text: string): boolean {
+  COUNT_OF_PATTERN.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = COUNT_OF_PATTERN.exec(text)) !== null) {
+    const n = Number(m[1]);
+    const total = Number(m[3]);
+    if (!(total >= 2 && n <= total)) continue;
+    if (m[2] !== '/') return true;
+    if (COUNT_STATE_WORD.test(text.slice(0, m.index))) return true;
+  }
+  return false;
+}
+
+/** True when the text states a release-state claim (HEAD, LATEST, "next =", "SHIPPED v…", a pointer, "N of M"). */
+export function isReleaseStateClaim(text: string): boolean {
+  return RELEASE_STATE_PATTERNS.some((re) => re.test(text)) || hasCountOf(text);
+}
+
+/**
  * Deterministic keyword fallback classifier (case-insensitive whole-word /
- * phrase match), checked ephemeral → procedural → task_specific → factual.
- * The paper's factual π perturbation (≤ 0.05) is omitted for determinism.
+ * phrase match), checked ephemeral → release-state (task_specific) →
+ * procedural → task_specific → factual. The paper's factual π perturbation
+ * (≤ 0.05) is omitted for determinism.
  */
 export function classifyPerishability(text: string): { label: PerishabilityLabel; pi: number; tauSec: number } {
-  for (const [label, re] of PERISHABILITY_RULES) {
+  const [first, ...rest] = PERISHABILITY_RULES;
+  if (first[1].test(text)) return { label: first[0], ...PERISHABILITY_FALLBACK[first[0]] };
+  if (isReleaseStateClaim(text)) return { label: 'task_specific', ...PERISHABILITY_FALLBACK.task_specific };
+  for (const [label, re] of rest) {
     if (re.test(text)) return { label, ...PERISHABILITY_FALLBACK[label] };
   }
   return { label: 'factual', ...PERISHABILITY_FALLBACK.factual };
