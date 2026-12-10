@@ -5,8 +5,9 @@
  * caller records them (no relations sidecar exists). The session tool traces
  * do record what was read before a memory was written. This phase turns that
  * into candidate edges: a memory M written or edited in a session shortly
- * after memory P was read in the same session is a candidate "M derives from
- * P". The explicit [[links]] in the memory bodies (memoryEdges) serve as a
+ * after memory P was read, written or edited in the same session is a
+ * candidate "M derives from P" (write chains count: measured 2026-12-10, see
+ * DEFAULT_PROVENANCE_CONFIG.premiseTools). The explicit [[links]] in the memory bodies (memoryEdges) serve as a
  * weak gold standard, scored by precision, recall and F1, so the decision in
  * the lucid-provenance note (wire trace-derived edges only if F1 is near
  * DUNE's 37.38% edge F1 with precision above 0.5) can be read off a run.
@@ -29,7 +30,14 @@ import type { DreamFinding, DreamPhase, MemoryDoc } from './types.js';
 export interface ProvenanceConfig {
   /** CHOSEN a priori: a read counts as a premise when it is at most this long before the write (30 min). */
   windowMs: number;
-  /** Tools whose events count as reads of a premise. CHOSEN: Read only (Bash commands in traces are cut). */
+  /**
+   * Tools whose events count as premise touches. MEASURED 2026-12-10
+   * (.planning/dream-wiki/notes/dream-2026-12-10-prototype-ancestry-echo.md):
+   * Read, Write and Edit. A memory written earlier in the same session is a
+   * premise too (write chains, e.g. one release memory after its predecessor);
+   * against [[links]] this raised precision from 20.1% to 28.2% and recall
+   * from 7.1% to 12.4% over Read only. Bash stays out (commands in traces are cut).
+   */
   premiseTools: TraceTool[];
   /** Candidates need at least this many supporting sessions. */
   minSessions: number;
@@ -43,7 +51,7 @@ export interface ProvenanceConfig {
 
 export const DEFAULT_PROVENANCE_CONFIG: ProvenanceConfig = Object.freeze({
   windowMs: 30 * 60_000,
-  premiseTools: ['Read'] as TraceTool[],
+  premiseTools: ['Read', 'Write', 'Edit'] as TraceTool[],
   minSessions: 1,
   sweepReadLimit: 50,
 }) as ProvenanceConfig;

@@ -547,7 +547,7 @@ function phaseEcho(docs: MemoryDoc[], cfg: DreamSessionConfig): DreamPhase {
   });
   return {
     id: 'echo', title: 'Echo scan', stage: 'NREM',
-    summary: 'Groups memories that say nearly the same thing into provenance families, so one claim does not count several times.',
+    summary: 'Groups memories that say nearly the same thing into provenance families, so one claim does not count several times. Families are lexical: they catch restatements that keep the wording (often a template), not rephrased ones, so they are a precise but narrow sample of ancestry.',
     papers: [
       { arxiv: '2610.17763', use: 'Memory Echo: derived copies of one claim crowd recall and compete with corrections; serve one per family.' },
       { arxiv: '2607.26637', use: 'A reorganizing pass condenses silently unless told to keep every fact.' },

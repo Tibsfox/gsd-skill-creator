@@ -118,6 +118,12 @@ describe('recoverEdgesFromTraces', () => {
     expect(recoverEdgesFromTraces(events, ids, { premiseTools: ['Read', 'Bash'] }).map((c) => c.to)).toEqual(['b.md']);
   });
 
+  it('counts a memory written earlier in the same session as a premise by default (write chains)', () => {
+    const events = [ev('s1', 0, 'Write', 'b.md'), ev('s1', 5, 'Write', 'a.md')];
+    expect(recoverEdgesFromTraces(events, ids).map((c) => [c.from, c.to])).toEqual([['a.md', 'b.md']]);
+    expect(recoverEdgesFromTraces(events, ids, { premiseTools: ['Read'] })).toEqual([]);
+  });
+
   it('weights by specificity and sums over sessions, strongest first', () => {
     // s1: a written after reading b and c (each 1/2). s2: a written after reading b only (1).
     const out = recoverEdgesFromTraces([

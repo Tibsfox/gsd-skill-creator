@@ -32,7 +32,7 @@ import { inputsFingerprint, memoryFingerprint, repoHeadOf, sameFingerprint, sess
  * dream records, so a dream over unchanged inputs is not saved as a stub of
  * a record the old engine wrote.
  */
-export const ENGINE_VERSION = '2026-12-10.4';
+export const ENGINE_VERSION = '2026-12-10.5';
 
 export { withheldIdsOf };
 
