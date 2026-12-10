@@ -9,7 +9,9 @@ import {
   eventKindToValue,
   eventsToObservations,
   eventToObservation,
+  isProjectionEvent,
   readTokenBudgetMaxEvents,
+  BUDGET_CLI_PROJECTION_REASON,
 } from '../token-budget-max-events.js';
 import type { TokenBudgetMaxEvent } from '../token-budget-max-events.js';
 
@@ -58,7 +60,7 @@ describe('eventToObservation (v1.49.888)', () => {
 });
 
 describe('eventsToObservations (v1.49.888)', () => {
-  it('does NOT filter — every recorded event is a terminal outcome', () => {
+  it('keeps every OBSERVED event — each is a terminal outcome', () => {
     const events: TokenBudgetMaxEvent[] = [
       { timestamp: '2026-05-28T00:00:00.000Z', kind: 'under_budget' },
       { timestamp: '2026-05-28T00:01:00.000Z', kind: 'blocked' },
@@ -71,6 +73,19 @@ describe('eventsToObservations (v1.49.888)', () => {
 
   it('returns empty array for empty input', () => {
     expect(eventsToObservations([])).toEqual([]);
+  });
+
+  it('drops projected events (projected: true or the budget-cli projection reason)', () => {
+    expect(BUDGET_CLI_PROJECTION_REASON).toBe('budget-cli projection');
+    const events: TokenBudgetMaxEvent[] = [
+      { timestamp: '2026-12-09T00:00:00.000Z', kind: 'blocked', usagePercent: 5.9405, maxPercent: 5, reason: 'budget-cli projection' },
+      { timestamp: '2026-12-09T00:00:01.000Z', kind: 'blocked', projected: true },
+      { timestamp: '2026-12-09T00:00:02.000Z', kind: 'under_budget' },
+      { timestamp: '2026-12-09T00:00:03.000Z', kind: 'blocked', reason: 'blocked while loading sc-dev-team' },
+    ];
+    expect(events.map(isProjectionEvent)).toEqual([true, true, false, false]);
+    const obs = eventsToObservations(events);
+    expect(obs.map((o) => o.value)).toEqual([1, -1]);
   });
 });
 

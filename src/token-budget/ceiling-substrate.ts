@@ -2,10 +2,12 @@
  * Substrate consumer for the `token_budget.max_percent`
  * calibratable threshold (v1.49.893 — closes the v888 deferred half).
  *
- * STATUS: no production caller. Nothing outside this module and its tests
- * calls `runTokenBudgetCeilingCheck`, and `token-budget` is an allowlisted orphan in
- * tools/module-reachability.allowlist.json. The write side is built and
- * tested but not wired into any runtime path.
+ * STATUS: one comparison-only production caller. `skill-creator budget`
+ * (src/cli/commands/budget-ceiling.ts) calls `runTokenBudgetCeilingCheck` with
+ * `autoEmit: false` on a PROJECTED context share. With `--record-ceiling` that
+ * caller appends the event itself (so it can report a failed write), tagged
+ * `projected: true`; the calibration loop excludes projected events. No runtime
+ * path auto-emits observed usage yet.
  *
  * v888 wired the READ side (calibration loop can load
  * `TokenBudgetMaxEvent`s). v893 builds the WRITE side: a code
@@ -102,7 +104,7 @@ export interface CeilingCheckResult {
  * auto-emit a `TokenBudgetMaxEvent` for the calibration loop.
  *
  * Reads `token_budget.max_percent` to decide (v1.49.893);
- * it has no production caller yet (see STATUS in the module docstring).
+ * Its only production caller is `budget`, comparison-only (see STATUS).
  *
  * Synchronous — the only async work is the fire-and-forget auto-emit,
  * which is intentionally not awaited per the #10437 contract.

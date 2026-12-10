@@ -149,6 +149,22 @@ describe('loadObservationsForThreshold — per-class dispatch (v1.49.798)', () =
     expect(obs.map((o) => o.value)).toEqual([1, -1, 1]);
   });
 
+  it('excludes budget-cli projections from token_budget.max_percent evidence (review finding 2026-12-09)', async () => {
+    const tokenBudgetMaxEventsPath = join(workDir, 'token-budget-max-events.jsonl');
+    const projection = JSON.stringify({ kind: 'blocked', usagePercent: 5.9405, maxPercent: 5, reason: 'budget-cli projection', timestamp: '2026-12-09T00:00:00.000Z' });
+    writeFileSync(
+      tokenBudgetMaxEventsPath,
+      [
+        ...Array.from({ length: 10 }, () => projection),
+        JSON.stringify({ timestamp: '2026-12-09T01:00:00.000Z', kind: 'under_budget' }),
+        JSON.stringify({ timestamp: '2026-12-09T02:00:00.000Z', kind: 'blocked' }),
+      ].join('\n') + '\n',
+      'utf8',
+    );
+    const obs = await loadObservationsForThreshold('token_budget.max_percent', { tokenBudgetMaxEventsPath });
+    expect(obs.map((o) => o.value)).toEqual([1, -1]);
+  });
+
   it('returns empty array for token_budget.max_percent when JSONL is missing (honest no-data baseline)', async () => {
     const obs = await loadObservationsForThreshold('token_budget.max_percent', {
       tokenBudgetMaxEventsPath: join(workDir, 'never-written.jsonl'),

@@ -188,3 +188,74 @@ describe('scoreSpec — read-only on FAIL path', () => {
     fs.unlinkSync(fp);
   });
 });
+
+// Deployed-skill shape: YAML lists / block scalars in frontmatter (the shape
+// gray-matter in src/storage/skill-store.ts accepts). Expected values come from
+// YAML semantics and the SkillSpec contract (flat string map), not from a run.
+const YAML_LIST_FIXTURE = `---
+name: list-skill
+description: >-
+  Use when a deployed skill carries
+  folded descriptions.
+triggers:
+  - reviewing a pull request before merge
+  - checking a diff
+version: 2.1.0
+empty-field:
+---
+
+# List Skill
+`;
+
+const UNCLOSED_FLOW_FIXTURE = `---
+name: [unclosed
+---
+
+# Body
+`;
+
+describe('parseSkillContent — YAML lists and block scalars (gray-matter)', () => {
+  it('parses a frontmatter block containing a YAML list with hasFrontmatter true', () => {
+    const spec = parseSkillContent('mem://list', YAML_LIST_FIXTURE);
+    expect(spec.hasFrontmatter).toBe(true);
+    expect(spec.parseError).toBeUndefined();
+    expect(spec.frontmatter['name']).toBe('list-skill');
+    // Folded scalar ">-" joins lines with a space and strips the final newline.
+    expect(spec.frontmatter['description']).toBe(
+      'Use when a deployed skill carries folded descriptions.',
+    );
+    expect(spec.frontmatter['version']).toBe('2.1.0');
+    // Non-string values are projected to strings (JSON text for arrays).
+    expect(spec.frontmatter['triggers']).toBe(
+      JSON.stringify(['reviewing a pull request before merge', 'checking a diff']),
+    );
+    // An empty "key:" is null in YAML; projected to '' (missing or empty).
+    expect(spec.frontmatter['empty-field']).toBe('');
+    expect(spec.headings).toEqual(['List Skill']);
+  });
+
+  it('scores the YAML-list fixture with no fail findings', () => {
+    const findings = scoreSpec(parseSkillContent('mem://list', YAML_LIST_FIXTURE));
+    expect(findings.filter((f) => f.severity === 'fail')).toEqual([]);
+    const present = findings.find((f) => f.ruleId === 'frontmatter.present');
+    expect(present?.severity).toBe('pass');
+  });
+
+  it('treats an empty required key as missing (fail)', () => {
+    const spec = parseSkillContent(
+      'mem://empty-name',
+      '---\nname:\ndescription: d\n---\n# H\n',
+    );
+    const f = scoreSpec(spec).find((x) => x.ruleId === 'frontmatter.name.required');
+    expect(f?.severity).toBe('fail');
+  });
+
+  it('reports parseError on invalid YAML, and again on a repeated parse', () => {
+    const a = parseSkillContent('mem://unclosed-a', UNCLOSED_FLOW_FIXTURE);
+    const b = parseSkillContent('mem://unclosed-b', UNCLOSED_FLOW_FIXTURE);
+    for (const spec of [a, b]) {
+      expect(spec.hasFrontmatter).toBe(false);
+      expect(spec.parseError).toBeDefined();
+    }
+  });
+});

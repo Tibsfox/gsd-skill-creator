@@ -228,7 +228,7 @@ export const REGISTRY: readonly CommandEntry[] = [
   } },
   { aliases: ['budget', 'bg'], handler: (ctx) => {
     const scope = ctx.parseScope(ctx.args);
-    return budgetCommand({ skillsDir: getSkillsBasePath(scope) });
+    return budgetCommand({ skillsDir: getSkillsBasePath(scope), recordCeiling: ctx.args.includes('--record-ceiling') });
   } },
   { aliases: ['budget-estimate', 'be'], handler: (ctx) => {
     const agentArg = ctx.args.find((a) => a.startsWith('--agent='));
@@ -410,12 +410,15 @@ export const REGISTRY: readonly CommandEntry[] = [
   } },
 
   // ---- inline-arg-parsing cases (formerly in cli.ts switch) ----
-  { aliases: ['validate', 'v'], handler: (ctx) => {
+  { aliases: ['validate', 'v'], handler: async (ctx) => {
+    const { parseRegistryArgs, validateRegistryCommand } = await import('./commands/validate-registry.js');
+    const reg = parseRegistryArgs(ctx.args.slice(1));
+    if (reg) return validateRegistryCommand(reg.target, { json: reg.json });
     const scope = ctx.parseScope(ctx.args);
     const isAll = ctx.args.includes('--all') || ctx.args.includes('-a');
     const skillArgs = ctx.args.slice(1).filter((a) => !a.startsWith('-'));
     const skillName = skillArgs[0];
-    return validateCommand(isAll ? undefined : skillName, { all: isAll, skillsDir: getSkillsBasePath(scope) });
+    return validateCommand(isAll ? undefined : skillName, { all: isAll, skillsDir: getSkillsBasePath(scope), spec: ctx.args.includes('--spec') });
   } },
   { aliases: ['detect-conflicts', 'conflicts', 'dc'], handler: async (ctx) => {
     if (ctx.args.includes('--help') || ctx.args.includes('-h')) {

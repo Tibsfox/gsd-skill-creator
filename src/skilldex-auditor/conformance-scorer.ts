@@ -13,6 +13,7 @@
  */
 
 import fs from 'node:fs';
+import matter from 'gray-matter';
 
 import type { AuditFinding, SkillSpec } from './types.js';
 
@@ -79,7 +80,7 @@ export function parseSkillContent(skillPath: string, raw: string): SkillSpec {
   let frontmatter: Record<string, string>;
   let parseError: string | undefined;
   try {
-    frontmatter = parseSimpleYaml(fmBlock);
+    frontmatter = parseFrontmatterYaml(fmBlock);
   } catch (e) {
     frontmatter = {};
     parseError =
@@ -217,35 +218,49 @@ function extractHeadings(body: string): string[] {
 }
 
 /**
- * Tiny YAML subset parser — supports `key: value` lines, optional double-
- * quoted values, and comments starting with `#`. Throws on a non-empty line
- * that does not look like a mapping entry.
+ * Parse a frontmatter block with gray-matter (the same YAML parser that
+ * `src/storage/skill-store.ts` uses), so YAML lists, block scalars and
+ * nested maps that deployed skills carry are accepted. gray-matter is an
+ * existing runtime dependency; no new dependency is added.
  *
- * We intentionally do NOT pull in a YAML dependency: the auditor is a leaf
- * observer and the constraint says no new deps.
+ * Values are projected onto the flat `Record<string, string>` contract of
+ * `SkillSpec.frontmatter`:
+ *   - strings stay as-is;
+ *   - null / undefined (an empty `key:`) become '' so the required and
+ *     recommended checks still treat them as missing or empty;
+ *   - Date values become their ISO string;
+ *   - numbers and booleans become String(value);
+ *   - arrays and objects become their JSON text.
+ *
+ * Throws (so the caller records `parseError`) when the YAML is invalid or
+ * when it does not parse to a mapping (e.g. a bare scalar line).
  */
-function parseSimpleYaml(block: string): Record<string, string> {
+function parseFrontmatterYaml(block: string): Record<string, string> {
+  // Always pass an options object: gray-matter caches results by input when
+  // called without options, which would hide a repeated parse error.
+  const parsed: unknown = matter(`---\n${block}\n---\n`, {}).data;
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('frontmatter-not-a-mapping');
+  }
   const out: Record<string, string> = {};
-  for (const rawLine of block.split(/\r?\n/)) {
-    const line = rawLine.replace(/\s+$/, '');
-    if (line.length === 0) continue;
-    if (line.trimStart().startsWith('#')) continue;
-    const m = line.match(/^([A-Za-z][A-Za-z0-9_-]*)\s*:\s*(.*)$/);
-    if (!m) {
-      throw new Error(`malformed-line: ${rawLine}`);
-    }
-    const key = m[1] ?? '';
-    let value = m[2] ?? '';
-    // Strip wrapping double or single quotes.
-    if (
-      (value.startsWith('"') && value.endsWith('"') && value.length >= 2) ||
-      (value.startsWith("'") && value.endsWith("'") && value.length >= 2)
-    ) {
-      value = value.slice(1, -1);
-    }
-    out[key] = value;
+  for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+    out[key] = stringifyFrontmatterValue(value);
   }
   return out;
+}
+
+function stringifyFrontmatterValue(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'string') return value;
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? '' : value.toISOString();
+  }
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return String(value);
+  }
 }
 
 function slug(s: string): string {

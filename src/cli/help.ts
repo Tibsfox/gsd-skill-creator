@@ -11,7 +11,7 @@ Commands:
   search, s         Search skills by keyword (--all for cross-directory)
   delete, del, rm   Delete a skill
   resolve, res      Show which version of a skill is active
-  validate, v       Validate skill structure and metadata
+  validate, v       Validate skill structure and metadata (--spec: skilldex-auditor pass; --registry [path]: MFE domain files)
   detect-conflicts, dc  Detect semantic conflicts between skills
   score-activation, sa  Score skill activation likelihood
   tractability, tract   Classify skill tractability (single skill or repo audit)
@@ -29,7 +29,7 @@ Commands:
   predict-next, pn  Predict next-likely skill activation + record calibration event
   activations, act  Show skill activation history and reports
   cadence, cad      Cadence calibration loop for skill maintenance
-  budget, bg        Show character budget usage across all skills
+  budget, bg        Show character budget usage across all skills (--record-ceiling: log a token_budget.max_percent event)
   budget-estimate, be  Show token budget estimates per agent profile
   capabilities, cap  Generate or show capability manifest (CAPABILITIES.md)
   compress-research, cr  Compress research files to distilled skill files
@@ -52,7 +52,7 @@ Commands:
   rollback, rb      Rollback skill to previous version
   agents, ag        Manage agent suggestions from skill clusters
   team, tm          Manage agent teams (create, list, validate, spawn, status)
-  dacp, dp          Manage DACP handoff protocol (status, set-level, history, analyze, export, drift-check)
+  dacp, dp          Manage DACP handoff protocol (status, set-level, history, analyze, export, drift-check, catalog)
   git               Deterministic git workflow (install, status, sync, work, gate merge|pr, worktree list)
   skill-inventory, inv  Report skill lifecycle state (status counts, stale skills, deprecated)
   learn             Ingest a source (path/URL) into the skill-knowledge pipeline (--depth, --domain, --yes)
@@ -87,7 +87,7 @@ Commands:
   workflow, wf      Manage skill workflows (create, run, list, status)
   role, rl          Manage skill roles (create, list)
   bundle, bd        Manage work bundles (create, list, activate, deactivate, status)
-  cartridge         Manage skill cartridges (load, validate, scaffold, eval, dedup, fork)
+  cartridge         Manage skill cartridges (load, validate, scaffold, eval, dedup, fork, audit-trust)
   chip              Manage chips (status, health, list, capabilities)
   keystore          Manage encrypted credential keystore (migrate, set, status)
   integration, int  Manage skill-creator integration config (validate, show, migrate)

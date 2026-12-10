@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 import { SkillStore } from '../../storage/skill-store.js';
-import { validateSingleSkill } from './validate.js';
+import { validateSingleSkill, validateCommand } from './validate.js';
 
 async function makeSkillAndValidate(
   store: SkillStore,
@@ -76,5 +76,26 @@ describe('validateSingleSkill — CSO description warnings (Phase B)', () => {
     });
     expect(result.errors.some(e => e.includes('CSO') && e.toLowerCase().includes('manages'))).toBe(true);
     expect(result.valid).toBe(false);
+  });
+});
+
+describe('validateCommand — plain path unchanged by --registry/--spec wiring', () => {
+  let tempDir: string;
+  let skillsDir: string;
+
+  beforeEach(() => {
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-plain-'));
+    skillsDir = path.join(tempDir, 'skills');
+    fs.mkdirSync(skillsDir, { recursive: true });
+  });
+  afterEach(() => {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  it('validate <skill> still returns 0 for a valid skill and 1 for an unknown one', async () => {
+    const store = new SkillStore(skillsDir);
+    await store.create('plain-skill', { name: 'plain-skill', description: 'Use when checking the plain validate path.' } as any, '# Plain\n');
+    expect(await validateCommand('plain-skill', { skillsDir })).toBe(0);
+    expect(await validateCommand('missing-skill', { skillsDir })).toBe(1);
   });
 });

@@ -1,6 +1,7 @@
 import * as p from '@clack/prompts';
 import pc from 'picocolors';
 import { stat as fsStat, readFile } from 'fs/promises';
+import { existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { SkillStore } from '../../storage/skill-store.js';
 import { gateSkillContent } from '../../validation/skill-content-gate.js';
@@ -252,10 +253,116 @@ async function readLegacySkill(path: string): Promise<{ metadata: Record<string,
  */
 export async function validateCommand(
   skillName?: string,
-  options?: { all?: boolean; skillsDir?: string }
+  options?: { all?: boolean; skillsDir?: string; spec?: boolean; settingsPath?: string }
+): Promise<number> {
+  // Without --spec, behaviour is exactly the pre-existing validation.
+  if (!options?.spec) {
+    return validateCommandCore(skillName, options);
+  }
+
+  const skillsDir = options.skillsDir ?? '.claude/skills';
+  // --spec alone (no skill name, no --all): run only the spec pass over the
+  // whole skills dir. With a name or --all, run normal validation first.
+  // The spec pass is warn-only: it never changes the exit code.
+  if (!options.all && !skillName) {
+    await runSpecPass(skillsDir, { settingsPath: options.settingsPath });
+    return 0;
+  }
+  // The core's closing outro is deferred so the spec section prints inside
+  // the report, before the final 'Validation failed.' / 'All skills valid.'.
+  const deferredOutro: string[] = [];
+  const code = await validateCommandCore(skillName, { ...options, deferredOutro });
+  if (skillName && !options.all) {
+    if (existsSync(join(skillsDir, skillName, 'SKILL.md'))) {
+      await runSpecPass(skillsDir, { skillName, settingsPath: options.settingsPath });
+    }
+  } else {
+    await runSpecPass(skillsDir, { settingsPath: options.settingsPath });
+  }
+  for (const msg of deferredOutro) p.outro(msg);
+  return code;
+}
+
+// ============================================================================
+// Spec-conformance pass (--spec, skilldex-auditor)
+// ============================================================================
+
+/** Message printed when --spec is given but the auditor flag is off. */
+export const SPEC_DISABLED_MESSAGE = 'skilldex-auditor disabled (flag off)';
+
+/**
+ * Rules from skilldex-auditor that `validate` does not already cover.
+ * name/description presence and frontmatter parsing are checked by the
+ * SkillMetadataSchema path above, so those findings are not repeated.
+ */
+export function isSpecOnlyRule(ruleId: string): boolean {
+  return ruleId === 'frontmatter.version.recommended' || ruleId.startsWith('structure.');
+}
+
+export interface SpecPassResult {
+  disabled: boolean;
+  inspected: number;
+  /** Non-pass findings for spec-only rules. */
+  findings: Array<{ skillPath: string; ruleId: string; severity: string; message: string }>;
+}
+
+/**
+ * Run the skilldex-auditor spec pass and print non-pass findings for rules
+ * validate does not cover. Warn-only. With the opt-in flag off
+ * (`upstream-intelligence.skilldex-auditor.enabled`, default false) it prints
+ * one line and reads no skill files.
+ */
+export async function runSpecPass(
+  skillsDir: string,
+  opts: { skillName?: string; settingsPath?: string } = {},
+): Promise<SpecPassResult> {
+  const auditor = await import('../../skilldex-auditor/index.js');
+  if (!auditor.isSkilldexAuditorEnabled(opts.settingsPath)) {
+    p.log.info(SPEC_DISABLED_MESSAGE);
+    return { disabled: true, inspected: 0, findings: [] };
+  }
+
+  let inspected: number;
+  let all: ReadonlyArray<{ skillPath: string; ruleId: string; severity: string; message: string }>;
+  if (opts.skillName) {
+    all = await auditor.auditSkill(join(skillsDir, opts.skillName, 'SKILL.md'), opts.settingsPath);
+    inspected = 1;
+  } else {
+    const report = await auditor.auditAll(skillsDir, opts.settingsPath);
+    all = report.findings;
+    inspected = report.inspected;
+  }
+
+  // A skill whose frontmatter failed to parse is already reported by
+  // validate; its spec-only findings would be noise.
+  const unparsed = new Set(
+    all.filter((f) => f.ruleId === 'frontmatter.present' && f.severity === 'fail').map((f) => f.skillPath),
+  );
+  const findings = all
+    .filter((f) => f.severity !== 'pass' && isSpecOnlyRule(f.ruleId) && !unparsed.has(f.skillPath))
+    .map((f) => ({ skillPath: f.skillPath, ruleId: f.ruleId, severity: f.severity, message: f.message }));
+
+  p.log.message('');
+  p.log.message(pc.bold('Spec conformance (skilldex-auditor, warn-only):'));
+  for (const f of findings) {
+    p.log.message(`  ${pc.yellow(f.severity)} ${f.skillPath}  ${f.ruleId}: ${f.message}`);
+  }
+  p.log.message(`  ${inspected} skill(s) inspected, ${findings.length} spec finding(s)`);
+
+  return { disabled: false, inspected, findings };
+}
+
+async function validateCommandCore(
+  skillName?: string,
+  options?: { all?: boolean; skillsDir?: string; deferredOutro?: string[] }
 ): Promise<number> {
   const skillsDir = options?.skillsDir ?? '.claude/skills';
   const store = new SkillStore(skillsDir);
+  // When the caller collects outros (--spec), they are printed after its pass.
+  const outro = (msg: string): void => {
+    if (options?.deferredOutro) options.deferredOutro.push(msg);
+    else p.outro(msg);
+  };
 
   // Case 1: Validate all skills
   if (options?.all) {
@@ -265,7 +372,7 @@ export async function validateCommand(
 
     if (skills.length === 0) {
       p.log.info(`No skills found in ${skillsDir}/`);
-      p.outro('Nothing to validate.');
+      outro('Nothing to validate.');
       return 0;
     }
 
@@ -292,11 +399,11 @@ export async function validateCommand(
     if (warningCount > 0) p.log.message(`  ${pc.yellow('With warnings:')} ${warningCount}`);
 
     if (invalidCount > 0) {
-      p.outro(pc.red('Validation failed.'));
+      outro(pc.red('Validation failed.'));
       return 1;
     }
 
-    p.outro(pc.green('All skills valid.'));
+    outro(pc.green('All skills valid.'));
     return 0;
   }
 
@@ -413,6 +520,19 @@ skill-creator validate - Validate skill structure and metadata
 Usage:
   skill-creator validate <skill-name>   Validate a specific skill
   skill-creator validate --all          Validate all skills
+  skill-creator validate --all --spec   Also run the skilldex-auditor spec pass
+                                        (warn-only; needs the
+                                        upstream-intelligence.skilldex-auditor flag)
+  skill-creator validate <skill-name> --spec
+                                        Validate one skill, then spec-check only it
+  skill-creator validate --spec         Run only the spec pass over all skills
+                                        (always exits 0)
+  skill-creator validate --registry [path] [--json]
+                                        Validate MFE domain files (default data/domains,
+                                        relative to the current directory; run from
+                                        the repo root or pass a path). --json prints
+                                        one JSON report. Skill names, --all and
+                                        --spec are ignored with --registry.
 
 Validation Checks:
   - Skill name follows official Claude Code specification
@@ -422,7 +542,8 @@ Validation Checks:
 
 Exit Codes:
   0   All validations passed
-  1   One or more validations failed
+  1   One or more validations failed (or the --registry target is missing)
+  2   Registry validator/schema not available (--registry)
 
 Examples:
   skill-creator validate my-skill       # Validate a specific skill

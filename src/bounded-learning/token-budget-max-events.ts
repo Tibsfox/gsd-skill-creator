@@ -56,6 +56,15 @@
  * `readTokenBudgetMaxEvents`: tolerant of malformed lines (skipped
  * silently); missing file returns empty array.
  *
+ * ## Projections are not observations
+ *
+ * `skill-creator budget --record-ceiling` appends PROJECTED readings (the
+ * share the skills would take at an agent profile's load budget), tagged
+ * `projected: true` and `reason: 'budget-cli projection'`. They describe
+ * configuration, not an operator outcome, so `eventsToObservations` drops
+ * them (`isProjectionEvent`) and they never reach the calibration loop or
+ * `bounded-learning --apply`. They stay in the JSONL as a forensic record.
+ *
  * @module bounded-learning/token-budget-max-events
  */
 
@@ -91,6 +100,12 @@ export const DEFAULT_TOKEN_BUDGET_MAX_EVENTS_PATH = join(
 export type TokenBudgetMaxEventKind = 'under_budget' | 'blocked';
 
 /**
+ * Reason written on every projected event by `budget --record-ceiling`.
+ * Events carrying it are excluded from calibration (see `isProjectionEvent`).
+ */
+export const BUDGET_CLI_PROJECTION_REASON = 'budget-cli projection';
+
+/**
  * One recorded token-budget MAX event.
  */
 export interface TokenBudgetMaxEvent {
@@ -104,6 +119,25 @@ export interface TokenBudgetMaxEvent {
   maxPercent?: number;
   /** Free-form operator note (e.g. "blocked while loading sc-dev-team"). */
   reason?: string;
+  /**
+   * True for a projected (not observed) reading. Projections are excluded
+   * from calibration evidence.
+   */
+  projected?: boolean;
+  /**
+   * Identity of the inputs a projection was computed from (skill set, token
+   * total, profile, window, max_percent). Used to skip duplicate records.
+   */
+  projectionKey?: string;
+}
+
+/**
+ * True when the event is a projection rather than an observed outcome:
+ * flagged `projected: true`, or (for lines written before that flag existed)
+ * carrying exactly `BUDGET_CLI_PROJECTION_REASON`.
+ */
+export function isProjectionEvent(event: TokenBudgetMaxEvent): boolean {
+  return event.projected === true || event.reason === BUDGET_CLI_PROJECTION_REASON;
 }
 
 /**
@@ -148,14 +182,15 @@ export function eventToObservation(event: TokenBudgetMaxEvent): CalibrationObser
 
 /**
  * Lift an array of MAX events into `CalibrationObservation`s.
- * Unlike `suggestions-mapper.ts::entriesToObservations`, this does NOT
- * filter — every recorded event is a terminal outcome (no `pending` /
- * `deferred` state for this source).
+ * Every OBSERVED event is a terminal outcome (no `pending` / `deferred`
+ * state for this source). Projected events (`isProjectionEvent`) are left
+ * out: a projection is not evidence about the ceiling, and counting it would
+ * let repeated `budget --record-ceiling` runs move the threshold.
  */
 export function eventsToObservations(
   events: TokenBudgetMaxEvent[],
 ): CalibrationObservation[] {
-  return events.map(eventToObservation);
+  return events.filter((e) => !isProjectionEvent(e)).map(eventToObservation);
 }
 
 /**

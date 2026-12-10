@@ -1,6 +1,27 @@
 import * as p from '@clack/prompts';
 import pc from 'picocolors';
 import { BudgetValidator, formatProgressBar } from '../../validation/budget-validation.js';
+import { formatCeilingLine, runBudgetCeiling } from './budget-ceiling.js';
+
+export interface BudgetCommandOptions {
+  skillsDir?: string;
+  /**
+   * Opt-in (`--record-ceiling`): append one `token_budget.max_percent`
+   * calibration event for the projected context share. Default false, so
+   * `budget` stays read-only.
+   */
+  recordCeiling?: boolean;
+  /** Override the TokenBudgetMaxEvent JSONL path (tests). */
+  eventsPath?: string;
+  /** Override the integration config path (tests). */
+  configPath?: string;
+  /** Agent profile for the context-share projection (default gsd-executor). */
+  agent?: string;
+  /** Context window in tokens for the projection (default 200,000). */
+  contextWindowSize?: number;
+  /** Project root for the default events/config paths (default process.cwd()). */
+  projectRoot?: string;
+}
 
 /**
  * Budget command - shows current character budget usage across all skills.
@@ -10,10 +31,12 @@ import { BudgetValidator, formatProgressBar } from '../../validation/budget-vali
  * - Per-skill breakdown sorted by size
  * - Warnings if approaching or exceeding limit
  * - Actionable suggestions for large skills
+ * - Projected context share vs `token_budget.max_percent` (one line);
+ *   with `recordCeiling` it also appends one calibration event
  *
  * @param options - Optional configuration including skillsDir
  */
-export async function budgetCommand(options?: { skillsDir?: string }): Promise<number> {
+export async function budgetCommand(options?: BudgetCommandOptions): Promise<number> {
   const skillsDir = options?.skillsDir ?? '.claude/skills';
   p.intro(pc.bgCyan(pc.black(' Skill Budget Status ')));
 
@@ -99,8 +122,39 @@ export async function budgetCommand(options?: { skillsDir?: string }): Promise<n
     p.log.message('');
     p.log.message(pc.dim(`Budget: ${result.budget.toLocaleString('en-US')} chars (set via SLASH_COMMAND_TOOL_CHAR_BUDGET)`));
 
+    // Projected context share vs token_budget.max_percent (percent of the
+    // context window, not of the character budget above). Without
+    // --record-ceiling a failure here never fails the command; with it, a
+    // failed or refused write exits 1 so scripts can tell.
+    let ceilingExit = 0;
+    try {
+      const ceiling = await runBudgetCeiling({
+        skillsDir,
+        ...(options?.recordCeiling !== undefined ? { recordCeiling: options.recordCeiling } : {}),
+        ...(options?.eventsPath !== undefined ? { eventsPath: options.eventsPath } : {}),
+        ...(options?.configPath !== undefined ? { configPath: options.configPath } : {}),
+        ...(options?.agent !== undefined ? { agent: options.agent } : {}),
+        ...(options?.contextWindowSize !== undefined ? { contextWindowSize: options.contextWindowSize } : {}),
+        ...(options?.projectRoot !== undefined ? { projectRoot: options.projectRoot } : {}),
+      });
+      if (ceiling.record.status === 'failed') {
+        p.log.error(formatCeilingLine(ceiling));
+        ceilingExit = 1;
+      } else {
+        p.log.message(pc.dim(formatCeilingLine(ceiling)));
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (options?.recordCeiling === true) {
+        p.log.error(`--record-ceiling failed: projection unavailable (${msg}); nothing recorded`);
+        ceilingExit = 1;
+      } else {
+        p.log.message(pc.dim(`Projected load: unavailable (${msg})`));
+      }
+    }
+
     p.outro('Done.');
-    return 0;
+    return ceilingExit;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     p.log.error(`Failed to check budget: ${message}`);

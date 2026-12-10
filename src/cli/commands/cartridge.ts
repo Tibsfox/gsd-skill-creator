@@ -42,6 +42,18 @@ import {
 import { scaffoldCompanions } from '../../cartridge/scaffold-companions.js';
 import { mintDepartmentFromCoOccurrence } from '../../cartridge/co-occurrence-department.js';
 import { isResearchOutputCartridge } from '../../cartridge/types.js';
+import type { AnyCartridge } from '../../cartridge/loader.js';
+import { isConvergentModuleEnabled } from '../../convergent/settings.js';
+import {
+  assignTier,
+  auditCartridges,
+  evaluateGate,
+  type CartridgeTrustRecord,
+  type GateDecision,
+  type TrustAuditReport,
+  type TrustSignals,
+  type TrustTier,
+} from '../../trust-tiers/index.js';
 import { validateCoOccurrenceMatrix } from '../../traces/co-occurrence-schema.js';
 import {
   validateCartridge,
@@ -78,6 +90,7 @@ function usageError(io: CartridgeCommandIO, message: string): number {
   io.stderr('  skill-creator cartridge metrics <path> [--json]');
   io.stderr('  skill-creator cartridge eval <path> [--json]');
   io.stderr('  skill-creator cartridge dedup <path> [--json]');
+    io.stderr('  skill-creator cartridge audit-trust <path...> [--settings <path>] [--json]   (advisory; needs convergent.trustTiers)');
   io.stderr('  skill-creator cartridge fork <path> <newId> [--out <path>] [--json]');
   io.stderr('  skill-creator cartridge migrate <path> [--dry-run] [--json]');
   io.stderr('  skill-creator cartridge migrate --all <root> [--exclude <pattern>] [--dry-run] [--json]');
@@ -144,6 +157,7 @@ export async function cartridgeCommand(
     io.stdout('  skill-creator cartridge metrics <path> [--json]');
     io.stdout('  skill-creator cartridge eval <path> [--json]');
     io.stdout('  skill-creator cartridge dedup <path> [--json]');
+    io.stdout('  skill-creator cartridge audit-trust <path...> [--settings <path>] [--json]   (advisory; needs convergent.trustTiers)');
     io.stdout('  skill-creator cartridge fork <path> <newId> [--out <path>] [--json]');
     io.stdout('  skill-creator cartridge migrate <path> [--dry-run] [--json]');
     io.stdout('  skill-creator cartridge migrate --all <root> [--exclude <pattern>] [--dry-run] [--json]');
@@ -179,6 +193,8 @@ export async function cartridgeCommand(
         return await handleDistill(rest, io);
       case 'distill-cooccurrence':
         return handleDistillCooccurrence(rest, io);
+      case 'audit-trust':
+        return handleAuditTrust(rest, io);
       default:
         return usageError(io, `unknown subcommand "${sub}"`);
     }
@@ -191,6 +207,182 @@ export async function cartridgeCommand(
     }
     return 1;
   }
+}
+
+// ============================================================================
+// audit-trust — advisory T1-T4 trust tiers (src/trust-tiers), gated on the
+// convergent `trustTiers` flag. Never blocks: it reports a tier and the
+// load-gate advice for each cartridge.
+// ============================================================================
+
+/**
+ * Trust signals the cartridge format has no source for. They are defaulted
+ * (false / 0) by `cartridgeToSignals` and listed in every report, so a
+ * uniform T2 result is not mistaken for an assessment.
+ */
+export const AUDIT_TRUST_UNKNOWN_SIGNALS: readonly string[] = [
+  'audited (no cartridge field; defaulted to false)',
+  'signatureVerified (no cartridge field; defaulted to false)',
+  'vulnerabilityReports (no cartridge field; defaulted to 0)',
+  'correctionHistory (no cartridge field; defaulted to 0)',
+  'sourceCorpus (no cartridge field; defaulted to unknown)',
+];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Map a loaded cartridge onto `TrustSignals`.
+ *
+ *   trust system|user          → first-party
+ *   trust community            → third-party
+ *   provenance.forkOf set      → third-party, unless trust is system
+ *   audited, signatureVerified → false (unknown)
+ *   vulnerabilityReports, correctionHistory → 0 (unknown)
+ *   ageDays                    → whole days since provenance.createdAt
+ *                                (0 when unparseable or in the future)
+ */
+export function cartridgeToSignals(c: AnyCartridge, now: Date = new Date()): TrustSignals {
+  let provenance: TrustSignals['provenance'] =
+    c.trust === 'community' ? 'third-party' : 'first-party';
+  const forkOf = c.provenance?.forkOf;
+  if (forkOf && c.trust !== 'system') provenance = 'third-party';
+  const created = Date.parse(c.provenance?.createdAt ?? '');
+  const ageDays = Number.isFinite(created)
+    ? Math.max(0, Math.floor((now.getTime() - created) / DAY_MS))
+    : 0;
+  return {
+    provenance,
+    audited: false,
+    signatureVerified: false,
+    sourceCorpus: 'unknown',
+    correctionHistory: 0,
+    ageDays,
+    vulnerabilityReports: 0,
+  };
+}
+
+export interface AuditTrustEntry {
+  path: string;
+  cartridgeId: string;
+  trust: string;
+  forkOf?: string;
+  tier: TrustTier;
+  rationale: string[];
+  loadGate: GateDecision;
+}
+
+/** Markdown rendering of a trust audit (same layout as scripts/convergent/trust-audit.mjs). */
+export function formatTrustAuditMarkdown(
+  report: TrustAuditReport,
+  entries: AuditTrustEntry[],
+  unknownSignals: readonly string[],
+  errors: { path: string; error: string }[],
+): string {
+  const lines: string[] = [];
+  lines.push('# Trust-Tier Audit (advisory)');
+  lines.push('');
+  lines.push(`Total cartridges: **${report.totalCartridges}**`);
+  lines.push(`Health score: **${report.healthScore.toFixed(3)}**`);
+  lines.push(`Jiang 2026 vulnerability baseline: **${report.vulnerabilityBaseline}%**`);
+  lines.push('');
+  lines.push('## Distribution by tier');
+  lines.push('');
+  lines.push('| Tier | Count |');
+  lines.push('|------|-------|');
+  for (const t of ['T1', 'T2', 'T3', 'T4'] as const) lines.push(`| ${t} | ${report.byTier[t]} |`);
+  lines.push('');
+  if (report.t4Cartridges.length) {
+    lines.push('## T4 (sandbox-only) cartridges');
+    for (const id of report.t4Cartridges) lines.push(`- ${id}`);
+    lines.push('');
+  }
+  lines.push('## Cartridges');
+  lines.push('');
+  lines.push('| Cartridge | Trust | Tier | Load advice |');
+  lines.push('|-----------|-------|------|-------------|');
+  for (const e of entries) {
+    const advice = e.loadGate.requiresSandbox ? 'sandbox' : e.loadGate.allowed ? 'allow' : 'deny';
+    lines.push(`| ${e.cartridgeId} | ${e.trust}${e.forkOf ? ` (fork of ${e.forkOf})` : ''} | ${e.tier} | ${advice} |`);
+  }
+  lines.push('');
+  lines.push('## Unknown signals (defaulted, not assessed)');
+  for (const s of unknownSignals) lines.push(`- ${s}`);
+  lines.push('');
+  if (report.warnings.length) {
+    lines.push('## Warnings');
+    for (const w of report.warnings) lines.push(`- ${w}`);
+    lines.push('');
+  }
+  if (errors.length) {
+    lines.push('## Load errors');
+    for (const e of errors) lines.push(`- ${e.path}: ${e.error}`);
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+
+function handleAuditTrust(args: string[], io: CartridgeCommandIO): number {
+  const settingsGiven = args.some((a) => a === '--settings' || a.startsWith('--settings='));
+  const settingsPath = getFlagValue(args, 'settings');
+  // An explicit --settings must name a readable file: dropping the override
+  // (or reading a misspelled path as "disabled") would hide the mistake.
+  if (settingsGiven && !settingsPath) {
+    return usageError(io, 'audit-trust: --settings requires a path');
+  }
+  if (settingsPath !== undefined && !existsSync(settingsPath)) {
+    return usageError(io, `audit-trust: settings file not found: ${settingsPath}`);
+  }
+  const enabled = settingsPath
+    ? isConvergentModuleEnabled('trustTiers', settingsPath)
+    : isConvergentModuleEnabled('trustTiers');
+  if (!enabled) {
+    const msg =
+      `audit-trust is disabled: set gsd-skill-creator.convergent.trustTiers.enabled = true in ${settingsPath ?? '.claude/gsd-skill-creator.json'}`;
+    if (jsonMode(args)) printJson(io, { ok: true, enabled: false, message: msg });
+    else io.stdout(msg);
+    return 0;
+  }
+
+  const paths = positionalArgs(args);
+  if (paths.length === 0) return usageError(io, 'audit-trust requires <path...>');
+
+  const now = new Date();
+  const entries: AuditTrustEntry[] = [];
+  const records: CartridgeTrustRecord[] = [];
+  const errors: { path: string; error: string }[] = [];
+  for (const p of paths) {
+    try {
+      const c = loadAnyCartridge(p, { allowedRoots: [process.cwd()] });
+      const signals = cartridgeToSignals(c, now);
+      const assignment = assignTier(signals);
+      records.push({ cartridgeId: c.id, tier: assignment.tier, signals });
+      entries.push({
+        path: p,
+        cartridgeId: c.id,
+        trust: c.trust,
+        ...(c.provenance?.forkOf ? { forkOf: c.provenance.forkOf } : {}),
+        tier: assignment.tier,
+        rationale: assignment.rationale,
+        loadGate: evaluateGate(assignment.tier, 'load'),
+      });
+    } catch (err) {
+      errors.push({ path: p, error: err instanceof Error ? err.message : String(err) });
+    }
+  }
+
+  const report = auditCartridges(records);
+  if (jsonMode(args)) {
+    printJson(io, {
+      ...report,
+      advisory: true,
+      unknownSignals: AUDIT_TRUST_UNKNOWN_SIGNALS,
+      cartridges: entries,
+      errors,
+    });
+  } else {
+    io.stdout(formatTrustAuditMarkdown(report, entries, AUDIT_TRUST_UNKNOWN_SIGNALS, errors));
+  }
+  return errors.length > 0 ? 1 : 0;
 }
 
 function handleLoad(args: string[], io: CartridgeCommandIO): number {

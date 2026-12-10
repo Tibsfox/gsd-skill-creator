@@ -13,6 +13,7 @@ Commands:
   analyze, a            Trigger retrospective analysis
   export-templates, et  Export bundle templates
   drift-check, dc       Advisory semantic-channel drift check on a bundle
+  catalog               Inventory skill scripts and schemas (list, search)
 
 Examples:
   skill-creator dacp status
@@ -22,6 +23,7 @@ Examples:
   skill-creator dacp analyze
   skill-creator dacp export-templates --format=yaml
   skill-creator dacp drift-check --bundle ./bundle-v2 --baseline ./bundle-v1
+  skill-creator dacp catalog list --skills-dir project-claude/skills
 
 Use 'skill-creator dacp <command> --help' for command-specific help.
 `);
@@ -61,6 +63,10 @@ export async function dacpCommand(args: string[]): Promise<number> {
     case 'dc': {
       const { dacpDriftCheckCommand } = await import('./dacp-drift-check.js');
       return dacpDriftCheckCommand(subArgs);
+    }
+    case 'catalog': {
+      const { dacpCatalogCommand } = await import('./dacp-catalog.js');
+      return dacpCatalogCommand(subArgs);
     }
     default:
       // A bare `dacp` invocation prints help and exits 0; an unknown

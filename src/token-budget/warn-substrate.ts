@@ -4,9 +4,10 @@
  * auto-emit half; completes the FIRST #10439 CLI+substrate duality).
  *
  * STATUS: no production caller. Nothing outside this module and its tests
- * calls `runTokenBudgetWarnCheck`, and `token-budget` is an allowlisted orphan in
- * tools/module-reachability.allowlist.json. The write side is built and
- * tested but not wired into any runtime path.
+ * calls `runTokenBudgetWarnCheck`. The `token-budget` directory is reachable
+ * through its sibling ceiling-substrate.ts (`budget --record-ceiling`), but this
+ * warn half is deliberately left unwired: it needs a follow-up reading after a
+ * warn (the two-reading precondition), which a one-shot CLI cannot supply.
  *
  * v803 wired BOTH the READ side (`loadObservationsForThreshold(
  * 'token_budget.warn_at_percent')`) AND the CLI manual recorder
