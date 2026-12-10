@@ -66,7 +66,8 @@ export interface ConversationTurn {
 
   /**
    * Tool calls of an assistant turn paired with the file path each one named.
-   * Only the tool name and a path are kept, never any other tool input: `path`
+   * Only the tool name, a path and (for a Skill call) the skill name are kept,
+   * never any other tool input: `path`
    * comes from a `file_path` / `path` / `notebook_path` input (`via:
    * 'input'`), or, for a tool whose input is a command or code (Bash, REPL),
    * from a Claude Code memory-file path named in it (`via: 'command'`).
@@ -96,6 +97,10 @@ export interface ToolUse {
    * Absent when the path is only named (read, listed, grepped).
    */
   op?: 'write' | 'edit';
+  /** For a Skill call: the skill's name (a name-shaped string only; its arguments are never kept). */
+  skill?: string;
+  /** The call was made from inside a REPL script (a virtual entry or a `repl_` tool_use id). */
+  inScript?: true;
 }
 
 /** Origin of a human turn (see {@link ConversationTurn.origin}). */
@@ -252,8 +257,10 @@ function extractTranscriptText(content: unknown): string {
  *   4 — a memory path named in a command or code input carries op
  *       'write' | 'edit' when the text writes it (REPL write()/edit(), shell
  *       redirection, sed -i), so those writes stop counting as reads.
+ *   5 — a Skill call keeps the skill name, and calls made from inside a
+ *       REPL script are marked inScript (skill-use observability).
  */
-export const TRANSCRIPT_PARSER_VERSION = 4;
+export const TRANSCRIPT_PARSER_VERSION = 5;
 
 /** Entry types that carry conversation; other typed entries are Claude Code bookkeeping. */
 const CONVERSATION_TYPES = new Set(['user', 'human', 'assistant', 'system', 'summary']);
@@ -328,9 +335,12 @@ const COMMAND_INPUT_KEYS = ['command', 'code'] as const;
 /**
  * Tool calls of a transcript entry, each paired with the file path it named.
  * From `tool_use` blocks in an array `message.content`, or a flat top-level
- * `tool_calls` array (names only). Copies no tool input except a path.
+ * `tool_calls` array (names only). Copies no tool input except a path and,
+ * for a Skill call, the skill name.
  */
+const SKILL_NAME = /^[A-Za-z0-9][\w:.-]{0,79}$/;
 function extractToolUses(entry: {
+  isVirtual?: unknown;
   message?: { content?: unknown };
   tool_calls?: Array<{ name?: unknown }>;
 }): ToolUse[] {
@@ -339,9 +349,15 @@ function extractToolUses(entry: {
   if (Array.isArray(content)) {
     for (const b of content) {
       if (!b || typeof b !== 'object') continue;
-      const block = b as { type?: unknown; name?: unknown; input?: unknown };
+      const block = b as { type?: unknown; id?: unknown; name?: unknown; input?: unknown };
       if (block.type !== 'tool_use' || typeof block.name !== 'string') continue;
       const input = (block.input && typeof block.input === 'object' ? block.input : {}) as Record<string, unknown>;
+      if (block.name === 'Skill') {
+        const inScript = entry.isVirtual === true || (typeof block.id === 'string' && block.id.startsWith('repl_'));
+        const skill = typeof input.skill === 'string' && SKILL_NAME.test(input.skill) ? input.skill : undefined;
+        uses.push({ name: 'Skill', ...(skill ? { skill } : {}), ...(inScript ? { inScript: true as const } : {}) });
+        continue;
+      }
       const pathKey = PATH_INPUT_KEYS.find((k) => typeof input[k] === 'string' && (input[k] as string).length > 0);
       if (pathKey) {
         uses.push({ name: block.name, path: input[pathKey] as string, via: 'input' });

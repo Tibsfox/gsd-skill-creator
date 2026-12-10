@@ -128,6 +128,25 @@ describe('ConversationStore structured turn facts', () => {
     }
   });
 
+  it('keeps the skill name of a Skill call and marks calls made inside a REPL script', async () => {
+    const p = join(dir, 'sk.jsonl');
+    await writeFile(p, lines([
+      { type: 'assistant', sessionId: SID, message: { id: 'k1', content: [{ type: 'tool_use', id: 't1', name: 'Skill', input: { skill: 'beautiful-commits', args: 'SKILLARGSECRET' } }] }, timestamp: '2026-12-01T00:00:00Z' },
+      { type: 'assistant', sessionId: SID, isVirtual: true, message: { id: 'k2', content: [{ type: 'tool_use', id: 'repl_abc', name: 'Skill', input: { skill: 'vision-to-mission:patterns' } }] }, timestamp: '2026-12-01T00:00:01Z' },
+      { type: 'assistant', sessionId: SID, message: { id: 'k3', content: [{ type: 'tool_use', id: 't3', name: 'Skill', input: { skill: 'not a name; rm -rf' } }] }, timestamp: '2026-12-01T00:00:02Z' },
+    ]));
+    const store = new ConversationStore({ storePath: join(dir, 'conv-sk') });
+    const r = await store.ingestSessionLog(p);
+    const uses = (await store.getSessionTurns(r.session.id)).flatMap((t) => t.toolUses ?? []);
+    expect(uses).toEqual([
+      { name: 'Skill', skill: 'beautiful-commits' },
+      { name: 'Skill', skill: 'vision-to-mission:patterns', inScript: true },
+      { name: 'Skill' },
+    ]);
+    const chunk = await readFile(join(dir, 'conv-sk', 'chunks', r.session.id + '.jsonl'), 'utf8');
+    expect(chunk).not.toContain('SKILLARGSECRET');
+  });
+
   it('keeps only path characters in a memory path found in a command', async () => {
     const p = join(dir, 'g.jsonl');
     await writeFile(p, lines([
