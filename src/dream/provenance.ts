@@ -332,7 +332,7 @@ export function phaseProvenance(input: ProvenancePhaseInput): DreamPhase {
         : 'That is outside the band set in the provenance note (F1 at or above DUNE\'s 37.38% with precision above 0.5), so explicit recording stays the source of edges and the candidates are shown as suggestions only.') +
       ' Advisory: nothing is written to any store.',
     papers: [
-      { arxiv: '2612.03740', use: 'DUNE: derived memories need dependency edges; LLM edge extraction reaches 37.38% F1, the band this phase is compared with.' },
+      { arxiv: '2612.03740', use: 'DUNE: derived memories need dependency edges; its constructed evidence graphs score 37.38% edge F1 (mean of two manual annotation rounds on 50 instances, Table 2), the band this phase is compared with.' },
       { arxiv: '2611.02912', use: 'StateGraph: a dependent loses support only through its premise edges; candidate recall 62.5%.' },
     ],
     findings,
