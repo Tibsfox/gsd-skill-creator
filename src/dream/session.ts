@@ -113,11 +113,12 @@ export interface DreamSessionConfig {
   /**
    * Dream-pass evokeTau: the Jaccard at which an outside memory counts as a
    * neighbour that predicts a region memory (the prediction-residue arm).
-   * Kept at the dream-pass default 0.7 after calibration on 2026-12-10: on 377
-   * visible memories the highest pairwise Jaccard is 0.48, and every pair at
-   * or above 0.3 (195 pairs) is a sibling in a release series (NASA degree
-   * notes, ship notes, monthly campaigns) holding distinct facts, not a
-   * duplicate. A lower tau would propose dropping those siblings as
+   * Kept at the dream-pass default 0.7 after calibration on 2026-12-10 with the
+   * engine's tokenize over docText: on 377 visible memories the highest
+   * pairwise Jaccard is 0.42, and all 54 pairs at or above 0.3 are siblings in
+   * one release series (NASA degree notes, ship notes, monthly campaigns),
+   * checked against the series lists rather than sampled. They hold distinct
+   * facts and are not duplicates. A lower tau would propose dropping those siblings as
    * "predictable", which is wrong; series siblings are handled by rollup
    * memories instead. Override per run only for a store with real duplicates.
    */

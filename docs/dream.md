@@ -329,10 +329,15 @@ not withhold. A few protected classes in the body also withhold; see
   reference-style links (`[title][ref]` with `[ref]: file.md`) and en or em
   dashes in a marker (`never–surface`) are all honoured: a CommonMark lexer
   pass runs alongside the line scanner and their withheld sets are combined.
-- Prefer `## PRIVATE` style headings. Put a blank line before a heading
-  written with an `===` or `---` underline: directly after a list item,
-  markdown reads such a line as part of the item, not as a heading, and the
-  entries below it are then not covered by the heading.
+- A marked line directly over an `===` or `---` underline opens a withheld
+  section even where markdown would read it as part of the list item above
+  (fixed 2026-12-10; this over-withholds, which is the safe side). An `===`
+  mark lasts until the next level-1 heading, usually the end of the file.
+  Prefer `## PRIVATE` style headings all the same.
+- Known limits: a marker spelled with entities or split by markup
+  (`PRIV&#65;TE`, `P*RIVATE*`) is not recognised, and in notes a withheld
+  name split across more than four neighbouring blocks is not caught. A very
+  deeply nested list makes the lexer slow; on failure nothing is written.
 
 ```markdown
 - [Example topic](example_topic.md) — PRIVATE, keep out of reports
