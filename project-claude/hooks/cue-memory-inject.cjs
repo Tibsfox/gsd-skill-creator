@@ -91,32 +91,106 @@ function validRecord(r) {
   return true;
 }
 
-// A candidate longer than this is not matched, and a glob with more wildcards
-// than this never matches: together they bound the time one match can take on
-// a long shell token.
+// Bounds on one match. The matcher below walks the candidate once per glob
+// alternative, so its time is at most (candidate length x glob length x
+// alternatives); a longer candidate or glob, or more alternatives, never matches.
 const MAX_CANDIDATE_CHARS = 512;
-const MAX_GLOB_WILDCARDS = 8;
+const MAX_GLOB_CHARS = 300;
+const MAX_GLOB_ALTERNATIVES = 64;
 
-// Glob to anchored RegExp: ** any depth, * one segment, ? one char, {a,b} alternation.
-function globToRegExp(glob) {
-  if ((glob.match(/\*+/g) || []).length > MAX_GLOB_WILDCARDS) return /^(?!)$/;
-  let re = '';
-  let depth = 0;
-  for (let i = 0; i < glob.length; i++) {
-    const ch = glob[i];
-    if (ch === '{') { depth++; re += '(?:'; }
-    else if (ch === '}' && depth > 0) { depth--; re += ')'; }
-    else if (ch === ',' && depth > 0) re += '|';
-    else if (ch === '*') {
-      if (glob[i + 1] === '*') {
-        i++;
-        if (glob[i + 1] === '/') { i++; re += '(?:.*/)?'; } else re += '.*';
-      } else re += '[^/]*';
-    } else if (ch === '?') re += '[^/]';
-    else re += ch.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+// {a,b} alternation expanded to plain globs. null: braces do not balance, or
+// there are too many alternatives.
+function expandBraces(glob) {
+  const out = [];
+  const stack = [glob];
+  while (stack.length) {
+    const g = stack.pop();
+    const open = g.indexOf('{');
+    if (open < 0) {
+      out.push(g);
+      if (out.length > MAX_GLOB_ALTERNATIVES) return null;
+      continue;
+    }
+    let depth = 0;
+    let close = -1;
+    let start = open + 1;
+    const parts = [];
+    for (let i = open; i < g.length; i++) {
+      const ch = g[i];
+      if (ch === '{') depth++;
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0) { parts.push(g.slice(start, i)); close = i; break; }
+      } else if (ch === ',' && depth === 1) { parts.push(g.slice(start, i)); start = i + 1; }
+    }
+    if (close < 0) return null;
+    if (stack.length + parts.length + out.length > MAX_GLOB_ALTERNATIVES * 4) return null;
+    for (const p of parts) stack.push(g.slice(0, open) + p + g.slice(close + 1));
   }
-  if (depth !== 0) return /^(?!)$/; // unbalanced braces: never match
-  return new RegExp('^' + re + '$');
+  return out;
+}
+
+// One brace-free glob as a list of nodes: a literal character, ? (one character
+// of a segment), * (the rest of a segment), ** (anything), and **/ (nothing, or
+// anything that ends in a slash; two nodes, entry and inside).
+function compileGlob(g) {
+  const nodes = [];
+  for (let i = 0; i < g.length; i++) {
+    const ch = g[i];
+    if (ch === '*') {
+      if (g[i + 1] === '*') {
+        i++;
+        if (g[i + 1] === '/') { i++; nodes.push({ t: 'DS' }, { t: 'DSI' }); } else nodes.push({ t: 'ANY' });
+      } else nodes.push({ t: 'SEG' });
+    } else if (ch === '?') nodes.push({ t: 'ONE' });
+    else nodes.push({ t: 'LIT', ch });
+  }
+  return nodes;
+}
+
+// Anchored match by following every live position at once: no backtracking,
+// so a glob such as *a*a*a*b cannot stall on a long run of the same character.
+function matchNodes(nodes, s) {
+  const m = nodes.length;
+  // A wildcard may match nothing: its successor is live too. Edges only go forward.
+  const skip = (set) => {
+    for (let j = 0; j < m; j++) {
+      if (!set[j]) continue;
+      const t = nodes[j].t;
+      if (t === 'SEG' || t === 'ANY') set[j + 1] = 1;
+      else if (t === 'DS') set[j + 2] = 1;
+    }
+  };
+  let cur = new Uint8Array(m + 1);
+  cur[0] = 1;
+  skip(cur);
+  for (let k = 0; k < s.length; k++) {
+    const c = s[k];
+    const next = new Uint8Array(m + 1);
+    for (let j = 0; j < m; j++) {
+      if (!cur[j]) continue;
+      const n = nodes[j];
+      if (n.t === 'LIT') { if (c === n.ch) next[j + 1] = 1; }
+      else if (n.t === 'ONE') { if (c !== '/') next[j + 1] = 1; }
+      else if (n.t === 'SEG') { if (c !== '/') next[j] = 1; }
+      else if (n.t === 'ANY') next[j] = 1;
+      else if (n.t === 'DS') { next[j + 1] = 1; if (c === '/') next[j + 2] = 1; }
+      else if (n.t === 'DSI') { next[j] = 1; if (c === '/') next[j + 1] = 1; }
+    }
+    skip(next);
+    cur = next;
+  }
+  return cur[m] === 1;
+}
+
+// Glob to anchored matcher: ** any depth, * one segment, ? one char, {a,b} alternation.
+function globMatcher(glob) {
+  const never = { test: () => false };
+  if (typeof glob !== 'string' || glob.length > MAX_GLOB_CHARS) return never;
+  const alts = expandBraces(glob);
+  if (!alts) return never; // unbalanced braces: never match
+  const compiled = alts.map(compileGlob);
+  return { test: (s) => compiled.some((nodes) => matchNodes(nodes, String(s))) };
 }
 
 function relPath(p, root) {
@@ -128,7 +202,7 @@ function relPath(p, root) {
 
 function globTest(glob, c) {
   if (c.length > MAX_CANDIDATE_CHARS) return false;
-  const re = globToRegExp(glob.replace(/^\.\//, ''));
+  const re = globMatcher(glob.replace(/^\.\//, ''));
   return re.test(c) || (!glob.includes('/') && re.test(c.split('/').pop()));
 }
 
@@ -280,4 +354,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { globToRegExp, validRecord, loadRegistry, registryPath, cueFires, facts, logPath, main };
+module.exports = { globMatcher, validRecord, loadRegistry, registryPath, cueFires, facts, logPath, main };

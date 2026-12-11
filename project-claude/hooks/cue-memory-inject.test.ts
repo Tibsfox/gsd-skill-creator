@@ -158,14 +158,14 @@ describe('cue-memory-inject hook', () => {
   });
 
   it('globs: ** spans directories, * stays in one segment, bare names match basenames', () => {
-    expect(lib.globToRegExp('src/**/*.ts').test('src/a/b/c.ts')).toBe(true);
-    expect(lib.globToRegExp('src/**/*.ts').test('src/c.ts')).toBe(true);
-    expect(lib.globToRegExp('src/*.ts').test('src/a/c.ts')).toBe(false);
-    const alt = lib.globToRegExp('src/**/*{loader,store}*.ts');
+    expect(lib.globMatcher('src/**/*.ts').test('src/a/b/c.ts')).toBe(true);
+    expect(lib.globMatcher('src/**/*.ts').test('src/c.ts')).toBe(true);
+    expect(lib.globMatcher('src/*.ts').test('src/a/c.ts')).toBe(false);
+    const alt = lib.globMatcher('src/**/*{loader,store}*.ts');
     expect(alt.test('src/memory/file-store.ts')).toBe(true);
     expect(alt.test('src/x/skill-loader.ts')).toBe(true);
     expect(alt.test('src/x/other.ts')).toBe(false);
-    expect(lib.globToRegExp('src/{a').test('src/{a')).toBe(false);
+    expect(lib.globMatcher('src/{a').test('src/{a')).toBe(false);
     expect(lib.cueFires({ kind: 'path', when: '*.md' }, 'PreToolUse', 'Read', { paths: ['docs/x.md'], text: '' })).toBe(true);
   });
 
@@ -174,8 +174,30 @@ describe('cue-memory-inject hook', () => {
     const long = 'src/' + 'a'.repeat(600) + '.md';
     expect(lib.cueFires({ kind: 'path', when: '**/*.md' }, 'PreToolUse', 'Read', { paths: [long], text: '' })).toBe(false);
     expect(lib.cueFires({ kind: 'path', when: '**/*.md' }, 'PreToolUse', 'Read', { paths: ['src/' + 'a'.repeat(100) + '.md'], text: '' })).toBe(true);
-    expect(lib.globToRegExp('*a*a*a*a*a*a*a*a*').test('aaaaaaaa')).toBe(false); // nine wildcards
-    expect(lib.globToRegExp('*a*a*a*a*a*a*a*').test('aaaaaaa')).toBe(true);    // eight
+    // A glob that made the earlier regular expression take 20 seconds (four wildcards on 512 characters)
+    // is answered at once: the matcher does not backtrack.
+    const run512 = 'a'.repeat(511) + 'c';
+    const t0 = Date.now();
+    expect(lib.globMatcher('*a*a*a*a*a*a*a*a*b').test(run512)).toBe(false);
+    expect(lib.globMatcher('**a**a**a**a**a**a**b').test(run512)).toBe(false);
+    expect(lib.globMatcher('*a*a*a*a*a*a*a*a*c').test(run512)).toBe(true);
+    expect(Date.now() - t0).toBeLessThan(5000);
+    expect(lib.globMatcher('a'.repeat(301)).test('a'.repeat(301))).toBe(false); // glob over the length cap
+    expect(lib.globMatcher('{' + Array(70).fill('a').join(',') + '}').test('a')).toBe(false); // too many alternatives
+  });
+
+  it('matches like an anchored pattern: zero-width wildcards, **/ at any depth, nested braces', () => {
+    expect(lib.globMatcher('**/x.md').test('x.md')).toBe(true);
+    expect(lib.globMatcher('**/x.md').test('a/b/x.md')).toBe(true);
+    expect(lib.globMatcher('**/x.md').test('ax.md')).toBe(false);
+    expect(lib.globMatcher('a/**').test('a/')).toBe(true);
+    expect(lib.globMatcher('a/**').test('a')).toBe(false);
+    expect(lib.globMatcher('a?c').test('a/c')).toBe(false);
+    expect(lib.globMatcher('a*c').test('ac')).toBe(true);
+    expect(lib.globMatcher('{a,b{c,d}}.ts').test('bd.ts')).toBe(true);
+    expect(lib.globMatcher('{a,b{c,d}}.ts').test('b.ts')).toBe(false);
+    expect(lib.globMatcher('x}y').test('x}y')).toBe(true);
+    expect(lib.globMatcher('a.b').test('axb')).toBe(false);
   });
 
   it.skipIf(process.platform === 'win32')('does not read or write delivered state through a symlinked state directory', () => {
