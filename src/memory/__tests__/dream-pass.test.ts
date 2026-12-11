@@ -438,7 +438,8 @@ describe('dream-pass invariants', () => {
   });
 
   it('global gate: distortion > 0 returns the input unchanged with undo null', () => {
-    // probeTopK 1: raw ranks x1 first (ts tie-break), after the pass the rule (ts=now)
+    // probeTopK 1: raw ranks x1 first (ts tie-break), after the pass the rule (ts=now,
+    // the earlier ruleTimestamp behaviour, kept here to drive the global gate)
     // loses the relevance tie to the outside entry y, so the probe is lost.
     const bank: DreamRecord[] = [
       { entry: mk('y', 'alpha bravo other', 60, 0), outcome: 'success' },
@@ -447,12 +448,29 @@ describe('dream-pass invariants', () => {
     ];
     const snapshot = structuredClone(bank);
     const probe: DreamProbe = { id: 'G', question: 'alpha bravo', answer: 'zulu' };
-    const res = runDreamPass(bank, { passId: 'g', now: 1000, lastPassTs: 0, retrievedIds: [], sessionsSinceLast: 10, recentOutcomes: [], probes: [probe] }, { probeTopK: 1, minResidue: 0 });
+    const res = runDreamPass(bank, { passId: 'g', now: 1000, lastPassTs: 0, retrievedIds: [], sessionsSinceLast: 10, recentOutcomes: [], probes: [probe] }, { probeTopK: 1, minResidue: 0, ruleTimestamp: 'now' });
     expect(res.fired).toBe(true);
     expect(res.probeReport.distortion).toBeGreaterThan(0);
     expect(res.committed).toBe(false);
     expect(res.bank).toEqual(snapshot);
     expect(res.undo).toBeNull();
+  });
+
+  // Spec C3 as amended 2026-12-10: a rule ranks with its oldest member's timestamp,
+  // so the verdict on a lossless plan does not depend on when the pass ran.
+  it('rule timestamp: the default (oldest member) keeps the same lossless plan committed at any pass time', () => {
+    const bank: DreamRecord[] = [
+      { entry: mk('y', 'alpha bravo other', 60, 0), outcome: 'success' },
+      { entry: mk('x1', 'alpha bravo zulu', 20, 0), outcome: 'failure' },
+      { entry: mk('x2', 'alpha bravo zulu yankee', 30, 0), outcome: 'failure' },
+    ];
+    const probe: DreamProbe = { id: 'G', question: 'alpha bravo', answer: 'zulu' };
+    for (const now of [40, 1000, 1e12]) {
+      const res = runDreamPass(bank, { passId: 'g', now, lastPassTs: 0, retrievedIds: [], sessionsSinceLast: 10, recentOutcomes: [], probes: [probe] }, { probeTopK: 1, minResidue: 0 });
+      expect(res.probeReport.distortion).toBe(0);
+      expect(res.committed).toBe(true);
+      expect(res.replacements[0].entry.ts).toBe(20);
+    }
   });
 
   // Invariant "cluster-to-rule store accounting" — 2610.25561 'consolidation is paid for by pruning'

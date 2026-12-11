@@ -23,6 +23,7 @@ import { LongTermMemory, type LongTermConfig } from './long-term.js';
 import { Reflector, type ReflectionConfig } from './reflection.js';
 import { ChromaStore } from './chroma-store.js';
 import { runDreamPass, type DreamPassResult } from './dream-pass.js';
+import { appendDreamPassLog, toDreamPassLogRecord } from './dream-pass-log.js';
 import { readBooleanFlag } from '../settings/read-settings.js';
 
 // ─── Config ───────────────────────────────────────────────────────────────────
@@ -70,6 +71,14 @@ export interface ReadWriteReflectConfig {
     scoredEviction?: boolean;
     dreamPass?: boolean;
   };
+  /**
+   * File that receives one audit line per fired dream pass (dream-pass-log.ts:
+   * counts and reasons only, no entry id or text). No default: without a path
+   * nothing is written and the result stays in process only. By convention
+   * the caller passes `<dir of longTerm.path>/dream-pass.jsonl`. Used only
+   * when the dream pass is enabled.
+   */
+  dreamPassLogPath?: string;
 }
 
 /** Read one opt-in memory feature flag (false on any error or absence). */
@@ -143,12 +152,16 @@ export class ReadWriteReflect {
   private _lastDreamPass: DreamPassResult | null = null;
   private _lastDreamTs = 0;
   private _reflectionsSinceDream = 0;
+  private readonly dreamPassLogPath: string | undefined;
+  /** The log-append warning is printed once per instance, not on every pass. */
+  private _dreamLogWarned = false;
 
   constructor(config: ReadWriteReflectConfig = {}) {
     const f = config.features ?? {};
     const perishability = f.perishabilityRecency ?? memoryFlag('memory_perishability_recency');
     const scored        = f.scoredEviction       ?? memoryFlag('memory_scored_eviction');
     this.dreamPassEnabled = f.dreamPass          ?? memoryFlag('memory_dream_pass');
+    this.dreamPassLogPath = config.dreamPassLogPath;
     const scorerCfg = { ...config.scorer, perishability: config.scorer?.perishability ?? perishability };
     this.scorer    = new MemoryScorer(scorerCfg);
     this.shortTerm = new ShortTermMemory({
@@ -265,6 +278,8 @@ export class ReadWriteReflect {
    * dream pass enabled). Advisory: the pass plans merges, rules, provenance
    * relations and an undo record, but nothing here applies them to the
    * stores; the caller reviews `committed`, `ledger` and `proposals` first.
+   * When `dreamPassLogPath` is set, each fired pass also leaves a counts-only
+   * line in that file, which outlives the process.
    */
   get lastDreamPass(): DreamPassResult | null {
     return this._lastDreamPass;
@@ -364,6 +379,7 @@ export class ReadWriteReflect {
     }
 
     if (this._lastDreamPass && JSON.stringify(this._lastDreamPass).includes(id)) this._lastDreamPass = null;
+    // The on-disk dream-pass log needs no retraction: it holds counts and reasons, never an id or text.
 
     return {
       id,
@@ -401,15 +417,30 @@ export class ReadWriteReflect {
     if (this.dreamPassEnabled) {
       this._reflectionsSinceDream += 1;
       const now = Date.now();
+      const passId = `rwr-${now}`;
+      let dream: DreamPassResult | null = null;
       try {
-        const dream = runDreamPass(
+        dream = runDreamPass(
           entries.map((entry) => ({ entry, outcome: 'neutral' as const })),
-          { passId: `rwr-${now}`, now, lastPassTs: this._lastDreamTs, sessionsSinceLast: this._reflectionsSinceDream, recentOutcomes: [] },
+          { passId, now, lastPassTs: this._lastDreamTs, sessionsSinceLast: this._reflectionsSinceDream, recentOutcomes: [] },
         );
         this._lastDreamPass = dream;
         if (dream.fired) { this._lastDreamTs = now; this._reflectionsSinceDream = 0; }
       } catch {
         console.warn('[ReadWriteReflect] dream pass failed — reflection unaffected');
+      }
+      // Audit line for a pass that fired; a pass the cadence gate held back
+      // decided nothing, so it leaves no line. Its own try: a full disk or a
+      // bad path must not disturb the pass result or the reflection.
+      if (dream !== null && dream.fired && this.dreamPassLogPath !== undefined) {
+        try {
+          appendDreamPassLog(this.dreamPassLogPath, toDreamPassLogRecord(dream, { passId, now, bankSize: entries.length }));
+        } catch {
+          if (!this._dreamLogWarned) {
+            this._dreamLogWarned = true;
+            console.warn('[ReadWriteReflect] dream-pass log append failed — reflection unaffected');
+          }
+        }
       }
     }
 

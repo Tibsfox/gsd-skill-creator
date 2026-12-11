@@ -219,9 +219,13 @@ describe('thresholdSensitivity: replay-region scope (review findings)', () => {
   });
 
   it('matches the replay phase when the probe gate holds memories back (parity guard for the hold-back loop)', () => {
-    // 32 failure memories answer the one-word question "gotcha" equally well; the probe looks at the top 30
-    // by time. Merging the early pair puts its rule (written now) behind the 30, so the pair's probes are
-    // lost and the pair is held back. The late pair was never in the top 30, so its merge loses nothing.
+    // Every failure memory answers the one-word question "gotcha" equally well; the probe looks at the
+    // top 30, oldest first, ties by id. A rule takes its oldest member's time (since 2026-12-10; a rule
+    // written "now" used to fall behind the 30 on its own), so a merge can only lose a probe through an
+    // id tie at the boundary: 29 older memories, then early_a (30th) and a third memory with the same
+    // time whose id sorts before the rule's id. After the merge that memory is 30th and the rule 31st,
+    // early_a's probe is lost and early_a is held back. early_b (32nd) and the late pair were never in
+    // the top 30, so nothing else is lost and the late pair still merges.
     const L = 'abcdefghijklmnopqrstuvwxyz';
     let k = 0;
     const word = () => { const n = k++; return 'wq' + L[Math.floor(n / 676) % 26] + L[Math.floor(n / 26) % 26] + L[n % 26]; };
@@ -231,14 +235,15 @@ describe('thresholdSensitivity: replay-region scope (review findings)', () => {
     const early = words(6);
     const late = words(6);
     const docs = [
-      fbg('fb_early_a.md', 'earlya', 'gotcha ' + early + ' ' + words(1), 1_000),
-      fbg('fb_early_b.md', 'earlyb', 'gotcha ' + early + ' ' + words(1), 1_001),
+      fbg('aa_early_a.md', 'earlya', 'gotcha ' + early + ' ' + words(1), 1_000),
+      fbg('aa_early_b.md', 'earlyb', 'gotcha ' + early + ' ' + words(1), 1_001),
+      fbg('ab_tie.md', 'tiedoc', 'gotcha ' + words(10), 1_000),
       fbg('fb_late_a.md', 'latea', 'gotcha ' + late + ' ' + words(1), 5_000),
       fbg('fb_late_b.md', 'lateb', 'gotcha ' + late + ' ' + words(1), 5_001),
     ];
-    for (let i = 0; i < 32; i++) docs.push(fbg('fb_other_' + i + '.md', 'other' + word(), 'gotcha ' + words(10), 2_000 + i));
+    for (let i = 0; i < 29; i++) docs.push(fbg('fb_other_' + i + '.md', 'other' + word(), 'gotcha ' + words(10), 100 + i));
     const rep = phase(session(docs, {}), 'replay');
-    expect(rep.stats['held back']).toBe(2);
+    expect(rep.stats['held back']).toBe(1);
     expect(rep.stats['rule candidates']).toBe(1);
     const r = thresholdSensitivity({ docs, withheldIds: new Set(), replay });
     const mid = r.cluster[1];

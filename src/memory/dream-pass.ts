@@ -20,7 +20,11 @@
  *   5. Cross-domain recombination proposals with multiplicative confidence;
  *      never converted into relations (2607.16256).
  *   6. Certified merges: judge fraction, unanimity, coverage and length gates
- *      (2611.07631) plus a local probe check (2603.18718).
+ *      (2611.07631) plus a local probe check (2603.18718) and a fact-presence
+ *      check (fact-tokens.ts): every member's numbers, versions, dates, paths,
+ *      shas, identifiers, negations and store-unique tokens must still be in
+ *      the candidate. A rule takes its oldest member's timestamp, so probe
+ *      ranking does not depend on when the pass ran.
  *   7. Commit gate: every probe answerable before stays answerable after,
  *      otherwise nothing is committed (2603.18718, 2611.07631).
  *   8. Outputs: new bank, derives-from provenance, a ledger record per change
@@ -37,6 +41,7 @@
 import type { MemoryEntry } from '../types/memory.js';
 import type { MemoryRelation } from './types.js';
 import { tokenize, keywordRelevance, importanceScore } from './scorer.js';
+import { checkFactPresence, factTail, isFactFragment } from './fact-tokens.js';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -135,7 +140,23 @@ export type MergeRefusalReason =
   | 'coverage'
   | 'length'
   | 'probe-evidence'
+  | 'fact-presence'
   | 'summarizer';
+
+/**
+ * What the fact-presence check did in one pass. Counts only: no token or
+ * surface form is reported, so the report is safe to store beside ids.
+ */
+export interface FactGateReport {
+  /** Merges whose candidate was checked. */
+  checked: number;
+  /** Merges refused because a member fact was absent from the candidate, or the candidate states a value no member holds. */
+  refused: number;
+  /** Missing facts by kind ('unique' = store-unique tokens, 'unsupported' = values no member holds), over refused merges. */
+  missingByKind: Record<string, number>;
+  /** Routine-drop candidates kept because a fact of theirs is not in their neighbours. */
+  routineKept: number;
+}
 
 /** Result of runDreamPass. */
 export interface DreamPassResult {
@@ -153,6 +174,8 @@ export interface DreamPassResult {
   proposals: DreamLinkProposal[];
   refusedMerges: { sourceIds: string[]; reasons: string[] }[];
   probeReport: ProbeReport;
+  /** Fact-presence check counts (all zero when factCheck is off). */
+  factReport: FactGateReport;
   ledger: DreamLedgerRecord[];
   undo: DreamUndoRecord | null;
 }
@@ -184,6 +207,18 @@ export interface DreamConfig {
   probeTopK: number;
   minDomainDistance: number;
   maxProposals: number;
+  /**
+   * Refuse a merge whose candidate lacks a member fact, and keep a routine
+   * record whose facts its neighbours do not hold. Default true.
+   */
+  factCheck: boolean;
+  /**
+   * Timestamp of a rule entry. 'oldest-member' (default) keeps the rule where
+   * its sources ranked, so a lossless plan loses no probe whatever the pass
+   * time (measured 2026-12-10: 0 lost probes at both clocks, against 2 and 0
+   * with 'now'). 'now' is the earlier behaviour.
+   */
+  ruleTimestamp: 'oldest-member' | 'now';
   /** Synchronous summarizer; an async caller pre-computes the text. */
   summarize?: (members: MemoryEntry[]) => string;
   /** Judge returning one raw verdict text per framing. */
@@ -224,6 +259,8 @@ export const DEFAULT_DREAM_CONFIG: Readonly<Required<Omit<DreamConfig, 'summariz
     probeTopK: 30,
     minDomainDistance: 0.5,
     maxProposals: 10,
+    factCheck: true,
+    ruleTimestamp: 'oldest-member' as const,
   });
 
 type ResolvedConfig = Required<Omit<DreamConfig, 'summarize' | 'judge'>> &
@@ -729,6 +766,7 @@ export function runDreamPass(
     proposals: [],
     refusedMerges: [],
     probeReport: emptyReport,
+    factReport: { checked: 0, refused: 0, missingByKind: {}, routineKept: 0 },
     ledger: [],
     undo: null,
   });
@@ -761,6 +799,18 @@ export function runDreamPass(
   const relations: MemoryRelation[] = [];
   const ledger: DreamLedgerRecord[] = [];
   const refusedMerges: { sourceIds: string[]; reasons: string[] }[] = [];
+  const factReport: FactGateReport = { checked: 0, refused: 0, missingByKind: {}, routineKept: 0 };
+  // Store-unique tokens (document frequency 1 over the bank), built on first use.
+  let bankDf: Map<string, number> | null = null;
+  const uniqueTokensOf = (content: string): string[] => {
+    if (bankDf === null) {
+      bankDf = new Map();
+      for (const r of bank) for (const t of cachedTokens(tokenCache, r.entry.content)) bankDf.set(t, (bankDf.get(t) ?? 0) + 1);
+    }
+    const out: string[] = [];
+    for (const t of cachedTokens(tokenCache, content)) if (bankDf.get(t) === 1) out.push(t);
+    return out;
+  };
   let relN = 0;
 
   for (const cluster of clusters) {
@@ -784,12 +834,21 @@ export function runDreamPass(
     } else {
       const seen = new Set<string>();
       const words: string[] = [];
+      // The tokenizer splits "37.38%" into fragments, drops one-character
+      // tokens and drops "not". With the fact check on, the union carries the
+      // plain words only, and the member facts follow in their written form,
+      // so the default candidate is fact-preserving by construction.
       for (const e of members) {
         for (const t of tokenList(e.content)) {
+          if (cfg.factCheck && isFactFragment(t)) continue;
           if (!seen.has(t)) { seen.add(t); words.push(t); }
         }
       }
       candidate = words.join(' ');
+      if (cfg.factCheck) {
+        const tail = factTail(members.map((e) => e.content), candidate);
+        if (tail.length > 0) candidate = candidate.length > 0 ? candidate + ' ; ' + tail : tail;
+      }
     }
 
     const reasons: string[] = [];
@@ -820,10 +879,37 @@ export function runDreamPass(
     );
     for (const r of decision.reasons) if (!reasons.includes(r)) reasons.push(r);
 
+    if (cfg.factCheck) {
+      factReport.checked++;
+      let missing = 0;
+      const kinds: Record<string, number> = {};
+      try {
+        const fc = checkFactPresence(members.map((e) => e.content), candidate);
+        missing = fc.missing + fc.unsupported;
+        for (const [k, n] of Object.entries(fc.missingByKind)) kinds[k] = (kinds[k] ?? 0) + (n ?? 0);
+        if (fc.unsupported > 0) kinds.unsupported = fc.unsupported;
+        const candTokens = tokenize(candidate);
+        for (const e of members) {
+          for (const t of uniqueTokensOf(e.content)) {
+            if (!candTokens.has(t)) { missing++; kinds.unique = (kinds.unique ?? 0) + 1; }
+          }
+        }
+      } catch {
+        // Fail closed: a merge whose facts cannot be checked is refused.
+        missing = 1;
+        kinds.error = 1;
+      }
+      if (missing > 0) {
+        reasons.push('fact-presence');
+        factReport.refused++;
+        for (const [k, n] of Object.entries(kinds)) factReport.missingByKind[k] = (factReport.missingByKind[k] ?? 0) + n;
+      }
+    }
+
     const ruleEntry: MemoryEntry = {
       id: ruleId,
       content: candidate,
-      ts: input.now,
+      ts: cfg.ruleTimestamp === 'now' ? input.now : Math.min(...members.map((e) => e.ts)),
       alpha: members[0].alpha,
       beta: members[0].beta,
       gamma: Math.max(...members.map((e) => e.gamma)),
@@ -916,6 +1002,13 @@ export function runDreamPass(
     let safe = true;
     for (const id of fromRecord) if (!answerableOutside.has(id)) { safe = false; break; }
     if (!safe) continue;
+    // A record is redundant only if what predicts it also holds its facts.
+    if (cfg.factCheck) {
+      let factsHeld = false;
+      // One direction only: the neighbours may say more than the record does.
+      try { factsHeld = checkFactPresence([r.entry.content], expected).missing === 0; } catch { factsHeld = false; }
+      if (!factsHeld) { factReport.routineKept++; continue; }
+    }
     removedIds.add(r.entry.id);
     droppedRoutineIds.push(r.entry.id);
     ledger.push({
@@ -948,6 +1041,7 @@ export function runDreamPass(
       keptIds: [...regionIds],
       refusedMerges,
       probeReport,
+      factReport,
     };
   }
 
@@ -970,6 +1064,7 @@ export function runDreamPass(
     }),
     refusedMerges,
     probeReport,
+    factReport,
     ledger,
     undo: {
       passId: input.passId,
