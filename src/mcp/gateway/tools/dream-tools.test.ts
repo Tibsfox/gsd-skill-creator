@@ -488,7 +488,10 @@ describe('gateway --dream option', () => {
   });
   it('--dream <dir> takes a directory, like every other option', () => {
     expect(resolveDreamOption(['--dream', 'wiki2'], cwd)).toEqual({ wikiDir: join(cwd, 'wiki2') });
-    expect(resolveDreamOption(['--dream', '/x/wiki'], cwd)?.wikiDir).toBe(join('/x', 'wiki'));
+    // An absolute directory is kept as given. Built from tmpdir() so that it is
+    // absolute on every platform ('/x/wiki' has no drive on Windows).
+    const abs = join(tmpdir(), 'x', 'wiki');
+    expect(resolveDreamOption(['--dream', abs], cwd)?.wikiDir).toBe(abs);
     expect(resolveDreamOption(['--dream', '--port', '0'], cwd)).toEqual({ wikiDir: join(cwd, '.planning', 'dream-wiki') });
   });
   it('--dream-memory-dir names the withheld-flag memory dir', () => {

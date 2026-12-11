@@ -257,9 +257,10 @@ describe('budget --record-ceiling review fixes', () => {
 
   it('a projection error exits 1 with --record-ceiling and 0 without', async () => {
     await createSkill('skill-a', 'A skill', 'body content for skill a');
-    const blocker = join(tempDir, 'cfg-file');
-    await writeFile(blocker, '', 'utf8');
-    const badConfig = join(blocker, 'skill-creator.json');
+    // A config that exists and cannot be parsed. (A path under a regular file
+    // reads as "no config" on Windows, which reports it as a missing file.)
+    const badConfig = join(tempDir, 'bad-skill-creator.json');
+    await writeFile(badConfig, '{ not json', 'utf8');
 
     expect(await runBudget({ skillsDir, eventsPath, configPath: badConfig, recordCeiling: true })).toBe(1);
     expect(logMessages.join('\n')).toContain('--record-ceiling failed');
