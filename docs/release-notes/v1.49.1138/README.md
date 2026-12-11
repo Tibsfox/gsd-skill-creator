@@ -1,7 +1,7 @@
 ---
 title: "v1.49.1138 — The Dream Function"
 version: v1.49.1138
-date: 2026-12-10
+date: 2026-12-11
 summary: >
   v1.49.1138 ships the dream: an offline, advisory pass over the agent's
   memory files and session traces that audits the memory index, replays
@@ -17,7 +17,7 @@ tags: [dev-line, memory, dream, hooks, cli, research]
 
 # v1.49.1138 — The Dream Function
 
-**Shipped:** 2026-12-10
+**Shipped:** 2026-12-11
 **Branch:** dev → main
 **Type:** dev-line ship (not a NASA degree)
 
@@ -27,9 +27,9 @@ documentation for all of it.
 
 ## Summary
 
-The range is `64d76c584..c563b4f8b`: 24 commits, not counting the
-release-notes, release and post-ship commits. 154 files changed,
-+34,411 / −278. By area: 81 files under `src/dream/` (+25,115), 22 under `src/memory/` (+3,209 / −152), 18 under `src/cli/` (+3,126 / −19), 8 under `src/mcp/` (+1,057), 8 under `project-claude/` (+774 / −42), 3 under `docs/` (+808), and 14 others.
+The range is `64d76c584..a32d79f34`: 26 commits, not counting the
+release-notes, release and post-ship commits. 155 files changed,
++34,416 / −279. By area: 81 files under `src/dream/` (+25,115), 22 under `src/memory/` (+3,209 / −152), 18 under `src/cli/` (+3,127 / −19), 8 under `src/mcp/` (+1,060 / −1), 8 under `project-claude/` (+774 / −42), 3 under `docs/` (+808 / −1), and 15 others.
 
 The commits fall into five groups:
 
@@ -39,7 +39,8 @@ The commits fall into five groups:
 - **Wiring** (`src/cli/`, `src/mcp/`): six modules the dream's survey phase reported as unreached are now behind shipped commands, and the gateway gains read-only dream tools.
 - **Research**: `docs/research/dreaming-2026-12/`, 16 papers on sleep-time consolidation, and a residue measurement in the forgetting chapter of the memory study.
 
-Four of the 24 commits are fixes from the ship review.
+Four of the 26 commits are fixes from the ship review, and two are fixes
+from the first CI run.
 
 ## Mission Overview
 
@@ -207,6 +208,30 @@ fixes led to one more fix:
 
 Five MINOR findings are open; they are listed under Still Open.
 
+## First CI run
+
+CI on the pushed release-notes commit (`ba8b0680f`) failed in two of nine
+jobs. Neither failure was in shipped behaviour, and both are fixed in the
+two commits that follow the notes commit:
+
+- **Windows: two tests assumed POSIX paths.** A `budget` test made its
+  projection error with a config path under a regular file, which Windows
+  reports as a missing file, so no error occurred there. It now writes a
+  config that exists and cannot be parsed. A gateway `--dream` test compared
+  against `/x/wiki`, which has no drive on Windows. It now builds the
+  absolute directory from the temporary directory (`82211b780`).
+- **macOS: the build ran out of heap.** `npm run build` aborted with
+  "JavaScript heap out of memory" at about 2 GB, the default limit on that
+  runner, before any test ran. The compile now needs about 2.3 GB, so it had
+  passed only where the default limit is higher. The failure reproduces
+  locally (a 2048 MB limit aborts with exit 134; a 4096 MB limit finishes
+  with 2.33 GB used). The build script now starts the compiler with a
+  4096 MB limit (`a32d79f34`).
+
+These two commits were checked by that reproduction, by the tests they touch
+(three files, 107 tests) and by the CI run recorded under Gate, not by a
+reviewer.
+
 ## Verification
 
 - A scan of every added line in the range for personal details, machine
@@ -215,7 +240,8 @@ Five MINOR findings are open; they are listed under Still Open.
 - The chokepoint audits (`npm run test:chokepoints`) pass: every new file
   that starts a process calls `ensureProcessAllowed`, and no new file needs
   the loader or egress checks.
-- `npx tsc --noEmit` is clean after the last fix commit.
+- `npx tsc --noEmit` is clean after the last review fix, and `npm run build`
+  passes after the last commit.
 - The test files touched by the fixes pass (eight files, 160 tests, before
   the matcher change; the two hook test files, 29 tests, after it).
 - The full suite, the tools suite and CI are recorded under Gate.
@@ -250,6 +276,9 @@ Five MINOR findings are open; they are listed under Still Open.
   could not be added.
 - **A test without its directory flag reads the real one.** Defaults that
   point at the home directory need a test that fails when a flag is missing.
+- **A build can pass on the machine's default heap limit alone.** The limit
+  follows the machine's memory, so a compile that outgrows 2 GB fails first
+  on the smallest runner. The limit is now set in the build script.
 
 ## Surprises
 
@@ -276,8 +305,12 @@ Five MINOR findings are open; they are listed under Still Open.
   them, not by this ship's panel.
 - A clean-clone test run with a symlinked dependency tree hung before running
   a test, so CI on the pushed branch was the first clean-checkout run.
-- The machine was under heavy load from other work for the whole ship, which
-  slowed every test run.
+- The machine was under heavy load from other work for most of the ship,
+  which slowed every test run.
+- The portability lens of the review did not catch the two POSIX-only test
+  assumptions; the Windows leg of CI did.
+- The machine restarted while the CI fixes were being made. The ship resumed
+  from the session transcript; nothing committed or pushed was lost.
 
 ## Still Open (deferred, not ship blockers)
 
@@ -317,4 +350,4 @@ Five MINOR findings are open; they are listed under Still Open.
 
 ## Gate
 
-The pre-tag gate result is recorded in a follow-up commit after the gate runs on the release-notes commit.
+The pre-tag gate result is recorded in a follow-up commit after the gate runs on the pushed tip.

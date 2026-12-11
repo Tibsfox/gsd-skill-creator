@@ -15,3 +15,6 @@ This ship promotes no new manifest lesson. It records process observations.
 - **A test without its directory flag reads the real one.** A default that
   points at the home directory needs a test that fails when the flag is
   missing.
+- **A build can pass on the machine's default heap limit alone.** The limit
+  follows the machine's memory, so a compile that outgrows 2 GB fails first
+  on the smallest runner. Set the limit in the build script.

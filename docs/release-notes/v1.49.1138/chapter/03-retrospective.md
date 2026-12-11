@@ -14,5 +14,9 @@
   them, not by this ship's panel.
 - A clean-clone test run with a symlinked dependency tree hung before running
   a test, so CI on the pushed branch was the first clean-checkout run.
-- The machine was under heavy load from other work for the whole ship, which
-  slowed every test run.
+- The machine was under heavy load from other work for most of the ship,
+  which slowed every test run.
+- The portability lens of the review did not catch the two POSIX-only test
+  assumptions; the Windows leg of CI did.
+- The machine restarted while the CI fixes were being made. The ship resumed
+  from the session transcript; nothing committed or pushed was lost.
