@@ -108,8 +108,9 @@ Reads (read-only): every memory file and `MEMORY.md` in the memory directory,
 the session streams and tool traces, the code-side ConversationStore
 (`.claude/conversations`, see below), `git` facts for the repository, the
 saved records in `data/`, `ideas-decisions.json`, `findings-decisions.json`
-and, when it exists, the runtime memory's dream-pass log
-(`.planning/memory/dream-pass.jsonl`).
+and, when they exist, the runtime memory's dream-pass log
+(`.planning/memory/dream-pass.jsonl`) and the cue hook's injection log
+(`.planning/memory/cue-inject.jsonl`, counts only).
 
 Writes, only without `--dry-run`, and only under `--out`:
 
@@ -146,6 +147,41 @@ transcripts cover they replace tool-trace events for the replay region,
 provenance and index promotion, and they count as traced days. The ledger
 stays on the observe traces. Run the ingest regularly; a dream without the
 store falls back to traces.
+
+### What the ledger counts as delivered, and as work
+
+The ledger phase borrows its four levels (stored state, delivered context,
+management work, outcome) from a study of working memory inside one coding
+trajectory, arXiv 2608.31057. Here the frame is applied to memory files across
+sessions; none of the paper's numbers transfer.
+
+- **Delivered** per session is Read-tool delivery only: memory files the
+  session read and did not write itself. Three other channels put memory text
+  into context without a Read call, and the phase reports each in its
+  "Delivery by channel" finding: the always-loaded `MEMORY.md` index (its size
+  today, in bytes and estimated tokens), the cue hook
+  (`cue-memory-inject.cjs` appends one line per injection to
+  `.planning/memory/cue-inject.jsonl`: time, event, tool, session, record ids
+  and characters, never the fact text; the dream keeps the counts and drops
+  the ids), and the shell. A channel with no log reads "unobserved", which
+  is not zero.
+- **Script tools and the shell.** A `REPL` call is one trace line with no
+  path, and every read, write and shell command inside the script is a line of
+  its own (checked with a probe file on 2026-12-11), so script work is in the
+  counts and each script call adds one to the tool-call total. What the trace
+  misses is in the shell channel: a file opened by a program that a command
+  starts and does not name, and anything after the first 200 characters of a
+  command, where `observe-tool-trace.cjs` cuts it. The finding counts the
+  commands that reached the cut. Before 2026-12-11 the hook also dropped every
+  call made while the shell stood in a subdirectory of the project (it looked
+  for `.planning/sessions` under its working directory); it now uses
+  `CLAUDE_PROJECT_DIR`. Older traces undercount by those calls, and nothing
+  records how many there were.
+- **Management work** is the memory-file tool calls (reads, index reads,
+  writes, shell commands that name a memory file; one command is one call),
+  with their share of all tool calls. **Task work** is every tool call. The
+  dream run, hook text and index tokens are not in the management count, so it
+  is a lower bound.
 
 ### Session outcomes
 
@@ -188,7 +224,12 @@ external), `scope`, `verifiedBy`, `supersedes` (id or list),
 task_specific) and `outcome`. The authority, verifier-census, edge and
 perishability phases check a declared value instead of guessing from text.
 Release-state claims (HEAD, LATEST, SHIPPED v…, "next =", N of M) are
-classified task_specific when nothing is declared.
+classified task_specific when nothing is declared. A memory named in another
+memory's `supersedes` already has its consolidation: the replay phase leaves
+it out of failure clusters (stat "superseded, left out"), and the echo scan
+shows a family of superseded members as info. When one member of a failure
+cluster of three or more links to every other member, the finding says so; it
+stays a review item, because a link is a sign of a shared rule and not proof.
 
 ### Idea boards
 
@@ -222,7 +263,7 @@ report list the phases a given dream actually ran.
 | 9 | `rem` | REM | Cross-domain bridges between memories that share rare terms, shown beside a shuffled partner for scale only (the ratio exceeds 1 by construction) | always |
 | 10 | `session-replay` | REM | Recurring corrections and gaps from the session streams checked against the store; an uncovered theme is a lesson candidate for lesson-admission-gate; recurring friction listed with evidence pointers | always |
 | 11 | `thresholds` | NREM | Echo and cluster thresholds one step either side of their defaults; a default where one step moves a count by more than 30% is flagged as a cliff | always |
-| 12 | `ledger` | REM | Per session: memory stored, delivered, work (tool calls) and outcome, with hygiene labels | session signals or tool traces exist |
+| 12 | `ledger` | REM | Per session: memory stored, delivered (by channel), management work (memory tool calls), task work (all tool calls) and outcome, with hygiene labels | session signals or tool traces exist |
 | 13 | `index-promotion` | Synaptic homeostasis | Memories several sessions opened with no index line (propose indexing); index lines nobody read or changed for 90 days (propose fading), only when traces cover that window. Current-head and hot sections never fade | tool traces and the raw index exist |
 | 14 | `runtime-passes` | NREM | Adds up the runtime memory's own dream passes since the last dream from its audit log (counts and reasons only) and flags a pass that refused its plan or refused a merge for a lost fact | the runtime memory has logged dream passes |
 | 15 | `survey` | Dream walk | Walks tracked areas of the repository (src modules, College departments, other top-level folders); unwired modules and unwritten concepts become idea seeds | the dream surveys the repository (`runDream` does by default) |

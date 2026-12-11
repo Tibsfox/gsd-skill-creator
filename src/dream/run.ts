@@ -8,7 +8,7 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
-import { gatherCommits, gatherLedgerInputs, gatherVerifierFacts, gatherTraceDays, gatherDecisions, gatherVerdicts, gatherMemory, gatherNotes, gatherRecords, gatherSeeds, gatherSessions, gatherSrcTerms, gatherCodeNotes, gatherProject, gatherCreative } from './gather.js';
+import { gatherCommits, gatherLedgerInputs, gatherCueInjections, gatherVerifierFacts, gatherTraceDays, gatherDecisions, gatherVerdicts, gatherMemory, gatherNotes, gatherRecords, gatherSeeds, gatherSessions, gatherSrcTerms, gatherCodeNotes, gatherProject, gatherCreative } from './gather.js';
 import { runDreamSession, DEFAULT_SESSION_CONFIG, type DreamSessionConfig } from './session.js';
 import { renderDreamWiki, sessionSlug, type WikiOptions } from './wiki.js';
 import { scrubDecisionsWithheld, scrubDreamRecord, withheldMatcher } from './privacy.js';
@@ -38,7 +38,7 @@ import { inputsFingerprint, memoryFingerprint, repoHeadOf, sameFingerprint, sess
  * dream records, so a dream over unchanged inputs is not saved as a stub of
  * a record the old engine wrote.
  */
-export const ENGINE_VERSION = '2026-12-11.2';
+export const ENGINE_VERSION = '2026-12-11.4';
 
 export { withheldIdsOf };
 
@@ -351,6 +351,9 @@ export function runDream(opts: RunDreamOptions): RunDreamResult {
     ledgerSignals: ledger.ledgerSignals,
     toolCalls: ledger.toolCalls,
     recordedOutcomes: ledger.recordedOutcomes,
+    wrapperCalls: ledger.wrapperCalls,
+    cutCommands: ledger.cutCommands,
+    ...(opts.repoRoot ? { cueInjections: gatherCueInjections(opts.repoRoot) } : {}),
     indexRaw,
     ...(indexDriftFacts ? { indexDriftFacts } : {}),
     ...(verifierFacts ? { verifierFacts } : {}),

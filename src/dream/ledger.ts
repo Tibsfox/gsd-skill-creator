@@ -1,9 +1,21 @@
 /**
  * The four-column ledger: per session stream, what memory was STORED
  * (memory files written), what was DELIVERED (memory files read), how much
- * WORK the session did (tool calls) and what OUTCOME it recorded, reported
+ * WORK the session did and what OUTCOME it recorded, reported
  * together as arXiv 2608.31057 asks (docs/research/memory-systems-2025-2026,
  * 02-working-memory.md, "Measurement"; dream-wiki note lucid-measurement §5).
+ *
+ * The paper measured working memory inside one coding trajectory. The frame
+ * is borrowed here for memory files across sessions; none of its numbers
+ * transfer. Two of its levels need care on this data:
+ *   - management work is the extra work of managing memory, so the ledger
+ *     counts memory-file tool calls (`management`) apart from the session's
+ *     task work (`work.toolCalls`);
+ *   - delivered context has to be measured where it is rendered. A Read call
+ *     is one channel of four: the harness injects the MEMORY.md index into
+ *     every session, the cue hook injects registry facts, and a shell
+ *     command can read a file the trace does not name. The phase reports
+ *     each channel and says "unobserved" where nothing logs it.
  *
  * The legacy `sessionOutcome` in memory-docs.ts counts every win, and most
  * wins in the real streams are automatic "parallel tool burst" labels, so it
@@ -30,7 +42,7 @@
  */
 
 import { sessionOutcome, isWithheldText } from './memory-docs.js';
-import { dedupeTraceLines } from './trace-events.js';
+import { dedupeTraceLines, traceLineKey } from './trace-events.js';
 import { scrubHomePaths } from './session.js';
 import type { DreamFinding, DreamPhase, SessionSignal } from './types.js';
 
@@ -158,8 +170,19 @@ export interface LedgerRow {
    * itself store (MEMORY.md excluded). rawFiles: every memory file Read,
    * own writes included. null columns when there is no trace.
    */
-  delivered: { files: string[]; rawFiles: string[]; reads: number; indexReads: number; otherTouches: number } | null;
-  work: { toolCalls: number } | null;
+  delivered: { files: string[]; rawFiles: string[]; reads: number; indexReads: number; otherTouches: number; shellFiles: string[] } | null;
+  /**
+   * Management work: tool calls that touched a memory file (reads, index
+   * reads, writes, shell commands naming one). A shell command that names
+   * three files is one call. null when there is no trace.
+   */
+  management: { memoryCalls: number } | null;
+  /**
+   * Task work: every tool call. wrapperCalls are the lines of a script tool
+   * (WRAPPER_TOOLS), whose inner calls are traced as lines of their own;
+   * cutCommands are shell commands that reached the trace hook's length cut.
+   */
+  work: { toolCalls: number; wrapperCalls: number; cutCommands: number } | null;
   /** strict: the recorded outcome when there is one (recorded true), else outcomeOf. */
   outcome: { strict: LedgerOutcome; recorded: boolean; legacy: LedgerOutcome; good: number; bad: number; automatic: number; decisions: number; ships: number };
 }
@@ -189,6 +212,79 @@ export interface LedgerOptions {
    * heuristic (outcomeOf) for that session, as gatherSessions does.
    */
   recordedOutcomes?: ReadonlyMap<string, LedgerOutcome>;
+  /** Per session stem: lines of a script tool (countWrapperCalls). */
+  wrapperCalls?: ReadonlyMap<string, number>;
+  /** Per session stem: shell commands that reached the trace hook's length cut (countCutCommands). */
+  cutCommands?: ReadonlyMap<string, number>;
+}
+
+/**
+ * Tools that run a script which makes tool calls of its own. The trace holds
+ * one line for the script and one line for each read, write and shell command
+ * inside it (checked with a probe file on 2026-12-11), so a wrapper line
+ * names no path and adds one to the session's tool-call count.
+ */
+export const WRAPPER_TOOLS: ReadonlySet<string> = new Set(['REPL']);
+
+/** The trace hook (observe-tool-trace.cjs) keeps this many characters of a shell command. */
+export const TRACE_CMD_CUT = 200;
+
+/** Lines of a WRAPPER_TOOLS tool in one trace file, exact repeats dropped. Pure. */
+export function countWrapperCalls(raw: string): number {
+  let n = 0;
+  for (const line of dedupeTraceLines(raw).lines) {
+    const k = traceLineKey(line);
+    if (k !== null && WRAPPER_TOOLS.has(k.tool)) n++;
+  }
+  return n;
+}
+
+/**
+ * Shell commands in one trace file whose recorded text reached TRACE_CMD_CUT,
+ * exact repeats dropped. A memory file named after the cut is not in the
+ * trace, so these commands bound what the shell channel can miss. Pure.
+ */
+export function countCutCommands(raw: string): number {
+  let n = 0;
+  for (const line of dedupeTraceLines(raw).lines) {
+    const k = traceLineKey(line);
+    if (k !== null && k.tool === 'Bash' && k.cmd !== undefined && k.cmd.length >= TRACE_CMD_CUT) n++;
+  }
+  return n;
+}
+
+/** One line of the cue hook's injection log, reduced to counts (record ids are not kept). */
+export interface CueInjection {
+  /** Epoch ms. */
+  t: number;
+  /** The harness session id the hook saw (not a stream stem). */
+  session: string;
+  /** Registry records delivered by this injection. */
+  records: number;
+  /** Characters of injected text. */
+  chars: number;
+}
+
+/**
+ * Parse the cue hook's injection log (JSONL written by
+ * project-claude/hooks/cue-memory-inject.cjs: t, event, tool, session, ids,
+ * chars). Malformed lines are skipped. Record ids are counted and dropped, so
+ * nothing the operator wrote in the registry reaches a dream record. Pure.
+ */
+export function parseCueInjections(raw: string): CueInjection[] {
+  const out: CueInjection[] = [];
+  for (const line of raw.split(/\r?\n/)) {
+    if (line.trim().length === 0) continue;
+    let ev: unknown;
+    try { ev = JSON.parse(line); } catch { continue; }
+    if (typeof ev !== 'object' || ev === null) continue;
+    const e = ev as Record<string, unknown>;
+    const t = typeof e.t === 'string' ? Date.parse(e.t) : typeof e.t === 'number' ? e.t : NaN;
+    if (!Number.isFinite(t) || !Array.isArray(e.ids) || e.ids.length === 0) continue;
+    const chars = typeof e.chars === 'number' && Number.isFinite(e.chars) && e.chars >= 0 ? Math.floor(e.chars) : 0;
+    out.push({ t, session: typeof e.session === 'string' ? e.session : '', records: e.ids.length, chars });
+  }
+  return out.sort((a, b) => a.t - b.t);
 }
 
 /**
@@ -246,6 +342,10 @@ export function buildLedger(
     calls.set(id, n);
   }
   const callsKnown = opts.toolCalls !== undefined;
+  const wrapper = new Map<string, number>();
+  for (const [k, n] of opts.wrapperCalls ?? []) wrapper.set(stem(k), n);
+  const cut = new Map<string, number>();
+  for (const [k, n] of opts.cutCommands ?? []) cut.set(stem(k), n);
   const recordedOf = new Map<string, LedgerOutcome>();
   for (const [k, o] of opts.recordedOutcomes ?? []) recordedOf.set(stem(k), o);
   const rows: LedgerRow[] = [];
@@ -259,15 +359,19 @@ export function buildLedger(
     const stored = new Set<string>();
     let writes = 0;
     const raw = new Set<string>();
+    const shell = new Set<string>();
+    // One call per (time, tool): a shell command naming three files is three events and one call.
+    const memoryCalls = new Set<string>();
     let reads = 0, indexReads = 0, other = 0;
     for (const e of te) {
       if (!e.memoryFile) continue;
       const f = baseName(e.memoryFile);
+      memoryCalls.add(e.t + '|' + e.tool);
       if (WRITE_TOOLS.has(e.tool)) { stored.add(f); writes++; }
       else if (READ_TOOLS.has(e.tool)) {
         if (f === INDEX_FILE) indexReads++;
         else { raw.add(f); reads++; }
-      } else other++;
+      } else { other++; shell.add(f); }
     }
     const sorted = (s: Iterable<string>) => [...s].sort(cmp);
     const counts = outcomeCounts(ss);
@@ -279,9 +383,10 @@ export function buildLedger(
       hasTrace: traced,
       stored: { files: sorted(stored), writes },
       delivered: traced
-        ? { files: sorted([...raw].filter((f) => !stored.has(f))), rawFiles: sorted(raw), reads, indexReads, otherTouches: other }
+        ? { files: sorted([...raw].filter((f) => !stored.has(f))), rawFiles: sorted(raw), reads, indexReads, otherTouches: other, shellFiles: sorted(shell) }
         : null,
-      work: traced ? { toolCalls } : null,
+      management: traced ? { memoryCalls: memoryCalls.size } : null,
+      work: traced ? { toolCalls, wrapperCalls: Math.min(wrapper.get(id) ?? 0, toolCalls), cutCommands: Math.min(cut.get(id) ?? 0, toolCalls) } : null,
       outcome: {
         strict: recorded ?? outcomeOf(ss),
         recorded: recorded !== undefined,
@@ -327,6 +432,21 @@ export interface LedgerSummary {
   /** Mean delivered files per traced stream, by strict outcome (null when none). */
   deliveryByOutcome: Record<LedgerOutcome, number | null>;
   meanToolCalls: number;
+  /** Mean memory-file tool calls per traced session (management work). */
+  memoryCallsPerSession: number;
+  medianMemoryCalls: number;
+  /** Memory-file tool calls over all tool calls of the traced sessions (0 when none). */
+  memoryCallShare: number;
+  /** Traced sessions with no memory-file tool call. */
+  sessionsWithoutMemoryCall: number;
+  /** Traced sessions where a shell command named a memory file. */
+  sessionsWithShellTouch: number;
+  /** Script-tool wrapper lines over all traced sessions, and the sessions that have any. */
+  wrapperCalls: number;
+  sessionsWithWrapper: number;
+  /** Shell commands that reached the trace hook's length cut, and the sessions that have any. */
+  cutCommands: number;
+  sessionsWithCut: number;
 }
 
 function mean(xs: readonly number[]): number {
@@ -373,6 +493,18 @@ export function summarizeLedger(rows: readonly LedgerRow[]): LedgerSummary {
     storingSessions: storing.length,
     deliveryByOutcome: byOutcome,
     meanToolCalls: mean(traced.map((r) => r.work!.toolCalls)),
+    memoryCallsPerSession: mean(traced.map((r) => r.management!.memoryCalls)),
+    medianMemoryCalls: median(traced.map((r) => r.management!.memoryCalls)),
+    memoryCallShare: (() => {
+      const all = traced.reduce((n, r) => n + r.work!.toolCalls, 0);
+      return all === 0 ? 0 : traced.reduce((n, r) => n + r.management!.memoryCalls, 0) / all;
+    })(),
+    sessionsWithoutMemoryCall: traced.filter((r) => r.management!.memoryCalls === 0).length,
+    sessionsWithShellTouch: traced.filter((r) => r.delivered!.shellFiles.length > 0).length,
+    wrapperCalls: traced.reduce((n, r) => n + r.work!.wrapperCalls, 0),
+    sessionsWithWrapper: traced.filter((r) => r.work!.wrapperCalls > 0).length,
+    cutCommands: traced.reduce((n, r) => n + r.work!.cutCommands, 0),
+    sessionsWithCut: traced.filter((r) => r.work!.cutCommands > 0).length,
   };
 }
 
@@ -383,6 +515,13 @@ export interface LedgerPhaseInput extends LedgerOptions {
   trace: readonly LedgerTraceEvent[];
   /** Memory doc ids to withhold (in addition to WITHHELD_PATTERN). */
   withheldIds?: ReadonlySet<string>;
+  /** Size of the always-loaded index today (the harness injects it into every session). */
+  index?: { bytes: number; lines: number };
+  /**
+   * The cue hook's injection log, parsed (parseCueInjections). null or absent
+   * means no log exists: the channel is unobserved, which is not zero.
+   */
+  cueInjections?: readonly CueInjection[] | null;
 }
 
 export interface LedgerPhaseConfig {
@@ -486,6 +625,46 @@ export function phaseLedger(input: LedgerPhaseInput, config: Partial<LedgerPhase
     });
   }
 
+  if (s.traced > 0) {
+    const cue = input.cueInjections ?? null;
+    const cueIn = cue === null ? [] : cue.filter((c) => c.t <= input.now && c.t >= (input.sinceMs ?? -Infinity));
+    const cueText = cue === null
+      ? 'Cue hook: unobserved. No injection log was found, so how many cue-fired facts reached a session is unknown, not zero.'
+      : cueIn.length === 0
+        ? 'Cue hook: the injection log exists and holds no injection in this window.'
+        : 'Cue hook: ' + cueIn.length + ' injection' + (cueIn.length === 1 ? '' : 's') + ' delivering ' + cueIn.reduce((n, c) => n + c.records, 0) +
+          ' registry facts (' + cueIn.reduce((n, c) => n + c.chars, 0) + ' characters) in ' + new Set(cueIn.map((c) => c.session)).size +
+          ' harness sessions since ' + new Date(cueIn[0].t).toISOString().slice(0, 10) + '; earlier injections were not logged.';
+    const indexText = input.index
+      ? 'Always-loaded index: the harness puts MEMORY.md into every session without a tool call. Today it is ' + input.index.bytes + ' bytes in ' +
+        input.index.lines + ' lines, about ' + Math.round(input.index.bytes / 4) + ' tokens at 4 bytes per token; its size in earlier sessions is not recorded.'
+      : 'Always-loaded index: the harness puts MEMORY.md into every session without a tool call; its size was not supplied to this run.';
+    push({
+      severity: 'info',
+      title: 'Delivery by channel: Read tool in ' + s.sessionsWithDelivery + ' of ' + s.traced + ' traced sessions, shell in ' + s.sessionsWithShellTouch +
+        ', cue hook ' + (cue === null ? 'unobserved' : cueIn.length + ' logged'),
+      detail: 'Read tool: ' + s.sessionsWithDelivery + ' of ' + s.traced + ' traced sessions read a memory file they did not write (mean ' + fx(s.deliveriesPerSession) +
+        ' files). Shell: ' + s.sessionsWithShellTouch + ' sessions named a memory file in a shell command; the trace cannot tell a read from a rewrite there, so these stay out of the delivery count. ' +
+        indexText + ' ' + cueText + ' Script tool: ' + s.wrapperCalls + ' script calls in ' + s.sessionsWithWrapper +
+        ' sessions; the reads, writes and shell commands inside a script are traced as lines of their own, so they are in the counts above, and each script call adds one line to the tool-call count. ' +
+        'Unobserved in the shell channel: a file opened by a program that a command starts and does not name, and whatever follows the first ' + TRACE_CMD_CUT +
+        ' characters of a command, where the trace hook cuts it (' + s.cutCommands + ' commands in ' + s.sessionsWithCut + ' sessions reached the cut).',
+      memoryIds: [],
+      evidence: [],
+      action: 'Read every per-session delivery figure of this phase as Read-tool delivery only, and keep the cue hook\'s injection log before delivery is compared with outcome. A longer command cut in the trace hook would shrink the unobserved part of the shell channel.',
+    });
+    push({
+      severity: 'info',
+      title: 'Management work: ' + fx(s.memoryCallsPerSession) + ' memory tool calls per traced session (' + pct(s.memoryCallShare) + ' of all tool calls)',
+      detail: 'Reads, index reads, writes and shell touches of memory files: mean ' + fx(s.memoryCallsPerSession) + ', median ' + fx(s.medianMemoryCalls) +
+        ' per traced session; ' + s.sessionsWithoutMemoryCall + ' of ' + s.traced + ' sessions made none. The ' + fx(s.meanToolCalls) +
+        ' tool calls per session reported with delivery are the session\'s task work, which arXiv 2608.31057 does not count as management work. Not counted here: the dream run itself, text injected by hooks, and the tokens of the always-loaded index.',
+      memoryIds: [],
+      evidence: [],
+      action: 'Treat this as a lower bound on what memory costs a session; add the injected index and the dream run before weighing cost against benefit.',
+    });
+  }
+
   const stats: Record<string, number | string> = {
     sessions: s.sessions,
     streams: s.streams,
@@ -502,13 +681,20 @@ export function phaseLedger(input: LedgerPhaseInput, config: Partial<LedgerPhase
     'store without other-memory read': s.storeWithoutRead,
     'storing sessions': s.storingSessions,
     'tool calls/session': s.meanToolCalls.toFixed(1),
+    'memory calls/session': s.memoryCallsPerSession.toFixed(2),
+    'memory call share': pct(s.memoryCallShare),
+    'sessions with shell touch': s.sessionsWithShellTouch,
+    'script-tool calls': s.wrapperCalls,
+    'shell commands cut': s.cutCommands,
+    'index bytes': input.index ? input.index.bytes : 'not supplied',
+    'cue injections': input.cueInjections == null ? 'unobserved' : input.cueInjections.filter((c) => c.t <= input.now && c.t >= (input.sinceMs ?? -Infinity)).length,
   };
   return {
     id: 'ledger',
     title: 'Four-column ledger',
     stage: 'REM',
-    summary: 'Per session: memory stored (files written), delivered (memory files read), work (tool calls) and outcome, with automatic hygiene labels and parallel-burst wins excluded from the outcome.',
-    papers: [{ arxiv: '2608.31057', use: 'Report stored state, delivered context, management work and outcome together.' }],
+    summary: 'Per session: memory stored (files written), delivered (memory files read, with the other delivery channels named), management work (memory tool calls), task work (all tool calls) and outcome, with automatic hygiene labels and parallel-burst wins excluded from the outcome.',
+    papers: [{ arxiv: '2608.31057', use: 'Report stored state, delivered context, management work and outcome together. The paper measured working memory inside one coding trajectory; the frame is borrowed here for memory files across sessions, and none of its numbers transfer.' }],
     findings,
     stats,
   };

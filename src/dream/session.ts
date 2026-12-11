@@ -308,10 +308,22 @@ function phaseIndexAudit(input: DreamSessionInput, docs: MemoryDoc[], cfg: Dream
   }
   const names = new Set<string>();
   for (const d of input.docs) { names.add(d.name); names.add(d.id); names.add(d.id.replace(/\.md$/, '')); }
+  // A link such as [[sub-agent-dispatch-discipline.md]] can name a repository
+  // file and not a memory. With the repo paths at hand (verifier facts), a link
+  // that carries a file extension and resolves to a tracked or untracked repo
+  // file is counted apart and is not an unwritten memory. A link with a
+  // directory must match a whole path; a bare file name matches by base name.
+  const repoPaths = input.verifierFacts?.paths;
+  const repoBase = new Set<string>();
+  if (repoPaths) for (const p of repoPaths) repoBase.add(p.slice(p.lastIndexOf('/') + 1));
+  const isRepoFile = (l: string) => repoPaths !== undefined && /\.[A-Za-z0-9]{1,5}$/.test(l) &&
+    (l.includes('/') ? repoPaths.has(l.replace(/^\.\//, '')) : repoBase.has(l));
+  let repoLinks = 0;
   const unwritten = new Map<string, string[]>();
   for (const d of docs) {
     for (const l of d.links) {
       if (names.has(l) || isWithheldText(l)) continue;
+      if (isRepoFile(l)) { repoLinks++; continue; }
       const list = unwritten.get(l) ?? [];
       list.push(d.id);
       unwritten.set(l, list);
@@ -349,6 +361,7 @@ function phaseIndexAudit(input: DreamSessionInput, docs: MemoryDoc[], cfg: Dream
       'indexed lines': index ? index.entries.length : 0,
       'not indexed': orphanCount,
       'unwritten links': unwritten.size,
+      'links to repository files': repoLinks,
       'index lines': index ? index.lineCount : 0,
     },
   };
@@ -408,12 +421,20 @@ function replayRetrievedIds(input: DreamSessionInput, docs: readonly MemoryDoc[]
 }
 
 function phaseReplay(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSessionConfig, withheldIds: ReadonlySet<string> = new Set()): DreamPhase {
+  // A memory that another memory declares it supersedes (frontmatter supersedes:) already has
+  // its consolidation. It stays on disk as a record and is not a candidate for a new rule:
+  // on 2026-12-10 two merged pairs came straight back as failure clusters of survivor and source.
+  const superseded = new Set<string>();
+  for (const d of docs) for (const s of d.declared?.supersedes ?? []) superseded.add(s.endsWith('.md') ? s : s + '.md');
+  let supersededLeftOut = 0;
   const records: DreamRecord[] = docs.map((d) => {
     const entry: MemoryEntry = {
       id: d.id, content: docText(d), ts: d.modifiedMs,
       alpha: 1, beta: 1, gamma: d.type === 'feedback' ? 0.5 : 0.25, score: 0.5,
     };
-    const failure = d.type === 'feedback' && FAILURE_VOCAB.test(d.description + ' ' + d.body);
+    const failureText = d.type === 'feedback' && FAILURE_VOCAB.test(d.description + ' ' + d.body);
+    const failure = failureText && !superseded.has(d.id);
+    if (failureText && !failure) supersededLeftOut++;
     return { entry, outcome: failure ? 'failure' : 'neutral', domain: d.type, context: d.type };
   });
   const probes = buildProbes(docs);
@@ -467,16 +488,25 @@ function phaseReplay(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSess
   const byId = new Map(docs.map((d) => [d.id, d] as const));
   const corpus = docFreq(docs.map(docText));
   const findings: DreamFinding[] = [];
+  // Link targets as memory ids, to see whether one member of a family already points at all the others.
+  const linkId = new Map<string, string>();
+  for (const d of docs) { linkId.set(d.name, d.id); linkId.set(d.id, d.id); linkId.set(d.id.replace(/\.md$/, ''), d.id); }
   for (const rule of res.rules) {
     const texts = rule.sourceIds.map((id) => docText(byId.get(id) as MemoryDoc));
     const terms = sharedTerms(texts, corpus);
+    // Shown in the detail only: a link to every other member is a sign of a shared rule, not proof of one.
+    const hubs = rule.sourceIds.length < 3 ? [] : rule.sourceIds.filter((id) => {
+      const linked = new Set((byId.get(id) as MemoryDoc).links.map((l) => linkId.get(l)));
+      return rule.sourceIds.every((o) => o === id || linked.has(o));
+    });
     findings.push({
       id: 'replay-' + findings.length, severity: 'review',
       title: 'Failure cluster of ' + rule.sourceIds.length + ' feedback memories' + (terms.length ? ': ' + terms.slice(0, 4).join(', ') : ''),
       detail: 'These failure-bearing memories share the terms ' + (terms.join(', ') || '(none above threshold)') +
-        '. Instability ' + rule.instability.toFixed(2) + ' (share of similar successes); level ' + rule.level + '.',
+        '. Instability ' + rule.instability.toFixed(2) + ' (share of similar successes); level ' + rule.level + '.' +
+        (hubs.length > 0 ? ' ' + hubs.map((h) => h.replace(/\.md$/, '')).join(' and ') + (hubs.length === 1 ? ' links' : ' each link') + ' to every other member: if it states their shared rule, there is nothing left to merge here.' : ''),
       memoryIds: [...rule.sourceIds], evidence: [],
-      action: 'Pending, unverified: write one rule with explicit conditions of use and keep the sources as evidence. Run lesson-admission-gate before saving it.',
+      action: 'Pending, unverified. Shared terms make this a topic family, which is not yet one lesson: read the members pair by pair, and where two state the same failure and the same remedy write one rule with explicit conditions of use and keep the sources as evidence. Run lesson-admission-gate before saving it.',
     });
   }
   if (res.droppedRoutineIds.length > 0) {
@@ -535,6 +565,7 @@ function phaseReplay(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSess
       retrieved: retrievedIds.length,
       deferred: res.deferredIds.length,
       'failure memories': records.filter((r) => r.outcome === 'failure').length,
+      'superseded, left out': supersededLeftOut,
       'rule candidates': res.rules.length,
       redundant: res.droppedRoutineIds.length,
       probes: probes.length,
@@ -1038,7 +1069,9 @@ export function runDreamSession(input: DreamSessionInput, config?: Partial<Dream
   if (input.ledgerSignals || input.traceEvents) {
     phases.push(phaseLedger({
       signals: input.ledgerSignals ?? [], trace: input.traceEvents ?? [], toolCalls: input.toolCalls,
-      recordedOutcomes: input.recordedOutcomes,
+      recordedOutcomes: input.recordedOutcomes, wrapperCalls: input.wrapperCalls, cutCommands: input.cutCommands,
+      ...(input.indexRaw !== undefined ? { index: { bytes: Buffer.byteLength(input.indexRaw, 'utf8'), lines: input.indexRaw.split(/\r?\n/).filter((l) => l.trim().length > 0).length } } : {}),
+      ...(input.cueInjections !== undefined ? { cueInjections: input.cueInjections } : {}),
       now: input.now, excludeSessionIds: new Set([LIVE_SESSION]), withheldIds,
     }));
   }

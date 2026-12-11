@@ -16,7 +16,7 @@ import type { RepoFacts } from './resolution.js';
 import type { MemoryEdge } from './authority.js';
 import type { BrainstormSession } from './brainstorm-bridge.js';
 import type { TraceEvent } from './trace-events.js';
-import type { LedgerSignal } from './ledger.js';
+import type { LedgerSignal, CueInjection } from './ledger.js';
 import type { IndexDriftFacts } from './index-drift.js';
 import type { VerifierFacts } from './verifier-census.js';
 import type { DreamPassLogRecord } from '../memory/dream-pass-log.js';
@@ -123,7 +123,12 @@ export interface DreamSessionInput {
   toolCalls?: ReadonlyMap<string, number>;
   /** Outcomes recorded by `observe.mjs end <outcome>`, by session stem (ledger phase). */
   recordedOutcomes?: ReadonlyMap<string, 'success' | 'failure' | 'neutral'>;
-  /** Raw MEMORY.md text (index-drift and index-promotion phases); never rendered. */
+  /** Script-tool lines, and shell commands at the trace hook's length cut, per session stem (ledger phase). */
+  wrapperCalls?: ReadonlyMap<string, number>;
+  cutCommands?: ReadonlyMap<string, number>;
+  /** The cue hook's injection log as counts; null when no log exists (ledger phase). */
+  cueInjections?: readonly CueInjection[] | null;
+  /** Raw MEMORY.md text (index-drift and index-promotion phases; the ledger takes only its size); never rendered. */
   indexRaw?: string;
   /** Git and path facts for the shas, tags and paths on visible index lines (index-drift phase). */
   indexDriftFacts?: IndexDriftFacts;

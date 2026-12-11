@@ -8,6 +8,11 @@ import {
   summarizeLedger,
   phaseLedger,
   countTraceCalls,
+  countWrapperCalls,
+  countCutCommands,
+  parseCueInjections,
+  WRAPPER_TOOLS,
+  TRACE_CMD_CUT,
   type LedgerSignal,
   type LedgerTraceEvent,
 } from '../ledger.js';
@@ -105,8 +110,8 @@ describe('buildLedger', () => {
   it('fills the four columns', () => {
     const s1 = rows[0];
     expect(s1.stored.files).toEqual([]);
-    expect(s1.delivered).toEqual({ files: ['feedback_a.md'], rawFiles: ['feedback_a.md'], reads: 1, indexReads: 1, otherTouches: 0 });
-    expect(s1.work).toEqual({ toolCalls: 3 });
+    expect(s1.delivered).toEqual({ files: ['feedback_a.md'], rawFiles: ['feedback_a.md'], reads: 1, indexReads: 1, otherTouches: 0, shellFiles: [] });
+    expect(s1.work).toEqual({ toolCalls: 3, wrapperCalls: 0, cutCommands: 0 });
     expect(s1.outcome.strict).toBe('neutral');
     expect(s1.outcome.legacy).toBe('success');
     const s2 = rows[1];
@@ -149,9 +154,9 @@ describe('buildLedger', () => {
     const memOnly = [ev('s1', 1, 'Read', 'feedback_a.md')];
     const r = buildLedger([], memOnly, { now: NOW, toolCalls: new Map([['s1', 40], ['s9.tool-trace', 12]]) });
     expect(r.map((x) => x.sessionId)).toEqual(['s1', 's9']);
-    expect(r[0].work).toEqual({ toolCalls: 40 });
+    expect(r[0].work).toEqual({ toolCalls: 40, wrapperCalls: 0, cutCommands: 0 });
     expect(r[1].hasTrace).toBe(true);
-    expect(r[1].work).toEqual({ toolCalls: 12 });
+    expect(r[1].work).toEqual({ toolCalls: 12, wrapperCalls: 0, cutCommands: 0 });
     expect(r[1].delivered!.files).toEqual([]);
     expect(summarizeLedger(r).deliveriesPerSession).toBeCloseTo(0.5);
   });
@@ -226,5 +231,164 @@ describe('phaseLedger', () => {
   it('is deterministic', () => {
     expect(JSON.stringify(phaseLedger({ signals: [...signals].reverse(), trace: [...trace].reverse(), now: NOW, withheldIds: new Set(['project_plan.md']) })))
       .toBe(JSON.stringify(p));
+  });
+});
+
+// Spec for the tests below: notes/dream-2026-12-10-s3-papers-a.md (papers-1), the
+// accepted idea idea-075b23f0. Management work is the memory-file tool calls, not
+// every tool call; a Read is one delivery channel of four; a channel nothing logs
+// is reported as unobserved, never as zero.
+describe('management work and delivery channels', () => {
+  const trace = [
+    ev('s1.tool-trace', 1, 'Read', 'feedback_a.md'),
+    ev('s1.tool-trace', 1.1, 'Read', 'MEMORY.md'),
+    ev('s1.tool-trace', 1.2, 'Bash'),
+    ev('s2', 2, 'Read', 'feedback_b.md'),
+    ev('s2', 2.1, 'Write', 'feedback_b.md'),
+    ev('s2', 2.2, 'Edit', 'MEMORY.md'),
+    ev('s2', 2.3, 'Bash', 'feedback_c.md'),
+    ev('s2', 2.3, 'Bash', 'feedback_d.md'),
+  ];
+  const rows = buildLedger([], trace, { now: NOW });
+  const row = (id: string) => rows.find((r) => r.sessionId === id)!;
+
+  it('counts memory-file tool calls apart from all tool calls', () => {
+    // s1: a memory read and an index read; the Bash call names no memory file
+    expect(row('s1').management).toEqual({ memoryCalls: 2 });
+    expect(row('s1').work!.toolCalls).toBe(3);
+  });
+  it('counts a shell command that names two memory files as one call and keeps it out of deliveries', () => {
+    // s2: Read, Write, Edit and ONE Bash command naming two files
+    expect(row('s2').management).toEqual({ memoryCalls: 4 });
+    expect(row('s2').delivered!.shellFiles).toEqual(['feedback_c.md', 'feedback_d.md']);
+    expect(row('s2').delivered!.files).toEqual([]);
+  });
+  it('has no management column without a trace', () => {
+    const r = buildLedger([sig('only-stream', 1, 'ship', 'x')], [], { now: NOW });
+    expect(r[0].management).toBeNull();
+  });
+  it('summarizes management work as a mean, a median and a share of all tool calls', () => {
+    const s = summarizeLedger(rows);
+    expect(s.memoryCallsPerSession).toBeCloseTo(3);      // (2 + 4) / 2
+    expect(s.medianMemoryCalls).toBeCloseTo(3);
+    expect(s.memoryCallShare).toBeCloseTo(6 / 8);        // 3 + 5 trace events are the tool calls here
+    expect(s.sessionsWithoutMemoryCall).toBe(0);
+    expect(s.sessionsWithShellTouch).toBe(1);
+  });
+  it('counts script-tool lines, whatever else the line carries', () => {
+    const raw = [
+      '{"t":"2026-12-01T00:00:00.000Z","tool":"REPL"}',
+      '{"t":"2026-12-01T00:00:00.050Z","tool":"REPL"}',               // exact repeat within 200 ms: the hook ran twice
+      '{"t":"2026-12-01T00:00:05.000Z","tool":"REPL"}',
+      '{"t":"2026-12-01T00:00:07.000Z","tool":"Read","file":"/x/y.md"}', // an inner call: a line of its own
+      '{"t":"2026-12-01T00:00:08.000Z","tool":"Bash","cmd":"ls"}',
+      'not json',
+    ].join('\n');
+    expect(countWrapperCalls(raw)).toBe(2);
+    expect(countWrapperCalls('')).toBe(0);
+    expect([...WRAPPER_TOOLS]).toEqual(['REPL']);
+  });
+  it('counts shell commands that reached the length cut of the trace hook', () => {
+    expect(TRACE_CMD_CUT).toBe(200);
+    const cmd = (n: number) => 'x'.repeat(n);
+    const raw = [
+      '{"t":"2026-12-01T00:00:00.000Z","tool":"Bash","cmd":"' + cmd(199) + '"}',
+      '{"t":"2026-12-01T00:00:01.000Z","tool":"Bash","cmd":"' + cmd(200) + '"}',
+      '{"t":"2026-12-01T00:00:01.050Z","tool":"Bash","cmd":"' + cmd(200) + '"}', // exact repeat
+      '{"t":"2026-12-01T00:00:02.000Z","tool":"Read","file":"/' + cmd(300) + '"}', // a long path is not a cut command
+      '{"t":"2026-12-01T00:00:03.000Z","tool":"Bash"}',
+    ].join('\n');
+    expect(countCutCommands(raw)).toBe(1);
+    expect(countCutCommands('')).toBe(0);
+  });
+  it('carries wrapper and cut counts on the row, never above the tool calls', () => {
+    const at = (w: number, c: number) => buildLedger([], [], { now: NOW, toolCalls: new Map([['x', 40]]), wrapperCalls: new Map([['x.tool-trace', w]]), cutCommands: new Map([['x', c]]) });
+    expect(at(12, 3)[0].work).toEqual({ toolCalls: 40, wrapperCalls: 12, cutCommands: 3 });
+    expect(at(99, 99)[0].work).toEqual({ toolCalls: 40, wrapperCalls: 40, cutCommands: 40 });
+    const s = summarizeLedger(at(9, 0));
+    expect([s.wrapperCalls, s.sessionsWithWrapper, s.cutCommands, s.sessionsWithCut]).toEqual([9, 1, 0, 0]);
+  });
+  it('parses the cue hook log into counts and drops the record ids', () => {
+    const raw = [
+      '{"t":"2026-12-10T10:00:00.000Z","event":"PreToolUse","tool":"Edit","session":"abc","agent":false,"ids":["loader-context","install-force"],"chars":120}',
+      '{"t":"2026-12-10T09:00:00.000Z","event":"SessionStart","tool":"","session":"abc","ids":["one"],"chars":40}',
+      '{"t":"2026-12-10T11:00:00.000Z","session":"def","ids":[],"chars":10}',   // nothing delivered
+      '{"t":"nonsense","session":"def","ids":["x"],"chars":10}',
+      '{"session":"def","ids":["x"]}',
+      'garbage',
+    ].join('\n');
+    const got = parseCueInjections(raw);
+    expect(got).toEqual([
+      { t: Date.parse('2026-12-10T09:00:00.000Z'), session: 'abc', records: 1, chars: 40 },
+      { t: Date.parse('2026-12-10T10:00:00.000Z'), session: 'abc', records: 2, chars: 120 },
+    ]);
+    expect(JSON.stringify(got)).not.toMatch(/loader-context|install-force/);
+  });
+});
+
+describe('phaseLedger delivery channels', () => {
+  const signals = [sig('s1', 1, 'ship', 'shipped')];
+  const trace = [ev('s1', 1, 'Read', 'feedback_a.md'), ev('s1', 1.1, 'Bash', 'feedback_b.md')];
+  const base = { signals, trace, now: NOW } as const;
+  const channel = (p: ReturnType<typeof phaseLedger>) => p.findings.find((f) => f.title.startsWith('Delivery by channel'))!;
+
+  it('reports an unlogged cue channel as unobserved, not as zero', () => {
+    const p = phaseLedger({ ...base });
+    expect(channel(p).title).toBe('Delivery by channel: Read tool in 1 of 1 traced sessions, shell in 1, cue hook unobserved');
+    expect(channel(p).detail).toContain('unknown, not zero');
+    expect(p.stats['cue injections']).toBe('unobserved');
+    expect(phaseLedger({ ...base, cueInjections: null }).stats['cue injections']).toBe('unobserved');
+  });
+  it('reports an empty log as observed and empty', () => {
+    const p = phaseLedger({ ...base, cueInjections: [] });
+    expect(channel(p).title).toContain('cue hook 0 logged');
+    expect(channel(p).detail).toContain('holds no injection');
+    expect(p.stats['cue injections']).toBe(0);
+  });
+  it('counts logged injections, facts, characters and sessions inside the window', () => {
+    const cue = [
+      { t: 10, session: 'h1', records: 2, chars: 100 },
+      { t: 20, session: 'h1', records: 1, chars: 50 },
+      { t: 30, session: 'h2', records: 1, chars: 25 },
+      { t: NOW + 5, session: 'h3', records: 9, chars: 999 },   // after the pass time
+    ];
+    const p = phaseLedger({ ...base, cueInjections: cue });
+    expect(channel(p).detail).toContain('3 injections delivering 4 registry facts (175 characters) in 2 harness sessions');
+    expect(p.stats['cue injections']).toBe(3);
+  });
+  it('states the size of the always-loaded index and an estimate of its tokens', () => {
+    const p = phaseLedger({ ...base, index: { bytes: 20000, lines: 120 } });
+    expect(channel(p).detail).toContain('20000 bytes in 120 lines, about 5000 tokens at 4 bytes per token');
+    expect(p.stats['index bytes']).toBe(20000);
+    expect(phaseLedger({ ...base }).stats['index bytes']).toBe('not supplied');
+  });
+  it('says that script calls are traced through their inner lines, and what the shell channel misses', () => {
+    const p = phaseLedger({ ...base, toolCalls: new Map([['s1', 100]]), wrapperCalls: new Map([['s1', 60]]), cutCommands: new Map([['s1', 7]]) });
+    expect(channel(p).detail).toContain('Script tool: 60 script calls in 1 sessions; the reads, writes and shell commands inside a script are traced as lines of their own');
+    expect(channel(p).detail).toContain('first 200 characters of a command, where the trace hook cuts it (7 commands in 1 sessions reached the cut)');
+    expect(p.stats['script-tool calls']).toBe(60);
+    expect(p.stats['shell commands cut']).toBe(7);
+    // No finding may claim that a script hides its file access: the probe of 2026-12-11 showed the inner calls are traced.
+    expect(p.findings.some((f) => /cannot see into|leaves no trace/.test(f.title + ' ' + f.detail))).toBe(false);
+  });
+  it('reports management work as memory tool calls with their share of all tool calls', () => {
+    const p = phaseLedger({ ...base, toolCalls: new Map([['s1', 50]]) });
+    const f = p.findings.find((x) => x.title.startsWith('Management work'))!;
+    expect(f.severity).toBe('info');
+    expect(f.title).toBe('Management work: 2.00 memory tool calls per traced session (4.0% of all tool calls)');
+    expect(p.stats['memory calls/session']).toBe('2.00');
+    expect(p.stats['memory call share']).toBe('4.0%');
+  });
+  it('keeps the wording of the judged outcome findings (their verdicts are keyed by title and detail)', () => {
+    const p = phaseLedger({ ...base, index: { bytes: 1, lines: 1 }, cueInjections: [] });
+    const f = p.findings.find((x) => x.title.startsWith('Outcome coverage'))!;
+    expect(f.title).toBe('Outcome coverage: 1 of 1 streams (100.0%) record a hand-made outcome');
+    expect(f.detail).toBe('Strict outcomes: 1 success, 0 failure, 0 neutral. Automatic hygiene labels and parallel-burst wins are ignored. 1 streams (100.0%) carry a correction, gap or ship; the rest rest on hand-written wins alone.');
+  });
+  it('says the frame is borrowed from a within-trajectory study', () => {
+    const p = phaseLedger({ ...base });
+    expect(p.papers?.map((x) => x.arxiv)).toEqual(['2608.31057']);
+    expect(p.papers?.[0].use).toMatch(/inside one coding trajectory/);
+    expect(p.summary).toMatch(/management work \(memory tool calls\), task work \(all tool calls\)/);
   });
 });

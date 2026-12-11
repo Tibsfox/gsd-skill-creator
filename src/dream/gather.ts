@@ -16,7 +16,7 @@ import { ensureProcessAllowed } from '../security/process-context.js';
 import type { AdoptionInfo, AreaKind, AreaStat, ProjectInput, UnwrittenConcept } from './survey.js';
 import type { DreamSessionRecord, MemoryDoc, MemoryIndex, SessionSignal } from './types.js';
 import type { CommitInfo } from './probes.js';
-import { parseLedgerSignals, type LedgerSignal } from './ledger.js';
+import { parseLedgerSignals, countWrapperCalls, countCutCommands, parseCueInjections, type LedgerSignal, type CueInjection } from './ledger.js';
 import { dedupeTraceLines, parseTraceEvents, type TraceEvent } from './trace-events.js';
 import { extractCitations, parseVerifiedBy, type VerifierFacts } from './verifier-census.js';
 import { parseVerdicts, type FindingVerdicts } from './verdicts.js';
@@ -271,12 +271,15 @@ export function gatherCommits(repoRoot: string, limit = 3000): CommitInfo[] {
  * the lines left, and only those that mention a memory dir are parsed for
  * events. Never persisted or rendered.
  */
-export function gatherLedgerInputs(sessionsDir: string, opts: { projectSlug?: string } = {}): { ledgerSignals: LedgerSignal[]; traceEvents: TraceEvent[]; toolCalls: Map<string, number>; recordedOutcomes: Map<string, 'success' | 'failure' | 'neutral'> } {
+export function gatherLedgerInputs(sessionsDir: string, opts: { projectSlug?: string } = {}): { ledgerSignals: LedgerSignal[]; traceEvents: TraceEvent[]; toolCalls: Map<string, number>; wrapperCalls: Map<string, number>; cutCommands: Map<string, number>; recordedOutcomes: Map<string, 'success' | 'failure' | 'neutral'> } {
   const ledgerSignals: LedgerSignal[] = [];
   const traceEvents: TraceEvent[] = [];
   const toolCalls = new Map<string, number>();
+  // Script-tool lines (ledger.ts WRAPPER_TOOLS) and shell commands at the trace hook's length cut; only sessions that have any.
+  const wrapperCalls = new Map<string, number>();
+  const cutCommands = new Map<string, number>();
   const recordedOutcomes = new Map<string, 'success' | 'failure' | 'neutral'>();
-  if (!existsSync(sessionsDir)) return { ledgerSignals, traceEvents, toolCalls, recordedOutcomes };
+  if (!existsSync(sessionsDir)) return { ledgerSignals, traceEvents, toolCalls, wrapperCalls, cutCommands, recordedOutcomes };
   const SUFFIX = '.tool-trace.jsonl';
   for (const f of readdirSync(sessionsDir).sort()) {
     if (!f.endsWith('.jsonl')) continue;
@@ -293,11 +296,33 @@ export function gatherLedgerInputs(sessionsDir: string, opts: { projectSlug?: st
     const id = f.slice(0, -SUFFIX.length);
     const { lines } = dedupeTraceLines(raw);
     toolCalls.set(id, lines.length);
+    const wrapped = countWrapperCalls(raw);
+    if (wrapped > 0) wrapperCalls.set(id, wrapped);
+    const cutN = countCutCommands(raw);
+    if (cutN > 0) cutCommands.set(id, cutN);
     const memLines = lines.filter((line) => line.includes('memory'));
     // Already deduplicated against each line's true neighbour; the subset must not be re-checked.
     for (const e of parseTraceEvents(id, memLines.join('\n'), { projectSlug: opts.projectSlug, dedupe: false })) traceEvents.push(e);
   }
-  return { ledgerSignals, traceEvents, toolCalls, recordedOutcomes };
+  return { ledgerSignals, traceEvents, toolCalls, wrapperCalls, cutCommands, recordedOutcomes };
+}
+
+/** The cue hook's injection log, relative to the repo root (written by cue-memory-inject.cjs). */
+export const CUE_INJECT_LOG = '.planning/memory/cue-inject.jsonl';
+const MAX_CUE_LOG_BYTES = 8 * 1024 * 1024;
+
+/**
+ * Injections the cue hook logged, as counts (parseCueInjections drops the
+ * record ids). null when no log exists or it cannot be read: the ledger then
+ * reports the channel as unobserved, which is different from zero injections.
+ */
+export function gatherCueInjections(repoRoot: string): CueInjection[] | null {
+  const p = join(repoRoot, CUE_INJECT_LOG);
+  try {
+    const st = statSync(p);
+    if (!st.isFile() || st.size > MAX_CUE_LOG_BYTES) return null;
+    return parseCueInjections(readFileSync(p, 'utf8'));
+  } catch { return null; }
 }
 
 /** Tracked files (git ls-files), or a bounded walk of src and .college without git. */
