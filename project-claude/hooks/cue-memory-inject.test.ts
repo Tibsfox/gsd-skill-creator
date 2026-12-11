@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { spawnSync } from 'child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from 'fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync, readdirSync, symlinkSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 
@@ -167,6 +167,27 @@ describe('cue-memory-inject hook', () => {
     expect(alt.test('src/x/other.ts')).toBe(false);
     expect(lib.globToRegExp('src/{a').test('src/{a')).toBe(false);
     expect(lib.cueFires({ kind: 'path', when: '*.md' }, 'PreToolUse', 'Read', { paths: ['docs/x.md'], text: '' })).toBe(true);
+  });
+
+  // Bounds on one match: a very long candidate is skipped and a glob with more than 8 wildcards never matches.
+  it('bounds glob matching: long candidates and wildcard-heavy globs do not match', () => {
+    const long = 'src/' + 'a'.repeat(600) + '.md';
+    expect(lib.cueFires({ kind: 'path', when: '**/*.md' }, 'PreToolUse', 'Read', { paths: [long], text: '' })).toBe(false);
+    expect(lib.cueFires({ kind: 'path', when: '**/*.md' }, 'PreToolUse', 'Read', { paths: ['src/' + 'a'.repeat(100) + '.md'], text: '' })).toBe(true);
+    expect(lib.globToRegExp('*a*a*a*a*a*a*a*a*').test('aaaaaaaa')).toBe(false); // nine wildcards
+    expect(lib.globToRegExp('*a*a*a*a*a*a*a*').test('aaaaaaa')).toBe(true);    // eight
+  });
+
+  it.skipIf(process.platform === 'win32')('does not read or write delivered state through a symlinked state directory', () => {
+    const real = join(dir, 'elsewhere');
+    mkdirSync(real, { recursive: true });
+    const link = join(dir, 'state-link');
+    symlinkSync(real, link);
+    const p = pre('Bash', { command: 'install.cjs --force' }, 'symlink-' + n);
+    expect(run(p, undefined, { SC_CUE_STATE_DIR: link }).ctx).toContain('[install-force]');
+    expect(readdirSync(real)).toEqual([]);
+    // With no usable state the fact is delivered again: the hook errs toward injecting.
+    expect(run(p, undefined, { SC_CUE_STATE_DIR: link }).ctx).toContain('[install-force]');
   });
 
   // Spec: the hook header ("Injection log"). One line per injection, ids and counts only.

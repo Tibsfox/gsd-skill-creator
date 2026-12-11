@@ -29,7 +29,8 @@
 // a missing or malformed registry: exit 0 with no output.
 //
 // Injection log: each injection appends one JSON line (time, event, tool,
-// session, record ids, characters injected; never the fact text) to
+// session, whether a sub-agent made the call, record ids, characters
+// injected; never the fact text) to
 //   $SC_CUE_LOG, else <project>/.planning/memory/cue-inject.jsonl
 // The default path is used only where <project>/.planning already exists.
 // The dream's ledger phase reads the counts, so cue delivery is measured and
@@ -90,8 +91,15 @@ function validRecord(r) {
   return true;
 }
 
+// A candidate longer than this is not matched, and a glob with more wildcards
+// than this never matches: together they bound the time one match can take on
+// a long shell token.
+const MAX_CANDIDATE_CHARS = 512;
+const MAX_GLOB_WILDCARDS = 8;
+
 // Glob to anchored RegExp: ** any depth, * one segment, ? one char, {a,b} alternation.
 function globToRegExp(glob) {
+  if ((glob.match(/\*+/g) || []).length > MAX_GLOB_WILDCARDS) return /^(?!)$/;
   let re = '';
   let depth = 0;
   for (let i = 0; i < glob.length; i++) {
@@ -119,6 +127,7 @@ function relPath(p, root) {
 }
 
 function globTest(glob, c) {
+  if (c.length > MAX_CANDIDATE_CHARS) return false;
   const re = globToRegExp(glob.replace(/^\.\//, ''));
   return re.test(c) || (!glob.includes('/') && re.test(c.split('/').pop()));
 }
@@ -162,17 +171,38 @@ function stateFile(sessionId, agentId) {
   const key = String(sessionId) + (agentId ? '-' + String(agentId) : '');
   const safe = key.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 120);
   if (!safe) return null;
-  return path.join(process.env.SC_CUE_STATE_DIR || path.join(os.tmpdir(), 'sc-cue-inject'), safe + '.json');
+  return path.join(process.env.SC_CUE_STATE_DIR || defaultStateDir(), safe + '.json');
+}
+
+// One directory per user under the temp directory, so users of a shared
+// machine do not share delivered-state files.
+function defaultStateDir() {
+  let uid = -1;
+  try { uid = os.userInfo().uid; } catch { uid = -1; }
+  return path.join(os.tmpdir(), 'sc-cue-inject' + (uid >= 0 ? '-' + uid : ''));
+}
+
+// The state directory has to be a real directory owned by this user: a
+// symlink, or a directory someone else created first, is not read or written.
+function stateDirUsable(dir) {
+  try {
+    const st = fs.lstatSync(dir);
+    if (!st.isDirectory()) return false;
+    const uid = typeof process.getuid === 'function' ? process.getuid() : -1;
+    return uid < 0 || st.uid === uid;
+  } catch { return false; }
 }
 
 function readDelivered(file) {
+  if (!stateDirUsable(path.dirname(file))) return new Set();
   try { const d = JSON.parse(fs.readFileSync(file, 'utf8')); return new Set(Array.isArray(d) ? d : []); }
   catch { return new Set(); }
 }
 
 function writeDelivered(file, set) {
   try {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+    if (!stateDirUsable(path.dirname(file))) return;
     fs.writeFileSync(file, JSON.stringify([...set]));
   } catch { /* best effort */ }
 }

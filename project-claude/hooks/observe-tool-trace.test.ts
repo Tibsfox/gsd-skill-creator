@@ -54,6 +54,16 @@ describe('observe-tool-trace hook', () => {
     run(bash('echo no-env'), { projectDir: null });
     expect(lines().map((l) => l.cmd)).toEqual(['echo no-env']);
   });
+  it('writes a bounded string and exits 0 when a field is not a string', () => {
+    const r = run({ tool_name: 'Bash', tool_input: { command: 12345 }, tool_response: 'not an object' });
+    expect(r.status).toBe(0);
+    expect(r.stderr).toBe('');
+    expect(lines().map((l) => l.cmd)).toEqual(['12345']);
+    run({ tool_name: 'Grep', tool_input: { pattern: 'p'.repeat(5000) } });
+    expect(lines()[1].pattern.length).toBe(1000);
+    expect(run({ tool_name: 'Read', tool_input: 'oops' }).status).toBe(0);
+    expect(lines()[2]).toMatchObject({ tool: 'Read', file: null });
+  });
   it('records nothing when no observation session is active', () => {
     rmSync(join(sessions, 'current.meta.json'));
     run(bash('echo quiet'));
