@@ -94,8 +94,9 @@ describe('sessionsFingerprint ignores the live observe session', () => {
     writeFileSync(join(d, 'current.tool-trace.jsonl'), 'grows');
     writeFileSync(join(d, 'current.jsonl'), 'grows');
     expect(sessionsFingerprint(d)).toBe(before);
-    writeFileSync(join(d, '2026-12-01-x.jsonl'), 'ab');
-    utimesSync(join(d, '2026-12-01-x.jsonl'), new Date(), new Date(Date.now() + 5000));
+    // Same size, later modification time: the time term alone has to change the fingerprint.
+    writeFileSync(join(d, '2026-12-01-x.jsonl'), 'b');
+    utimesSync(join(d, '2026-12-01-x.jsonl'), new Date('2031-01-01T00:00:00Z'), new Date('2031-01-01T00:00:00Z'));
     expect(sessionsFingerprint(d)).not.toBe(before);
   });
 });

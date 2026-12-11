@@ -69,9 +69,9 @@ At most one subcommand per call. `run` is the default.
 | `dream history [--json]` | One line per dream: counts, phases, ideas open and closed, deltas. `--json` gives per-idea lineage | no |
 | `dream rescrub` | Rewrites `data/*.json` through the current withheld filter | yes, always |
 | `dream decide <id> accept\|dismiss\|done [--note "..."]` | Records an operator decision on an idea in `ideas-decisions.json` (with `decidedAt`, for decision latency in eval). Writes nothing else | yes, only that file |
-| `dream judge` | Lists the review and attention findings of the newest dream that still need a reviewer (no verdict, or a verdict that was re-opened or has expired), then how many carry one | no |
+| `dream judge [--json]` | Lists the review and attention findings of the newest dream that still need a reviewer (no verdict, or a verdict that was re-opened or has expired), then how many carry one | no |
 | `dream judge <finding-id> real\|stale\|false-positive\|mixed [--note "..."] [--expires-days n]` | Records a reviewer's verdict on a finding in `findings-decisions.json` (`fp` is short for `false-positive`). Writes nothing else. See Finding verdicts | yes, only that file |
-| `dream agenda [--new] [--limit n]` | Shows the open session agenda, or builds one from the latest dream (see Running a dream session) | yes, only `agenda/` |
+| `dream agenda [--new] [--limit n] [--json]` | Shows the open session agenda, or builds one from the latest dream (see Running a dream session) | yes, only `agenda/` |
 | `dream agenda <item> done --artifact <path> \| skip --note "why" \| open` | Marks an agenda item | yes, only `agenda/` |
 
 Options:
@@ -85,7 +85,7 @@ Options:
 | `--dry-run` | Compute and print, write nothing | off |
 | `--force` | Write a full record even when inputs and engine are unchanged (run only) | off |
 | `--full` | Consolidate the whole store | off |
-| `--json` | Machine-readable output (run: the session record; eval, history, digest: their reports) | off |
+| `--json` | Machine-readable output (run: the session record; eval, history, digest, agenda, judge: their reports). With no dream yet, stdout is the empty value (`null`, or `[]` for history) and the hint goes to stderr. `render`, `rescrub` and `decide` refuse it | off |
 | `--limit <n>` | Items per list in `digest` (positive integer) | board quotas: 5 work, 2 research |
 | `--expires-days <n>` | With `judge <finding-id>`: the verdict stops standing after n days (1 to 36500) | never expires |
 
@@ -161,9 +161,10 @@ sessions; none of the paper's numbers transfer.
   "Delivery by channel" finding: the always-loaded `MEMORY.md` index (its size
   today, in bytes and estimated tokens), the cue hook
   (`cue-memory-inject.cjs` appends one line per injection to
-  `.planning/memory/cue-inject.jsonl`: time, event, tool, session, record ids
-  and characters, never the fact text; the dream keeps the counts and drops
-  the ids), and the shell. A channel with no log reads "unobserved", which
+  `.planning/memory/cue-inject.jsonl`: time, event, tool, session, whether a
+  sub-agent made the call, record ids and characters, never the fact text; the
+  dream keeps the counts and drops the ids, and reads only this default path,
+  so a log redirected with `SC_CUE_LOG` is not counted), and the shell. A channel with no log reads "unobserved", which
   is not zero.
 - **Script tools and the shell.** A `REPL` call is one trace line with no
   path, and every read, write and shell command inside the script is a line of

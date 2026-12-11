@@ -51,7 +51,8 @@
  *   exist), runtime-passes (only when the runtime memory has logged dream
  *   passes, 2609.33013), survey (project areas), lucid (exploration ideas). The four
  *   newest phases rest on the dream-wiki experiment notes named in
- *   ABOUT_STAGES.
+ *   ABOUT_STAGES (local notes, not in the repository). The numbered list
+ *   above is the original narrative order, not the emission order.
  *
  * Advisory only: nothing here writes to a store. Pure and deterministic: no
  * IO, no clock, randomness only from a PRNG seeded by the dream id.
@@ -318,12 +319,12 @@ function phaseIndexAudit(input: DreamSessionInput, docs: MemoryDoc[], cfg: Dream
   if (repoPaths) for (const p of repoPaths) repoBase.add(p.slice(p.lastIndexOf('/') + 1));
   const isRepoFile = (l: string) => repoPaths !== undefined && /\.[A-Za-z0-9]{1,5}$/.test(l) &&
     (l.includes('/') ? repoPaths.has(l.replace(/^\.\//, '')) : repoBase.has(l));
-  let repoLinks = 0;
+  const repoLinks = new Set<string>(); // distinct targets, the unit of 'unwritten links'
   const unwritten = new Map<string, string[]>();
   for (const d of docs) {
     for (const l of d.links) {
       if (names.has(l) || isWithheldText(l)) continue;
-      if (isRepoFile(l)) { repoLinks++; continue; }
+      if (isRepoFile(l)) { repoLinks.add(l); continue; }
       const list = unwritten.get(l) ?? [];
       list.push(d.id);
       unwritten.set(l, list);
@@ -361,7 +362,7 @@ function phaseIndexAudit(input: DreamSessionInput, docs: MemoryDoc[], cfg: Dream
       'indexed lines': index ? index.entries.length : 0,
       'not indexed': orphanCount,
       'unwritten links': unwritten.size,
-      'links to repository files': repoLinks,
+      'links to repository files': repoLinks.size,
       'index lines': index ? index.lineCount : 0,
     },
   };

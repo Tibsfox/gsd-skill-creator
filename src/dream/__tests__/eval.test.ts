@@ -331,7 +331,8 @@ describe('dream CLI with a missing memory directory', () => {
     const out = setup();
     const logs: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((...a) => { logs.push(a.join(' ')); });
-    expect(await dreamCommand(['digest', '--out', out])).toBe(0);
+    // The memory directory is named, as in the tests above: the default is the real one under the home directory.
+    expect(await dreamCommand(['digest', '--out', out, '--memory-dir', join(root, 'nonexistent')])).toBe(0);
     const text = logs.join('\n');
     expect(text).toContain('Report: report.html in the wiki directory');
     expect(text).not.toContain('.planning/dream-wiki');

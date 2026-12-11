@@ -263,6 +263,11 @@ describe('management work and delivery channels', () => {
     expect(row('s2').delivered!.shellFiles).toEqual(['feedback_c.md', 'feedback_d.md']);
     expect(row('s2').delivered!.files).toEqual([]);
   });
+  it('keeps two file-tool calls stamped in the same millisecond apart', () => {
+    const same = [ev('p1', 5, 'Read', 'feedback_a.md'), ev('p1', 5, 'Read', 'feedback_b.md'), ev('p1', 5, 'Read', 'feedback_b.md')];
+    // two files read in one parallel burst are two calls; the repeated event is the same call
+    expect(buildLedger([], same, { now: NOW }).find((r) => r.sessionId === 'p1')!.management).toEqual({ memoryCalls: 2 });
+  });
   it('has no management column without a trace', () => {
     const r = buildLedger([sig('only-stream', 1, 'ship', 'x')], [], { now: NOW });
     expect(r[0].management).toBeNull();

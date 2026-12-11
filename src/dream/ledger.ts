@@ -3,7 +3,8 @@
  * (memory files written), what was DELIVERED (memory files read), how much
  * WORK the session did and what OUTCOME it recorded, reported
  * together as arXiv 2608.31057 asks (docs/research/memory-systems-2025-2026,
- * 02-working-memory.md, "Measurement"; dream-wiki note lucid-measurement §5).
+ * 02-working-memory.md, "Measurement"; also a local dream-wiki note, which is
+ * not in the repository).
  *
  * The paper measured working memory inside one coding trajectory. The frame
  * is borrowed here for memory files across sessions; none of its numbers
@@ -360,13 +361,14 @@ export function buildLedger(
     let writes = 0;
     const raw = new Set<string>();
     const shell = new Set<string>();
-    // One call per (time, tool): a shell command naming three files is three events and one call.
+    // One call per (time, tool) for a shell command: one naming three files is three events and one call.
+    // A file tool's key carries the file, so two parallel reads stamped in the same millisecond stay two calls.
     const memoryCalls = new Set<string>();
     let reads = 0, indexReads = 0, other = 0;
     for (const e of te) {
       if (!e.memoryFile) continue;
       const f = baseName(e.memoryFile);
-      memoryCalls.add(e.t + '|' + e.tool);
+      memoryCalls.add(e.t + '|' + e.tool + (READ_TOOLS.has(e.tool) || WRITE_TOOLS.has(e.tool) ? '|' + f : ''));
       if (WRITE_TOOLS.has(e.tool)) { stored.add(f); writes++; }
       else if (READ_TOOLS.has(e.tool)) {
         if (f === INDEX_FILE) indexReads++;
@@ -629,7 +631,7 @@ export function phaseLedger(input: LedgerPhaseInput, config: Partial<LedgerPhase
     const cue = input.cueInjections ?? null;
     const cueIn = cue === null ? [] : cue.filter((c) => c.t <= input.now && c.t >= (input.sinceMs ?? -Infinity));
     const cueText = cue === null
-      ? 'Cue hook: unobserved. No injection log was found, so how many cue-fired facts reached a session is unknown, not zero.'
+      ? 'Cue hook: unobserved. No readable injection log was found (none, or one too large to read), so how many cue-fired facts reached a session is unknown, not zero.'
       : cueIn.length === 0
         ? 'Cue hook: the injection log exists and holds no injection in this window.'
         : 'Cue hook: ' + cueIn.length + ' injection' + (cueIn.length === 1 ? '' : 's') + ' delivering ' + cueIn.reduce((n, c) => n + c.records, 0) +

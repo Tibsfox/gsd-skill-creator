@@ -47,6 +47,15 @@ import { carryVerdicts, FINDING_VERDICTS, judgeFinding, locateFinding, parseVerd
 /** File name of the finding-verdict ledger under the wiki directory (dream/verdicts.ts). */
 export const VERDICTS_FILE = 'findings-decisions.json';
 
+/**
+ * Nothing to report on yet. With --json stdout carries the empty value of the
+ * report (so a consumer can parse it) and the hint goes to stderr.
+ */
+function noDreamYet(json: boolean, emptyJson: string, hint = 'No dream yet. Run: skill-creator dream'): number {
+  if (json) { console.log(emptyJson); console.error(hint); } else console.log(hint);
+  return 0;
+}
+
 /** CHOSEN: the longest expiry `dream judge --expires-days` takes (100 years), so the expiry date stays one a Date can hold. */
 export const MAX_EXPIRES_DAYS = 36_500;
 
@@ -164,6 +173,10 @@ export function parseDreamArgs(args: string[]): ParsedDreamArgs {
   if (!p.error && p.dryRun && p.findingId) p.error = '--dry-run is not supported by dream judge <finding-id>, which writes only ' + VERDICTS_FILE;
   // Checked after the loop, so flag order does not matter.
   if (!p.error && p.full && p.subcommand !== 'run') p.error = '--full applies only to a dream run, not to dream ' + p.subcommand;
+  // These three print a line of text and no report, so --json is refused instead of ignored.
+  if (!p.error && p.json && (p.subcommand === 'render' || p.subcommand === 'rescrub' || p.subcommand === 'decide')) {
+    p.error = '--json is not supported by dream ' + p.subcommand + ', which prints no report';
+  }
   if (!p.error && p.dryRun && (p.subcommand === 'render' || p.subcommand === 'rescrub')) {
     p.error = '--dry-run is not supported by dream ' + p.subcommand + ', which always writes; run it without --dry-run, or use dream --dry-run to compute a dream without writing';
   }
@@ -461,7 +474,7 @@ export async function dreamCommand(args: string[]): Promise<number> {
     const { docs, index } = gatherMemory(memoryDirFor());
     const withheldIds = withheldIdsOf(docs, index);
     const records = gatherRecords(outDir, withheldIds);
-    if (records.length === 0) { console.log('No dream yet. Run: skill-creator dream'); return 0; }
+    if (records.length === 0) return noDreamYet(parsed.json, '[]');
     // Stubs (same inputs and engine as an earlier dream) carry no ideas: lineage skips them, the markdown lists them as unchanged.
     if (parsed.json) console.log(JSON.stringify([...ideaLineage(records.filter((r) => !isStubRecord(r)), gatherDecisions(outDir), withheldIds).values()], null, 2));
     else console.log(formatHistoryWithStubs(records, withheldIds));
@@ -471,7 +484,7 @@ export async function dreamCommand(args: string[]): Promise<number> {
     const { docs, index } = gatherMemory(memoryDirFor());
     const withheldIds = withheldIdsOf(docs, index);
     const latest = latestNonStub(gatherRecords(outDir, withheldIds));
-    if (!latest) { console.log('No dream yet. Run: skill-creator dream'); return 0; }
+    if (!latest) return noDreamYet(parsed.json, 'null');
     const rec = latest.ideas ? { ...latest, ideas: applyDecisions(latest.ideas, scrubDecisionsWithheld(gatherDecisions(outDir), withheldIds) ?? {}) } : latest;
     const digest = dreamDigest(rec, parsed.limitGiven ? parsed.limit : undefined, Date.now(), digestWikiLink(outDir, cwd));
     console.log(parsed.json ? JSON.stringify(digest, null, 2) : formatDigest(digest));
@@ -501,7 +514,7 @@ export async function dreamCommand(args: string[]): Promise<number> {
       const { docs, index } = gatherMemory(memoryDirFor());
       const withheldIds = withheldIdsOf(docs, index);
       const latest = latestNonStub(gatherRecords(outDir, withheldIds));
-      if (!latest) { console.log('No dream yet. Run: skill-creator dream --full'); return 0; }
+      if (!latest) return noDreamYet(parsed.json, 'null', 'No dream yet. Run: skill-creator dream --full');
       const notes = gatherNotes(outDir);
       // The verdict ledger decides which findings still need a reviewer. An unreadable ledger hides nothing: every finding is then handed out.
       const ledger = readFindingVerdicts(outDir);
@@ -540,7 +553,7 @@ export async function dreamCommand(args: string[]): Promise<number> {
     // Records are read through the withheld scrub, as for the agenda: a finding the wiki does not show can be neither listed nor judged.
     const latest = latestNonStub(gatherRecords(outDir, withheldIdsOf(docs, index)));
     if (!parsed.findingId) {
-      if (!latest) { console.log('No dream yet. Run: skill-creator dream'); return 0; }
+      if (!latest) return noDreamYet(parsed.json, 'null');
       const ledger = readFindingVerdicts(outDir);
       if (ledger.error) console.error(pc.yellow('dream judge: ' + ledger.error + '; every finding is listed as unjudged'));
       const listing = judgeListing(latest, ledger.verdicts, Date.now());
@@ -562,7 +575,7 @@ export async function dreamCommand(args: string[]): Promise<number> {
     const { docs, index } = gatherMemory(memoryDirFor());
     const withheldIds = withheldIdsOf(docs, index);
     const records = gatherRecords(outDir, withheldIds);
-    if (records.length === 0) { console.log('No dream yet. Run: skill-creator dream'); return 0; }
+    if (records.length === 0) return noDreamYet(parsed.json, 'null');
     // A missing or empty memory directory is not a store where nothing is answerable.
     if (docs.length === 0) { console.error(pc.red('dream eval: memory directory not found or empty (see --memory-dir)')); return 1; }
     const inputs = probeInputs();

@@ -421,6 +421,19 @@ describe('dream judge (listing)', () => {
     const none = await run(['judge', '--out', empty.out, '--memory-dir', empty.mem]);
     expect(none.code).toBe(0);
     expect(none.out).toMatch(/No dream yet/);
+    // With --json stdout is the empty value and the hint goes to stderr, so a consumer can parse it.
+    const noneJson = await run(['judge', '--json', '--out', empty.out, '--memory-dir', empty.mem]);
+    expect(noneJson.code).toBe(0);
+    expect(JSON.parse(noneJson.out)).toBeNull();
+    expect(noneJson.err).toMatch(/No dream yet/);
+    expect(JSON.parse((await run(['history', '--json', '--out', empty.out, '--memory-dir', empty.mem])).out)).toEqual([]);
+    expect(JSON.parse((await run(['digest', '--json', '--out', empty.out, '--memory-dir', empty.mem])).out)).toBeNull();
+    // render, rescrub and decide print no report: --json is refused, not ignored.
+    for (const sub of [['render'], ['rescrub'], ['decide', 'idea-0000abcd', 'accept']]) {
+      const refused = await run([...sub, '--json', '--out', empty.out, '--memory-dir', empty.mem]);
+      expect(refused.code).toBe(2);
+      expect(refused.err).toMatch(/--json is not supported/);
+    }
 
     const { out, mem } = wiki([rec('dream-a', NOW - DAY)]);
     writeFileSync(join(out, LEDGER), '{ broken');
