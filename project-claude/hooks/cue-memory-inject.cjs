@@ -27,6 +27,13 @@
 // Each record is delivered at most once per session; SessionStart (including
 // the one after compaction) re-arms the session. Output is capped. Any error,
 // a missing or malformed registry: exit 0 with no output.
+//
+// Injection log: each injection appends one JSON line (time, event, tool,
+// session, record ids, characters injected; never the fact text) to
+//   $SC_CUE_LOG, else <project>/.planning/memory/cue-inject.jsonl
+// The default path is used only where <project>/.planning already exists.
+// The dream's ledger phase reads the counts, so cue delivery is measured and
+// not assumed. A log that cannot be written changes nothing else.
 
 'use strict';
 
@@ -39,6 +46,7 @@ const MAX_RECORDS = 200;
 const MAX_PER_CALL = 3;
 const MAX_FACT = 300;
 const MAX_WHY = 300;
+const MAX_LOG_BYTES = 4 * 1024 * 1024;
 const KINDS = new Set(['path', 'symbol', 'event']);
 
 function clean(s, max) {
@@ -169,6 +177,33 @@ function writeDelivered(file, set) {
   } catch { /* best effort */ }
 }
 
+function logPath(input) {
+  if (process.env.SC_CUE_LOG) return process.env.SC_CUE_LOG;
+  const planning = path.join(path.resolve(projectDir(input)), '.planning');
+  try { if (!fs.statSync(planning).isDirectory()) return null; } catch { return null; }
+  return path.join(planning, 'memory', 'cue-inject.jsonl');
+}
+
+// Best effort: a full, missing or read-only log never stops the injection.
+function logInjection(input, ev, tool, hits, chars) {
+  try {
+    const file = logPath(input);
+    if (!file) return;
+    try { if (fs.statSync(file).size > MAX_LOG_BYTES) return; } catch { /* no log yet */ }
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const line = {
+      t: new Date().toISOString(),
+      event: ev,
+      tool,
+      session: String(input.session_id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80),
+      agent: Boolean(input.agent_id),
+      ids: hits.map((r) => r.id),
+      chars,
+    };
+    fs.appendFileSync(file, JSON.stringify(line) + '\n');
+  } catch { /* best effort */ }
+}
+
 function main(input) {
   const ev = input.hook_event_name;
   if (ev !== 'PreToolUse' && ev !== 'SessionStart') return;
@@ -199,6 +234,7 @@ function main(input) {
         (ev === 'SessionStart' ? 'session start' : tool + ' call') + '):\n' + lines.join('\n'),
     },
   };
+  logInjection(input, ev, tool, hits, out.hookSpecificOutput.additionalContext.length);
   process.stdout.write(JSON.stringify(out));
 }
 
@@ -214,4 +250,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { globToRegExp, validRecord, loadRegistry, registryPath, cueFires, facts, main };
+module.exports = { globToRegExp, validRecord, loadRegistry, registryPath, cueFires, facts, logPath, main };

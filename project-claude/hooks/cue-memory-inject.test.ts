@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { spawnSync } from 'child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 
@@ -12,10 +12,13 @@ let dir: string;
 let cues: string;
 let n = 0;
 
-function run(payload: Record<string, unknown>, raw?: string) {
+function run(payload: Record<string, unknown>, raw?: string, extraEnv: Record<string, string> = {}) {
+  // SC_CUE_LOG is cleared so that a developer's own setting never sends test lines to a real log.
+  const env: Record<string, string | undefined> = { ...process.env, SC_CUES_FILE: cues, CLAUDE_PROJECT_DIR: dir, SC_CUE_STATE_DIR: join(dir, 'state'), ...extraEnv };
+  if (!('SC_CUE_LOG' in extraEnv)) delete env.SC_CUE_LOG;
   const r = spawnSync(process.execPath, [HOOK], {
     input: raw ?? JSON.stringify(payload),
-    env: { ...process.env, SC_CUES_FILE: cues, CLAUDE_PROJECT_DIR: dir, SC_CUE_STATE_DIR: join(dir, 'state') },
+    env,
     encoding: 'utf8',
     timeout: 10000,
   });
@@ -164,5 +167,53 @@ describe('cue-memory-inject hook', () => {
     expect(alt.test('src/x/other.ts')).toBe(false);
     expect(lib.globToRegExp('src/{a').test('src/{a')).toBe(false);
     expect(lib.cueFires({ kind: 'path', when: '*.md' }, 'PreToolUse', 'Read', { paths: ['docs/x.md'], text: '' })).toBe(true);
+  });
+
+  // Spec: the hook header ("Injection log"). One line per injection, ids and counts only.
+  describe('injection log', () => {
+    const lines = (f: string) => readFileSync(f, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+
+    it('appends one line per injection with ids and counts, never the fact text', () => {
+      writeFileSync(cues, JSON.stringify([INSTALL]));
+      const log = join(dir, 'log', 'cue.jsonl');
+      const r = run(pre('Bash', { command: 'node project-claude/install.cjs --force' }, 'log-' + n), undefined, { SC_CUE_LOG: log });
+      expect(r.ctx).toContain('[install-force]');
+      const got = lines(log);
+      expect(got).toHaveLength(1);
+      expect(got[0]).toMatchObject({ event: 'PreToolUse', tool: 'Bash', session: 'log-' + n, agent: false, ids: ['install-force'], chars: r.ctx.length });
+      expect(Number.isNaN(Date.parse(got[0].t))).toBe(false);
+      expect(readFileSync(log, 'utf8')).not.toContain('render:claude-md');
+    });
+
+    it('writes nothing when no cue fires or the record was already delivered', () => {
+      writeFileSync(cues, JSON.stringify([INSTALL]));
+      const log = join(dir, 'cue.jsonl');
+      expect(run(pre('Bash', { command: 'ls' }, 'quiet-' + n), undefined, { SC_CUE_LOG: log }).out).toBe('');
+      expect(existsSync(log)).toBe(false);
+      const p = pre('Bash', { command: 'install.cjs --force' }, 'twice-' + n);
+      run(p, undefined, { SC_CUE_LOG: log });
+      run(p, undefined, { SC_CUE_LOG: log });
+      expect(lines(log)).toHaveLength(1);
+    });
+
+    it('uses <project>/.planning/memory by default, and only where .planning exists', () => {
+      writeFileSync(cues, JSON.stringify([INSTALL]));
+      const p = pre('Bash', { command: 'install.cjs --force' }, 'default-' + n);
+      expect(run(p).ctx).toContain('[install-force]');
+      expect(existsSync(join(dir, '.planning'))).toBe(false);
+      mkdirSync(join(dir, '.planning'));
+      expect(run({ ...p, session_id: 'default2-' + n }).ctx).toContain('[install-force]');
+      expect(lines(join(dir, '.planning', 'memory', 'cue-inject.jsonl'))).toHaveLength(1);
+      expect(lib.logPath({ cwd: dir })).toBe(join(dir, '.planning', 'memory', 'cue-inject.jsonl'));
+    });
+
+    it('still injects when the log cannot be written', () => {
+      writeFileSync(cues, JSON.stringify([INSTALL]));
+      const blocker = join(dir, 'a-file');
+      writeFileSync(blocker, 'x');
+      const r = run(pre('Bash', { command: 'install.cjs --force' }, 'blocked-' + n), undefined, { SC_CUE_LOG: join(blocker, 'sub', 'cue.jsonl') });
+      expect(r.code).toBe(0);
+      expect(r.ctx).toContain('[install-force]');
+    });
   });
 });
