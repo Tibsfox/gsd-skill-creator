@@ -2,7 +2,7 @@
 
 > **Auto-generated** by `tools/adoption-trends.mjs` from `docs/ADOPTION-BASELINE-v*.json`. Run `node tools/adoption-trends.mjs --write` to refresh.
 
-**Snapshots considered:** 155 (`v1.49.787` → `v1.49.1137`)
+**Snapshots considered:** 156 (`v1.49.787` → `v1.49.1138`)
 **Shelfware threshold:** 6 consecutive non-living snapshots (override via `SC_ADOPTION_STALE_SHIPS`)
 **New-module watch window:** last 10 snapshots (override via `SC_NEW_MODULE_WATCH_SHIPS`)
 
@@ -165,13 +165,21 @@
 | v1.49.1135 | 154 | 109 | 39 | 6 | 27 |
 | v1.49.1136 | 154 | 109 | 41 | 4 | 27 |
 | v1.49.1137 | 154 | 109 | 41 | 4 | 27 |
+| v1.49.1138 | 155 | 117 | 34 | 4 | 27 |
 
 ## Status changes
 
-18 status transition(s) across the window. Most recent first.
+25 status transition(s) across the window. Most recent first.
 
 | module | transition | at version | note |
 |---|---|---|---|
+| `brainstorm` | test-only → living | v1.49.1138 | ✓ adoption |
+| `catalog` | test-only → living | v1.49.1138 | ✓ adoption |
+| `convergent` | test-only → living | v1.49.1138 | ✓ adoption |
+| `skilldex-auditor` | test-only → living | v1.49.1138 | ✓ adoption |
+| `trust-tiers` | test-only → living | v1.49.1138 | ✓ adoption |
+| `utils` | test-only → living | v1.49.1138 | ✓ adoption |
+| `token-budget` | test-only → living | v1.49.1138 | ✓ adoption |
 | `holomorphic` | isolated → test-only | v1.49.1136 | allowlisted |
 | `interpreter` | isolated → test-only | v1.49.1136 | allowlisted |
 | `knowledge` | test-only → living | v1.49.1129 | ✓ adoption |
@@ -193,54 +201,45 @@
 
 ## Persistent shelfware watch
 
-34 module(s) with ≥6 consecutive non-living snapshots. Operator action: wire a real caller, allowlist with reason, or retire.
+27 module(s) with ≥6 consecutive non-living snapshots. Operator action: wire a real caller, allowlist with reason, or retire.
 
 | module | consecutive non-living | current status | non-living since |
 |---|---|---|---|
-| `activation-steering` | 6 | test-only | v1.49.1132 |
-| `agc` | 6 | test-only | v1.49.1132 |
-| `alternative-discoverer` | 6 | test-only | v1.49.1132 |
-| `aminet` | 6 | test-only | v1.49.1132 |
-| `artifactnet-provenance` | 6 | test-only | v1.49.1132 |
-| `bounded-learning-empirical` | 6 | test-only | v1.49.1132 |
-| `brainstorm` | 6 | test-only | v1.49.1132 |
-| `catalog` | 6 | test-only | v1.49.1132 |
-| `cloud-ops` | 6 | test-only | v1.49.1132 |
-| `code-absorber` | 6 | test-only | v1.49.1132 |
-| `compression-spectrum` | 6 | test-only | v1.49.1132 |
-| `convergent` | 6 | test-only | v1.49.1132 |
-| `dependency-resolver` | 6 | test-only | v1.49.1132 |
-| `fl-threat-model` | 6 | test-only | v1.49.1132 |
-| `hardware-infrastructure` | 6 | test-only | v1.49.1132 |
-| `heuristics-free-skill-space` | 6 | test-only | v1.49.1132 |
-| `hooks` | 6 | isolated | v1.49.1132 |
+| `activation-steering` | 6 | test-only | v1.49.1133 |
+| `agc` | 6 | test-only | v1.49.1133 |
+| `alternative-discoverer` | 6 | test-only | v1.49.1133 |
+| `aminet` | 6 | test-only | v1.49.1133 |
+| `artifactnet-provenance` | 6 | test-only | v1.49.1133 |
+| `bounded-learning-empirical` | 6 | test-only | v1.49.1133 |
+| `cloud-ops` | 6 | test-only | v1.49.1133 |
+| `code-absorber` | 6 | test-only | v1.49.1133 |
+| `compression-spectrum` | 6 | test-only | v1.49.1133 |
+| `dependency-resolver` | 6 | test-only | v1.49.1133 |
+| `fl-threat-model` | 6 | test-only | v1.49.1133 |
+| `hardware-infrastructure` | 6 | test-only | v1.49.1133 |
+| `heuristics-free-skill-space` | 6 | test-only | v1.49.1133 |
+| `hooks` | 6 | isolated | v1.49.1133 |
 | `intrinsic-telemetry` | 6 | test-only | v1.49.966 |
-| `launcher` | 6 | test-only | v1.49.1132 |
-| `mcp-defense` | 6 | test-only | v1.49.1132 |
-| `mission-world-model` | 6 | test-only | v1.49.1132 |
-| `promptcluster-batcheffect` | 6 | test-only | v1.49.1132 |
-| `random` | 6 | test-only | v1.49.1132 |
-| `reasoning-graphs` | 6 | test-only | v1.49.1132 |
-| `rumor-delay-model` | 6 | test-only | v1.49.1132 |
-| `runtime-hal` | 6 | test-only | v1.49.1132 |
-| `sigreg` | 6 | test-only | v1.49.1132 |
-| `skill-creator` | 6 | test-only | v1.49.1132 |
-| `skilldex-auditor` | 6 | test-only | v1.49.1132 |
-| `spatial-awareness` | 6 | test-only | v1.49.1132 |
-| `stackelberg-pricing` | 6 | test-only | v1.49.1132 |
-| `token-budget` | 6 | test-only | v1.49.1132 |
-| `trust-tiers` | 6 | test-only | v1.49.1132 |
-| `utils` | 6 | test-only | v1.49.1132 |
+| `launcher` | 6 | test-only | v1.49.1133 |
+| `mcp-defense` | 6 | test-only | v1.49.1133 |
+| `mission-world-model` | 6 | test-only | v1.49.1133 |
+| `promptcluster-batcheffect` | 6 | test-only | v1.49.1133 |
+| `random` | 6 | test-only | v1.49.1133 |
+| `reasoning-graphs` | 6 | test-only | v1.49.1133 |
+| `rumor-delay-model` | 6 | test-only | v1.49.1133 |
+| `runtime-hal` | 6 | test-only | v1.49.1133 |
+| `sigreg` | 6 | test-only | v1.49.1133 |
+| `skill-creator` | 6 | test-only | v1.49.1133 |
+| `spatial-awareness` | 6 | test-only | v1.49.1133 |
+| `stackelberg-pricing` | 6 | test-only | v1.49.1133 |
 
 ## New-module watch
 
-3 module(s) first observed in the last 10 snapshots. Per S2: track the "first real caller" timeline for each.
+1 module(s) first observed in the last 10 snapshots. Per S2: track the "first real caller" timeline for each.
 
 | module | first observed | snapshots since | current status | real callers |
 |---|---|---|---|---|
-| `college` | v1.49.1128 | 10 | living | 1 |
-| `flywheel` | v1.49.1128 | 10 | living | 1 |
-| `source-ledger` | v1.49.1128 | 10 | living | 9 |
+| `dream` | v1.49.1138 | 1 | living | 4 |
 
 ---
 
