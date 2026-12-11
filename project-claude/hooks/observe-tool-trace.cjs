@@ -28,7 +28,10 @@ function main() {
   let payload;
   try { payload = JSON.parse(raw); } catch { return; }
 
-  const repoRoot = process.cwd();
+  // The project directory, not the working directory: a shell call made after
+  // a cd into a subdirectory runs this hook there, and its line was lost
+  // (seen 2026-12-11: no .planning/sessions under the subdirectory, so no record).
+  const repoRoot = process.env.CLAUDE_PROJECT_DIR || process.cwd();
   const sessionsDir = path.join(repoRoot, '.planning', 'sessions');
   const metaFile = path.join(sessionsDir, 'current.meta.json');
   if (!fs.existsSync(metaFile)) return; // no active observation session
