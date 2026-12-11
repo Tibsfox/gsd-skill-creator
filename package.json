@@ -68,7 +68,7 @@
     "graph:load:trs": "node tools/load-trs-edges.mjs",
     "ship-sync": "bash tools/ship-sync.sh",
     "gh-release-publish": "bash tools/gh-release-publish.sh",
-    "build": "tsc",
+    "build": "node --max-old-space-size=4096 node_modules/typescript/bin/tsc",
     "postbuild": "node scripts/postbuild.mjs",
     "dev": "tsx src/cli.ts",
     "test": "vitest run",
