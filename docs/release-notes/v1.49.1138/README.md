@@ -366,4 +366,24 @@ a reviewer.
 
 ## Gate
 
-The pre-tag gate result is recorded in a follow-up commit after the gate runs on the pushed tip.
+`TMPDIR=/tmp bash tools/pre-tag-gate.sh` on `0089985a1` (the pushed tip): all
+22 checks PASS on the first binding run, with step 12 (STORY drift) a warning
+until the story entry is appended in the release commit. Inside it:
+
+- Full vitest suite: 2,368 files passed, 8 skipped; 46,240 tests passed, 80
+  skipped, 7 todo.
+- Tools suite: 64 files, 1,012 tests passed.
+- Step 4: CI green on `0089985a1` (all nine jobs, Windows and macOS included,
+  on the first run). The run on `b93ba7b6c` before it went green after one
+  rerun of the Windows leg for the `EPERM` rename flake.
+- Step 22: ship-review attestation valid (mode full, 22 confirmed, 17 fixed).
+
+Three rehearsals with the CI step bypassed ran before the binding run:
+
+- The first, minutes after the machine restart, failed on timeouts in 12
+  test files (6 tests, one setup hook and 5 worker starts). All 12 files
+  passed when run alone (311 tests).
+- The second found the `gather-facts` failure described under First CI run.
+- The third passed the full suite and failed one tools-suite test on a
+  15-second timeout. That test passed alone; a repeat of the tools suite
+  failed a different test on a timeout, which also passed alone.
