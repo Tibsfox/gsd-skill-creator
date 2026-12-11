@@ -396,12 +396,15 @@ export class IndexManager implements MemoryStore {
    * the directory can hold hand-written memories. An index line that names the
    * id by filename but whose file has no `id:` loses its line and keeps its
    * file; one whose file carries a different id is left alone. Both are
-   * reported in `filesKept`.
+   * reported in `filesKept`. A matching file that could not be deleted (any
+   * error but "no such file") is reported in `filesFailed`: it still holds
+   * the memory.
    */
-  async purge(id: string): Promise<{ indexLines: number; filesDeleted: string[]; filesKept: string[] }> {
+  async purge(id: string): Promise<{ indexLines: number; filesDeleted: string[]; filesKept: string[]; filesFailed: string[] }> {
     const fmIdOf = (file: string) => this.frontmatterId(file);
     const filesDeleted: string[] = [];
     const filesKept: string[] = [];
+    const filesFailed: string[] = [];
 
     const entries = await this.parseIndex();
     const kept: IndexEntry[] = [];
@@ -431,11 +434,12 @@ export class IndexManager implements MemoryStore {
       try {
         await unlink(join(this.memoryDir, f));
         filesDeleted.push(f);
-      } catch {
-        // already gone
+      } catch (err) {
+        // Already gone is fine; anything else leaves the content on disk.
+        if ((err as NodeJS.ErrnoException).code !== 'ENOENT') filesFailed.push(f);
       }
     }
-    return { indexLines, filesDeleted, filesKept: [...new Set(filesKept)] };
+    return { indexLines, filesDeleted, filesKept: [...new Set(filesKept)], filesFailed };
   }
 
   /** Check if a memory has an entry in the index (by record id or filename stem). */

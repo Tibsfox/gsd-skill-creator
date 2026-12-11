@@ -730,7 +730,12 @@ export class MemoryService {
         if (store instanceof IndexManager) {
           const r = await store.purge(id);
           indexTopicFiles = { deleted: r.filesDeleted, kept: r.filesKept };
-          tiers[key] = r.indexLines > 0 || r.filesDeleted.length > 0 ? 'removed' : 'absent';
+          if (r.filesFailed.length > 0) {
+            tiers[key] = 'failed';
+            errors.push(`${key}: could not delete ${r.filesFailed.join(', ')}`);
+          } else {
+            tiers[key] = r.indexLines > 0 || r.filesDeleted.length > 0 ? 'removed' : 'absent';
+          }
         } else {
           tiers[key] = (await store.remove(id)) ? 'removed' : 'absent';
         }

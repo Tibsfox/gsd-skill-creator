@@ -5,7 +5,7 @@
  * service-level remove left index topic files, summaries and log lines behind.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, existsSync, appendFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, existsSync, appendFileSync, chmodSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { MemoryService } from '../service.js';
@@ -127,6 +127,28 @@ describe('IndexManager.purge', () => {
     const idx = readFileSync(join(memDir, 'MEMORY.md'), 'utf8');
     expect(idx).toContain('target-id.md');
     expect(idx).not.toContain('real.md');
+  });
+
+  // Contract (purge doc comment): a matching file that could not be deleted still holds the memory, so it is
+  // reported and the service does not call the forget complete. A read-only directory refuses the unlink
+  // (not on Windows, and not for root, where the mode bits do not stop it).
+  it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('reports a matching file it could not delete, and the service marks the tier failed', async () => {
+    writeFileSync(join(memDir, 'stuck.md'), '---\nname: "s"\nid: stuck-id\n---\nCanary QX4410 stays on disk');
+    chmodSync(memDir, 0o555);
+    try {
+      const im = new IndexManager({ memoryDir: memDir, indexFile: 'MEMORY.md' });
+      const r = await im.purge('stuck-id');
+      expect(r.filesDeleted).toEqual([]);
+      expect(r.filesFailed).toEqual(['stuck.md']);
+      const svc = new MemoryService({ memoryDir: memDir, indexFile: 'MEMORY.md' });
+      const report = await svc.forget('stuck-id');
+      expect(report.complete).toBe(false);
+      expect(Object.values(report.tiers)).toContain('failed');
+      expect(report.errors.join(' ')).toContain('stuck.md');
+    } finally {
+      chmodSync(memDir, 0o755);
+    }
+    expect(readFileSync(join(memDir, 'stuck.md'), 'utf8')).toContain('QX4410');
   });
 
   it('drops the line but keeps the file when a name-matched file has no id', async () => {
