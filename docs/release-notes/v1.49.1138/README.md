@@ -27,9 +27,9 @@ documentation for all of it.
 
 ## Summary
 
-The range is `64d76c584..a32d79f34`: 26 commits, not counting the
+The range is `64d76c584..d520a635f`: 27 commits, not counting the
 release-notes, release and post-ship commits. 155 files changed,
-+34,416 / −279. By area: 81 files under `src/dream/` (+25,115), 22 under `src/memory/` (+3,209 / −152), 18 under `src/cli/` (+3,127 / −19), 8 under `src/mcp/` (+1,060 / −1), 8 under `project-claude/` (+774 / −42), 3 under `docs/` (+808 / −1), and 15 others.
++34,427 / −279. By area: 81 files under `src/dream/` (+25,126), 22 under `src/memory/` (+3,209 / −152), 18 under `src/cli/` (+3,127 / −19), 8 under `src/mcp/` (+1,060 / −1), 8 under `project-claude/` (+774 / −42), 3 under `docs/` (+808 / −1), and 15 others.
 
 The commits fall into five groups:
 
@@ -39,8 +39,8 @@ The commits fall into five groups:
 - **Wiring** (`src/cli/`, `src/mcp/`): six modules the dream's survey phase reported as unreached are now behind shipped commands, and the gateway gains read-only dream tools.
 - **Research**: `docs/research/dreaming-2026-12/`, 16 papers on sleep-time consolidation, and a residue measurement in the forgetting chapter of the memory study.
 
-Four of the 26 commits are fixes from the ship review, and two are fixes
-from the first CI run.
+Four of the 27 commits are fixes from the ship review, and three are fixes
+from the first CI run and the gate rehearsal.
 
 ## Mission Overview
 
@@ -211,8 +211,8 @@ Five MINOR findings are open; they are listed under Still Open.
 ## First CI run
 
 CI on the pushed release-notes commit (`ba8b0680f`) failed in two of nine
-jobs. Neither failure was in shipped behaviour, and both are fixed in the
-two commits that follow the notes commit:
+jobs. Neither failure was in shipped behaviour, and both are fixed in
+commits that follow the notes commit:
 
 - **Windows: two tests assumed POSIX paths.** A `budget` test made its
   projection error with a config path under a regular file, which Windows
@@ -228,9 +228,22 @@ two commits that follow the notes commit:
   with 2.33 GB used). The build script now starts the compiler with a
   4096 MB limit (`a32d79f34`).
 
-These two commits were checked by that reproduction, by the tests they touch
-(three files, 107 tests) and by the CI run recorded under Gate, not by a
-reviewer.
+The second CI run passed on macOS and failed on Windows in one test outside
+this range, the known concurrent-rename `EPERM` flake in
+`work-state-writer.test.ts`.
+
+A gate rehearsal during that run then failed two assertions in a new dream
+test, `gather-facts.test.ts`. The test cited the 8-character short sha of a
+commit it had just made, and the gatherers read a hex token as a sha only
+when it has both a digit and a letter. About one short sha in forty has no
+letter, so the test failed at random. Its helper now amends the commit until
+the sha qualifies (`d520a635f`). With the commit dates forced to a value
+that gives an all-digit sha, the old test fails with the same two assertions
+and the new one passes.
+
+These three commits were checked by those reproductions, by the tests they
+touch (four files, 111 tests) and by the CI run recorded under Gate, not by
+a reviewer.
 
 ## Verification
 
@@ -279,6 +292,9 @@ reviewer.
 - **A build can pass on the machine's default heap limit alone.** The limit
   follows the machine's memory, so a compile that outgrows 2 GB fails first
   on the smallest runner. The limit is now set in the build script.
+- **A test that cites a fresh commit inherits the sha's randomness.** A rule
+  about the shape of a token has to hold for every value the test can
+  generate, or the test has to generate only values that fit.
 
 ## Surprises
 

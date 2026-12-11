@@ -18,3 +18,6 @@ This ship promotes no new manifest lesson. It records process observations.
 - **A build can pass on the machine's default heap limit alone.** The limit
   follows the machine's memory, so a compile that outgrows 2 GB fails first
   on the smallest runner. Set the limit in the build script.
+- **A test that cites a fresh commit inherits the sha's randomness.** A rule
+  about the shape of a token has to hold for every value the test can
+  generate, or the test has to generate only values that fit.

@@ -4,9 +4,9 @@
 
 v1.49.1138 is a dev-line release of everything on dev after v1.49.1137: the
 dream, an offline advisory pass over the agent's memory and session traces,
-with the memory, hook and command changes that came out of it. 26 commits
+with the memory, hook and command changes that came out of it. 27 commits
 ahead of main (`64d76c584`), not counting the release-notes, release and
-post-ship commits; 155 files changed, +34,416 / −279.
+post-ship commits; 155 files changed, +34,427 / −279.
 
 ## What shipped
 
@@ -28,8 +28,8 @@ post-ship commits; 155 files changed, +34,416 / −279.
 Five review lenses raised 31 findings (2 MAJOR, no BLOCKER); 16 were fixed in
 code before the first push, one more fix came from the review of the fixes,
 and 5 MINOR findings are listed as open. The first CI run failed on two
-Windows test assumptions and a macOS build that ran out of heap; two commits
-fix them. The type check is clean. The full suite, the tools suite and CI are
+Windows test assumptions and a macOS build that ran out of heap, and a gate
+rehearsal found a new test that failed at random; three commits fix them. The type check is clean. The full suite, the tools suite and CI are
 in the README under Gate.
 
 ## Engine state
