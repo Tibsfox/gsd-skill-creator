@@ -30,12 +30,23 @@ function withRepo(fn: (repo: string, mem: string, shas: string[]) => void): void
     git(repo, 'config', 'user.email', 'test@example.invalid');
     git(repo, 'config', 'user.name', 'test');
     git(repo, 'config', 'commit.gpgsign', 'false');
+    // The gatherers read a hex token as a sha only when it has a digit and a
+    // letter, and about one short sha in forty has no letter. The commit is
+    // amended until its sha qualifies, so the test does not depend on the
+    // commit time.
+    const citable = (s: string) => /\d/.test(s) && /[a-f]/.test(s);
     const shas: string[] = [];
     for (const n of ['one', 'two']) {
       writeFileSync(join(repo, n + '.txt'), n + '\n');
       git(repo, 'add', n + '.txt');
       git(repo, 'commit', '-q', '--no-verify', '-m', 'add ' + n);
-      shas.push(git(repo, 'rev-parse', '--short=8', 'HEAD'));
+      let sha = git(repo, 'rev-parse', '--short=8', 'HEAD');
+      for (let i = 1; !citable(sha) && i <= 50; i++) {
+        git(repo, 'commit', '-q', '--no-verify', '--amend', '-m', 'add ' + n + ' ' + i);
+        sha = git(repo, 'rev-parse', '--short=8', 'HEAD');
+      }
+      expect(citable(sha)).toBe(true);
+      shas.push(sha);
     }
     fn(repo, mem, shas);
   } finally {
