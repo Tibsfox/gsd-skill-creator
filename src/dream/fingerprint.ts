@@ -90,10 +90,12 @@ export function repoHeadOf(repoRoot: string): string | undefined {
 }
 
 /** Hash of the other inputs that change a record. */
-export function inputsFingerprint(parts: { decisions?: unknown; seeds?: unknown; srcTerms?: ReadonlySet<string>; full?: boolean; config?: unknown; transcripts?: unknown }): string {
+export function inputsFingerprint(parts: { decisions?: unknown; seeds?: unknown; srcTerms?: ReadonlySet<string>; full?: boolean; config?: unknown; transcripts?: unknown; runtimePasses?: unknown }): string {
   const base = ['inputs/v1', stable(parts.decisions ?? null), stable(parts.seeds ?? null), stable(parts.srcTerms ? [...parts.srcTerms].sort() : null), String(parts.full === true), stable(parts.config ?? null)];
   // Transcript facts (session-facts.ts) only when given, so dreams without them keep their old hash.
-  return sha(parts.transcripts === undefined ? base : [...base, stable(parts.transcripts)]);
+  const withTranscripts = parts.transcripts === undefined ? base : [...base, stable(parts.transcripts)];
+  // Runtime dream-pass log lines (runtime-passes phase), tagged so they cannot collide with the transcript part.
+  return sha(parts.runtimePasses === undefined ? withTranscripts : [...withTranscripts, 'runtime-passes', stable(parts.runtimePasses)]);
 }
 
 /** True when two fingerprints have the same value for every key (a missing key matches only a missing key). */

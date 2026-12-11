@@ -40,7 +40,8 @@ import { tokenize } from '../memory/scorer.js';
 import { isWithheldText } from './memory-docs.js';
 import { scrubHomePaths } from './session.js';
 import { esc, wikiNav, wikiPage } from './wiki.js';
-import { scrubDreamRecord } from './privacy.js';
+import { scrubDreamRecord, withheldMatcher } from './privacy.js';
+import { rulePrecision, type FindingVerdicts, type RulePrecision } from './verdicts.js';
 import type { IdeaDecisions, IdeaEntry, IdeaStatus } from './ideation.js';
 import { isStubRecord } from './types.js';
 import { ideaClaimPaths } from './resolution.js';
@@ -223,7 +224,20 @@ export interface DreamEvalReport {
   stability: PhaseStability[];
   /** External probes (session labels, findings, commits; probes.ts), attached by the caller when gathered. */
   externalProbes?: ProbeSetReport;
+  /** Reviewer verdicts on findings, tallied per rule; present when the caller supplied the verdict ledger. */
+  findingVerdicts?: FindingVerdictsReport;
 }
+
+/** Tallies of the finding-verdict ledger (verdicts.ts). A measurement only: no finding is ranked or reordered by it. */
+export interface FindingVerdictsReport {
+  /** Verdicts counted. */
+  total: number;
+  /** One row per phase and rule, sorted by phase then rule (rulePrecision). */
+  byRule: RulePrecision[];
+}
+
+/** CHOSEN: a rule with fewer verdicts than this is too thin to rank; the page says so and ranks nothing. */
+export const VERDICT_RANK_MIN = 5;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -712,6 +726,8 @@ export function evaluateDreams(
     commits?: readonly EvalCommit[];
     /** End of the measured period, epoch ms, for pending yield windows; default: the latest record's pass time. */
     now?: number;
+    /** Reviewer verdicts on findings (findings-decisions.json); when given, the report carries their per-rule tallies. */
+    verdicts?: FindingVerdicts;
   },
   decisions: IdeaDecisions,
   config?: Partial<DreamEvalConfig>,
@@ -743,7 +759,24 @@ export function evaluateDreams(
     churnByCause: churnByCause(churn),
     yield: evalYield(recs, dropped, decisions, current.commits, horizon, cfg),
     latency: evalLatency(recs, dropped, nowById, decisions, cfg),
+    ...(current.verdicts ? { findingVerdicts: evalFindingVerdicts(current.verdicts, withheld) } : {}),
   };
+}
+
+/**
+ * Per-rule tallies of the verdict ledger. Only the phase, the rule and the
+ * verdict of an entry are read (never its note). Phase and rule are text from
+ * an operator-owned file, so an entry whose phase or rule falls in a withheld
+ * class or names a withheld memory is left out, and home paths are scrubbed.
+ */
+function evalFindingVerdicts(verdicts: FindingVerdicts, withheld?: ReadonlySet<string>): FindingVerdictsReport {
+  const hidden = withheldMatcher(withheld).hiddenText;
+  const kept: FindingVerdicts = {};
+  for (const [k, e] of Object.entries(verdicts)) {
+    if (hidden(e.phase) || hidden(e.rule)) continue;
+    kept[k] = { ...e, phase: clean(e.phase, 80), rule: clean(e.rule, 80) };
+  }
+  return { total: Object.keys(kept).length, byRule: rulePrecision(kept) };
 }
 
 // ─── Rendering ───────────────────────────────────────────────────────────────
@@ -837,8 +870,28 @@ export function formatEvalMarkdown(report: DreamEvalReport): string {
       for (const i of l.items) L.push('| ' + [i.ideaId + ' ' + mdCell(i.title), i.status, i.firstSeen, i.days].join(' | ') + ' |');
     }
   }
+  const fv = report.findingVerdicts;
+  if (fv && fv.total > 0) {
+    L.push('', '## Finding verdicts by rule', '', VERDICT_PRECISION_NOTE, '');
+    L.push('| Phase | Rule | n | Real | Stale | False positive | Mixed | Precision |', '|---|---|---|---|---|---|---|---|');
+    for (const r of fv.byRule) L.push('| ' + verdictRow(r).map((c) => mdCell(String(c))).join(' | ') + ' |');
+    L.push('', VERDICT_THIN_NOTE);
+  }
   return L.join('\n') + '\n';
 }
+
+/** Precision to two decimals, or a dash when no real, stale or false-positive verdict exists to divide by. */
+function precisionCell(x: number | null): string {
+  return x === null ? '-' : x.toFixed(2);
+}
+
+/** One table row of "Finding verdicts by rule": phase, rule, n, real, stale, false positive, mixed, precision. */
+function verdictRow(r: RulePrecision): Array<string | number> {
+  return [r.phase, r.rule, r.n, r.real, r.stale, r.falsePositive, r.mixed, precisionCell(r.precision)];
+}
+
+const VERDICT_PRECISION_NOTE = 'What reviewers concluded about findings, per phase and rule (findings-decisions.json). Precision is (real + stale) / (real + stale + false positive); mixed verdicts are left out of it.';
+const VERDICT_THIN_NOTE = 'Rules with fewer than ' + VERDICT_RANK_MIN + ' verdicts are too thin to rank, and nothing is reordered by this table.';
 
 /** The wiki's root-level nav (wiki.ts wikiNav), kept for callers that read it. */
 export const EVAL_PAGE_NAV: ReadonlyArray<readonly [string, string]> = Object.freeze(wikiNav());
@@ -916,6 +969,14 @@ export function renderEvalPage(report: DreamEvalReport): string {
       b.push('<table><tr><th>Idea</th><th>Status</th><th>First seen</th><th>Days</th></tr>' + l.items.map((i) =>
         '<tr><td>' + esc(i.title) + ' <span class="dim small">' + esc(i.ideaId) + '</span></td><td>' + esc(i.status) + '</td><td>' + esc(i.firstSeen) + '</td><td>' + esc(i.days) + '</td></tr>').join('') + '</table>');
     }
+  }
+  // Shown only when there is a verdict to tally, so a wiki without a ledger renders as it did before.
+  const fv = report.findingVerdicts;
+  if (fv && fv.total > 0) {
+    b.push('<h2 id="finding-verdicts">Finding verdicts by rule</h2><p class="dim small">' + esc(VERDICT_PRECISION_NOTE) + '</p>');
+    b.push('<table><tr><th>Phase</th><th>Rule</th><th>n</th><th>Real</th><th>Stale</th><th>False positive</th><th>Mixed</th><th>Precision</th></tr>' +
+      fv.byRule.map((r) => '<tr><td>' + verdictRow(r).map(esc).join('</td><td>') + '</td></tr>').join('') + '</table>');
+    b.push('<p class="small">' + esc(VERDICT_THIN_NOTE) + '</p>');
   }
   if (report.externalProbes) b.push(renderExternalProbes(report.externalProbes));
   return evalPage('Dream eval', b.join('\n'));

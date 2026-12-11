@@ -19,6 +19,7 @@ import type { TraceEvent } from './trace-events.js';
 import type { LedgerSignal } from './ledger.js';
 import type { IndexDriftFacts } from './index-drift.js';
 import type { VerifierFacts } from './verifier-census.js';
+import type { DreamPassLogRecord } from '../memory/dream-pass-log.js';
 
 /** One memory file, parsed. Bodies are analysed but never rendered. */
 export interface MemoryDoc {
@@ -130,6 +131,8 @@ export interface DreamSessionInput {
   verifierFacts?: VerifierFacts;
   /** UTC days ('YYYY-MM-DD') with any tool trace, for trace coverage (index-promotion phase). */
   tracedDays?: readonly string[];
+  /** Audit lines of the runtime memory's own dream pass (counts and reasons only; runtime-passes phase). */
+  runtimePasses?: readonly DreamPassLogRecord[];
 }
 
 /** A citation of a paper idea used by a phase. */
@@ -179,6 +182,12 @@ export interface MemoryNote {
   perishability?: { label: string; utility: number };
   findingIds: string[];
   links: string[];
+  /**
+   * Short sha256 of the body (frontmatter excluded), so a later dream or a
+   * finding verdict can tell a content edit from a metadata-only edit. A
+   * digest, never text; absent in records written before 2026-12-10.10.
+   */
+  bodyHash?: string;
 }
 
 /**

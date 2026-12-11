@@ -69,6 +69,8 @@ At most one subcommand per call. `run` is the default.
 | `dream history [--json]` | One line per dream: counts, phases, ideas open and closed, deltas. `--json` gives per-idea lineage | no |
 | `dream rescrub` | Rewrites `data/*.json` through the current withheld filter | yes, always |
 | `dream decide <id> accept\|dismiss\|done [--note "..."]` | Records an operator decision on an idea in `ideas-decisions.json` (with `decidedAt`, for decision latency in eval). Writes nothing else | yes, only that file |
+| `dream judge` | Lists the review and attention findings of the newest dream that still need a reviewer (no verdict, or a verdict that was re-opened or has expired), then how many carry one | no |
+| `dream judge <finding-id> real\|stale\|false-positive\|mixed [--note "..."] [--expires-days n]` | Records a reviewer's verdict on a finding in `findings-decisions.json` (`fp` is short for `false-positive`). Writes nothing else. See Finding verdicts | yes, only that file |
 | `dream agenda [--new] [--limit n]` | Shows the open session agenda, or builds one from the latest dream (see Running a dream session) | yes, only `agenda/` |
 | `dream agenda <item> done --artifact <path> \| skip --note "why" \| open` | Marks an agenda item | yes, only `agenda/` |
 
@@ -85,14 +87,16 @@ Options:
 | `--full` | Consolidate the whole store | off |
 | `--json` | Machine-readable output (run: the session record; eval, history, digest: their reports) | off |
 | `--limit <n>` | Items per list in `digest` (positive integer) | board quotas: 5 work, 2 research |
+| `--expires-days <n>` | With `judge <finding-id>`: the verdict stops standing after n days (1 to 36500) | never expires |
 
 Flags take `--flag value` or `--flag=value`. Argument rules, checked after
 parsing so order does not matter:
 
 - `--full` applies only to a run; `dream digest --full` exits 2.
 - `--dry-run` is accepted by a run and by the read-only `digest`, `eval` and
-  `history` (where it changes nothing). `render` and `rescrub` always write,
-  so they refuse `--dry-run` with exit 2 instead of ignoring it.
+  `history` and the `judge` listing (where it changes nothing). `render`,
+  `rescrub`, `decide` and `judge <finding-id>` always write, so they refuse
+  `--dry-run` with exit 2 instead of ignoring it.
 - An unknown argument, a flag with no value, a `--limit` that is not a
   positive integer, or two subcommands exits 2 and prints the help.
 
@@ -103,7 +107,9 @@ With `--json` a run's warnings go to stderr, so stdout stays parseable.
 Reads (read-only): every memory file and `MEMORY.md` in the memory directory,
 the session streams and tool traces, the code-side ConversationStore
 (`.claude/conversations`, see below), `git` facts for the repository, the
-saved records in `data/`, and `ideas-decisions.json`.
+saved records in `data/`, `ideas-decisions.json`, `findings-decisions.json`
+and, when it exists, the runtime memory's dream-pass log
+(`.planning/memory/dream-pass.jsonl`).
 
 Writes, only without `--dry-run`, and only under `--out`:
 
@@ -154,18 +160,24 @@ keyword guess; ledger rows mark it `recorded: true`.
 Decided 2026-12-10. The dream reads three stores: the file memory directory
 (its own fail-closed parser in `memory-docs.ts`, never FileStore's, because
 withholding depends on it), the observe session streams and traces, and the
-code-side ConversationStore. It does not read the runtime memory of
-`src/memory` (ReadWriteReflect, its long-term JSONL, Chroma, PG, Grove):
+code-side ConversationStore. Of the runtime memory of `src/memory`
+(ReadWriteReflect, its long-term JSONL, Chroma, PG, Grove) it reads one thing,
+the audit log of the runtime's own dream pass:
 
-- ReadWriteReflect's own advisory dream pass (`memory_dream_pass`) keeps its
-  ledger, proposals and undo record in process (`lastDreamPass`) and never
-  persists them, so there is nothing on disk to read.
+- ReadWriteReflect's advisory dream pass (`memory_dream_pass`) appends one
+  line per fired pass to the file given as `dreamPassLogPath`
+  (`src/memory/dream-pass-log.ts`). A line holds counts and refusal reasons
+  only: no entry id, no content, no rule text. That is why it needs no
+  privacy scrub and no retraction when an entry is forgotten. The ledger text,
+  proposals and undo record stay in process (`lastDreamPass`).
+- The dream reads `.planning/memory/dream-pass.jsonl` when it exists and adds
+  the `runtime-passes` phase. Nothing in this repository constructs
+  ReadWriteReflect outside tests yet, so no caller sets `dreamPassLogPath`
+  and the phase stays silent until one does; the caller should pass
+  `<long-term dir>/dream-pass.jsonl`.
 - The long-term JSONL (`.planning/memory/long-term.jsonl`) holds reflection
-  summaries, not operator memory, and does not exist in this checkout.
-
-To bring the runtime in, first persist its dream-pass result (append-only,
-under `.planning/memory/`), then add a read-only adapter here that goes
-through `privacy.ts` like every other input.
+  summaries, not operator memory, and does not exist in this checkout. The
+  dream does not read it.
 
 ### Declared memory keys
 
@@ -192,8 +204,8 @@ first dream, or with `--full`, session replay looks back 30 days.
 
 ## The phases
 
-A dream evaluates a cadence gate and then runs up to 15 phases in this order.
-Nine always run; six run only when their input exists. The run output and the
+A dream evaluates a cadence gate and then runs up to 16 phases in this order.
+Nine always run; seven run only when their input exists. The run output and the
 report list the phases a given dream actually ran.
 
 | # | Phase id | Stage | What it finds | Runs when |
@@ -203,17 +215,18 @@ report list the phases a given dream actually ran.
 | 2 | `authority` | Hypnagogia | Recorded approvals that lost their source, kind or scope; hard rules with no reason; feedback or project memories with no Why or How to apply. Lexical: each flag is a prompt to recover the source, not a verdict | always |
 | 3 | `index-drift` | Hypnagogia | Shas, tag claims and paths stated on index lines checked against git and the linked topic files: dead or off-branch commits, tags on the wrong commit, missing paths, versions the topic no longer carries | repository facts and the raw index were gathered |
 | 4 | `verifier-census` | Hypnagogia | Classifies each feedback memory by the verifier it cites (hook, test, tool, commit or none), checks the verifier still exists, lists rules a live hook enforces that no memory names | verifier facts were gathered from the repository |
-| 5 | `replay` | NREM | Replays the region since the last dream: clustered failure memories become one pending rule candidate, predictable records become redundancy candidates; a per-memory probe refuses any plan that loses a name-term probe answer (it does not judge paraphrase or changed numbers) | always |
+| 5 | `replay` | NREM | Replays the region since the last dream: clustered failure memories become one pending rule candidate, predictable records become redundancy candidates. A merge is refused when its text would drop or change a number, date, path, version, sha, identifier or negation of a source, or state a value no source holds (`src/memory/fact-tokens.ts`; tokens are compared as written, so a Unicode look-alike is a missing fact). A per-memory probe refuses any plan that loses a name-term probe answer. Both checks judge presence, not meaning. The stats count the probes that guard their memory (unanswerable once that memory is removed) and those no memory answers at all; for the rest a probe distortion of 0 says little | always |
 | 6 | `echo` | NREM | Near-duplicates grouped into provenance families, so one claim does not count several times; a merge is proposed only under keep-every-fact. Families are lexical: on this store every echo pair was a linked ancestor pair, but echo found only about 2% of linked pairs (templated restatements, not rephrased ones). A family whose members a later memory already supersedes (a series rollup) is shown as info, not review | always |
 | 7 | `provenance` | NREM | Candidate derives-from edges from tool traces (a memory written shortly after other memories were read, written or edited in the same session), scored against explicit `[[links]]`. Write chains joined the premises on 2026-12-10 (precision 20% to 28%, recall 7% to 12% against links); still below the wiring band, so candidates stay suggestions | tool traces exist |
-| 8 | `perishability` | Synaptic homeostasis | Decays each memory by the perishability of its kind and flags low-utility ones for re-verification, never deletion. A memory's date ignores bulk re-stamps (10 or more existing memories re-dated within 5 minutes, seen across saved records), so a metadata sweep does not make old memories look new. A real edit made inside the sweep's window is carried back with it | always |
+| 8 | `perishability` | Synaptic homeostasis | Decays each memory by the perishability of its kind and flags low-utility ones for re-verification, never deletion. A memory's date ignores bulk re-stamps (10 or more existing memories re-dated within 5 minutes, seen across saved records), so a metadata sweep does not make old memories look new. A memory whose body changed inside the sweep's window keeps its new date (records hold a body digest per memory since engine 2026-12-10.10; against an older record every swept date is carried back). A decayed memory that a later one already declares superseded needs no re-verification and goes to one info finding; each review finding names its load-bearing members (linked from three or more memories: re-verify first) and its leaves (linked from none: the cheap ones to mark superseded) | always |
 | 9 | `rem` | REM | Cross-domain bridges between memories that share rare terms, shown beside a shuffled partner for scale only (the ratio exceeds 1 by construction) | always |
 | 10 | `session-replay` | REM | Recurring corrections and gaps from the session streams checked against the store; an uncovered theme is a lesson candidate for lesson-admission-gate; recurring friction listed with evidence pointers | always |
 | 11 | `thresholds` | NREM | Echo and cluster thresholds one step either side of their defaults; a default where one step moves a count by more than 30% is flagged as a cliff | always |
 | 12 | `ledger` | REM | Per session: memory stored, delivered, work (tool calls) and outcome, with hygiene labels | session signals or tool traces exist |
 | 13 | `index-promotion` | Synaptic homeostasis | Memories several sessions opened with no index line (propose indexing); index lines nobody read or changed for 90 days (propose fading), only when traces cover that window. Current-head and hot sections never fade | tool traces and the raw index exist |
-| 14 | `survey` | Dream walk | Walks tracked areas of the repository (src modules, College departments, other top-level folders); unwired modules and unwritten concepts become idea seeds | the dream surveys the repository (`runDream` does by default) |
-| 15 | `lucid` | Lucid dreaming | Open questions, deferred papers, follow-ups and memory gaps grouped into ranked ideas, aged, checked against what src already names, paired with papers | always |
+| 14 | `runtime-passes` | NREM | Adds up the runtime memory's own dream passes since the last dream from its audit log (counts and reasons only) and flags a pass that refused its plan or refused a merge for a lost fact | the runtime memory has logged dream passes |
+| 15 | `survey` | Dream walk | Walks tracked areas of the repository (src modules, College departments, other top-level folders); unwired modules and unwritten concepts become idea seeds | the dream surveys the repository (`runDream` does by default) |
+| 16 | `lucid` | Lucid dreaming | Open questions, deferred papers, follow-ups and memory gaps grouped into ranked ideas, aged, checked against what src already names, paired with papers | always |
 
 The papers each phase cites, and the experiment notes the newer phases rest on
 (`notes/experiment-*.md`), are on the wiki's About page (`about.html`),
@@ -245,7 +258,7 @@ Stations, in order:
 
 | Station | Items | Pages |
 |---|---|---|
-| `findings` | one per engine phase with review or attention findings (survey and lucid go to other stations) | report, sessions |
+| `findings` | one per engine phase with review or attention findings that still need a reviewer (survey and lucid go to other stations); findings that carry a standing verdict are counted, not listed | report, sessions |
 | `work` | top open work ideas by rank | ideas |
 | `research` | top open research ideas; real reading, arXiv ids resolved | ideas, papers |
 | `inventory` | unwritten College concepts: write, retarget or drop | ideas, project |
@@ -260,8 +273,10 @@ Stations, in order:
 `--limit n` sets the items per list station (default 5, about 40 items in all).
 Ideas the operator has decided are left out, and refs that an earlier agenda
 covered (done or skipped) are passed over, so successive sessions work through
-the backlog instead of revisiting its head. Findings stations repeat every
-session.
+the backlog instead of revisiting its head. The findings station repeats every
+session, but hands out only findings that still need a reviewer: a phase whose
+findings all carry a standing verdict gets no item, and a re-opened or expired
+verdict puts its finding back on the agenda.
 
 A session is over when every item is **done** (with an artifact that exists on
 disk) or **skipped** (with a reason of at least 20 characters). It is not over
@@ -274,7 +289,9 @@ comes from the agenda, length from how the stations are run.
 
 The rules of the session are those of the dream: never edit memory, never
 record an idea decision (propose the `dream decide` command instead), and keep
-withheld material out of notes. Subagents get one station each, wiki pages or
+withheld material out of notes. A session does record what it concluded about
+a finding, with `dream judge <id> <verdict> --note <note path>`, so the next
+session does not check it again. Subagents get one station each, wiki pages or
 `--json` slices under 26k characters, and open a memory file only when the wiki
 has a page for it (`memories/<id>.html`); a memory without a page is withheld.
 
@@ -303,6 +320,7 @@ directory wholesale.
 | `notes/*.md` | operator | Hand-written notes, rendered to `notes/<slug>.html`. `assessment.md` also appears in the report. A hand-written `brainstorm.md` replaces the generated brainstorm note |
 | `creative/*.md` | operator | Hand-written pieces shown in the Studio |
 | `ideas-decisions.json` | operator | Decisions on ideas. The dream reads it and never writes it |
+| `findings-decisions.json` | operator and reviewers | Verdicts on findings, keyed by a hash. Written only by `dream judge`; a dream run and `render` only read it. An unparsable file is read as empty and is never overwritten |
 | `api/` | the dream | JSON export (`index.json`, `latest.json`, `ideas.json`, `memories.json`, `project.json`, `sessions/`, plus `search.js`, `graph.js`) regenerated on every render; the gateway tools read `api/latest.json` |
 | `*.html`, `sessions/`, `memories/`, `studio/`, `style.css` | the dream | Generated pages, rewritten on every render |
 
@@ -311,6 +329,40 @@ moves), `ideas.html`, `project.html`, `studio.html`, `lineage.html`,
 `search.html`, `eval.html`, `about.html` and a page per dream and per
 memory. Memory pages show name, description, type, links and findings, never
 the memory body.
+
+### Finding verdicts
+
+The engine is deterministic, so it raises the same findings on every run. A
+verdict stores what a reviewer concluded so the next session does not repeat
+the check:
+
+```sh
+npx tsx src/cli.ts dream judge                       # what still needs a reviewer
+npx tsx src/cli.ts dream judge echo/echo-3 fp --note notes/echo-families.md
+npx tsx src/cli.ts dream render
+```
+
+- A verdict is `real`, `stale`, `false-positive` or `mixed`. It is stored
+  under a hash of the phase, the finding title (counts normalised) and the
+  member memory ids, with a digest of the members' bodies. The file names no
+  memory.
+- It is carried only while the evidence is unchanged. Editing the body of any
+  member re-opens it; a frontmatter-only edit does not; a renamed member gives
+  a new key, so the finding comes back unjudged. A finding with no members is
+  identified by its title and detail with numbers normalised: a drifting count,
+  age or percentage keeps the verdict, and new wording brings the finding back
+  unjudged. Give a verdict `--expires-days` when it should be looked at again.
+- Checked on this store (2026-12-10): between two dreams with one memory body
+  edited and one more session stream written, all 143 review and attention
+  findings kept their key, and the only verdict that would have re-opened was
+  on the finding that names the edited memory.
+- It is a badge. A verdict never hides a finding, never changes its severity
+  and never reorders a page. Re-opened and expired verdicts say so on the badge.
+- `eval.html` and `dream eval` tally verdicts per rule (real, stale, false
+  positive, mixed, precision). Rules with fewer than 5 verdicts are too thin to
+  rank, and nothing is reordered by the table.
+- A note is free text. It is dropped at render time when it names a withheld
+  memory, and it is never exported to `api/`.
 
 To record a decision on an idea, add an entry to `ideas-decisions.json` and
 re-render:
@@ -512,6 +564,10 @@ npx tsx src/cli.ts gateway --dream=<wiki-dir> --dream-memory-dir=<memory-dir>
   lesson-admission-gate before anyone saves them.
 - Follow-up resolution is shown as advice; it never closes an idea. Only
   `ideas-decisions.json`, edited by the operator, changes an idea's status.
+- A dream run never writes `findings-decisions.json`; only `dream judge` does,
+  and a verdict changes no finding.
+- The fact-presence check and the probe gate only refuse merge candidates. They
+  judge whether tokens are present, not whether the meaning survived.
 
 ## Troubleshooting
 

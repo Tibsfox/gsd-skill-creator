@@ -14,14 +14,23 @@
  *                       failure clusters become pending lesson candidates,
  *                       predictable records become redundancy candidates, and
  *                       the probe gate refuses a plan that loses a name-term
- *                       probe answer (paraphrase and numbers are not judged)
- *                       (arXiv 2605.20616, 2610.25561, 2611.07631, 2603.18718).
+ *                       probe answer. A merge is also refused when its text
+ *                       drops or changes a number, date, path, version,
+ *                       identifier or negation of a source (presence is
+ *                       judged, not meaning), and a null-store control
+ *                       counts the probes that can detect the loss of their
+ *                       own memory
+ *                       (arXiv 2605.20616, 2610.25561, 2611.07631, 2603.18718,
+ *                       2608.11775, 2608.20664, 2611.39784).
  *   3. Echo scan        Near-duplicate provenance families; serve one per
  *                       family, merge only under keep-every-fact
  *                       (arXiv 2610.17763, 2607.26637).
  *   4. Perishability    ScrubJay type-conditioned decay on each memory's age;
  *                       low-utility memories are flagged for re-verification,
- *                       never deleted (arXiv 2608.04746, 2605.06527).
+ *                       never deleted, and split by structural load: linked
+ *                       from several memories, linked from none, or already
+ *                       superseded (arXiv 2608.04746, 2605.06527, 2604.12034,
+ *                       2609.32049).
  *   5. REM              Cross-domain recombination proposals, scored against a
  *                       shuffled-partner control (arXiv 2607.16256).
  *   6. Session replay   Recurring corrections and gaps since the last dream,
@@ -30,7 +39,7 @@
  *                       friction hotspots are listed with evidence pointers
  *                       (arXiv 2610.24453, 2608.05784, 2611.14326, 2606.24428).
  *
- *   Emission order of the 15 phases (the about page's ABOUT_STAGES in wiki.ts
+ *   Emission order of the 16 phases (the about page's ABOUT_STAGES in wiki.ts
  *   is the operator-facing copy): index-audit, authority (origin and authority
  *   labels, 2608.01679, 2610.20927, 2605.28009), index-drift (only when index
  *   drift facts and the raw index are given, 2609.05510), verifier-census
@@ -39,7 +48,8 @@
  *   session-replay, thresholds (echo and cluster threshold sensitivity),
  *   ledger (four-column ledger, only when signals or traces exist,
  *   2608.31057), index-promotion (only when tool traces and the raw index
- *   exist), survey (project areas), lucid (exploration ideas). The four
+ *   exist), runtime-passes (only when the runtime memory has logged dream
+ *   passes, 2609.33013), survey (project areas), lucid (exploration ideas). The four
  *   newest phases rest on the dream-wiki experiment notes named in
  *   ABOUT_STAGES.
  *
@@ -54,8 +64,10 @@ import {
   runDreamPass,
   shouldDream,
   proposeRecombinations,
+  checkProbes,
   type DreamProbe,
   type DreamRecord,
+  type TokenCache,
 } from '../memory/dream-pass.js';
 import { tokenize, keywordRelevance } from '../memory/scorer.js';
 import {
@@ -77,6 +89,8 @@ import { phaseIndexDrift } from './index-drift.js';
 import { verifierCensus } from './verifier-census.js';
 import { indexPromotion } from './index-promotion.js';
 import { thresholdSensitivity } from './threshold-sensitivity.js';
+import { bodyHashOf } from './verdicts.js';
+import { phaseRuntimePasses } from './runtime-passes.js';
 
 /** Stem of the live session's trace: no stream, and a dream run in it reads every memory file. */
 const LIVE_SESSION = 'current';
@@ -403,6 +417,21 @@ function phaseReplay(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSess
     return { entry, outcome: failure ? 'failure' : 'neutral', domain: d.type, context: d.type };
   });
   const probes = buildProbes(docs);
+  // Null-store control. A check is only evidence if it passes on the reference and fails on
+  // a null (2611.39784 validates its graders that way). For a description probe the null is
+  // the store without the probe's own memory: if the probe is still answerable there, another
+  // memory holds its answer terms and the probe cannot detect that its memory was lost.
+  const allEntries = records.map((r) => r.entry);
+  const probeCache: TokenCache = new Map();
+  let guarding = 0;
+  // Counted apart: a probe no memory answers even on the full store says nothing either way.
+  let unanswerableProbes = 0;
+  for (const p of probes) {
+    const own = p.id.replace(/^probe:/, '');
+    const r = checkProbes([p], allEntries, allEntries.filter((e) => e.id !== own), undefined, probeCache).results[0];
+    if (!r || !r.before) unanswerableProbes++;
+    else if (r.lost) guarding++;
+  }
   const lastPassTs = input.full ? 0 : input.lastDreamTs;
   // Older memories read since the last dream join the region (a full dream's region is already everything).
   const retrievedIds = replayRetrievedIds(input, docs, withheldIds);
@@ -463,7 +492,8 @@ function phaseReplay(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSess
     findings.push({
       id: 'replay-' + findings.length, severity: 'info',
       title: 'Merge refused (' + r.reasons.join(', ') + ')',
-      detail: 'A failure cluster could not be certified as a lossless merge.',
+      detail: 'A failure cluster could not be certified as a lossless merge.' +
+        (r.reasons.includes('fact-presence') ? ' Its merged text would drop or change a fact token of a source (a number, date, path, version, identifier, negation, or a term only one memory in the store holds).' : ''),
       memoryIds: [...r.sourceIds], evidence: [],
       action: 'Leave these memories separate.',
     });
@@ -488,13 +518,16 @@ function phaseReplay(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSess
   }
   return {
     id: 'replay', title: 'Replay and consolidation', stage: 'NREM',
-    summary: 'Replays the region written since the last dream, collapses clusters of failure memories into pending rules, finds redundant records, and refuses any plan that would lose a probe answer.',
+    summary: 'Replays the region written since the last dream, collapses clusters of failure memories into pending rules and finds redundant records. A merge is refused when its text would drop or change a number, date, path, version, identifier or negation of a source, and the whole plan is refused when a name-term probe would stop being answerable. Both checks judge presence, not meaning.',
     papers: [
       { arxiv: '2605.20616', use: 'Auto-Dreamer: region = new writes plus retrieved older entries, bank = (bank minus region) plus replacements, provenance and undo.' },
-      { arxiv: '2610.25561', use: 'Let Them Sleep: cadence S = 10 or failure spike; cluster failures into rules with decaying strength and context promotion.' },
+      { arxiv: '2610.25561', use: 'Let Them Sleep: cadence S = 10 or a failure spike, and failures clustered into pending rules. The paper counts tasks where this gate counts sessions, and the command reports the gate without enforcing it. The paper\'s decaying rule strength and context promotion exist in src/memory, but a dream does not exercise them: nothing reinforces a rule between dreams, and every failure here has the same context.' },
       { arxiv: '2508.03341', use: 'What Deserves Memory: what is predictable from neighbours is redundant (prediction residue).' },
       { arxiv: '2611.07631', use: 'MEMOIR: certified merges (coverage and length gates); consolidation can silently destroy needed evidence.' },
       { arxiv: '2603.18718', use: 'MemMA: probe memory with questions and repair before committing. The refuse-a-commit-that-loses-an-answer gate is this project\'s adaptation (closer to MEMOIR, 2611.07631), and its probes are name-term matches, not model-written questions.' },
+      { arxiv: '2608.11775', use: 'The Sleeping Agent: a generic gist kept 3.05% of temporal expressions verbatim and 62.39% once they were protected. That is the motivation, not the regime: the paper measured dates and times in a model-written gist of LoCoMo dialogues and protected them by prompt. This dream runs no summarizer, and its default merge text carries the extracted facts, so the fact-presence check (numbers, dates, paths, versions, identifiers, negations) guards an injected summarizer and the dropping of redundant records.' },
+      { arxiv: '2608.20664', use: 'DreamBench-SWE: a hosted memory rewrote an ASCII hyphen as a Unicode look-alike and the stored value became wrong byte for byte. Fact tokens are compared as written, so a look-alike rewrite is a missing fact.' },
+      { arxiv: '2611.39784', use: 'Sleep-Time Training validates its graders on a reference and on a null trajectory. The probe control does the same for description probes: the null is the store without the probe\'s own memory.' },
     ],
     findings,
     stats: {
@@ -506,6 +539,11 @@ function phaseReplay(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSess
       redundant: res.droppedRoutineIds.length,
       probes: probes.length,
       'probe distortion': res.probeReport.distortion.toFixed(3),
+      'probes guarding their memory': guarding,
+      'probes unanswerable on the full store': unanswerableProbes,
+      'merges fact-checked': res.factReport.checked,
+      'fact refusals': res.factReport.refused,
+      'redundant kept for facts': res.factReport.routineKept,
       'held back': heldBack.length,
       committed: res.committed ? 'yes' : 'no',
     },
@@ -593,7 +631,39 @@ export function perishabilityFor(d: Pick<MemoryDoc, 'type' | 'name' | 'descripti
   return classifyPerishability(d.name + '. ' + d.description);
 }
 
-function phasePerishability(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSessionConfig, notes: Map<string, MemoryNote>): DreamPhase {
+/** A stale memory linked from this many other memories is listed as load-bearing (chosen; 2609.32049 uses degree >= 3 for its protected hubs). */
+export const LOAD_BEARING_IN_LINKS = 3;
+
+/**
+ * Structural load of each memory, from the visible edge list: the number of
+ * distinct memories that link to it or derive from it, and whether a memory
+ * declares that it supersedes it. A supersedes edge is not load: it says the
+ * target was replaced.
+ */
+export function structuralLoad(edges: readonly { from: string; to: string; kind: string }[]): { inLinks: Map<string, number>; superseded: Set<string>; supersededBy: Map<string, string[]> } {
+  const from = new Map<string, Set<string>>();
+  const superseded = new Set<string>();
+  const by = new Map<string, Set<string>>();
+  for (const e of edges) {
+    if (e.kind === 'supersedes') {
+      superseded.add(e.to);
+      let b = by.get(e.to);
+      if (!b) { b = new Set(); by.set(e.to, b); }
+      b.add(e.from);
+      continue;
+    }
+    let s = from.get(e.to);
+    if (!s) { s = new Set(); from.set(e.to, s); }
+    s.add(e.from);
+  }
+  return {
+    inLinks: new Map([...from.entries()].map(([k, v]) => [k, v.size])),
+    superseded,
+    supersededBy: new Map([...by.entries()].map(([k, v]) => [k, [...v].sort()])),
+  };
+}
+
+function phasePerishability(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSessionConfig, notes: Map<string, MemoryNote>, load: ReturnType<typeof structuralLoad> = { inLinks: new Map(), superseded: new Set(), supersededBy: new Map() }): DreamPhase {
   const rows = docs.map((d) => {
     const c = perishabilityFor(d);
     const elapsed = Math.max(0, input.now - d.modifiedMs) / 1000;
@@ -607,22 +677,72 @@ function phasePerishability(input: DreamSessionInput, docs: MemoryDoc[], cfg: Dr
   const stale = rows.filter((r) => r.u < cfg.staleUtility).sort((a, b) => a.u - b.u || cmp(a.d.id, b.d.id));
   const groups = new Map<string, typeof stale>();
   for (const r of stale) groups.set(r.label, [...(groups.get(r.label) ?? []), r]);
-  const findings: DreamFinding[] = [...groups.entries()].sort((a, b) => cmp(a[0], b[0])).map(([label, rs], k) => ({
-    id: 'perish-' + k, severity: 'review' as const,
-    title: rs.length + ' ' + label.replace('_', '-') + ' memories have decayed below ' + cfg.staleUtility,
-    detail: 'Oldest: ' + rs.slice(0, 3).map((r) => r.d.id + ' (' + fmtDays(r.age) + ')').join(', ') + '.',
-    memoryIds: rs.map((r) => r.d.id), evidence: [],
-    action: 'Re-verify against the current code or state before acting on them; update or mark superseded. Nothing is deleted.',
-  }));
+  // Decay by age says nothing about what rests on a memory. Split the stale set by structural
+  // load, so a finding has a reading order: load-bearing first (others cite them), leaves last
+  // (nothing cites them). A memory that a later one declares superseded needs no re-verification,
+  // so it leaves the review findings for one info finding, as the echo scan treats a consolidated
+  // family (on 2026-12-10, 151 of 171 decayed memories were already superseded by series rollups).
+  const inLinksOf = (id: string) => load.inLinks.get(id) ?? 0;
+  const isSuperseded = (id: string) => load.superseded.has(id);
+  const isBearing = (id: string) => !isSuperseded(id) && inLinksOf(id) >= LOAD_BEARING_IN_LINKS;
+  const isLeaf = (id: string) => !isSuperseded(id) && inLinksOf(id) === 0;
+  // Between the two: linked from one or two memories. Counted, so the three classes add up to
+  // the stale memories still in review (2026-12-11: 3 + 15 were reported against 20 members).
+  const isLight = (id: string) => !isSuperseded(id) && inLinksOf(id) > 0 && inLinksOf(id) < LOAD_BEARING_IN_LINKS;
+  const findings: DreamFinding[] = [];
+  for (const [label, all] of [...groups.entries()].sort((a, b) => cmp(a[0], b[0]))) {
+    const rs = all.filter((r) => !isSuperseded(r.d.id));
+    if (rs.length === 0) continue;
+    const bearing = rs.filter((r) => isBearing(r.d.id)).sort((a, b) => inLinksOf(b.d.id) - inLinksOf(a.d.id) || cmp(a.d.id, b.d.id));
+    const leaves = rs.filter((r) => isLeaf(r.d.id));
+    const gone = all.length - rs.length;
+    findings.push({
+      id: 'perish-' + findings.length, severity: 'review' as const,
+      title: rs.length + ' ' + label.replace('_', '-') + ' memories have decayed below ' + cfg.staleUtility,
+      detail: 'Oldest: ' + rs.slice(0, 3).map((r) => r.d.id + ' (' + fmtDays(r.age) + ')').join(', ') + '.' +
+        (bearing.length ? ' Load-bearing (' + bearing.length + ', linked from ' + LOAD_BEARING_IN_LINKS + ' or more memories): ' + bearing.slice(0, 3).map((r) => r.d.id + ' (' + inLinksOf(r.d.id) + ')').join(', ') + '.' : '') +
+        (leaves.length ? ' Leaves (' + leaves.length + ', linked from no memory): ' + leaves.slice(0, 3).map((r) => r.d.id).join(', ') + '.' : '') +
+        (gone ? ' Not listed: ' + gone + ' more that a later memory already supersedes.' : ''),
+      memoryIds: rs.map((r) => r.d.id), evidence: [],
+      // The reading order is stated only for the classes this finding has (2026-12-11: two
+      // findings with no load-bearing member still said to re-verify those first).
+      action: (bearing.length ? 'Re-verify the load-bearing ones first, since other memories rest on them. ' : '') +
+        (leaves.length ? (bearing.length ? 'Leaves' : 'The leaves') + ' are the cheap ones to mark superseded. ' : '') +
+        'Update or mark superseded; nothing is deleted.',
+    });
+  }
+  const goneAll = stale.filter((r) => isSuperseded(r.d.id));
+  if (goneAll.length > 0) {
+    const byCount = new Map<string, number>();
+    for (const r of goneAll) for (const s of load.supersededBy.get(r.d.id) ?? []) byCount.set(s, (byCount.get(s) ?? 0) + 1);
+    const top = [...byCount.entries()].sort((a, b) => b[1] - a[1] || cmp(a[0], b[0])).slice(0, 3);
+    findings.push({
+      id: 'perish-' + findings.length, severity: 'info' as const,
+      title: goneAll.length + ' decayed memories are already declared superseded',
+      detail: 'A later memory lists each of them as superseded or says it replaces them, so there is nothing to re-verify.' +
+        (top.length ? ' Superseded by: ' + top.map(([id, n]) => id + ' (' + n + ')').join(', ') + '.' : ''),
+      memoryIds: goneAll.map((r) => r.d.id), evidence: [],
+      action: 'Nothing to do; they are kept as history.',
+    });
+  }
+  const staleIds = stale.map((r) => r.d.id);
   return {
     id: 'perishability', title: 'Perishability and staleness', stage: 'Synaptic homeostasis',
     summary: 'Decays each memory by how perishable its kind of content is, and flags the ones whose utility has fallen so far that they should be re-checked before use.',
     papers: [
       { arxiv: '2608.04746', use: 'ScrubJay: type-conditioned decay U = V exp(-pi dt / tau); memory type picks the class, the keyword fallback covers project memories.' },
       { arxiv: '2605.06527', use: 'STALE: agents rarely notice that a stored belief is outdated; detection has to be explicit.' },
+      { arxiv: '2604.12034', use: 'Memory as Metabolism (a design paper, no experiments): structural load is scored apart from recency, so an old entry that others depend on is not treated like an old leaf.' },
+      { arxiv: '2609.32049', use: 'EngramRAG: retention by load-bearing weight; its protected hubs need degree >= 3, the cut used here for load-bearing.' },
     ],
     findings,
-    stats: { ...byLabel, 'below threshold': stale.length },
+    stats: {
+      ...byLabel, 'below threshold': stale.length,
+      'stale load-bearing': staleIds.filter(isBearing).length,
+      'stale lightly linked': staleIds.filter(isLight).length,
+      'stale leaves': staleIds.filter(isLeaf).length,
+      'stale superseded': staleIds.filter(isSuperseded).length,
+    },
   };
 }
 
@@ -669,7 +789,7 @@ function phaseRem(input: DreamSessionInput, docs: MemoryDoc[], cfg: DreamSession
     summary: 'Pairs memories from different domains that share vocabulary, as candidate bridges. A shuffled partner from the same domain is shown for scale only: proposals are selected for overlap, so the ratio exceeds 1 by construction and does not validate any bridge.',
     papers: [
       { arxiv: '2607.16256', use: 'Discovery by Dreaming: value lies in recombining domains that have not co-occurred; confidence multiplies; test against a shuffled control; within-domain rehearsal was null.' },
-      { arxiv: '2611.21648', use: 'Can an LLM dream?: noise injection before a rewrite did not help, so this dream injects none.' },
+      { arxiv: '2611.21648', use: 'Can an LLM dream?: on one model over ten simulated days, noise injected before a rewrite did not help, and plausible wrong details were stored as fact. This dream injects none. This phase rewrites nothing, so the paper\'s measurement bears on the replay phase\'s fact check more than on recombination.' },
     ],
     findings,
     stats: { proposals: proposals.length, 'mean shared terms': proposals.length ? (real / proposals.length).toFixed(1) : '0', 'shared vs random partner': lift.toFixed(2) },
@@ -765,7 +885,7 @@ function phaseSessionReplay(input: DreamSessionInput, docs: MemoryDoc[], cfg: Dr
       { arxiv: '2610.24453', use: 'Hippo: replay surprising attempts; upsert with explicit conditions of use instead of appending.' },
       { arxiv: '2608.05784', use: 'Activity Frames: a deterministic compile of session observations, with evidence pointers back to raw rows.' },
       { arxiv: '2611.14326', use: 'FGSE: a candidate lesson is a hypothesis to falsify before it is committed. Used for routing only: this phase runs no probe or verifier, and FGSE gates only verifier-checkable lessons.' },
-      { arxiv: '2606.24428', use: 'EDV: self-reflection stores errors as guidance (Self-Confirmation Trap); verify independently.' },
+      { arxiv: '2606.24428', use: 'EDV: self-reflection stores errors as guidance (Self-Confirmation Trap); on selected Retail tasks 22.0% of lessons an executor wrote from its own run endorsed an execution error, against 5.0% with distillation by a model that did not run the task plus review (the paper gives no item counts). Taken as a warning only: this phase compiles self-recorded correction and gap labels, runs no distiller and no review, and routes an uncovered theme to the lesson-admission gate.' },
     ],
     findings,
     stats: {
@@ -891,12 +1011,15 @@ export function runDreamSession(input: DreamSessionInput, config?: Partial<Dream
     id: d.id, name: d.name, description: scrubHomePaths(d.description), type: d.type, modifiedMs: d.modifiedMs,
     withheld: false, indexed: indexed.has(d.id), findingIds: [],
     links: d.links.filter((l) => !withheldNames.has(l) && !isWithheldText(l)),
+    bodyHash: bodyHashOf(d.body),
   }]));
 
   // The index-reading phases also skip the index lines and files withheldIdsOf lists.
   const indexWithheld = withheldIdsOf(input.docs, input.index);
   for (const id of withheldIds) indexWithheld.add(id);
 
+  const edges = memoryEdges(input.docs, withheldIds);
+  const load = structuralLoad(edges);
   const phases: DreamPhase[] = [
     phaseIndexAudit(input, docs, cfg),
     phaseAuthority(docs, withheldIds),
@@ -907,7 +1030,7 @@ export function runDreamSession(input: DreamSessionInput, config?: Partial<Dream
     phaseEcho(docs, cfg),
     // Full input.docs, so the gold link set matches memoryEdges below.
     ...(memoryTouchEvents(input) ? [phaseProvenance({ docs: input.docs, withheldIds, events: memoryTouchEvents(input)!.filter((e) => e.sessionId !== LIVE_SESSION) })] : []),
-    phasePerishability(input, docs, cfg, notes),
+    phasePerishability(input, docs, cfg, notes, load),
     phaseRem(input, docs, cfg),
     phaseSessionReplay(input, docs, cfg, withheldIds),
     phaseThresholds(input, docs, cfg, withheldIds),
@@ -921,6 +1044,10 @@ export function runDreamSession(input: DreamSessionInput, config?: Partial<Dream
   }
   if (memoryTouchEvents(input) && input.indexRaw !== undefined) {
     phases.push(phaseIndexPromotion(input, indexWithheld));
+  }
+  // The runtime memory's own passes (src/memory/read-write-reflect.ts), when it has logged any.
+  if (input.runtimePasses?.length) {
+    phases.push(phaseRuntimePasses([...input.runtimePasses], { lastDreamTs: input.lastDreamTs, full: input.full === true }));
   }
   const survey = input.project ? surveyProject(input.project, input.now) : null;
   if (survey) phases.push(survey.phase);
@@ -957,7 +1084,7 @@ export function runDreamSession(input: DreamSessionInput, config?: Partial<Dream
     phases,
     ideas: lucid.ideas,
     ...(input.project ? { project: input.project } : {}),
-    edges: memoryEdges(input.docs, withheldIds),
+    edges,
     brainstorm,
     memories: [...notes.values()],
     deviations: [
@@ -967,6 +1094,10 @@ export function runDreamSession(input: DreamSessionInput, config?: Partial<Dream
       'Perishability class comes from the memory type (user, reference and feedback factual, since standing rules do not age); project memories use the ScrubJay keyword fallback (chosen mapping). A valid perishability declared in a memory\'s frontmatter overrides both.',
       'The REM "shared vs random partner" ratio is inflated by selection: proposals are the pairs with the most shared terms, so a random partner shares fewer by construction. It is a sanity floor, not evidence that a bridge is real.',
       'When the probe gate refuses the plan, failure memories whose probes were lost are held back and the rest is re-planned, at most three times (chosen).',
+      'The fact-presence check on a merge is lexical: it compares numbers (with a neighbouring word), dates, paths, versions, identifiers and negated phrases as written. A paraphrase that moves a number away from every word it stood beside is reported as missing, and a changed meaning that keeps every token is not seen.',
+      'A description probe guards its memory only when no other memory holds its answer terms; the replay stats count the probes that do, and separately those no memory answers even on the full store. A probe in neither count is answered by another memory, so it cannot detect the loss of its own and a probe distortion of 0 is weak evidence for it.',
+      'Four replay numbers say little on this path (counterfactual runs, 2026-12-11). Probe distortion has been 0 on every saved record: a merge that loses a member\'s probe is refused earlier, the plan is repaired before the stat is taken, and the gate refuses a plan that still loses a probe; read it with "held back" and "committed". Fact refusals stay near 0 with the default merge text, which carries the extracted facts (one refusal was produced, for a store-unique token written with a digit and an edge underscore); the check mainly guards a model-written merge. Rule instability and rule level cannot move in a dream at all: the session gives the pass no success record and one context per cluster.',
+      'A stale memory is called load-bearing when ' + LOAD_BEARING_IN_LINKS + ' or more visible memories link to it or derive from it (chosen cut); supersedes edges and the MEMORY.md index line are not counted as load.',
       'Ideas are ranked by a kind prior (open question 1, paper 0.9, memory gap 0.8, memory thread 0.7, follow-up 0.6) times freshness times log2(1 + support), plus half the momentum and a bridge bonus (chosen); seed ages come from the last git commit of the source file, falling back to its modification time for untracked or ignored files (so a tracked file with uncommitted edits looks as old as its last commit); support, freshness, momentum and looks-built are shown separately. Looks-built is a term-overlap heuristic against src names.',
       'No summarizer or judge is injected: rule candidates are shown as shared terms plus their source memories, never as new memory text.',
       'The authority audit is lexical (approval words, label lines, Why/How-to-apply headings); authority is judged by source, so each flag is a prompt to recover the source, not a verdict (chosen).',

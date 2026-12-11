@@ -19,6 +19,7 @@ import type { CommitInfo } from './probes.js';
 import { parseLedgerSignals, type LedgerSignal } from './ledger.js';
 import { dedupeTraceLines, parseTraceEvents, type TraceEvent } from './trace-events.js';
 import { extractCitations, parseVerifiedBy, type VerifierFacts } from './verifier-census.js';
+import { parseVerdicts, type FindingVerdicts } from './verdicts.js';
 
 /**
  * Default file-memory directory for a project: Claude Code keeps it at
@@ -196,6 +197,22 @@ export function gatherDecisions(outDir: string): IdeaDecisions {
   try {
     const v = JSON.parse(readFileSync(p, 'utf8')) as unknown;
     return typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as IdeaDecisions) : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Reviewer verdicts on findings (<outDir>/findings-decisions.json). Like the
+ * idea decisions, the dream reads this file and never writes it: only an
+ * explicit `dream judge` does. A missing or unparsable file is an empty
+ * ledger, and a malformed entry is skipped (parseVerdicts).
+ */
+export function gatherVerdicts(outDir: string): FindingVerdicts {
+  const p = join(outDir, 'findings-decisions.json');
+  if (!existsSync(p)) return {};
+  try {
+    return parseVerdicts(JSON.parse(readFileSync(p, 'utf8')) as unknown);
   } catch {
     return {};
   }

@@ -7,10 +7,16 @@
  *   dream eval [--json]
  *   dream history [--json]
  *   dream rescrub [--memory-dir <d>] [--out <d>]
+ *   dream decide <idea-id> accept|dismiss|done [--note "..."]
+ *   dream judge [--json]
+ *   dream judge <finding-id> real|stale|false-positive|fp|mixed [--note "..."] [--expires-days <n>]
+ *   dream agenda [--new] [--limit n] [--json]
+ *   dream agenda <item> done --artifact <path> | skip --note "why" | open
  *
  * At most one subcommand. --full applies to a run only; --dry-run to a run
- * and to the read-only digest, eval and history. render and rescrub always
- * write, so they refuse --dry-run instead of ignoring it.
+ * and to the read-only digest, eval, history and the judge listing. render
+ * and rescrub always write, so they refuse --dry-run instead of ignoring it;
+ * so do decide, agenda and judge with a finding id.
  *
  * Runs one offline, advisory dream session over the file-based memory
  * directory and the session streams, saves the record under <out>/data and
@@ -27,18 +33,30 @@ import { defaultMemoryDir, gatherCommits, gatherDecisions, gatherMemory, gatherN
 import { evaluateDreams, formatEvalMarkdown } from '../../dream/eval.js';
 import { applyDecisions, DECIDE_ACTIONS, withDecision, type IdeaDecisions } from '../../dream/ideation.js';
 import { externalProbeReport, rescrubData, runDream, withheldIdsOf, writeWiki, type ExternalProbeInputs, type RunDreamOptions } from '../../dream/run.js';
-import { isStubRecord, type DreamSessionRecord } from '../../dream/types.js';
+import { isStubRecord, type DreamFinding, type DreamSessionRecord } from '../../dream/types.js';
 import { extractSessionFacts } from '../../dream/session-facts.js';
 import { traceSlugFor } from '../../dream/run.js';
 import { formatProbeMarkdown } from '../../dream/probes.js';
 import { formatHistoryMarkdown, ideaLineage } from '../../dream/lineage.js';
 import { scrubDecisionsWithheld } from '../../dream/privacy.js';
 import { dreamDigest, formatDigest } from '../../dream/digest.js';
-import { agendaCoverage, buildAgenda, formatAgenda, markAgendaItem } from '../../dream/agenda.js';
+import { agendaCoverage, buildAgenda, formatAgenda, isoDay, markAgendaItem } from '../../dream/agenda.js';
 import { readAgendas, writeAgenda } from '../../dream/run.js';
+import { carryVerdicts, FINDING_VERDICTS, judgeFinding, locateFinding, parseVerdicts, unjudgedFindings, type FindingVerdict, type FindingVerdicts, type VerdictEntry } from '../../dream/verdicts.js';
+
+/** File name of the finding-verdict ledger under the wiki directory (dream/verdicts.ts). */
+export const VERDICTS_FILE = 'findings-decisions.json';
+
+/** CHOSEN: the longest expiry `dream judge --expires-days` takes (100 years), so the expiry date stays one a Date can hold. */
+export const MAX_EXPIRES_DAYS = 36_500;
 
 export interface ParsedDreamArgs {
-  subcommand: 'run' | 'render' | 'digest' | 'eval' | 'rescrub' | 'history' | 'decide' | 'agenda';
+  subcommand: 'run' | 'render' | 'digest' | 'eval' | 'rescrub' | 'history' | 'decide' | 'agenda' | 'judge';
+  /** dream judge <finding-id> <verdict>: the finding id as typed (phase/id, or the bare id) and the verdict (fp already mapped to false-positive). Absent for the listing. */
+  findingId?: string;
+  verdict?: FindingVerdict;
+  /** dream judge: days after which the verdict no longer stands. */
+  expiresDays?: number;
   /** dream agenda: start a new agenda even when the newest one is still open. */
   newAgenda?: boolean;
   /** dream agenda <item> done: the artifact that covers the item. */
@@ -96,11 +114,17 @@ export function parseDreamArgs(args: string[]): ParsedDreamArgs {
       const n = v === undefined ? NaN : Number(v);
       if (Number.isInteger(n) && n > 0) { p.limit = n; p.limitGiven = true; } else if (v !== undefined) p.error = '--limit needs a positive integer';
     }
-    else if (seen !== 'decide' && seen !== 'agenda' && (a === 'render' || a === 'run' || a === 'digest' || a === 'eval' || a === 'rescrub' || a === 'history' || a === 'decide' || a === 'agenda')) {
+    else if (a === '--expires-days' || a.startsWith('--expires-days=')) {
+      const v = take('--expires-days');
+      const n = v === undefined ? NaN : Number(v);
+      // The upper bound keeps the expiry inside the range a Date can hold.
+      if (Number.isFinite(n) && n > 0 && n <= MAX_EXPIRES_DAYS) p.expiresDays = n; else if (v !== undefined) p.error = '--expires-days needs a positive number of days (at most ' + MAX_EXPIRES_DAYS + ')';
+    }
+    else if (seen !== 'decide' && seen !== 'agenda' && seen !== 'judge' && (a === 'render' || a === 'run' || a === 'digest' || a === 'eval' || a === 'rescrub' || a === 'history' || a === 'decide' || a === 'agenda' || a === 'judge')) {
       if (seen !== undefined) p.error = 'one subcommand at a time (got ' + seen + ' and ' + a + ')';
       else { seen = a; p.subcommand = a; }
     }
-    else if ((seen === 'decide' || seen === 'agenda') && !a.startsWith('-')) positional.push(a);
+    else if ((seen === 'decide' || seen === 'agenda' || seen === 'judge') && !a.startsWith('-')) positional.push(a);
     else p.error = 'unknown argument: ' + a;
   }
   if (!p.error && p.subcommand === 'decide') {
@@ -120,12 +144,24 @@ export function parseDreamArgs(args: string[]): ParsedDreamArgs {
     else if (!marks[mark]) p.error = 'unknown mark: ' + mark + ' (use done, skip or open)';
     else { p.agendaItem = item; p.agendaMark = marks[mark]; }
   }
+  if (!p.error && p.subcommand === 'judge' && positional.length) {
+    // The id is not pattern-checked here: finding ids vary by phase (echo/echo-3, survey/unwired-src-x), and an unknown one is refused against the record.
+    const [id, word, ...extra] = positional;
+    const verdict = word === 'fp' ? 'false-positive' : word;
+    if (word === undefined) p.error = 'dream judge needs a finding id and a verdict: dream judge <finding-id> real|stale|false-positive|fp|mixed [--note "..."] [--expires-days <n>]';
+    else if (extra.length) p.error = 'unknown argument: ' + extra[0];
+    else if (!FINDING_VERDICTS.includes(verdict as FindingVerdict)) p.error = 'unknown verdict: ' + word + ' (use real, stale, false-positive, fp or mixed)';
+    else { p.findingId = id; p.verdict = verdict as FindingVerdict; }
+  }
+  if (!p.error && p.expiresDays !== undefined && !p.findingId) p.error = '--expires-days applies only to dream judge <finding-id> <verdict>';
   if (!p.error && p.artifact !== undefined && p.agendaMark !== 'done') p.error = '--artifact applies only to dream agenda <item> done';
   if (!p.error && p.newAgenda && (p.subcommand !== 'agenda' || p.agendaItem)) p.error = '--new applies only to dream agenda (without an item)';
-  if (!p.error && p.note !== undefined && p.subcommand !== 'decide' && !p.agendaItem) p.error = '--note applies only to dream decide and dream agenda <item>';
+  if (!p.error && p.note !== undefined && p.subcommand !== 'decide' && !p.agendaItem && !p.findingId) p.error = '--note applies only to dream decide, dream judge <finding-id> and dream agenda <item>';
   if (!p.error && p.force && p.subcommand !== 'run') p.error = '--force applies only to a dream run, not to dream ' + p.subcommand;
   if (!p.error && p.dryRun && p.subcommand === 'agenda') p.error = '--dry-run is not supported by dream agenda, which writes only <out>/agenda/';
   if (!p.error && p.dryRun && p.subcommand === 'decide') p.error = '--dry-run is not supported by dream decide, which writes only ideas-decisions.json';
+  // The listing (no finding id) is read-only, so --dry-run changes nothing there, as with digest.
+  if (!p.error && p.dryRun && p.findingId) p.error = '--dry-run is not supported by dream judge <finding-id>, which writes only ' + VERDICTS_FILE;
   // Checked after the loop, so flag order does not matter.
   if (!p.error && p.full && p.subcommand !== 'run') p.error = '--full applies only to a dream run, not to dream ' + p.subcommand;
   if (!p.error && p.dryRun && (p.subcommand === 'render' || p.subcommand === 'rescrub')) {
@@ -149,6 +185,11 @@ function printDreamHelp(): void {
     '  dream rescrub            Rewrite saved dream records (data/*.json) through the current withheld filter',
     '  dream decide <id> accept|dismiss|done [--note "..."]',
     '                           Record a decision on an idea in <out>/ideas-decisions.json (only that file is written)',
+    '  dream judge [--json]     List the findings of the latest dream that still need a reviewer: no verdict yet, or one',
+    '                           that was re-opened (its evidence changed) or has expired. Writes nothing',
+    '  dream judge <finding-id> real|stale|false-positive|fp|mixed [--note "..."] [--expires-days <n>]',
+    '                           Record a verdict on a finding in <out>/findings-decisions.json (only that file is written).',
+    '                           A later dream shows it as a badge while the evidence is unchanged; it never hides a finding',
     '  dream agenda [--new] [--limit n] [--json]',
     '                           Show the open session agenda, or build one from the latest dream: the work a dream',
     '                           session covers, station by station (writes only <out>/agenda/)',
@@ -160,11 +201,14 @@ function printDreamHelp(): void {
     '  --sessions-dir <d> Session streams (default .planning/sessions)',
     '  --conversations-dir <d> Code-side ConversationStore (default .claude/conversations; fill it with ingest-conversations)',
     '  --out <d>          Wiki directory (default .planning/dream-wiki)',
-    '  --dry-run          Compute and print, write nothing (run; render and rescrub refuse it)',
+    '  --dry-run          Compute and print, write nothing (run; render, rescrub, decide, agenda and judge <finding-id> refuse it)',
     '  --full             Consolidate the whole store (run only)',
     '  --force            Dream even when inputs and engine match the previous dream (run only)',
     '  --limit <n>        digest: at most n attention items and n ideas (default: 5 work, 2 research ideas)',
-    '  --json             Machine-readable output (run: the session record; eval, history, digest: their reports)',
+    '  --note <text>      decide, judge <finding-id>, agenda <item>: the reason, or the path of the note that holds it',
+    '  --expires-days <n> judge <finding-id>: the verdict stops standing after n days and the finding is listed again',
+    '  --json             Machine-readable output (run: the session record; eval, history, digest: their reports;',
+    '                     judge: the listing, or {key, entry} for a recorded verdict)',
     '',
     'The dream never edits memory; every finding is a proposal for a human.',
   ].join('\n'));
@@ -253,6 +297,153 @@ export function recordIdeaDecision(outDir: string, id: string, action: keyof typ
   return previous !== undefined ? { path, previous } : { path };
 }
 
+/**
+ * Read the finding-verdict ledger of a wiki directory. A missing or empty
+ * file is an empty ledger. `error` is set when the file cannot be read as a
+ * JSON object: the ledger returned is then empty, and a writer must leave
+ * the file alone. `skipped` counts entries that are not well-formed verdicts
+ * (parseVerdicts passes over them).
+ */
+export function readFindingVerdicts(outDir: string): { verdicts: FindingVerdicts; skipped: number; error?: string } {
+  const path = join(outDir, VERDICTS_FILE);
+  if (!existsSync(path)) return { verdicts: {}, skipped: 0 };
+  const shown = displayDir(path, process.cwd());
+  let raw: string;
+  try { raw = readFileSync(path, 'utf8'); } catch { return { verdicts: {}, skipped: 0, error: shown + ' cannot be read' }; }
+  let v: unknown;
+  try { v = raw.trim() === '' ? {} : JSON.parse(raw); } catch { return { verdicts: {}, skipped: 0, error: shown + ' is not valid JSON' }; }
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return { verdicts: {}, skipped: 0, error: shown + ' is not a JSON object' };
+  const verdicts = parseVerdicts(v);
+  return { verdicts, skipped: Object.keys(v).length - Object.keys(verdicts).length };
+}
+
+/**
+ * Record one verdict in <outDir>/findings-decisions.json and write nothing
+ * else. The finding is looked up in `record` (the caller reads it through
+ * the withheld scrub, so a withheld finding is "not found"). Other entries
+ * are kept; the file is written with its keys sorted, as 2-space JSON with a
+ * trailing newline, via a temp file and rename. A file that is not a JSON
+ * object is left untouched and an error is thrown. An unknown or ambiguous
+ * id, or a bad verdict or expiry, is returned as { error } and nothing is
+ * written.
+ */
+export function recordFindingVerdict(
+  outDir: string,
+  record: Pick<DreamSessionRecord, 'phases' | 'memories' | 'dreamId'>,
+  findingId: string,
+  verdict: FindingVerdict,
+  opts: { now: number; note?: string; expiresDays?: number },
+): { path: string; findingId: string; key: string; entry: VerdictEntry; previous?: FindingVerdict; skipped: number } | { error: string } {
+  const led = readFindingVerdicts(outDir);
+  if (led.error) throw new Error(led.error + '; fix it by hand first (nothing was written)');
+  // The ledger goes in as stored (notes included): only readers scrub notes, the file keeps what the reviewer wrote.
+  const res = judgeFinding(record, findingId, verdict, {
+    nowMs: opts.now,
+    ...(opts.note !== undefined ? { note: opts.note } : {}),
+    ...(opts.expiresDays !== undefined ? { expiresDays: opts.expiresDays } : {}),
+  }, led.verdicts);
+  if ('error' in res) return res;
+  const hit = locateFinding(record, findingId);
+  const sorted: FindingVerdicts = {};
+  for (const k of Object.keys(res.verdicts).sort()) sorted[k] = res.verdicts[k]!;
+  const path = join(outDir, VERDICTS_FILE);
+  const tmp = path + '.tmp-' + process.pid + '-' + opts.now;
+  try {
+    writeFileSync(tmp, JSON.stringify(sorted, null, 2) + '\n', 'utf8');
+    renameSync(tmp, path);
+  } catch (e) {
+    try { if (existsSync(tmp)) unlinkSync(tmp); } catch { /* best effort */ }
+    throw e;
+  }
+  const previous = led.verdicts[res.key]?.verdict;
+  return { path, findingId: 'error' in hit ? findingId : hit.finding.id, key: res.key, entry: res.entry, skipped: led.skipped, ...(previous !== undefined ? { previous } : {}) };
+}
+
+/** What `dream judge` with no finding id reports. Carries ids, severities, titles, verdicts and dates; never a reviewer's note. */
+export interface JudgeListing {
+  dreamId: string;
+  /** Phases with at least one finding that needs a reviewer, in engine order. */
+  phases: {
+    phase: string;
+    title: string;
+    /** Review and attention findings of the phase, judged or not. */
+    flagged: number;
+    findings: {
+      id: string;
+      severity: DreamFinding['severity'];
+      title: string;
+      /** The earlier verdict, when it no longer stands. */
+      previous?: { verdict: FindingVerdict; judgedAt: string; state: 'reopened' | 'expired' };
+    }[];
+  }[];
+  /** Findings listed across the phases. */
+  needReview: number;
+  /** Findings of this dream whose verdict stands: evidence unchanged and not expired. */
+  judged: { total: number; real: number; stale: number; falsePositive: number; mixed: number };
+}
+
+/**
+ * The review and attention findings of a record that have no standing
+ * verdict, by phase, and a tally of those that have one. Pure; the record is
+ * one the caller read through the withheld scrub, so its titles are safe to
+ * print.
+ */
+export function judgeListing(record: Pick<DreamSessionRecord, 'phases' | 'memories' | 'dreamId'>, verdicts: FindingVerdicts, nowMs: number): JudgeListing {
+  const need = new Map(unjudgedFindings(record, verdicts, nowMs).map((u) => [u.finding, u.previous] as const));
+  const phases: JudgeListing['phases'] = [];
+  for (const p of record.phases) {
+    const mine = p.findings.filter((f) => need.has(f));
+    if (mine.length === 0) continue;
+    phases.push({
+      phase: p.id,
+      title: p.title,
+      flagged: p.findings.filter((f) => f.severity !== 'info').length,
+      findings: mine.map((f) => {
+        const prev = need.get(f);
+        return {
+          id: f.id, severity: f.severity, title: titleLine(f.title),
+          ...(prev && prev.state !== 'carried' ? { previous: { verdict: prev.verdict, judgedAt: prev.judgedAt, state: prev.state } } : {}),
+        };
+      }),
+    });
+  }
+  const judged = { total: 0, real: 0, stale: 0, falsePositive: 0, mixed: 0 };
+  for (const c of carryVerdicts(record, verdicts, nowMs).values()) {
+    if (c.state !== 'carried') continue;
+    judged.total++;
+    if (c.verdict === 'real') judged.real++;
+    else if (c.verdict === 'stale') judged.stale++;
+    else if (c.verdict === 'false-positive') judged.falsePositive++;
+    else judged.mixed++;
+  }
+  return { dreamId: record.dreamId, phases, needReview: phases.reduce((n, p) => n + p.findings.length, 0), judged };
+}
+
+function titleLine(s: string, max = 160): string {
+  const t = s.replace(/\s+/g, ' ').trim();
+  return t.length > max ? t.slice(0, max - 1) + '…' : t;
+}
+
+/** Plain-text view of a judge listing: one line per finding, "<finding-id>  <severity>  <title>". */
+export function formatJudgeListing(l: JudgeListing): string {
+  const id = (s: string) => s.replace(/[^A-Za-z0-9._:/-]/g, '');
+  const lines: string[] = [l.needReview === 0
+    ? 'No finding of ' + id(l.dreamId) + ' needs a reviewer.'
+    : l.needReview + ' finding' + (l.needReview === 1 ? '' : 's') + ' of ' + id(l.dreamId) + ' need' + (l.needReview === 1 ? 's' : '') + ' a reviewer (no verdict, or one that was re-opened or has expired):', ''];
+  for (const p of l.phases) {
+    lines.push(p.phase + ': ' + p.title + ' (' + p.findings.length + ' of ' + p.flagged + ' flagged)');
+    for (const f of p.findings) {
+      const was = f.previous ? '  [' + (f.previous.state === 'expired' ? 'expired' : 're-opened') + ': was ' + f.previous.verdict + ', judged ' + isoDay(f.previous.judgedAt) + ']' : '';
+      lines.push(f.id + '  ' + f.severity + '  ' + f.title + was);
+    }
+    lines.push('');
+  }
+  const j = l.judged;
+  lines.push(j.total + ' finding' + (j.total === 1 ? ' carries' : 's carry') + ' a verdict (' + j.real + ' real, ' + j.stale + ' stale, ' + j.falsePositive + ' false positive, ' + j.mixed + ' mixed)');
+  if (l.needReview > 0) lines.push('Record one: skill-creator dream judge <finding-id> real|stale|false-positive|mixed --note <note path>');
+  return lines.join('\n');
+}
+
 /** Entry point. Returns a process exit code. */
 export async function dreamCommand(args: string[]): Promise<number> {
   const parsed = parseDreamArgs(args);
@@ -312,11 +503,15 @@ export async function dreamCommand(args: string[]): Promise<number> {
       const latest = latestNonStub(gatherRecords(outDir, withheldIds));
       if (!latest) { console.log('No dream yet. Run: skill-creator dream --full'); return 0; }
       const notes = gatherNotes(outDir);
+      // The verdict ledger decides which findings still need a reviewer. An unreadable ledger hides nothing: every finding is then handed out.
+      const ledger = readFindingVerdicts(outDir);
+      if (ledger.error) console.error(pc.yellow('dream agenda: ' + ledger.error + '; every finding is treated as unjudged'));
       current = buildAgenda(latest, {
         now: Date.now(),
         ...(parsed.limitGiven ? { perStation: parsed.limit } : {}),
         notes,
         decisions: scrubDecisionsWithheld(gatherDecisions(outDir), withheldIds) ?? {},
+        verdicts: ledger.verdicts,
         previous: agendas,
       });
       writeAgenda(outDir, current);
@@ -340,6 +535,29 @@ export async function dreamCommand(args: string[]): Promise<number> {
     console.log('Recorded ' + id + ': ' + DECIDE_ACTIONS[action] + (res.previous ? ' (was ' + res.previous + ')' : '') + ' in ' + displayDir(res.path, cwd) + '. Run: skill-creator dream render, to refresh the pages');
     return 0;
   }
+  if (parsed.subcommand === 'judge') {
+    const { docs, index } = gatherMemory(memoryDirFor());
+    // Records are read through the withheld scrub, as for the agenda: a finding the wiki does not show can be neither listed nor judged.
+    const latest = latestNonStub(gatherRecords(outDir, withheldIdsOf(docs, index)));
+    if (!parsed.findingId) {
+      if (!latest) { console.log('No dream yet. Run: skill-creator dream'); return 0; }
+      const ledger = readFindingVerdicts(outDir);
+      if (ledger.error) console.error(pc.yellow('dream judge: ' + ledger.error + '; every finding is listed as unjudged'));
+      const listing = judgeListing(latest, ledger.verdicts, Date.now());
+      console.log(parsed.json ? JSON.stringify(listing, null, 2) : formatJudgeListing(listing));
+      return 0;
+    }
+    if (!latest) { console.error(pc.red('dream judge: no finding with id ' + parsed.findingId + ': there is no dream yet. Run: skill-creator dream')); return 2; }
+    let res;
+    try { res = recordFindingVerdict(outDir, latest, parsed.findingId, parsed.verdict as FindingVerdict, { now: Date.now(), ...(parsed.note !== undefined ? { note: parsed.note } : {}), ...(parsed.expiresDays !== undefined ? { expiresDays: parsed.expiresDays } : {}) }); }
+    catch (e) { console.error(pc.red('dream judge: ' + (e instanceof Error ? e.message : String(e)))); return 1; }
+    // An unknown or ambiguous id is a usage error, like a malformed argument: exit 2, nothing written.
+    if ('error' in res) { console.error(pc.red('dream judge: ' + res.error + (/^no finding/.test(res.error) ? ' (' + latest.dreamId + '); dream judge with no id lists them' : ''))); return 2; }
+    if (res.skipped > 0) console.error(pc.yellow('dream judge: ' + res.skipped + ' entr' + (res.skipped === 1 ? 'y' : 'ies') + ' of ' + displayDir(res.path, cwd) + ' that ' + (res.skipped === 1 ? 'was' : 'were') + ' not well-formed verdicts ' + (res.skipped === 1 ? 'was' : 'were') + ' dropped from the file'));
+    if (parsed.json) { console.log(JSON.stringify({ key: res.key, entry: res.entry }, null, 2)); return 0; }
+    console.log('Recorded ' + res.findingId + ': ' + res.entry.verdict + (res.previous ? ' (was ' + res.previous + ')' : '') + (res.entry.expires ? ', stands until ' + isoDay(res.entry.expires) : '') + ' in ' + displayDir(res.path, cwd) + '. Run: skill-creator dream render, to refresh the pages');
+    return 0;
+  }
   if (parsed.subcommand === 'eval') {
     const { docs, index } = gatherMemory(memoryDirFor());
     const withheldIds = withheldIdsOf(docs, index);
@@ -349,7 +567,10 @@ export async function dreamCommand(args: string[]): Promise<number> {
     if (docs.length === 0) { console.error(pc.red('dream eval: memory directory not found or empty (see --memory-dir)')); return 1; }
     const inputs = probeInputs();
     const commits = inputs.commits.flatMap((c) => typeof c.ms === 'number' ? [{ ms: c.ms, subject: c.subject, files: c.files, ...(c.sha ? { sha: c.sha } : {}) }] : []);
-    const report = evaluateDreams(records, { docs, withheldIds, ...(commits.length ? { commits } : {}) }, scrubDecisionsWithheld(gatherDecisions(outDir), withheldIds) ?? {});
+    // The verdict ledger goes in as the wiki's eval page gets it (run.ts writeWiki), so both show the same per-rule tallies; eval reads phase, rule and verdict, never a note.
+    // Passed only when it holds a verdict, so the report of a wiki with no ledger is unchanged.
+    const verdicts = readFindingVerdicts(outDir).verdicts;
+    const report = evaluateDreams(records, { docs, withheldIds, ...(commits.length ? { commits } : {}), ...(Object.keys(verdicts).length ? { verdicts } : {}) }, scrubDecisionsWithheld(gatherDecisions(outDir), withheldIds) ?? {});
     report.externalProbes = externalProbeReport(docs, withheldIds, records.filter((r) => !isStubRecord(r)), inputs);
     console.log(parsed.json ? JSON.stringify(report, null, 2) : formatEvalMarkdown(report) + '\n' + formatProbeMarkdown(report.externalProbes));
     return 0;
@@ -359,7 +580,7 @@ export async function dreamCommand(args: string[]): Promise<number> {
     const records = gatherRecords(outDir, withheldIdsOf(docs, index));
     // Docs are passed even when empty: writeWiki then warns, keeps the existing
     // eval.html and still rescrubs data/ by pattern and index flags.
-    const n = writeWiki(outDir, records, cwd, docs, { index, warn: (m) => console.error(pc.yellow('dream render: ' + m)), probes: probeInputs() });
+    const n = writeWiki(outDir, records, cwd, docs, { index, warn: (m) => console.error(pc.yellow('dream render: ' + m)), probes: probeInputs(), now: Date.now() });
     console.log('Rendered ' + n + ' files from ' + records.length + ' dream record(s) into ' + displayDir(outDir, cwd));
     return 0;
   }

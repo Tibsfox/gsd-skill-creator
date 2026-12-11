@@ -8,10 +8,11 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
-import { gatherCommits, gatherLedgerInputs, gatherVerifierFacts, gatherTraceDays, gatherDecisions, gatherMemory, gatherNotes, gatherRecords, gatherSeeds, gatherSessions, gatherSrcTerms, gatherCodeNotes, gatherProject, gatherCreative } from './gather.js';
+import { gatherCommits, gatherLedgerInputs, gatherVerifierFacts, gatherTraceDays, gatherDecisions, gatherVerdicts, gatherMemory, gatherNotes, gatherRecords, gatherSeeds, gatherSessions, gatherSrcTerms, gatherCodeNotes, gatherProject, gatherCreative } from './gather.js';
 import { runDreamSession, DEFAULT_SESSION_CONFIG, type DreamSessionConfig } from './session.js';
 import { renderDreamWiki, sessionSlug, type WikiOptions } from './wiki.js';
-import { scrubDecisionsWithheld, scrubDreamRecord } from './privacy.js';
+import { scrubDecisionsWithheld, scrubDreamRecord, withheldMatcher } from './privacy.js';
+import { scrubVerdictNotes } from './verdicts.js';
 import type { DreamSessionRecord, MemoryDoc, MemoryIndex } from './types.js';
 import { evaluateDreams, renderEvalPage } from './eval.js';
 import { brainstormIdeas, renderBrainstormMarkdown } from './brainstorm-bridge.js';
@@ -26,6 +27,9 @@ import type { SessionSignal } from './types.js';
 import { isStubRecord } from './types.js';
 import { formatAgenda, type DreamAgenda } from './agenda.js';
 import { sweepAwareDates } from './clock.js';
+import { bodyHashOf } from './verdicts.js';
+import { readRuntimePasses } from './runtime-passes-file.js';
+import { DREAM_PASS_LOG_FILE } from '../memory/dream-pass-log.js';
 import { inputsFingerprint, memoryFingerprint, repoHeadOf, sameFingerprint, sessionsFingerprint, type DreamFingerprint } from './fingerprint.js';
 
 /**
@@ -34,7 +38,7 @@ import { inputsFingerprint, memoryFingerprint, repoHeadOf, sameFingerprint, sess
  * dream records, so a dream over unchanged inputs is not saved as a stub of
  * a record the old engine wrote.
  */
-export const ENGINE_VERSION = '2026-12-10.9';
+export const ENGINE_VERSION = '2026-12-11.2';
 
 export { withheldIdsOf };
 
@@ -91,6 +95,8 @@ export interface WriteWikiOptions {
   warn?: (message: string) => void;
   /** Inputs for the external probes on eval.html (all session signals, recent commits); omitted = no external probes. */
   probes?: ExternalProbeInputs;
+  /** Render time, epoch ms: decides whether a finding verdict has expired. Omitted = the newest record's pass time. */
+  now?: number;
 }
 
 /** Gathered inputs for the external probes. */
@@ -227,6 +233,10 @@ export function writeWiki(outDir: string, input: readonly DreamSessionRecord[], 
   if (docs) rescrubData(outDir, withheld);
   const records = input.map((r) => rescrubRecord(r, withheld));
   const opts: WikiOptions = { notes: gatherNotes(outDir), creative: gatherCreative(outDir), repoRel: repoRelFor(outDir, repoRoot), decisions: scrubDecisionsWithheld(gatherDecisions(outDir), withheld), withheldIds: withheld };
+  // Reviewer verdicts on findings: read here and never written (only `dream judge` writes the ledger);
+  // a note that names or quotes a withheld memory is dropped before any page or the eval sees it.
+  opts.verdicts = scrubVerdictNotes(gatherVerdicts(outDir), withheldMatcher(withheld).hiddenText);
+  if (wopts.now !== undefined) opts.now = wopts.now;
   // A stub (unchanged inputs) is never the latest dream: it has no phases, ideas or memories.
   const full = records.filter((r) => !isStubRecord(r));
   const latest = [...full].sort((a, b) => b.now - a.now)[0];
@@ -255,7 +265,7 @@ export function writeWiki(outDir: string, input: readonly DreamSessionRecord[], 
   const haveDocs = docs !== undefined && docs.length > 0;
   if (haveDocs && full.length > 0) {
     const commits = (wopts.probes?.commits ?? []).filter((c): c is CommitInfo & { ms: number } => typeof c.ms === 'number').map((c) => ({ ms: c.ms, subject: c.subject, files: c.files, ...(c.sha ? { sha: c.sha } : {}) }));
-    const report = evaluateDreams(full, { docs, withheldIds: withheld, ...(commits.length ? { commits } : {}) }, opts.decisions ?? {});
+    const report = evaluateDreams(full, { docs, withheldIds: withheld, ...(commits.length ? { commits } : {}), verdicts: opts.verdicts }, opts.decisions ?? {});
     if (wopts.probes) report.externalProbes = externalProbeReport(docs, withheld, full, wopts.probes);
     opts.evalHtml = renderEvalPage(report);
   }
@@ -304,6 +314,8 @@ export function runDream(opts: RunDreamOptions): RunDreamResult {
   const indexDriftFacts = opts.repoRoot ? gatherIndexDriftFacts(opts.repoRoot, { index, indexRaw, docs }, withheld, { ownRepo: 'Tibsfox/gsd-skill-creator' }) : null;
   const verifierFacts = opts.repoRoot ? gatherVerifierFacts(opts.repoRoot, opts.memoryDir, docs, withheld) : undefined;
   const decisions = scrubDecisionsWithheld(gatherDecisions(opts.outDir), withheld) ?? {};
+  // The runtime memory's own dream passes, if it has logged any (counts and reasons only, so no scrub is needed).
+  const runtimePasses = opts.repoRoot ? readRuntimePasses(join(opts.repoRoot, '.planning', 'memory', DREAM_PASS_LOG_FILE)) : [];
   const srcTerms = opts.repoRoot ? gatherSrcTerms(opts.repoRoot) : new Set<string>();
   // Hashes only (fingerprint.ts): no memory id, path or text reaches the record.
   const fingerprint: DreamFingerprint = {
@@ -311,10 +323,11 @@ export function runDream(opts: RunDreamOptions): RunDreamResult {
     sessions: sessionsFingerprint(opts.sessionsDir),
     ...(opts.repoRoot ? (() => { const h = repoHeadOf(opts.repoRoot as string); return h ? { repoHead: h } : {}; })() : {}),
     // rawSeeds, not seeds: git ages are relative to now, so they change every dream.
-    inputs: inputsFingerprint({ decisions, seeds: rawSeeds, srcTerms, full: opts.full, config: opts.config ?? null, ...(opts.sessionFacts?.length ? { transcripts: opts.sessionFacts.map((f) => [f.sessionId, f.turnsRead, f.memoryReads.length, f.memoryWrites.length, f.corrections.length]) } : {}) }),
+    inputs: inputsFingerprint({ decisions, seeds: rawSeeds, srcTerms, full: opts.full, config: opts.config ?? null, ...(opts.sessionFacts?.length ? { transcripts: opts.sessionFacts.map((f) => [f.sessionId, f.turnsRead, f.memoryReads.length, f.memoryWrites.length, f.corrections.length]) } : {}), ...(runtimePasses.length ? { runtimePasses: runtimePasses.map((p) => [p.now, p.fired, p.committed, p.counts.merged, p.facts.refused]) } : {}) }),
   };
   // Sweep-aware dates (clock.ts): a bulk re-stamp of many memories at once does not make them new.
-  const clock = sweepAwareDates(docs.map((d) => ({ id: d.id, modifiedMs: d.modifiedMs })), previous.filter((r) => !isStubRecord(r)).map((r) => ({ now: r.now, memories: r.memories })));
+  // Body digests let it keep the date of a memory whose content really changed inside a sweep.
+  const clock = sweepAwareDates(docs.map((d) => ({ id: d.id, modifiedMs: d.modifiedMs, bodyHash: bodyHashOf(d.body) })), previous.filter((r) => !isStubRecord(r)).map((r) => ({ now: r.now, memories: r.memories })));
   const datedDocs = clock.adjusted.size ? docs.map((d) => (clock.adjusted.has(d.id) ? { ...d, modifiedMs: clock.adjusted.get(d.id)! } : d)) : docs;
   const rawRecord = runDreamSession({
     dreamId: dreamIdFor(opts.now),
@@ -342,10 +355,12 @@ export function runDream(opts: RunDreamOptions): RunDreamResult {
     ...(indexDriftFacts ? { indexDriftFacts } : {}),
     ...(verifierFacts ? { verifierFacts } : {}),
     tracedDays: [...new Set([...gatherTraceDays(opts.sessionsDir), ...transcriptDays(opts.sessionFacts ?? [])])].sort(),
+    ...(runtimePasses.length ? { runtimePasses } : {}),
   }, opts.config);
   if (clock.sweeps.length) {
     rawRecord.deviations.push('Memory dates: ' + clock.sweeps.map((s) => s.size + ' memories re-stamped together at ' + new Date(s.at).toISOString().slice(0, 16) + 'Z').join('; ') +
-      ' (bulk metadata passes, clock.ts). ' + clock.adjusted.size + ' memories are dated by their last date before the sweep, so the timeline, perishability and momentum do not count them as new writes.');
+      ' (bulk metadata passes, clock.ts). ' + clock.adjusted.size + ' memories are dated by their last date before the sweep, so the timeline, perishability and momentum do not count them as new writes.' +
+      (clock.editedInSweep ? ' ' + clock.editedInSweep + ' memories stamped in a sweep keep their new date because their body changed.' : ''));
   }
   // Scrubbed once, here: dry-run --json, data/*.json and the wiki all see the same record.
   const fullRecord: DreamSessionRecord = { ...scrubDreamRecord(rawRecord, withheld), fingerprint, engineVersion: ENGINE_VERSION };
@@ -359,7 +374,7 @@ export function runDream(opts: RunDreamOptions): RunDreamResult {
   mkdirSync(dirname(dataPath), { recursive: true });
   writeFileSync(dataPath, JSON.stringify(record, null, 2) + '\n');
   const probes = { signals: gatherSessions(opts.sessionsDir, { sinceMs: 0, lastDreamTs: 0, repoRoot: opts.repoRoot }).signals, commits: opts.repoRoot ? gatherCommits(opts.repoRoot) : [] };
-  const n = writeWiki(opts.outDir, [...previous.filter((r) => r.dreamId !== record.dreamId), record], opts.repoRoot, docs, { index, warn: (m) => warnings.push(m), probes });
+  const n = writeWiki(opts.outDir, [...previous.filter((r) => r.dreamId !== record.dreamId), record], opts.repoRoot, docs, { index, warn: (m) => warnings.push(m), probes, now: opts.now });
   return { record, outDir: opts.outDir, filesWritten: n + 1, previousSessions: previous.length, warnings, rescrubbed, ...unchanged };
 }
 

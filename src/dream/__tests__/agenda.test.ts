@@ -5,6 +5,7 @@ import { ideaId } from '../ideation.js';
 import { isUnwired, surveyProject } from '../survey.js';
 import type { DreamSessionRecord } from '../types.js';
 import type { IdeaEntry } from '../ideation.js';
+import { judgeFinding, type FindingVerdicts } from '../verdicts.js';
 
 const NOW = Date.UTC(2026, 11, 10, 12, 0, 0);
 
@@ -128,6 +129,116 @@ describe('dream agenda', () => {
     expect(md).toContain('## How to run the session');
     expect(md).toContain('not when time runs out');
     expect(md).toContain('The session is not over.');
+    // the session records finding verdicts itself; idea decisions stay with the operator
+    expect(md).toContain('dream judge <id> <verdict> --note <note path>');
+    expect(md).toContain('never record idea decisions');
+  });
+});
+
+/**
+ * The findings station and the verdict ledger. Expected behaviour comes from
+ * the ledger rules (verdicts.ts): a finding whose verdict stands needs no
+ * review slot; one with no verdict, or a re-opened or expired one, does; a
+ * verdict never removes a finding from the record. Fixtures are synthetic.
+ */
+describe('dream agenda: findings that carry a verdict', () => {
+  const HASH = (k: number, edited = false) => 'hash-' + k + (edited ? '-edited' : '');
+  /** authority: five review findings, one member each; echo: one review finding with no member. */
+  function judgedRecord(edited: number[] = []): DreamSessionRecord {
+    const r = record();
+    r.phases[0]!.findings = Array.from({ length: 5 }, (_, k) => ({ id: 'authority/auth-' + k, title: 'flag ' + k, detail: '', memoryIds: ['topic-' + k + '.md'], evidence: [], action: '', severity: 'review' as const }));
+    r.phases.push({ id: 'echo', title: 'Echo scan', stage: 'NREM', summary: '', papers: [],
+      findings: [{ id: 'echo/echo-0', title: 'family', detail: 'two notes say the same', memoryIds: [], evidence: [], action: '', severity: 'attention' }], stats: {} });
+    r.memories = Array.from({ length: 5 }, (_, k) => ({ id: 'topic-' + k + '.md', name: 'topic-' + k, description: '', type: 'feedback', modifiedMs: 1, withheld: false, indexed: true, findingIds: [], links: [], bodyHash: HASH(k, edited.includes(k)) }));
+    return r;
+  }
+  function judge(r: DreamSessionRecord, ids: string[], at = NOW, expiresDays?: number): FindingVerdicts {
+    let ledger: FindingVerdicts = {};
+    for (const id of ids) {
+      const res = judgeFinding(r, id, 'real', { nowMs: at, ...(expiresDays ? { expiresDays } : {}) }, ledger);
+      if ('error' in res) throw new Error(res.error);
+      ledger = res.verdicts;
+    }
+    return ledger;
+  }
+  const findingsOf = (a: ReturnType<typeof buildAgenda>) => a.items.filter((i) => i.station === 'findings');
+
+  it('lists only findings that still need a reviewer and counts the judged ones', () => {
+    const r = judgedRecord();
+    const a = buildAgenda(r, { now: NOW + 1000, verdicts: judge(r, ['authority/auth-0', 'authority/auth-2']) });
+    const item = findingsOf(a).find((i) => i.ref === 'authority')!;
+    expect(item.title).toContain('5 flagged');
+    expect(item.title).toContain('2 already judged, not listed');
+    for (const id of ['authority/auth-1', 'authority/auth-3', 'authority/auth-4']) expect(item.prompt).toContain(id);
+    for (const id of ['authority/auth-0', 'authority/auth-2']) expect(item.prompt).not.toContain(id);
+    expect(item.covers).toHaveLength(3);
+    expect(item.prompt).toContain('dream judge <id> <verdict> --note <note path>');
+    // the record still holds all five: a verdict hides nothing
+    expect(r.phases[0]!.findings).toHaveLength(5);
+  });
+
+  it('creates no item for a phase whose flagged findings are all judged, and says so in the header', () => {
+    const r = judgedRecord();
+    const all = ['authority/auth-0', 'authority/auth-1', 'authority/auth-2', 'authority/auth-3', 'authority/auth-4'];
+    const one = buildAgenda(r, { now: NOW + 1000, verdicts: judge(r, all) });
+    expect(findingsOf(one).map((i) => i.ref)).toEqual(['echo']);
+    expect(one.judgedPhases).toEqual(['authority']);
+    expect(formatAgenda(one)).toContain('findings: 1 phase fully judged, skipped');
+
+    const both = buildAgenda(r, { now: NOW + 1000, verdicts: judge(r, [...all, 'echo/echo-0']) });
+    expect(findingsOf(both)).toEqual([]);
+    expect(both.judgedPhases).toEqual(['authority', 'echo']);
+    expect(formatAgenda(both)).toContain('findings: 2 phases fully judged, skipped');
+    // marking an item keeps the count on the agenda
+    expect(markAgendaItem(both, 'measure-1', 'done', { now: NOW + 2000, artifact: 'notes/m.md' }).judgedPhases).toEqual(['authority', 'echo']);
+
+    // no ledger, or an empty one: nothing is skipped and the header does not mention it
+    for (const plain of [buildAgenda(r, { now: NOW }), buildAgenda(r, { now: NOW, verdicts: {} })]) {
+      expect(findingsOf(plain).map((i) => i.ref)).toEqual(['authority', 'echo']);
+      expect(plain).not.toHaveProperty('judgedPhases');
+      expect(formatAgenda(plain)).not.toContain('fully judged');
+    }
+  });
+
+  it('hands a finding out again when a member body changed, marked as re-opened, even if an earlier agenda covered it', () => {
+    const r = judgedRecord();
+    const all = ['authority/auth-0', 'authority/auth-1', 'authority/auth-2', 'authority/auth-3', 'authority/auth-4'];
+    const ledger = judge(r, all);
+    // An earlier agenda covered auth-0..2 before any verdict existed.
+    let earlier = buildAgenda(r, { now: NOW - 5000 });
+    earlier = markAgendaItem(earlier, findingsOf(earlier).find((i) => i.ref === 'authority')!.id, 'done', { now: NOW - 4000, artifact: 'notes/a.md' });
+
+    const edited = judgedRecord([1]); // topic-1.md has a new body hash in the next dream
+    const next = buildAgenda(edited, { now: NOW + 86_400_000, verdicts: ledger, previous: [earlier] });
+    const item = findingsOf(next).find((i) => i.ref === 'authority')!;
+    expect(item.prompt).toContain('authority/auth-1');
+    expect(item.prompt).toMatch(/authority\/auth-1 \([^)]*re-opened[^)]*real[^)]*2026-12-10[^)]*\)/);
+    for (const id of ['authority/auth-0', 'authority/auth-2', 'authority/auth-3', 'authority/auth-4']) expect(item.prompt).not.toContain(id);
+    expect(item.title).toContain('4 already judged, not listed');
+    expect(next.judgedPhases).toBeUndefined();
+  });
+
+  it('hands a finding out again once its verdict has expired', () => {
+    const r = judgedRecord();
+    const ledger = { ...judge(r, ['authority/auth-0', 'authority/auth-1', 'authority/auth-2', 'authority/auth-3']), ...judge(r, ['authority/auth-4'], NOW, 7) };
+    const within = buildAgenda(r, { now: NOW + 6 * 86_400_000, verdicts: ledger });
+    expect(within.judgedPhases).toEqual(['authority']);
+    const after = buildAgenda(r, { now: NOW + 8 * 86_400_000, verdicts: ledger });
+    const item = findingsOf(after).find((i) => i.ref === 'authority')!;
+    expect(item.prompt).toMatch(/authority\/auth-4 \([^)]*expired[^)]*\)/);
+    expect(item.title).toContain('4 already judged, not listed');
+  });
+
+  it('still passes over unjudged findings an earlier agenda covered', () => {
+    const r = judgedRecord();
+    let earlier = buildAgenda(r, { now: NOW - 5000 });
+    earlier = markAgendaItem(earlier, findingsOf(earlier).find((i) => i.ref === 'authority')!.id, 'done', { now: NOW - 4000, artifact: 'notes/a.md' });
+    const next = buildAgenda(r, { now: NOW, verdicts: judge(r, ['authority/auth-4']), previous: [earlier] });
+    const item = findingsOf(next).find((i) => i.ref === 'authority')!;
+    expect(item.prompt).toContain('authority/auth-3');
+    for (const id of ['authority/auth-0', 'authority/auth-1', 'authority/auth-2', 'authority/auth-4']) expect(item.prompt).not.toContain(id);
+    expect(item.title).toContain('1 already judged, not listed');
+    expect(item.title).toContain('3 judged before');
   });
 });
 

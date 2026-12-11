@@ -97,10 +97,17 @@ describe('dream CLI: --dry-run never writes', () => {
 
 describe('about.html describes every phase', () => {
   // From the finding: every phase, and the papers the conditional and authority phases cite.
-  const PHASES = ['index-audit', 'authority', 'index-drift', 'verifier-census', 'replay', 'echo', 'provenance', 'perishability', 'rem', 'session-replay', 'thresholds', 'ledger', 'index-promotion', 'survey', 'lucid'];
-  const CONDITIONAL = ['index-drift', 'verifier-census', 'provenance', 'ledger', 'index-promotion', 'survey'];
+  const PHASES = ['index-audit', 'authority', 'index-drift', 'verifier-census', 'replay', 'echo', 'provenance', 'perishability', 'rem', 'session-replay', 'thresholds', 'ledger', 'index-promotion', 'runtime-passes', 'survey', 'lucid'];
+  const CONDITIONAL = ['index-drift', 'verifier-census', 'provenance', 'ledger', 'index-promotion', 'runtime-passes', 'survey'];
+  // One audit line of a runtime dream pass (counts and reasons only), so the runtime-passes phase runs.
+  const RUNTIME_PASS = {
+    schema: 1 as const, passId: 'pass', now: NOW - 1000, fired: true, committed: true,
+    counts: { bank: 4, region: 4, deferred: 0, merged: 2, droppedRoutine: 0, kept: 2, rules: 1, proposals: 0, refusedMerges: 0 },
+    refusalReasons: {}, probe: { probes: 0, lost: 0, distortion: 0 }, facts: { checked: 1, refused: 0, missingByKind: {}, routineKept: 0 },
+    ledger: [], undoAvailable: true,
+  };
   const DRIFT_FACTS = { shaExists: () => null, shaOnDev: () => null, tags: new Set<string>(), tagSha: new Map<string, string>(), pathExists: () => false };
-  const fullInput = (root: string) => input({ traceEvents: [], ledgerSignals: [], project: gatherProject(root, NOW), indexRaw: '', indexDriftFacts: DRIFT_FACTS, verifierFacts: {}, tracedDays: [] });
+  const fullInput = (root: string) => input({ traceEvents: [], ledgerSignals: [], project: gatherProject(root, NOW), indexRaw: '', indexDriftFacts: DRIFT_FACTS, verifierFacts: {}, tracedDays: [], runtimePasses: [RUNTIME_PASS] });
 
   it('lists the gate and every phase, in emission order', () => {
     expect(ABOUT_STAGES[0]!.phase).toBeNull();

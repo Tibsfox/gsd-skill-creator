@@ -42,6 +42,14 @@ export const DREAM_PAPERS: readonly DreamPaper[] = Object.freeze([
   { arxiv: '2612.03740', title: 'DUNE: Keeping Derived Memories Consistent with Changing Facts', area: 'long-term-memory', chapter: '03-long-term-memory.md' },
   { arxiv: '2611.02912', title: 'A State Change Is Local, Its Consequences Are Not: Dependency-Aware State Revision for Long-Term Agent Memory', area: 'long-term-memory', chapter: '03-long-term-memory.md' },
   { arxiv: '2608.04746', title: 'Caching for the Future: Scrub Jay Episodic Memory Principles for Agent Memory Systems', area: 'forgetting', chapter: '06-forgetting.md' },
+  // Read for the 2026-12-10 dreaming addendum (docs/research/dreaming-2026-12).
+  { arxiv: '2608.11775', title: 'The Sleeping Agent: What Gist-Based Context Compression Loses and Why', area: 'dreaming', chapter: 'docs/research/dreaming-2026-12/README.md' },
+  { arxiv: '2608.20664', title: 'DreamBench-SWE: A Multi-Session Memory-Hygiene Benchmark for Software Agents', area: 'dreaming', chapter: 'docs/research/dreaming-2026-12/README.md' },
+  { arxiv: '2611.39784', title: 'Sleep-Time Training: From Deployment Experience to Persistent Agent Improvement', area: 'dreaming', chapter: 'docs/research/dreaming-2026-12/README.md' },
+  { arxiv: '2604.12034', title: 'Memory as Metabolism: A Design for Companion Knowledge Systems', area: 'forgetting', chapter: 'docs/research/dreaming-2026-12/README.md' },
+  { arxiv: '2609.32049', title: 'EngramRAG: Dynamic Usage-Weighted Topology and Synaptic Consolidation for Multi-Hop Agentic Memory', area: 'forgetting', chapter: 'docs/research/dreaming-2026-12/README.md' },
+  { arxiv: '2611.24165', title: 'MemoSync: Co-Managing Developer-Agent Metamemory Across Contexts', area: 'agent-memory', chapter: 'docs/research/dreaming-2026-12/README.md' },
+  { arxiv: '2609.33013', title: 'The Epistemics of Agent Memory: Measuring, and Governing, the Consolidation Decision in Long-Horizon LLM Agents', area: 'consolidation-replay', chapter: '04-consolidation-replay.md' },
 ]);
 
 /** Look up a paper by arXiv id. */

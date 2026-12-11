@@ -21,6 +21,7 @@ import { STUDIO_PIECES, creativePrompts, pieceBody, rewriteCreativeLinks } from 
 import { renderExtraViews } from './views.js';
 import { renderLineagePage } from './lineage.js';
 import { renderSearchFiles } from './search.js';
+import { carryVerdicts, scrubVerdictNotes, unjudgedFindings, type CarriedVerdict, type FindingVerdicts } from './verdicts.js';
 
 /**
  * Re-apply the withheld filter at render time, so a pattern added later also
@@ -73,6 +74,17 @@ export interface WikiOptions {
   withheldIds?: ReadonlySet<string>;
   /** Rendered eval page (needs the current memory store); a placeholder is written when absent. */
   evalHtml?: string;
+  /**
+   * Reviewer verdicts on findings (findings-decisions.json, verdicts.ts). Shown
+   * as a badge beside each finding they match; a verdict never hides, reorders
+   * or re-colours a finding. Absent or empty renders exactly as without it.
+   */
+  verdicts?: FindingVerdicts;
+  /**
+   * Render time, epoch ms: decides whether a verdict has expired. The renderer
+   * reads no clock, so without it the newest record's pass time is used.
+   */
+  now?: number;
 }
 
 /** Escape text for HTML element and attribute content. */
@@ -114,6 +126,7 @@ h1{font-size:26px;margin:4px 0 8px}h2{font-size:20px;margin:28px 0 8px;border-bo
 .card.review{border-left-color:var(--rev)}.card.attention{border-left-color:var(--att)}
 .badge{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:1px 7px;border-radius:10px;border:1px solid var(--line);color:var(--dim);margin-right:6px}
 .badge.review{color:var(--rev);border-color:var(--rev)}.badge.attention{color:var(--att);border-color:var(--att)}.badge.info{color:var(--info);border-color:var(--info)}
+.badge.verdict{text-transform:none;letter-spacing:0;color:var(--acc);border-color:var(--acc);margin:0 0 0 6px}.badge.verdict.reopened,.badge.verdict.expired{border-style:dashed}
 .stage{color:var(--acc);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:600}
 .chips a,.chips span{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin:2px 4px 2px 0;font-size:12.5px}
@@ -198,23 +211,56 @@ export function isStoreWideFinding(f: Pick<DreamFinding, 'memoryIds'>): boolean 
   return f.memoryIds.length > STORE_WIDE_FINDING_MIN;
 }
 
-function findingCard(f: DreamFinding, known: ReadonlyMap<string, MemoryNote>, up: string): string {
+/** Looks up the stored verdict for one finding of one dream (matched against that dream's own findings and memories). */
+export type VerdictLookup = (dreamId: string, findingId: string) => CarriedVerdict | undefined;
+
+/**
+ * A stored verdict as badge text: "judged <verdict> <YYYY-MM-DD>", with what
+ * happened since when it no longer stands. The date is re-formatted from the
+ * parsed time, so no raw ledger text reaches the page through it.
+ */
+export function verdictText(c: Pick<CarriedVerdict, 'verdict' | 'judgedAt' | 'state'>): string {
+  const t = Date.parse(c.judgedAt);
+  const base = 'judged ' + c.verdict + ' ' + (Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : 'on an unknown date');
+  return c.state === 'reopened' ? base + ', evidence changed since: review again' : c.state === 'expired' ? base + ', verdict expired' : base;
+}
+
+/** The reviewer's note as one line of plain text (free text: every caller escapes it). */
+function verdictNote(c: CarriedVerdict): string {
+  return c.note ? scrubHomePaths(c.note).replace(/\s+/g, ' ').trim() : '';
+}
+
+/**
+ * The verdict badge that follows a finding's title; empty when the finding
+ * has no stored verdict. It has its own class and never takes a severity
+ * class, so the finding keeps its colour. The note is the badge's tooltip.
+ */
+export function verdictBadge(c: CarriedVerdict | undefined): string {
+  if (!c) return '';
+  const note = verdictNote(c);
+  return ' <span class="badge verdict ' + esc(c.state) + '"' + (note ? ' title="' + esc(note) + '"' : '') + '>' + esc(verdictText(c)) + '</span>';
+}
+
+function findingCard(f: DreamFinding, known: ReadonlyMap<string, MemoryNote>, up: string, verdict?: CarriedVerdict): string {
   const mems = f.memoryIds.length === 0 ? '' :
     (f.memoryIds.length > 12
       ? '<details><summary>' + f.memoryIds.length + ' memories</summary><div class="chips">' + f.memoryIds.map((id) => memLink(id, known, up)).join('') + '</div></details>'
       : '<div class="chips">' + f.memoryIds.map((id) => memLink(id, known, up)).join('') + '</div>');
   const ev = f.evidence.length === 0 ? '' : '<div class="small dim">Evidence: ' + f.evidence.map(esc).join(' · ') + '</div>';
-  return '<div class="card ' + f.severity + '" id="' + esc(findingAnchor(f)) + '"><span class="badge ' + f.severity + '">' + f.severity + '</span><b>' + esc(f.title) + '</b>' +
-    '<div>' + esc(f.detail) + '</div>' + mems + ev + '<div class="small"><b>Next:</b> ' + esc(f.action) + '</div></div>';
+  // The verdict is added after the title and after the last line: the card's class, order and content stay as they are.
+  const note = verdict ? verdictNote(verdict) : '';
+  return '<div class="card ' + f.severity + '" id="' + esc(findingAnchor(f)) + '"><span class="badge ' + f.severity + '">' + f.severity + '</span><b>' + esc(f.title) + '</b>' + verdictBadge(verdict) +
+    '<div>' + esc(f.detail) + '</div>' + mems + ev + '<div class="small"><b>Next:</b> ' + esc(f.action) + '</div>' +
+    (note ? '<div class="small dim verdict-note">Reviewer note: ' + esc(note) + '</div>' : '') + '</div>';
 }
 
-function phaseSection(ph: DreamPhase, known: ReadonlyMap<string, MemoryNote>, up: string): string {
+function phaseSection(ph: DreamPhase, known: ReadonlyMap<string, MemoryNote>, up: string, verdictOf: (findingId: string) => CarriedVerdict | undefined = () => undefined): string {
   const order = { attention: 0, review: 1, info: 2 } as const;
   const fs = [...ph.findings].sort((a, b) => order[a.severity] - order[b.severity]);
   return '<h2 id="' + esc(ph.id) + '"><span class="stage">' + esc(ph.stage) + '</span><br>' + esc(ph.title) + '</h2>' +
     '<p>' + esc(ph.summary) + '</p>' + tiles(ph.stats) +
     '<div class="small dim">Ideas from: ' + ph.papers.map((p) => paperLink(p.arxiv, up) + ' (' + esc(p.use) + ')').join('; ') + '</div>' +
-    (fs.length === 0 ? '<p class="dim">No findings.</p>' : fs.map((f) => findingCard(f, known, up)).join(''));
+    (fs.length === 0 ? '<p class="dim">No findings.</p>' : fs.map((f) => findingCard(f, known, up, verdictOf(f.id))).join(''));
 }
 
 /**
@@ -259,15 +305,16 @@ export const ABOUT_STAGES: readonly AboutStage[] = Object.freeze([
   { phase: 'authority', title: 'Hypnagogia: origin and authority audit', text: 'Flags memories whose recorded approvals lost their source, kind or scope, hard rules with no reason, and feedback or project memories with no Why or How to apply. The check is lexical, so every flag is a prompt to recover the source, not a verdict.', papers: ['2608.01679', '2610.20927', '2605.28009'] },
   { phase: 'index-drift', title: 'Hypnagogia: index locator drift', text: 'The shas, tag claims and paths that always-loaded index lines state are checked against git and against the topic files the line links: a dead or off-dev commit, a tag on the wrong commit, a missing path, or a version or sha the topic no longer carries. Withheld lines never reach git or a stat.', when: 'Runs only when the repository facts and the raw index are gathered.', papers: ['2609.05510'], evidence: ['notes/experiment-index-drift.md'] },
   { phase: 'verifier-census', title: 'Hypnagogia: verifier census', text: 'Each feedback memory is classed by the verifier it cites (hook, test, tool, commit or none), and every cited verifier is checked to still exist. Rules a live hook enforces without any memory naming the hook are listed. The match is lexical, so the census is advisory.', when: 'Runs only when verifier facts are gathered from the repository.', papers: [], evidence: ['notes/experiment-verifier-census.md'] },
-  { phase: 'replay', title: 'NREM: replay and consolidation', text: 'The region written since the last dream is replayed. Failure memories that cluster become one pending rule; records predictable from their neighbours become merge candidates; a probe per memory guards against losing an answer.', papers: ['2605.20616', '2610.25561', '2508.03341', '2611.07631', '2603.18718'] },
+  { phase: 'replay', title: 'NREM: replay and consolidation', text: 'The region written since the last dream is replayed. Failure memories that cluster become one pending rule; records predictable from their neighbours become merge candidates. A merge is refused when its text would drop or change a number, date, path, version, identifier or negation of a source, and the whole plan is refused when a name-term probe would stop being answerable. Both checks judge presence, not meaning. A null-store control counts the probes that can detect the loss of their own memory; for the rest, a clean probe result says little.', papers: ['2605.20616', '2610.25561', '2508.03341', '2611.07631', '2603.18718', '2608.11775', '2608.20664', '2611.39784'] },
   { phase: 'echo', title: 'NREM: echo scan', text: 'Near-duplicates form provenance families, so one claim does not crowd recall; a merge is proposed only under keep-every-fact.', papers: ['2610.17763', '2607.26637'] },
   { phase: 'provenance', title: 'NREM: provenance from tool traces', text: 'Recovers candidate derives-from edges from the session tool traces (a memory written shortly after other memories were read in the same session) and scores them against the explicit [[links]]. Advisory: the candidates are suggestions.', when: 'Runs only when tool traces exist.', papers: ['2612.03740', '2611.02912'] },
-  { phase: 'perishability', title: 'Synaptic homeostasis: perishability', text: 'Each memory decays by the perishability of its kind; decayed memories are re-verified, never deleted.', papers: ['2608.04746', '2605.06527'] },
+  { phase: 'perishability', title: 'Synaptic homeostasis: perishability', text: 'Each memory decays by the perishability of its kind; decayed memories are re-verified, never deleted. The decayed ones are split by structural load: linked from three or more memories (re-verify first, others rest on them), or linked from none (the cheap ones to mark superseded). A decayed memory that a later one already declares superseded needs no re-verification and is listed apart, as info.', papers: ['2608.04746', '2605.06527', '2604.12034', '2609.32049'] },
   { phase: 'rem', title: 'REM: recombination', text: 'Memories from different domains that share rare terms are proposed as bridges and compared against shuffled partners. No noise is injected.', papers: ['2607.16256', '2611.21648'] },
   { phase: 'session-replay', title: 'REM: session replay', text: 'Corrections and gaps from the session streams are clustered; a recurring theme no memory covers is a lesson candidate that must pass lesson-admission-gate.', papers: ['2610.24453', '2608.05784', '2611.14326', '2606.24428'] },
   { phase: 'thresholds', title: 'NREM: threshold sensitivity', text: 'The echo and cluster thresholds are chosen values. Echo pairs and families are counted one step either side of the echo threshold, and rule candidates one step either side of the cluster threshold; a default where one step changes a count by more than 30% is flagged as a cliff.', papers: [], evidence: ['notes/experiment-threshold-sweep.md'] },
   { phase: 'ledger', title: 'REM: four-column ledger', text: 'Per session: memory stored (files written), delivered (memory files read), work (tool calls) and outcome, with automatic hygiene labels and parallel-burst wins excluded from the outcome.', when: 'Runs only when session signals or tool traces exist.', papers: ['2608.31057'] },
   { phase: 'index-promotion', title: 'Synaptic homeostasis: index promotion and fade', text: 'Unindexed memories are almost never opened, so a memory several sessions opened without an index line is proposed for indexing, and an index line nobody read or changed for 90 days is proposed to fade, only when the tool traces cover enough of that window. Current-head and hot sections never fade.', when: 'Runs only when tool traces and the raw index exist.', papers: [], evidence: ['notes/experiment-index-position-delivery.md', 'notes/experiment-archive-growth.md'] },
+  { phase: 'runtime-passes', title: 'NREM: runtime dream passes', text: 'The runtime memory runs its own dream pass on reflection and appends one audit line per fired pass: counts and refusal reasons, never an entry id or text. This phase adds them up since the last dream and raises a finding when a pass refused its whole plan or refused a merge because a fact would have been lost.', when: 'Runs only when the runtime memory has logged dream passes (.planning/memory/dream-pass.jsonl).', papers: ['2609.33013'] },
   { phase: 'survey', title: 'Dream walk: project survey', text: 'The dream walks every tracked area of the repository, not only memory: src modules (wiring and tests from the newest adoption-scan baseline), College departments (concepts, try sessions, cross-references to concepts nobody has written) and the other top-level folders (size and git activity). Built-but-unwired modules and unwritten concepts become idea seeds, and the Project map shows which areas have no open idea at all.', when: 'Runs only when the dream surveys the repository.', papers: ['2609.05510', '2607.16256'] },
   { phase: 'lucid', title: 'Lucid dreaming: exploration', text: 'Open questions, deferred papers, follow-ups and memory gaps from across the project are grouped into ideas, aged by kind, checked against what src already names, and paired with papers that share rare terms. The report turns them into suggested next moves.', papers: ['2607.16256', '2608.04746', '2611.02216'] },
 ]);
@@ -284,7 +331,10 @@ export function renderDreamWiki(input: readonly DreamSessionRecord[], opts: Wiki
   const slugMatch = withheldMatcher(opts.withheldIds, names);
   const filterNotes = (ns?: readonly WikiNote[]) => ns?.filter((n) => !slugMatch.hiddenText(n.slug) && !slugMatch.hiddenId(n.slug + '.md'))
     .map((n) => ({ ...n, markdown: filterWithheldLines(n.markdown, opts.withheldIds, names).markdown }));
-  opts = { ...opts, decisions, notes: filterNotes(opts.notes), creative: filterNotes(opts.creative) };
+  // Verdict notes are free text: one that names or quotes a withheld memory is dropped here; the verdict itself stays.
+  const verdicts = scrubVerdictNotes(opts.verdicts ?? {}, slugMatch.hiddenText);
+  const renderNow = opts.now ?? scrubbed.reduce((m, r) => Math.max(m, r.now), 0);
+  opts = { ...opts, decisions, notes: filterNotes(opts.notes), creative: filterNotes(opts.creative), verdicts, now: renderNow };
   // Stub records (inputs and engine unchanged since an earlier dream) carry no
   // phases, memories or ideas: they are listed as "unchanged inputs" and never
   // count as the latest dream.
@@ -296,6 +346,11 @@ export function renderDreamWiki(input: readonly DreamSessionRecord[], opts: Wiki
   const sessions = [...records].sort((a, b) => b.now - a.now || (a.dreamId < b.dreamId ? 1 : -1));
   const fullInput = input.filter((r) => !isStubRecord(r));
   const latest = sessions[0];
+  // Each dream is matched against its own findings and memories, so an older
+  // page shows whether the verdict stood for the evidence that dream saw.
+  const carried = new Map<string, Map<string, CarriedVerdict>>();
+  if (Object.keys(verdicts).length > 0) for (const s of sessions) carried.set(s.dreamId, carryVerdicts(s, verdicts, renderNow));
+  const verdictOf: VerdictLookup = (dreamId, findingId) => carried.get(dreamId)?.get(findingId);
   files.set('style.css', CSS);
 
   // Memories known from the latest session; older sessions add history only.
@@ -332,7 +387,7 @@ export function renderDreamWiki(input: readonly DreamSessionRecord[], opts: Wiki
       latest.phases.map((p) => '<tr><td class="stage">' + esc(p.stage) + '</td><td><a href="sessions/' + esc(sessionSlug(latest.dreamId)) + '.html#' + esc(p.id) + '">' + esc(p.title) + '</a></td><td>' + p.findings.length + '</td><td class="small">' +
         phaseHighlights(p) + '</td></tr>').join('') + '</table>';
     const attention = latest.phases.flatMap((p) => p.findings.filter((f) => f.severity === 'attention'));
-    if (attention.length > 0) home += '<h2>Needs attention</h2>' + attention.map((f) => findingCard(f, known, '')).join('');
+    if (attention.length > 0) home += '<h2>Needs attention</h2>' + attention.map((f) => findingCard(f, known, '', verdictOf(latest.dreamId, f.id))).join('');
     home += '<h2>All sessions</h2><ul>' + sessions.map((s) => '<li><a href="sessions/' + esc(sessionSlug(s.dreamId)) + '.html">' + esc(s.dreamId) + '</a> <span class="dim small">' + findingCount(s) + ' findings, ' + s.counts.docs + ' memories' + (s.full ? ', full' : '') + '</span></li>').join('') +
       stubs.map((s) => '<li><a href="sessions/' + esc(sessionSlug(s.dreamId)) + '.html">' + esc(s.dreamId) + '</a> <span class="dim small">unchanged inputs (same as ' + esc(s.stubOf) + ')</span></li>').join('') + '</ul>';
   }
@@ -354,7 +409,7 @@ export function renderDreamWiki(input: readonly DreamSessionRecord[], opts: Wiki
       tiles({ memories: s.counts.docs, withheld: s.counts.withheld, 'session signals': s.counts.signals, 'sessions since last': s.counts.sessionsSinceLast, findings: findingCount(s) }) +
       '<p class="small">Cadence gate (arXiv 2610.25561): ' + (s.gate.fire ? 'due, reason ' + esc(s.gate.reason) : 'not due; this dream ran on demand') + '.</p>' +
       '<p class="small">Phases: ' + s.phases.map((p) => '<a href="#' + esc(p.id) + '">' + esc(p.title) + '</a>').join(' · ') + '</p>' +
-      s.phases.map((p) => phaseSection(p, known, '../')).join('') +
+      s.phases.map((p) => phaseSection(p, known, '../', (id) => verdictOf(s.dreamId, id))).join('') +
       '<h2>Deviations and limits</h2><ul>' + s.deviations.map((d) => '<li>' + esc(d) + '</li>').join('') + '</ul>';
     files.set('sessions/' + sessionSlug(s.dreamId) + '.html', page(s.dreamId, 1, body));
   }
@@ -381,7 +436,7 @@ export function renderDreamWiki(input: readonly DreamSessionRecord[], opts: Wiki
       '<p class="small dim">Source file: <code>' + esc(m.id) + '</code> in the memory directory.</p>' +
       (links ? '<h3>Links</h3><div class="chips">' + links + '</div>' : '') +
       (backlinks ? '<h3>Linked from</h3><div class="chips">' + backlinks + '</div>' : '') +
-      memoryFindings(now, earlier, known);
+      memoryFindings(now, earlier, known, verdictOf);
     files.set('memories/' + memorySlug(m.id) + '.html', page(m.name, 1, body));
   }
 
@@ -396,7 +451,7 @@ export function renderDreamWiki(input: readonly DreamSessionRecord[], opts: Wiki
     }).join('');
   files.set('papers.html', page('Papers', 0, papers));
 
-  renderIdeaPages(files, sessions, opts);
+  renderIdeaPages(files, sessions, opts, verdictOf);
   renderNotes(files, opts.notes ?? []);
   renderProject(files, sessions, opts);
   renderStudio(files, sessions, opts);
@@ -430,13 +485,13 @@ export function renderDreamWiki(input: readonly DreamSessionRecord[], opts: Wiki
     '<p>Each dream is saved as <code>data/&lt;dream-id&gt;.json</code>; the wiki is regenerated from all of them, so older dreams stay browsable.</p>';
   files.set('about.html', page('How dreaming works', 0, about));
   // The views list stubs on the timeline; lineage and search read full records only.
-  for (const [p, c] of renderExtraViews(input, { decisions, withheldIds: opts.withheldIds })) files.set(p, c);
+  for (const [p, c] of renderExtraViews(input, { decisions, withheldIds: opts.withheldIds, findingBadge: (dreamId, findingId) => verdictBadge(verdictOf(dreamId, findingId)) })) files.set(p, c);
   // Lineage and search pages (both re-scrub the raw records with the same withheld ids).
   files.set('lineage.html', renderLineagePage(fullInput, decisions ?? {}, opts.withheldIds));
   for (const [p, c] of renderSearchFiles(fullInput, opts.notes ?? [], { decisions, withheldIds: opts.withheldIds })) files.set(p, c);
   files.set('eval.html', opts.evalHtml ?? page('Eval', 0, '<h1>Dream eval</h1><p>No eval yet. Run <code>skill-creator dream render</code> or <code>skill-creator dream eval</code> with access to the memory directory.</p>'));
   // Last, so the file list in api/index.json names only files this render wrote.
-  renderApi(files, sessions, opts, stubs);
+  renderApi(files, sessions, opts, stubs, verdictOf);
   return files;
 }
 
@@ -456,7 +511,8 @@ type MemoryHit = { session: DreamSessionRecord; finding: DreamFinding; phase: Dr
  * session page), then one table row per earlier-dream finding, newest first,
  * capped at MEMORY_HISTORY_MAX_ROWS. Earlier cards are never inlined.
  */
-function memoryFindings(now: readonly MemoryHit[], earlier: readonly MemoryHit[], known: ReadonlyMap<string, MemoryNote>): string {
+function memoryFindings(now: readonly MemoryHit[], earlier: readonly MemoryHit[], known: ReadonlyMap<string, MemoryNote>, verdictOf: VerdictLookup = () => undefined): string {
+  const badge = (h: MemoryHit) => verdictBadge(verdictOf(h.session.dreamId, h.finding.id));
   const href = (h: MemoryHit) => '../sessions/' + esc(sessionSlug(h.session.dreamId)) + '.html#' + esc(findingAnchor(h.finding));
   let out = '<h2>Dream findings</h2>';
   if (now.length === 0 && earlier.length === 0) return out + '<p class="dim">No findings in any dream.</p>';
@@ -464,14 +520,14 @@ function memoryFindings(now: readonly MemoryHit[], earlier: readonly MemoryHit[]
   else {
     const local = now.filter((h) => !isStoreWideFinding(h.finding));
     const wide = now.filter((h) => isStoreWideFinding(h.finding));
-    out += local.map((h) => '<div class="small dim">' + esc(h.phase.stage) + ' · <a href="../sessions/' + esc(sessionSlug(h.session.dreamId)) + '.html#' + esc(h.phase.id) + '">' + esc(h.session.dreamId) + '</a></div>' + findingCard(h.finding, known, '../')).join('');
+    out += local.map((h) => '<div class="small dim">' + esc(h.phase.stage) + ' · <a href="../sessions/' + esc(sessionSlug(h.session.dreamId)) + '.html#' + esc(h.phase.id) + '">' + esc(h.session.dreamId) + '</a></div>' + findingCard(h.finding, known, '../', verdictOf(h.session.dreamId, h.finding.id))).join('');
     if (wide.length) out += '<h3>Store-wide findings</h3><p class="small dim">Findings about more than ' + STORE_WIDE_FINDING_MIN + ' memories, this one among them; the card with every memory is on the session page.</p><ul>' +
-      wide.map((h) => '<li><span class="badge ' + h.finding.severity + '">' + h.finding.severity + '</span><a href="' + href(h) + '">' + esc(h.finding.title) + '</a> <span class="small dim">' + esc(h.phase.title) + ', ' + h.finding.memoryIds.length + ' memories</span></li>').join('') + '</ul>';
+      wide.map((h) => '<li><span class="badge ' + h.finding.severity + '">' + h.finding.severity + '</span><a href="' + href(h) + '">' + esc(h.finding.title) + '</a>' + badge(h) + ' <span class="small dim">' + esc(h.phase.title) + ', ' + h.finding.memoryIds.length + ' memories</span></li>').join('') + '</ul>';
   }
   if (earlier.length) {
     const rows = earlier.slice(0, MEMORY_HISTORY_MAX_ROWS);
     out += '<h3>Earlier dreams</h3><table><tr><th>Dream</th><th>Phase</th><th>Finding</th></tr>' +
-      rows.map((h) => '<tr><td class="small"><a href="../sessions/' + esc(sessionSlug(h.session.dreamId)) + '.html">' + esc(h.session.dreamId) + '</a></td><td class="small">' + esc(h.phase.title) + '</td><td><a href="' + href(h) + '">' + esc(h.finding.title) + '</a>' +
+      rows.map((h) => '<tr><td class="small"><a href="../sessions/' + esc(sessionSlug(h.session.dreamId)) + '.html">' + esc(h.session.dreamId) + '</a></td><td class="small">' + esc(h.phase.title) + '</td><td><a href="' + href(h) + '">' + esc(h.finding.title) + '</a>' + badge(h) +
         (isStoreWideFinding(h.finding) ? ' <span class="small dim">store-wide</span>' : '') + '</td></tr>').join('') + '</table>' +
       (earlier.length > rows.length ? '<p class="small dim">' + (earlier.length - rows.length) + ' older rows not shown; see the session pages.</p>' : '');
   }
@@ -504,7 +560,7 @@ function ideaRow(i: IdeaEntry, up: string, repoRel?: string): string {
 
 const IDEA_HEAD = '<tr><th>Idea</th><th>Kind</th><th>Support</th><th>Fresh</th><th>Age</th><th>Momentum</th><th>Built?</th><th>Status</th><th>Seen</th></tr>';
 
-function renderIdeaPages(files: Map<string, string>, sessions: readonly DreamSessionRecord[], opts: WikiOptions): void {
+function renderIdeaPages(files: Map<string, string>, sessions: readonly DreamSessionRecord[], opts: WikiOptions, verdictOf: VerdictLookup = () => undefined): void {
   const latest = sessions.find((s) => s.ideas !== undefined);
   const ideas = latest?.ideas ?? [];
   const live = ideas.filter((i) => i.status !== 'dismissed' && i.status !== 'done');
@@ -518,7 +574,7 @@ function renderIdeaPages(files: Map<string, string>, sessions: readonly DreamSes
     (live.length === 0 ? '<p class="dim">No ideas yet.</p>' : '<table>' + IDEA_HEAD + live.map((i) => ideaRow(i, '', opts.repoRel)).join('') + '</table>') +
     (closed.length ? '<span id="closed"></span><h2>Closed</h2><table>' + IDEA_HEAD + closed.map((i) => ideaRow(i, '', opts.repoRel)).join('') + '</table>' : '');
   files.set('ideas.html', page('Ideas', 0, board, true));
-  files.set('report.html', page('Report', 0, renderReport(sessions, opts)));
+  files.set('report.html', page('Report', 0, renderReport(sessions, opts, verdictOf)));
 }
 
 /** Source area of an idea: the research series, or the directory of its first seed. */
@@ -649,7 +705,25 @@ export function whereNext(sessions: readonly DreamSessionRecord[]): string[] {
   return next;
 }
 
-function renderReport(sessions: readonly DreamSessionRecord[], opts: WikiOptions): string {
+/**
+ * "N of M review findings carry a verdict; K need a reviewer" for one dream.
+ * M is every attention or review finding (info findings are not judged), K is
+ * unjudgedFindings (no verdict, or one that was re-opened or has expired) and
+ * N is the rest, so N + K = M. Empty when the ledger is empty or M is 0.
+ */
+function verdictCountLine(r: DreamSessionRecord, opts: WikiOptions): string {
+  const verdicts = opts.verdicts ?? {};
+  if (Object.keys(verdicts).length === 0) return '';
+  const m = r.phases.reduce((n, p) => n + p.findings.filter((f) => f.severity !== 'info').length, 0);
+  if (m === 0) return '';
+  const open = unjudgedFindings(r, verdicts, opts.now ?? r.now);
+  const again = open.filter((u) => u.previous !== undefined).length;
+  return '<p class="small verdict-count" title="Counts the attention and review findings of this dream; info findings are not judged. A verdict is a badge: it hides and reorders nothing.">' +
+    (m - open.length) + ' of ' + m + ' review findings carry a verdict; ' + open.length + ' need a reviewer' +
+    (again ? ' (' + again + ' of them judged before: the evidence changed or the verdict expired)' : '') + '.</p>';
+}
+
+function renderReport(sessions: readonly DreamSessionRecord[], opts: WikiOptions, verdictOf: VerdictLookup = () => undefined): string {
   const latest = sessions[0];
   if (!latest) return '<h1>Dream report</h1><p>No dream sessions yet. Run <code>skill-creator dream</code>.</p>';
   const prev = sessions[1];
@@ -698,7 +772,7 @@ function renderReport(sessions: readonly DreamSessionRecord[], opts: WikiOptions
   const groups = latest.phases.filter((p) => p.id !== 'lucid')
     .map((p) => ({ p, fs: p.findings.filter((f) => f.severity !== 'info' || p.id === 'rem') }))
     .filter((g) => g.fs.length > 0);
-  h += '<h2 id="proposals">Open proposals from the dream</h2>';
+  h += '<h2 id="proposals">Open proposals from the dream</h2>' + verdictCountLine(latest, opts);
   if (groups.length === 0) {
     h += '<p class="dim">This dream raised no finding that needs review. Every phase result is on the ' + link(sp, 'session page') + '.</p>';
   } else {
@@ -713,7 +787,7 @@ function renderReport(sessions: readonly DreamSessionRecord[], opts: WikiOptions
       h += '<h3 id="prop-' + esc(p.id) + '"><span class="stage">' + esc(p.stage) + '</span> ' + link(sp + '#' + p.id, p.title) + ' <span class="small dim">' + fs.length + (fs.length === 1 ? ' proposal' : ' proposals') + '</span></h3>' +
         (shared ? '<p class="small"><b>Next:</b> ' + esc(shared) + '</p>' : '') +
         '<table><tr><th>Proposal</th><th>Concerns</th>' + (shared ? '' : '<th>Next</th>') + '</tr>' +
-        shown.map((f) => '<tr><td>' + (f.severity === 'attention' ? '<span class="badge attention">attention</span>' : '') + link(sp + '#' + findingAnchor(f), f.title) + '</td><td class="small">' + findingSubject(f, known, '') + '</td>' +
+        shown.map((f) => '<tr><td>' + (f.severity === 'attention' ? '<span class="badge attention">attention</span>' : '') + link(sp + '#' + findingAnchor(f), f.title) + verdictBadge(verdictOf(latest.dreamId, f.id)) + '</td><td class="small">' + findingSubject(f, known, '') + '</td>' +
           (shared ? '' : '<td class="small">' + esc(f.action) + '</td>') + '</tr>').join('') + '</table>' +
         (fs.length > per ? '<p class="small">' + link(sp + '#' + p.id, (fs.length - per) + ' more in this phase on the session page') + '</p>' : '');
     }
@@ -934,12 +1008,33 @@ function renderStudio(files: Map<string, string>, sessions: readonly DreamSessio
   for (const w of writing) files.set('studio/w-' + w.slug + '.html', page(w.title, 1, '<p class="small"><a href="../studio.html">Studio</a></p>' + renderMarkdown(rewriteCreativeLinks(w.markdown, slugs))));
 }
 
-function renderApi(files: Map<string, string>, sessions: readonly DreamSessionRecord[], opts: WikiOptions, stubs: readonly DreamSessionRecord[] = []): void {
+/**
+ * A record for the api/ export: each finding with a stored verdict gains
+ * `verdict` {verdict, judgedAt, state}. The note and the ledger key stay out:
+ * the export says that a verdict exists and whether it stands, not why. The
+ * record itself is not changed; a record with no verdict is returned as it is.
+ */
+function withVerdicts(s: DreamSessionRecord, verdictOf: VerdictLookup): DreamSessionRecord {
+  let any = false;
+  const phases = s.phases.map((p) => ({
+    ...p,
+    findings: p.findings.map((f) => {
+      const c = verdictOf(s.dreamId, f.id);
+      if (!c) return f;
+      any = true;
+      const t = Date.parse(c.judgedAt);
+      return { ...f, verdict: { verdict: c.verdict, judgedAt: Number.isFinite(t) ? new Date(t).toISOString() : '', state: c.state } };
+    }),
+  }));
+  return any ? { ...s, phases } : s;
+}
+
+function renderApi(files: Map<string, string>, sessions: readonly DreamSessionRecord[], opts: WikiOptions, stubs: readonly DreamSessionRecord[] = [], verdictOf: VerdictLookup = () => undefined): void {
   const latest = sessions[0];
   const json = (v: unknown) => JSON.stringify(v, null, 2) + '\n';
-  for (const s of sessions) files.set('api/sessions/' + sessionSlug(s.dreamId) + '.json', json(s));
+  for (const s of sessions) files.set('api/sessions/' + sessionSlug(s.dreamId) + '.json', json(withVerdicts(s, verdictOf)));
   if (latest) {
-    files.set('api/latest.json', json(latest));
+    files.set('api/latest.json', json(withVerdicts(latest, verdictOf)));
     files.set('api/ideas.json', json({ dreamId: latest.dreamId, ideas: latest.ideas ?? [] }));
     files.set('api/memories.json', json({ dreamId: latest.dreamId, memories: latest.memories }));
   }

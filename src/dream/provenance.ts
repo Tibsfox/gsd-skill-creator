@@ -304,8 +304,8 @@ export function phaseProvenance(input: ProvenancePhaseInput): DreamPhase {
     findings.push({
       id: nextId(), severity: 'review',
       title: c.from + ' may derive from ' + c.to,
-      detail: c.to + ' was read before ' + c.from + ' was written in ' + c.sessions + ' session' + (c.sessions === 1 ? '' : 's') +
-        ' (' + c.writes + ' write' + (c.writes === 1 ? '' : 's') + ', score ' + c.score + '); no [[link]] joins the pair. A read before a write is a weak signal of a premise, not proof.',
+      detail: c.to + ' was read or written before ' + c.from + ' was written in ' + c.sessions + ' session' + (c.sessions === 1 ? '' : 's') +
+        ' (' + c.writes + ' write' + (c.writes === 1 ? '' : 's') + ', score ' + c.score + '); no [[link]] joins the pair. A read or a write shortly before another write is a weak signal of a premise, not proof.',
       memoryIds: [c.from, c.to],
       evidence: ev.map((s) => 'session ' + s),
       action: 'If ' + c.from + ' rests on ' + c.to + ', add "derived from [[' + c.to.replace(/\.md$/, '') + ']]" to its body; otherwise ignore. Nothing was written.',

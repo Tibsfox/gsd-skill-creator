@@ -29,6 +29,12 @@ export interface ExtraViewOptions {
   decisions?: IdeaDecisions;
   /** Memory ids withheld now for reasons a stored record cannot show (MEMORY.md index flags). */
   withheldIds?: ReadonlySet<string>;
+  /**
+   * Ready-made HTML badge for a finding of a dream (wiki.ts verdictBadge over
+   * the reviewer's verdict ledger), or '' when it has none. Appended after the
+   * finding's link in the journal; the lists themselves are not changed by it.
+   */
+  findingBadge?: (dreamId: string, findingId: string) => string;
 }
 
 /** Edge kinds in the memory graph. */
@@ -400,7 +406,7 @@ function renderJournal(files: Map<string, string>, records: readonly DreamSessio
   // ideas.html lists the newest dream that has ideas; an idea no longer there gets no dead link.
   const onBoard = new Set((records.find((r) => r.ideas !== undefined)?.ideas ?? []).map((i) => i.id));
   const ideaLink = (i: IdeaEntry) => (onBoard.has(i.id) ? '<a href="ideas.html#' + esc(i.id) + '">' + h(i.title) + '</a>' : h(i.title) + ' <span class="dim small">(no longer on the board)</span>') + (i.note && !withheldMatcher(opts.withheldIds).hiddenText(i.note) ? ' <span class="dim">(' + h(i.note) + ')</span>' : '');
-  const fLink = (dreamId: string) => (r: FindingRef) => '<span class="stage">' + h(r.stage) + '</span> <a href="sessions/' + esc(sessionSlug(dreamId)) + '.html#f-' + esc(r.f.id.replace(/[^A-Za-z0-9_-]/g, '_')) + '">' + h(r.f.title) + '</a>';
+  const fLink = (dreamId: string) => (r: FindingRef) => '<span class="stage">' + h(r.stage) + '</span> <a href="sessions/' + esc(sessionSlug(dreamId)) + '.html#f-' + esc(r.f.id.replace(/[^A-Za-z0-9_-]/g, '_')) + '">' + h(r.f.title) + '</a>' + (opts.findingBadge?.(dreamId, r.f.id) ?? '');
   // Empty lists are left out: the tiles above already say 0, and six "None." headings bury the changes.
   const sect = (title: string, n: number, inner: string) => (n === 0 ? '' : '<h3>' + esc(title) + ' (' + n + ')</h3>' + inner);
   let body = '<h1>Dream journal</h1><p class="dim">What changed between consecutive dreams, newest first. An idea is <b>resolved</b> when its status became done or dismissed and <b>faded</b> when no source raises it any more. ' +
