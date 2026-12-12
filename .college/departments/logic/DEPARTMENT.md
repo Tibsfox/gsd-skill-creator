@@ -118,6 +118,18 @@ log-propositions-truth-values
 ### Q4-2026 arXiv picks scan (1 concept)
 - logic-replication-corroboration-lineage-quotient -- A fair judge of matching reports ignores replication of one evidential root but responds to corroboration from distinct roots; the lineage quotient keeps exactly that (arXiv:2610.36151)
 
+### arXiv 18-month scan 2025-2026 (10 concepts)
+- logic-strategic-ability-dynamic-action-grants -- ATL says what a coalition can enforce over a fixed action table; ATL-D makes granting and revoking actions, and their effect on knowledge, part of the logic (arXiv:2604.26053)
+- logic-multi-agent-agm-belief-revision -- AGM postulates are rationality conditions on revising beliefs by new information; lifted to a multi-agent Kripke model they are a standard for judging update operators (arXiv:2605.02249)
+- logic-simplicial-models-distributed-knowledge -- Simplicial models make agents' views vertices and worlds simplexes; distributed knowledge is what a group knows by pooling; an unknowable required formula blocks a task (arXiv:2602.06945)
+- logic-imperfect-information-as-hyperproperty -- A hyperproperty relates several executions at once; an agent's imperfect information is one, so two strategy logics encode each other under a nesting restriction (arXiv:2510.03952)
+- logic-graded-modal-types-erasure -- Grades from an ordered semiring track how variables are used; with an erasure grade, marked arguments are removed and extraction keeps natural-number values (arXiv:2603.29716)
+- logic-type-system-polynomial-time-characterization -- A static type system can capture polynomial time: every well-typed program runs in polynomial time and every polynomial-time problem has a well-typed program (arXiv:2507.19176)
+- logic-primitive-recursion-time-bound-characterization -- A Turing computable function is primitive recursive exactly when some machine computing it runs in primitive recursive time, so all of NP is primitive recursive (arXiv:2510.18283)
+- logic-computable-inductive-logic-limits -- Rich languages and computable probabilities are in tension: natural inductive logics over arithmetic can fail to be arithmetically definable, let alone computable (arXiv:2606.00363)
+- logic-shared-history-ultrametric-world-similarity -- World similarity measured by length of shared history is an ultrametric: closeness is graded, hierarchical, and has a sound and complete multi-modal logic (arXiv:2508.12502)
+- logic-temporal-deontic-stit-logic -- An agency operator ('agent i sees to it that A') joined with discrete time and obligation expresses persistent duty and Hohfeld's power; sound, complete, decidable (arXiv:2510.22175)
+
 ## Calibration Models
 
 None currently -- future phases will add argument quality assessment models.

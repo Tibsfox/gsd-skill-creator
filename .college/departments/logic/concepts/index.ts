@@ -70,3 +70,15 @@ export { typeTheoryInternalLanguage } from './type-theory-internal-language.js';
 
 // Q4-2026 arXiv picks scan (1 concepts)
 export { replicationCorroborationLineageQuotient } from './replication-corroboration-lineage-quotient.js';
+
+// arXiv 18-month scan 2025-2026 (10 concepts)
+export { strategicAbilityDynamicActionGrants } from './strategic-ability-dynamic-action-grants.js';
+export { multiAgentAgmBeliefRevision } from './multi-agent-agm-belief-revision.js';
+export { simplicialModelsDistributedKnowledge } from './simplicial-models-distributed-knowledge.js';
+export { imperfectInformationAsHyperproperty } from './imperfect-information-as-hyperproperty.js';
+export { gradedModalTypesErasure } from './graded-modal-types-erasure.js';
+export { typeSystemPolynomialTimeCharacterization } from './type-system-polynomial-time-characterization.js';
+export { primitiveRecursionTimeBoundCharacterization } from './primitive-recursion-time-bound-characterization.js';
+export { computableInductiveLogicLimits } from './computable-inductive-logic-limits.js';
+export { sharedHistoryUltrametricWorldSimilarity } from './shared-history-ultrametric-world-similarity.js';
+export { temporalDeonticStitLogic } from './temporal-deontic-stit-logic.js';

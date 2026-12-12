@@ -134,6 +134,20 @@ data-data-sources
 - data-science-inference-under-performativity -- When deployed predictions reshape the data a model is retrained on, confidence regions must carry uncertainty inherited from earlier rounds or they undercover (arXiv:2611.00438)
 - data-science-conformal-set-size-information -- How much a conformal prediction set shrinks when information is added is a justified information-gain measure, tied to mutual information but not identical to it (arXiv:2610.08785)
 
+### arXiv 18-month scan 2025-2026 (12 concepts)
+- data-science-generalizability-theory-benchmark-reliability -- Split benchmark score variance into model signal and error from tasks, runs and judges; the coefficient says what a score supports and how many tasks it needs (arXiv:2612.12308)
+- data-science-benchmark-convergent-discriminant-validity -- Measures of one concept should rank subjects alike, and more alike than measures of different concepts; applied to benchmarks, the test needs only correlations (arXiv:2609.08812)
+- data-science-learner-confidence-axioms -- Confidence is trust in incoming information, separate from probability; it covers learning rates, weight of evidence and Kalman gain, with Bayes Rule a special case (arXiv:2508.11037)
+- data-science-epistemic-potency-experiment-selection -- Rank costly experiments by epistemic potency, the worst-case guaranteed shrinkage of bounds on a partially identified causal query; graph criteria certify zero potency (arXiv:2605.06993)
+- data-science-epistemic-uncertainty-regret-evaluation -- Epistemic uncertainty scores estimate regret over the Bayes-optimal predictor, and which score counts as best depends on the task used to evaluate it (arXiv:2607.14817)
+- data-science-transductive-conformal-efficiency-bound -- Joint prediction sets for many uncertain points must grow exponentially with their number, at a rate set by conditional entropy plus a dispersion term (arXiv:2509.04631)
+- data-science-e-closure-principle -- Every multiple testing method controlling an expected loss, FDR included, is a closed testing procedure on e-values, which yields uniform improvements and post hoc choice (arXiv:2509.02517)
+- data-science-severity-probative-test-capacity -- A claim is warranted to the degree the test would have exposed its falsity; confidence intervals warrant claims outside them and power intervals claims inside (arXiv:2612.12103)
+- data-science-partial-regression-coefficient-causal-criterion -- One graphical criterion unifying d-separation, single-door and back-door decides when a regression coefficient in a linear SEM is an unmediated causal effect (arXiv:2511.04060)
+- data-science-forced-response-emulator-validation -- A learned dynamical model must reproduce the system's response to external forcing, not only its stationary statistics; linear response theory gives the reference (arXiv:2506.22552)
+- data-science-diversity-metric-axiom-audit -- A descriptive metric is audited against stated properties (set and distance monotonicity, redundancy) and synthetic cases with known answers before its values are trusted (arXiv:2506.17839)
+- data-science-maximum-caliber-trajectory-inference -- Maximum entropy over whole trajectories, not states: path constraints yield dynamical parameters fit from spatio-temporal data, and entropy production for irreversibility (arXiv:2506.17495)
+
 ## Calibration Models
 
 - Statistical models -- quantitative domains require precision calibration

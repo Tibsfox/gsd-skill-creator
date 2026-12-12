@@ -311,3 +311,17 @@ export { improvementDynamicsForecasting } from './skill-design/improvement-dynam
 export { semanticInterferenceCollapse } from './agent-memory/semantic-interference-collapse.js';
 export { proactiveInterferenceWorkingMemory } from './agent-memory/proactive-interference-working-memory.js';
 export { retentionSelectionDisentanglement } from './agent-memory/retention-selection-disentanglement.js';
+
+// arXiv 18-month scan 2025-2026 (12 concepts)
+export { brittleMemorySourceFirstCompression } from './agent-memory/brittle-memory-source-first-compression.js';
+export { supportCertificateMemoryRepair } from './agent-memory/support-certificate-memory-repair.js';
+export { contradictionResolutionIsolationContract } from './agent-memory/contradiction-resolution-isolation-contract.js';
+export { indexTraversalParametricBypass } from './agent-memory/index-traversal-parametric-bypass.js';
+export { behavioralSignalSignReversal } from './integration-evaluation/behavioral-signal-sign-reversal.js';
+export { processComplianceGap } from './integration-evaluation/process-compliance-gap.js';
+export { integrativeCompromiseExpertDilution } from './multi-agent-orchestration/integrative-compromise-expert-dilution.js';
+export { zeroCostCooperationFailure } from './multi-agent-orchestration/zero-cost-cooperation-failure.js';
+export { messageSequenceChartProjection } from './multi-agent-orchestration/message-sequence-chart-projection.js';
+export { informationDecompositionEmergenceTest } from './multi-agent-orchestration/information-decomposition-emergence-test.js';
+export { evidentiaryAdequacyCriterion } from './security/evidentiary-adequacy-criterion.js';
+export { selfAuthoredGoalPropagation } from './security/self-authored-goal-propagation.js';

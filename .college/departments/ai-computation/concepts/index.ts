@@ -116,3 +116,9 @@ export { functionRepresentationDissociation } from './function-representation-di
 
 // memory-2025-2026 (1 concepts)
 export { spuriousForgetting } from './spurious-forgetting.js';
+
+// arXiv 18-month scan 2025-2026 (4 concepts)
+export { errorIncoherenceBiasVariance } from './error-incoherence-bias-variance.js';
+export { patterningDataSusceptibilityInversion } from './patterning-data-susceptibility-inversion.js';
+export { tensorProductRepresentationUnification } from './tensor-product-representation-unification.js';
+export { contextGatedAssociativeRetrieval } from './context-gated-associative-retrieval.js';

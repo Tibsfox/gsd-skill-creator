@@ -57,3 +57,39 @@ export { trustWeightedBregmanConsensus } from './trust-weighted-bregman-consensu
 
 // memory-2025-2026 (1 concepts)
 export { consolidationGranularity } from './consolidation-granularity.js';
+
+// arXiv 18-month scan 2025-2026 (34 concepts)
+export { equilibriumGuaranteesVersusLearningDynamics } from './equilibrium-guarantees-versus-learning-dynamics.js';
+export { berkNashMisspecifiedModelEquilibrium } from './berk-nash-misspecified-model-equilibrium.js';
+export { driftPlusPenaltyContinualLearning } from './drift-plus-penalty-continual-learning.js';
+export { decentralizedMarlStationarityLimit } from './decentralized-marl-stationarity-limit.js';
+export { crossInhibitionCollectiveDecision } from './cross-inhibition-collective-decision.js';
+export { twoTimeScalePopulationSelection } from './two-time-scale-population-selection.js';
+export { multiHopRelayResilientConsensus } from './multi-hop-relay-resilient-consensus.js';
+export { evolvabilityAsConstrainedLearning } from './evolvability-as-constrained-learning.js';
+export { dualVariableConsensusConstraintCoordination } from './dual-variable-consensus-constraint-coordination.js';
+export { reinforcementForgettingRetentionBoundary } from './reinforcement-forgetting-retention-boundary.js';
+export { equationDiscoveryAttractorEquivalence } from './equation-discovery-attractor-equivalence.js';
+export { stochasticApproximationTailRegimes } from './stochastic-approximation-tail-regimes.js';
+export { meanFieldPhaseTransitionOrder } from './mean-field-phase-transition-order.js';
+export { gainBoundedOnlineControllerUpdates } from './gain-bounded-online-controller-updates.js';
+export { excitationGramianAsInformationCurvature } from './excitation-gramian-as-information-curvature.js';
+export { systemLevelClosedLoopParametrization } from './system-level-closed-loop-parametrization.js';
+export { conformityInducedErgodicityBreaking } from './conformity-induced-ergodicity-breaking.js';
+export { higherOrderInteractionSymmetryBreaking } from './higher-order-interaction-symmetry-breaking.js';
+export { dynamicallyConstructedPredictability } from './dynamically-constructed-predictability.js';
+export { selectionMutationSelfOrganizedCriticality } from './selection-mutation-self-organized-criticality.js';
+export { selectionAsLargeDeviationConditioning } from './selection-as-large-deviation-conditioning.js';
+export { livingCircuitsAdaptiveDissipation } from './living-circuits-adaptive-dissipation.js';
+export { thermodynamicLagErrorBound } from './thermodynamic-lag-error-bound.js';
+export { communityStabilityRegimeInference } from './community-stability-regime-inference.js';
+export { gradedInformationProcessingCapacity } from './graded-information-processing-capacity.js';
+export { delayConnectivityOscillationThreshold } from './delay-connectivity-oscillation-threshold.js';
+export { socialGradientIncentiveFlow } from './social-gradient-incentive-flow.js';
+export { optimalTemporalAggregationScale } from './optimal-temporal-aggregation-scale.js';
+export { dreamingDataComputationTradeoff } from './dreaming-data-computation-tradeoff.js';
+export { prematureCueImprinting } from './premature-cue-imprinting.js';
+export { boundedSynapseMemoryHorizon } from './bounded-synapse-memory-horizon.js';
+export { driftStabilityPlasticitySignature } from './drift-stability-plasticity-signature.js';
+export { shortTermPlasticityTrampolineRecall } from './short-term-plasticity-trampoline-recall.js';
+export { attractorBifurcationMemoryFormation } from './attractor-bifurcation-memory-formation.js';

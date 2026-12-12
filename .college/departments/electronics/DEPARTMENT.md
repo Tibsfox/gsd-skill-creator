@@ -99,6 +99,11 @@ elec-ohms-law-fundamentals
 ### December-2026 arXiv (1 concept)
 - elec-modulo-sampling-folding-adc -- A folding ADC wraps the input into [-lambda, lambda) instead of clipping, then recovers the folded multiples of 2*lambda from oversampled finite differences (arXiv:2612.07593)
 
+### arXiv 18-month scan 2025-2026 (3 concepts)
+- elec-idle-predictability-matched-power-gating -- Cut the supply to idle blocks to stop leakage, and place gate control (dataflow, hardware idle detection, or software) by how predictable each block's idleness is (arXiv:2508.02536)
+- elec-measurement-uncertainty-budget -- Uncertainty is a stated property of a result, distinct from its error, evaluated by a GUM budget that combines all contributions or by Monte Carlo simulation (arXiv:2606.09385)
+- elec-analog-kkt-circuit-optimization -- Variables become capacitor voltages and op-amp, diode and multiplier dynamics enforce the KKT conditions, so the optimum is the state the circuit settles to (arXiv:2604.19100)
+
 ## Calibration Models
 
 - Electronics domain: circuit simulation parameters, MNA convergence tolerances, safety voltage thresholds

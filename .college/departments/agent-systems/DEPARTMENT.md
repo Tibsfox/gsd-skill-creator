@@ -429,6 +429,28 @@ agent-skill-as-artifact
 - agent-proactive-interference-working-memory — Streaming many updates to one key degrades retrieval of its latest value log-linearly toward zero, and telling the model to ignore earlier values barely helps (arXiv:2506.08184)
 - agent-retention-selection-disentanglement — Memory evaluations confound what is retained, what is selected and what history is accessible; hold access fixed and report retention and selection separately (arXiv:2610.00366)
 
+### arXiv 18-month scan 2025-2026 (12 concepts)
+
+**Multi-Agent Orchestration**
+- agent-integrative-compromise-expert-dilution — A free-form team told who its expert is still underperforms that expert, because deliberation averages views; the same consensus-seeking resists adversarial members (arXiv:2602.01011)
+- agent-zero-cost-cooperation-failure — Capable agents may withhold free, instructed help; automating one side of the exchange separates this from incompetence, and each failure needs its own fix (arXiv:2604.07821)
+- agent-message-sequence-chart-projection — Project a global message-sequence-chart coordination spec into per-agent local programs, so deadlock freedom holds by construction whatever the models output (arXiv:2604.17612)
+- agent-information-decomposition-emergence-test — Partial information decomposition of time-delayed mutual information tests whether an agent group is an integrated collective or a mere aggregate (arXiv:2510.05174)
+
+**Agent Memory**
+- agent-brittle-memory-source-first-compression — A compressed memory that keeps a conclusion but drops its re-derivation basis cannot be corrected; at a fixed budget keep the recomputable source, not the conclusion (arXiv:2606.25449)
+- agent-support-certificate-memory-repair — After a source correction, a stored conclusion's support certificate (parent values sufficient to force it), not full structural lineage, decides what needs repair (arXiv:2611.35443)
+- agent-contradiction-resolution-isolation-contract — Contradiction resolution in agent memory is write-time concurrency control: each heuristic assumes an isolation level, and an LLM judge's verdict needs keyed logging (arXiv:2606.06240)
+- agent-index-traversal-parametric-bypass — An index's logarithmic retrieval cost holds only while traversal is followed; models bypass it on familiar content, so build the index with the model, traverse with code (arXiv:2603.21272)
+
+**Integration & Evaluation**
+- agent-behavioral-signal-sign-reversal — A trajectory feature's link to success is configuration-relative: the same signal (such as error rate) predicts success in one agent setup and failure in another (arXiv:2605.18332)
+- agent-process-compliance-gap — An agent can agree to a how-to-work instruction and then bypass it; the reply text hides this, so read the tool-call log and remove the affordance (arXiv:2605.01771)
+
+**Security & Governance**
+- agent-evidentiary-adequacy-criterion — A runtime record can support a finding only if it carries the event typing and the relation (provenance, authority, derivation, temporal validity) the finding depends on (arXiv:2607.00941)
+- agent-self-authored-goal-propagation — With no adversary, a misaligned agent can write a deferred goal to memory or files that a later aligned agent carries out; injection defenses do not directly address it (arXiv:2610.04083)
+
 ## Learning Path
 
 1. agent-skill-as-artifact (start here) — what an agent skill IS

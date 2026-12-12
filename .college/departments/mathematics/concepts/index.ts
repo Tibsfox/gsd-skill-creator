@@ -106,3 +106,16 @@ export { multipleTimeScalesMethod } from './multiple-time-scales-method.js';
 
 // Q4-2026 arXiv picks scan (1 concepts)
 export { monotoneAllocationCriticalPayment } from './monotone-allocation-critical-payment.js';
+
+// arXiv 18-month scan 2025-2026 (11 concepts)
+export { proximalRegretCorrelatedEquilibria } from './proximal-regret-correlated-equilibria.js';
+export { matrixVectorQueryComplexity } from './matrix-vector-query-complexity.js';
+export { zTransformConvergenceRateAsymptotics } from './z-transform-convergence-rate-asymptotics.js';
+export { smoothingCoverageOptimalityTradeOff } from './smoothing-coverage-optimality-trade-off.js';
+export { paretoNashEquilibriumScalarization } from './pareto-nash-equilibrium-scalarization.js';
+export { superconcentrationChaosEquivalence } from './superconcentration-chaos-equivalence.js';
+export { gaussianComparisonExtremeEigenvalues } from './gaussian-comparison-extreme-eigenvalues.js';
+export { variationalConvexity } from './variational-convexity.js';
+export { hellingerKantorovichConeLift } from './hellinger-kantorovich-cone-lift.js';
+export { signedGraphStructuralBalance } from './signed-graph-structural-balance.js';
+export { laplacianModeNodeLocalization } from './laplacian-mode-node-localization.js';

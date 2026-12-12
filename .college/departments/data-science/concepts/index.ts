@@ -85,3 +85,17 @@ export { bayesianRepresenterTheorem } from './bayesian-representer-theorem.js';
 // Q4-2026 arXiv picks scan (2 concepts)
 export { inferenceUnderPerformativity } from './inference-under-performativity.js';
 export { conformalSetSizeInformation } from './conformal-set-size-information.js';
+
+// arXiv 18-month scan 2025-2026 (12 concepts)
+export { generalizabilityTheoryBenchmarkReliability } from './generalizability-theory-benchmark-reliability.js';
+export { benchmarkConvergentDiscriminantValidity } from './benchmark-convergent-discriminant-validity.js';
+export { learnerConfidenceAxioms } from './learner-confidence-axioms.js';
+export { epistemicPotencyExperimentSelection } from './epistemic-potency-experiment-selection.js';
+export { epistemicUncertaintyRegretEvaluation } from './epistemic-uncertainty-regret-evaluation.js';
+export { transductiveConformalEfficiencyBound } from './transductive-conformal-efficiency-bound.js';
+export { eClosurePrinciple } from './e-closure-principle.js';
+export { severityProbativeTestCapacity } from './severity-probative-test-capacity.js';
+export { partialRegressionCoefficientCausalCriterion } from './partial-regression-coefficient-causal-criterion.js';
+export { forcedResponseEmulatorValidation } from './forced-response-emulator-validation.js';
+export { diversityMetricAxiomAudit } from './diversity-metric-axiom-audit.js';
+export { maximumCaliberTrajectoryInference } from './maximum-caliber-trajectory-inference.js';

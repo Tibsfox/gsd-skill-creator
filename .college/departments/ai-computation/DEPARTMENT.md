@@ -138,6 +138,12 @@
 ### memory-2025-2026 (1 concept)
 - ai-computation-spurious-forgetting — Apparent finetuning forgetting splits into a shared, reversible shift that hides old facts and a slow per-fact erosion, and only the erosion is catastrophic (arXiv:2610.08718) — Representation Probing
 
+### arXiv 18-month scan 2025-2026 (4 concepts)
+- ai-computation-error-incoherence-bias-variance — Split a model's task error over test-time randomness into bias and variance; the variance share grows the longer the model reasons and acts (arXiv:2601.23045) — Alignment & Goal Stability
+- ai-computation-patterning-data-susceptibility-inversion — The dual of interpretability: invert how internal observables respond to shifts in the data distribution to find the training data that produces a target structure (arXiv:2601.13548) — Representation Probing
+- ai-computation-tensor-product-representation-unification — Filler-role bindings as one hypothesis about representations, from which additive analogies, linear probes, sparse autoencoders and activation patching can be derived (arXiv:2608.29034) — Representation Probing
+- ai-computation-context-gated-associative-retrieval — Context gates retrieval by reshaping the energy landscape, separating memories and inducing sparsity, so the query discriminates within a context-selected subspace (arXiv:2605.10970) — Representation Probing
+
 ## Cross-References
 
 | Department | Bridge Type | Entry Point |

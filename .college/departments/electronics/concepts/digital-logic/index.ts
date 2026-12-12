@@ -5,3 +5,4 @@ export { greFrameBufferPllClockRecovery } from './gre-frame-buffer-pll-clock-rec
 export { clockGatingDynamicPower } from './clock-gating-dynamic-power.js';
 export { energyRecoveryReversibleLogic } from './energy-recovery-reversible-logic.js';
 export { stochasticComputingBitstreams } from './stochastic-computing-bitstreams.js';
+export { idlePredictabilityMatchedPowerGating } from './idle-predictability-matched-power-gating.js';

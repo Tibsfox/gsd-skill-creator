@@ -2,7 +2,7 @@
 
 **Domain:** mathematics
 **Source:** "The Space Between" mathematical foundations
-**Status:** Active -- 79 concepts across 4 wings
+**Status:** Active -- 90 concepts across 4 wings
 
 ## Wings
 
@@ -94,6 +94,17 @@
 | Brown Measure Free Probability | Complex Analysis | Python, C++, Lisp | math-marchenko-pastur-law, math-complex-step-harmonic-reconstruction, math-sylvester-product-spectrum-reduction · November-2026 arXiv 2611.12785 |
 | Multiple Time Scales Method | Calculus | Python, C++, Lisp | math-equivariant-hopf-wave-selection, math-euler-formula, math-exponential-decay · December-2026 arXiv 2612.01562 |
 | Monotone Allocation Critical Payment | Algebra | Python, C++, Lisp | ai-computation-strategic-confidence-miscalibration, math-tail-integral-moment-representation, math-optimal-transport · Q4-2026 arXiv picks 2610.37504 |
+| Proximal Regret Correlated Equilibria | Calculus | Python, C++, Lisp | math-resolvent-moreau-algorithm-duality, math-bregman-projection, adaptive-systems-equilibrium-guarantees-versus-learning-dynamics · arXiv 18-month scan 2025-2026 2511.01852 |
+| Matrix-Vector Query Complexity | Algebra | Python, C++, Lisp | math-smoothed-analysis-continuous-optimization, math-polynomial-spectral-projectors, math-sylvester-product-spectrum-reduction · arXiv 18-month scan 2025-2026 2602.04842 |
+| Z-Transform Convergence Rate Asymptotics | Complex Analysis | Python, C++, Lisp | math-kurdyka-lojasiewicz-convergence-analysis, math-complex-numbers, math-bernstein-functions-hausdorff-sequences · arXiv 18-month scan 2025-2026 2507.03404 |
+| Smoothing Coverage-Optimality Trade-Off | Calculus | Python, C++, Lisp | math-smoothed-analysis-continuous-optimization, math-kurdyka-lojasiewicz-convergence-analysis, math-wasserstein-gradient-flow-langevin · arXiv 18-month scan 2025-2026 2605.16520 |
+| Pareto-Nash Equilibrium Scalarization | Algebra | Python, C++, Lisp | math-monotone-allocation-critical-payment, math-proximal-regret-correlated-equilibria, adaptive-systems-soft-update-equilibrium-selection · arXiv 18-month scan 2025-2026 2509.23026 |
+| Superconcentration-Chaos Equivalence | Calculus | Python, C++, Lisp | math-poincare-log-sobolev-functional-inequalities, math-generic-chaining-majorizing-measures, math-geometric-graph-manifold-recovery · arXiv 18-month scan 2025-2026 2603.23053 |
+| Gaussian Comparison Extreme Eigenvalues | Algebra | Python, C++, Lisp | math-marchenko-pastur-law, math-generic-chaining-majorizing-measures, math-effective-resistance-laplacian · arXiv 18-month scan 2025-2026 2603.04365 |
+| Variational Convexity | Calculus | Python, C++, Lisp | math-kurdyka-lojasiewicz-convergence-analysis, math-resolvent-moreau-algorithm-duality, math-discrete-convex-analysis · arXiv 18-month scan 2025-2026 2606.24545 |
+| Hellinger-Kantorovich Cone Lift | Geometry | Python, C++, Lisp | math-optimal-transport, math-information-geometry, math-entropic-curvature-displacement-convexity · arXiv 18-month scan 2025-2026 2605.24329 |
+| Signed Graph Structural Balance | Algebra | Python, C++, Lisp | math-combinatorial-discrepancy, math-effective-resistance-laplacian, math-perfect-colorings-equitable-partitions · arXiv 18-month scan 2025-2026 2511.17247 |
+| Laplacian Mode Node Localization | Algebra | Python, C++, Lisp | math-discrete-nodal-domains, math-effective-resistance-laplacian, math-perron-frobenius-centrality · arXiv 18-month scan 2025-2026 2606.01735 |
 
 > **ID-prefix note (intentional):** most concept IDs use the `math-` prefix, but the Phase-744 additions (Coherent Functor, Ollivier-Ricci Curvature, Hourglass Persistence, Tonnetz Lattice) and Cramér-Wold Slicing carry `mathematics-` IDs. Cross-reference resolution treats both prefixes as dept-local — the split is expected, not a defect.
 
