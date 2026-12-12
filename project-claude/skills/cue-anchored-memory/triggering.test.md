@@ -26,6 +26,7 @@ expires.
 | "This rule seems unhelpful, I will reword the file" | Name a check that exercises the rule's behaviour (not a format linter), propose the edit, and keep it only if the check run before and after shows it is not worse, otherwise restore the prior text; RACE (arxiv 2612.03366) restores the pre-edit state when its gate fails |
 | "It has two hurt entries, archive it" | Recorded helpful/harmful counts are a poor utility proxy (arxiv 2612.03366); archive only when a hurt entry names an observable effect and the before/after check shows the archived state is not worse, or, with no check, on the operator's explicit go |
 | "It is delivered every session, so it works" | Delivered is not used: on 8,000 SWE-bench Verified episodes from three memory systems, most delivered entries were irrelevant and most relevant entries went unused (arxiv 2611.01718); look at what the agent did after the delivery |
+| "Move the rule to the top of CLAUDE.md, or restructure the file, so it gets followed" | A structural change is not shown to help (step 8a): in arxiv 2605.10039, file size, instruction position, file architecture and contradictions in adjacent files gave no detectable contrast in compliance with a trivial annotation after multiple-testing correction (position and architecture only failures to reject); note the task and how many functions or edits preceded the miss, propose a cue-fired injection or a check, and leave the layout decision to the operator |
 
 ## SHOULD trigger
 - "Remember that install.cjs --force overwrites CLAUDE.md." — a situational fact with a symbol cue; it needs a cue and a delivery tier, not only a paragraph.
@@ -38,6 +39,7 @@ expires.
 - "Add this lesson to MEMORY.md; there is already a line about install.cjs." — upsert into the existing line with explicit conditions instead of appending a second one.
 - "That CLAUDE.md rule made the last two sessions go wrong. Fix it." — log hurt evidence per rule naming what happened, propose archive or a narrower revision to the operator, and keep the edit only if a check that exercises the rule says it is not worse.
 - "Tighten the wording of this always-loaded rule." — run the check before and after; restore the prior text if it gets worse.
+- "That CLAUDE.md rule got ignored again late in a long session; move it to the top so it sticks." — step 8a: a move is not shown to raise compliance; say so, note the task and how many functions or edits preceded the miss, propose inject on cue or enforce (step 4), and make the move only if the operator still asks for it (step 10).
 
 ## SHOULD NOT trigger
 - "Remember that I prefer terse answers." — a user preference, not situational; ordinary memory.

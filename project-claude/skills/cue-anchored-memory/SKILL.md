@@ -1,64 +1,57 @@
 ---
 name: cue-anchored-memory
 description: >
-  Use when you are about to record a situational operational fact for future
+  Use when about to record a situational operational fact for future
   sessions, or to change or prune a rule in an always-loaded file. Decide
   first whether to persist it; upsert, do not append. Such facts fail by not
-  being delivered; give each a trigger condition (a path, symbol, event,
-  temporal or semantic cue), its reason, and the most deterministic delivery
-  available (a proposed enforcing check or cue-fired hook, at minimum an index
-  line). Never leave a load-bearing fact where it is read only by choice,
-  and never install a hook without the operator's go. Keep
-  per-rule evidence, archive or revise a rule that hurt; apply each edit only on a
-  go; keep it only if a check shows it is not worse (with no check, say so).
-  Distinct from lesson-admission-gate,
-  memory-hubness-gate and memory-use-warrant. Triggers on saving a gotcha and
-  on editing or pruning an always-loaded file. Backed by arxiv 2607.20972,
-  2608.11095, 2609.25686, 2608.19564, 2610.24453, 2612.03366 and 2608.11248.
+  being delivered; give each a cue (path, symbol, event, temporal or
+  semantic), its reason, and the most deterministic delivery (a proposed
+  enforcing check or cue-fired hook, at minimum an index line). Never leave a
+  load-bearing fact where it is read only by choice, and never install a hook
+  without the operator's go. Keep per-rule evidence; apply each edit only on a
+  go; keep it only if a check shows it is not worse or, with none, on an
+  explicit go. Distinct from lesson-admission-gate, memory-hubness-gate and
+  memory-use-warrant.
+  Triggers on saving a gotcha and on editing or pruning an always-loaded file.
+  Backed by arxiv 2607.20972, 2608.11095, 2609.25686, 2608.19564, 2610.24453,
+  2612.03366, 2608.11248, 2611.01718 and 2605.10039.
 description-frequency: on-demand
 user-invocable: true
-version: 1.4.0
+version: 1.5.0
 format: 2025-10-02
 triggers:
   - "remember this gotcha for next time"
   - "save a note about what to do when touching this file"
   - "this convention got lost after compaction"
   - "this always-loaded rule is too long or keeps causing trouble"
-updated: 2026-12-09
+updated: 2026-12-11
 status: ACTIVE
-source: arxiv 2607.20972, 2608.11095, 2609.25686, 2611.01718, 2608.19564, 2610.24453, 2612.03366, 2608.11248
+source: arxiv 2607.20972, 2608.11095, 2609.25686, 2611.01718, 2608.19564, 2610.24453, 2612.03366, 2608.11248, 2605.10039
 ---
 
 # Cue-Anchored Memory
-
-Persist only what should be, cued by its situation, by a channel that does
-not wait for an agent to look; edit and prune by evidence.
 
 *Any project; gsd-skill-creator items are examples.*
 
 ## Why
 
-Cue-anchored memory (arxiv 2607.20972) treats agent memory as delivery:
-situational facts need a harness-owned tier with deterministic trigger
-conditions. On a real coding task with a pre-seeded store, voluntary use
-was near zero (0 memory operations in 114 turns), while
-deterministic injection delivered in every seeded run with zero false alarms.
-Injected facts survived all 138 compact-resumes; the same facts held only in
-conversation vanished at the first summary.
+Cue-anchored memory (arxiv 2607.20972) treats memory as delivery:
+situational facts need a harness-owned tier with deterministic triggers. On a
+real coding task with a pre-seeded store, voluntary use was near zero (0
+memory operations in 114 turns); deterministic injection delivered in every
+seeded run with zero false alarms, and its facts survived all 138
+compact-resumes; the same facts held only in conversation vanished at the
+first summary.
 
 `CLAUDE.md` and the `MEMORY.md` index are always loaded; blocking hooks and
 tests enforce (in gsd-skill-creator: `git-add-blocker.js`,
-the commit-message hook, the chokepoint audit tests). The weak middle (a topic
-file with no index line, a handoff paragraph) is read only if the next agent
-chooses to; this skill moves facts out of it.
+the commit-message hook, the chokepoint audit tests).
 
-Judge a memory by its delivery and what the agent then does.
-Delivery is the floor. In MemUse (arxiv 2611.01718), on
-8,000 SWE-bench Verified episodes from three memory systems, resolve rates
-stay within 0.4 points of a no-memory baseline, yet most delivered entries were irrelevant,
-most relevant entries went unused, and in two systems most deliveries
-restated content still in view. Outcomes hide this: 23.2% of episodes with
-beneficial memory use still failed, and 5 of 16 with harmful use succeeded.
+Delivery is the floor; judge what the agent does. In MemUse (arxiv
+2611.01718), on 8,000 SWE-bench Verified episodes from three memory systems,
+resolve rates stay within 0.4 points of a no-memory baseline, yet most
+delivered entries were irrelevant, most relevant entries went unused, and in
+two systems most deliveries restated content still in view.
 
 ## Data classes touched
 
@@ -68,7 +61,7 @@ file delivers must be safe in every matching session.
 
 ## How
 
-Two rules hold in every step. **Propose, apply on a go:** a check, hook,
+Two rules hold throughout. **Propose, apply on a go:** a check, hook,
 test or settings change, and any removal, archive or rewrite of an
 always-loaded line, goes to the operator with evidence and is applied only
 on an explicit go (routes in step 5); a new index line is the one tier you
@@ -96,12 +89,11 @@ merge by step 1a. Missed anyway: step 8.
    noisy failure against its source first. Ask the user about an unresolved
    referent, scope, durability or precedence, or a convention reported
    second-hand. On a tie, take the weaker commitment. To persist, upsert:
-   do not write a duplicate; for an overlap or conflict draft one entry with
-   explicit conditions ("when A, do X; when B, do Y") to replace the old one
-   (in an always-loaded file, only on a go); leave the rest untouched;
-   never rewrite the whole file. In Hippo (arxiv 2610.24453), at 400 tasks append-only scored
-   72.0/66.0 (revisited/unseen) against 86.0/82.0 for add-and-delete; free
-   rewriting 54.57 against 72.90 (WebArena).
+   for an overlap or conflict draft one entry with explicit conditions
+   ("when A, do X; when B, do Y") to replace the old one; leave the rest
+   untouched; never rewrite the whole file. In Hippo (arxiv 2610.24453), at
+   400 tasks append-only scored 72.0/66.0 (revisited/unseen) against
+   86.0/82.0 for add-and-delete; free rewriting 54.57 against 72.90 (WebArena).
 2. **Write the cue.** One or more conditions, joined with AND:
 
    | Kind | Fires when | Example |
@@ -117,13 +109,12 @@ merge by step 1a. Missed anyway: step 8.
    comment, a `CLAUDE.md` line); if it is, say where and stop.
 3. **Write the fact** in at most two lines: the action to take when the cue
    fires (so compliance can be read off the session), then the reason. The
-   reason lets a later reader retire it: across 247,694
-   instruction lifetimes in 1,867 repositories, agentic prompts such as
-   `CLAUDE.md` grow nearly monotonically, more than tripling, because appending
-   is cheap while deleting an instruction whose reasoning is gone is
-   exponentially costly without risking a regression; in worlds built by
-   inverting IFEval, comments that record the reasoning remove 99.3% of the
-   excess size (arxiv 2608.11095).
+   reason lets a later reader retire it: across 247,694 instruction lifetimes
+   in 1,867 repositories, agentic prompts such as `CLAUDE.md` grow nearly
+   monotonically, more than tripling, because deleting an instruction whose
+   reasoning is gone is exponentially costly without risking a regression; in
+   worlds built by inverting IFEval, comments that record the reasoning remove
+   99.3% of the excess size (arxiv 2608.11095).
 4. **Choose the delivery tier, strongest available first.** Per arxiv
    2609.25686, displayed state is unreliable, directives help in proportion
    to obedience, enforcement needs none.
@@ -176,8 +167,17 @@ merge by step 1a. Missed anyway: step 8.
    actions that followed, not the outcome: delivered and not followed,
    propose a stronger tier (step 4) or reword it as an action (step 3); fired
    where it did not apply, narrow the cue; restates what is in view, propose
-   removal with evidence of where it is in view. Name the session; log it
-   by step 9.
+   removal, showing where it is in view. Name the session; log it by step 9.
+
+   8a. **Not followed: a structural change to the file is not shown to fix
+   it.** In arxiv 2605.10039, file size, instruction position, file
+   architecture and contradictions in adjacent files gave no detectable
+   contrast in compliance with a trivial annotation after multiple-testing
+   correction (position and architecture only failures to reject); each added
+   generated function was associated with about 5.6% lower odds of compliance
+   (OR = 0.944, non-monotonic, in tested session lengths). Say so; apply a
+   change the operator still asks for by step 10; in the rule's step 9 entry note the
+   task and how many functions or edits preceded the miss; route it by step 8.
 9. **Keep evidence per rule.** For a rule in an always-loaded file that a
    session exercised, add a `helped:` or `hurt:` entry to its cue record or
    topic file naming the session and what happened (a test, a hook firing,
@@ -188,10 +188,8 @@ merge by step 1a. Missed anyway: step 8.
    step 7's guard rule still holds. RACE (arxiv 2612.03366) found recorded
    helpful/harmful counts a poor utility proxy: pruning ACE's Negative and
    Unmarked bullets cut tokens but degraded GDVBench results. So archive
-   only when the hurt entry names an observable effect and step 10's check
-   shows the archived state is not worse or, with no check, on an explicit
-   go. This log is this skill's design; EvoGraph-Mem (arxiv
-   2608.11248) keeps both evidence kinds and an archived state per insight.
+   only when the hurt entry names an observable effect, then by step 10.
+   EvoGraph-Mem (arxiv 2608.11248) keeps both evidence kinds and an archived state per insight.
 10. **Keep an edit only if a check says it is not worse.** It covers any
    change to an existing always-loaded line, upserts (step 1a) and removals
    (steps 7 to 9) included. First name a check that exercises the behaviour
@@ -214,10 +212,10 @@ cue:
     when: "node:fs"
 fact: "Call ensureAllowed() before any fs access in files matching this cue."
 why: "The loader-context audit test fails otherwise, but only a full vitest run shows it; the proposed check fails before that run."
-delivery: enforce        # enforce | inject | index-line
+delivery: enforce  # enforce | inject | index-line
 proposed: "<the test, hook entry or index line, verbatim>"
 expires: "<condition or date>"
-helped: []               # session: what happened (step 9)
+helped: []  # session: what happened (step 9)
 hurt: []
 ```
 
@@ -227,18 +225,18 @@ Choosing a cue is an **LLM judgment** (too narrow never fires, too broad is
 noise). Each figure holds only in its paper's setting (zero false alarms: that
 paper's cues; the enforcement ladder: task state in a run; MemUse: an agentic
 judge; arxiv 2608.19564: a reuse-time benchmark where nothing was stored;
-Hippo, RACE, EvoGraph-Mem: scored task streams; RACE's gate, which helped
-only with tree rollouts, commits only if a deterministic re-run beats the
-seed score or solves the sample, 3 retries, then restore). Keeping a
-not-worse edit, write-time gating (step 1a), memory files, hooks, one-session
-use judgments (step 8) and checks standing in for a score are this skill's
-extension. Fail-closed (load-bearing: its absence leads to a wrong
-action): (a) a load-bearing fact not covered by a deployed check or hook gets at
-least an index line, even while a proposal is pending; (b) no hook, test or settings change without the operator;
-(c) a
-fact exposing sensitive content every session is not promoted to an
-always-loaded tier; (d) no rule edit is applied without an explicit go or
-kept when a check shows it is worse.
+Hippo, RACE, EvoGraph-Mem: scored task streams; arxiv 2605.10039: Claude Code
+CLI sessions, the session effect found in analysis; RACE's gate, which helped only with tree
+rollouts, commits only if a deterministic re-run beats the seed score or
+solves the sample, 3 retries, then restore). Keeping a not-worse edit,
+write-time gating (step 1a), memory files, hooks, one-session use judgments
+(step 8), step 8a's routing, the step 9 log and checks standing in for a score
+are this skill's extension. Fail-closed (load-bearing: its absence leads to a
+wrong action): (a) a load-bearing fact not covered by a deployed check or hook
+gets at least an index line, even while a proposal is pending; (b) no hook,
+test or settings change without the operator; (c) a fact exposing sensitive
+content every session is not promoted to an always-loaded tier; (d) no rule
+edit is applied without an explicit go or kept when a check shows it is worse.
 ## When to skip
 
 - Not to persist (step 1a), or stored as ordinary memory (step 1).
@@ -247,16 +245,15 @@ kept when a check shows it is worse.
 ## Integration
 
 - **security-hygiene** — hooks and `.claude/` are self-modification.
-- **memory-hubness-gate / memory-use-warrant** — vector-memory writes and
-  recalled-memory use, not delivery.
+- **memory-hubness-gate / memory-use-warrant** — vector writes and recall.
 - **skill-causal-curation** — whole skills by masking; step 9 is per rule.
 - **context-handoff** — one boundary; a lasting gotcha needs a cue.
 - **operational-anchor-preservation** — cue-bearing index lines are anchors;
   a line whose reason expired (step 7) is not.
 - **guard-refusal-protocol** — the enforce tier.
-- **memory-retraction-sweep** — taking back a spread fact or a step 9
-  archive, by the reason and end condition recorded here.
+- **memory-retraction-sweep** — takes back a spread fact or a step 9
+  archive by the reason and end recorded here.
 - **lesson-admission-gate** — admits a lesson from an outcome and hands
-  delivery here; step 1a covers facts it did not gate.
+  delivery here; step 1a covers the rest.
 - **memory-authority-label** — a merging upsert keeps each source's
   speaker, kind and scope.

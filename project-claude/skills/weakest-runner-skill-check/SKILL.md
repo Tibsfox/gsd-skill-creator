@@ -11,20 +11,21 @@ description: >
   on that tier, and repair at the first point where its trajectory leaves
   the strong one. Distinct from relay-sufficiency-gate (whether a brief
   carries the needed context) and skill-counterfactual-audit (a skill's
-  effect with and without it). Backed by Skill Transfer (arxiv 2611.18624)
-  and HEXIS (arxiv 2609.30123). Triggers on authoring for a cheaper tier and
-  on a skill that works in the main session and fails in a subagent.
+  effect with and without it). Backed by Skill Transfer (arxiv 2611.18624),
+  HEXIS (arxiv 2609.30123) and a plan-compliance study (arxiv 2604.12147).
+  Triggers on authoring for a cheaper tier and on a skill that works in the
+  main session and fails in a subagent.
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.2
+version: 1.1.0
 format: 2025-10-02
 triggers:
   - "this skill works for me but the subagent skips steps"
   - "write the brief for a cheaper model"
   - "which model runs this agent definition"
-updated: 2026-11-30
+updated: 2026-12-11
 status: ACTIVE
-source: arxiv 2611.18624 (strong-to-weak skill transfer), arxiv 2609.30123 (HEXIS, skill state machine compilation)
+source: arxiv 2611.18624 (strong-to-weak skill transfer), arxiv 2609.30123 (HEXIS, skill state machine compilation), arxiv 2604.12147 (plan compliance of programming agents)
 ---
 
 # Weakest Runner Skill Check
@@ -96,6 +97,24 @@ operator would accept anyway, or in a worktree.
    file and not its head; check the exit code and not only the output;
    confirm that a write landed; what to do when a precondition is missing;
    what counts as done.
+
+   2a. **Place each added step where its action happens.** Write a check
+   into the state that does the work it checks (the exit-code check in the
+   state that runs the command), not as a new phase at the front of the
+   procedure. Add a new early phase (survey everything first, plan first)
+   only where a divergence in step 5, or an omission you can point to in a
+   transcript, calls for it. If a weak-tier transcript of the task exists
+   (step 5 or 6), put the phase where that runner already does related work.
+   Then run the task on the weakest tier with the phase and without it, and
+   take the phase out again if the run with it fails the task, or misses or
+   cuts short a step the run without it took. Make these runs in step 5,
+   under its boundary rule. If step 5 cannot run that tier, leave the early
+   phase out, unless the transcript omission that called for it cannot be
+   fixed inside an existing state; then keep it and record it in step 7 as
+   untested on that tier.
+   Inserting additional task-relevant phases in the early stage can degrade
+   performance, particularly when they do not align with the model's
+   internal problem-solving strategy (arxiv 2604.12147).
 3. **Separate control from knowledge.** Give the procedure as numbered
    states. Each state says what to do, what evidence shows it is done, and
    which state follows for each outcome, failure included. Keep explanation
@@ -108,6 +127,22 @@ operator would accept anyway, or in a worktree.
    add a deterministic check on the result. Reword at most once, for
    clarity and not for emphasis; if the runner still skips the step, change
    the structure (fail-closed default (b)).
+
+   4a. **Give the states again during a long run.** When the weak run
+   follows the procedure at first and leaves it later, re-present the
+   states at intervals instead of stating them more firmly at the start:
+   in a run already dispatched in parts, put the numbered states in every
+   part's prompt, such as each batch prompt of a fan-out. Whether to split a
+   single run into parts is relay-sufficiency-gate's decision. In a run that
+   stays whole, end each state by restating the next state and its exit
+   condition (step 3 names the next state; this repeats its exit condition
+   at the hand-over). If, with the states given again, the weak run still
+   leaves the procedure later, treat the step it leaves as skipped: apply
+   step 4 and the stop rule of step 5. Do not install a hook or setting to
+   inject reminders; propose one to the operator if needed.
+   This is placement, not emphasis, and the one-rewording limit above still
+   holds. Periodic plan reminders can mitigate plan violations and improve
+   task success (arxiv 2604.12147).
 5. **Run it on the weakest tier**, on one real task, and keep the
    transcript. If you cannot run that tier, or no task meets the boundary
    rule above (writes the operator would accept, or a worktree), go to step
@@ -115,12 +150,34 @@ operator would accept anyway, or in a worktree.
    same task on the authoring tier too, or reuse a kept transcript of it,
    and keep that transcript. Compare the weak run's sequence of actions with
    the authoring-tier run, action by action, not answer by answer. The first
-   place where the two diverge is where the text is implicit. Repair there
-   and run again. The weak run is accepted when it completes the task and no
-   step the authoring-tier run took is missing or cut short in it; then go
+   place where the two diverge is where to repair: read which way it goes
+   (step 5a), then repair there and run again, or stop where 5a says to.
+   The weak run is accepted when it completes the task and no step the
+   authoring-tier run took is missing or cut short in it; then go
    to step 6. If the same first divergence remains after a structural repair
    (step 4), stop, record the text as not validated on that tier (step 7)
    and report the divergence.
+
+   5a. **Read which way the first divergence goes.** If the authoring-tier
+   run took an action the text does not state, the text is implicit there:
+   write the step in (step 2). If the authoring-tier run departed from a
+   step the text does state and completed the task, while the weak run
+   followed that step and failed the task or went wrong at it, the step
+   itself may be wrong (a subpar plan hurts performance even more than no
+   plan at all, arxiv 2604.12147): correct it before any structural fix
+   (step 4), since enforcing a wrong step would make the runner follow it
+   more closely. Run operational-anchor-preservation before removing or
+   rewording any text. Never remove, loosen, make optional or move later a
+   check, guard, boundary step, threshold or completeness rule (such as
+   reading a whole input) on this ground: when the authoring-tier run
+   departed from one, report that departure to the operator as a violation
+   by that run, not as evidence against the step; then stop and record the
+   text as not validated on that tier (step 7a) until the operator decides.
+   If the weak run skipped or cut short a step the text states and the
+   authoring-tier run took, the step stands and was not followed: apply
+   step 4. Report any other first divergence in a run that did not meet
+   step 5's exit, such as both runs leaving the text, to the operator, stop,
+   and record the text as not validated on that tier (step 7a).
 6. **Keep the accepted runs**, those that met step 5's exit, and name where
    their transcripts are in the record of step 7. When the text changes
    later, check the change against them by running their tasks again on the
@@ -129,6 +186,13 @@ operator would accept anyway, or in a worktree.
 7. **Record what was validated.** State in the skill, or in the commit that
    changes it, which tier it was run on. If it was not run on the weakest
    tier, say that it was not.
+
+   7a. When step 5 stopped with the text not validated on its tier, write
+   in the record that the text may leave that runner worse off than no
+   text, report this to the operator, and name skill-counterfactual-audit,
+   run on that tier, as the measurement of the text's effect for that
+   runner, with the keep, repair or retire decision left to the operator
+   (skill-causal-curation for a skill).
 
 ### Robustness rule
 
@@ -148,7 +212,20 @@ the transitions. Steps 4 and 7 are this skill's design. Fail-closed defaults:
 (a) a skill that has not been run on its weakest tier is reported as
 validated on the authoring tier only; (b) when a runner still skips a step
 after one rewording, change the structure and stop rewording; (c) a
-validation run does not get wider permissions than the real one.
+validation run does not get wider permissions than the real one; (d) a
+step the authoring-tier run departed from while completing the task, and
+that the weak run failed on, is checked as possibly wrong (step 5a) before
+step 4 enforces it; a check, guard, boundary step, threshold or
+completeness rule is never removed or weakened on that ground, and an authoring-tier departure from one is
+reported to the operator.
+
+arxiv 2604.12147 measured plan compliance in 21,120 SWE-agent trajectories
+across four LLMs on SWE-bench Verified and SWE-bench Pro under eight plan
+variations. It studied task plans for programming agents, not skills or
+subagent briefs, and its abstract compares no strong and weak tiers.
+Reading a skill body as such a plan, and steps 2a, 4a, 5a and 7a, are this
+skill's extension; the abstract does not say how its reminders were
+delivered, so the delivery forms in step 4a are this skill's design.
 
 ## When to skip
 

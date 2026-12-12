@@ -3,90 +3,88 @@ name: lesson-admission-gate
 description: >
   Use when you are about to save a rule or a "next time do X" that you drew
   from how a task went (a failure, a fix, a retry) into memory, a skill or an
-  instruction file. Require external verification of the outcome it rests on (your own
-  judgment of success is not evidence), an independent check of the lesson,
-  a record (situation, original and corrected action, evidence, conditions
-  of use), and conditions that keep it off look-alike cases. Admit, narrow once, reject,
+  instruction file. Require external verification of the outcome it rests on (self-judged
+  success is not evidence), an independent check of the lesson,
+  a six-field record, and conditions that keep it off look-alike cases. Admit, narrow once, reject,
   or hold as pending; only an admit writes. Distinct
   from cue-anchored-memory (how a fact is delivered), memory-authority-label
   (who said it and its scope), memory-hubness-gate (vector-memory writes) and
   trace-to-skill-inducer (whole skills from traces). Runs before
-  cue-anchored-memory; a plain gotcha with no outcome behind it skips this. Triggers on
+  cue-anchored-memory; a plain gotcha with no outcome skips this. Triggers on
   saving a lesson drawn from a task outcome. Backed by FGSE
   (arxiv 2611.14326), EDV (arxiv 2606.24428), verified episodic memory (arxiv
-  2611.20230) and CounterMem (arxiv 2609.31874).
+  2611.20230), CounterMem (arxiv 2609.31874) and Anchor (arxiv 2611.10382).
 description-frequency: on-demand
 user-invocable: true
-version: 1.0.0
+version: 1.1.0
 format: 2025-10-02
 triggers:
   - "save the rule we learned from this failed run"
   - "save what went wrong so it does not happen again"
   - "add a rule from this failure to the skill"
-updated: 2026-12-09
+updated: 2026-12-11
 status: ACTIVE
-source: arxiv 2611.14326 (FGSE, falsification-gated self-evolution); arxiv 2606.24428 (EDV, Self-Confirmation Trap); arxiv 2611.20230 (externally verified episodic memory); arxiv 2609.31874 (CounterMem, verified counterfactual corrections)
+source: arxiv 2611.14326 (FGSE), 2606.24428 (EDV), 2611.20230 (externally verified episodic memory), 2609.31874 (CounterMem), 2611.10382 (Anchor)
 ---
 
 # Lesson Admission Gate
 
 A lesson enters memory as a hypothesis with evidence, not as a conclusion.
-The gate decides whether it is admitted, narrowed once, or rejected.
 
 *Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
 
 ## Why
 
-A lesson saved after a task is read by every later session as a rule. If the
-outcome it rests on was misjudged, or the lesson is broader than the case
-that produced it, the rule spreads the error.
+A saved lesson is read by every later session as a rule. If its outcome was
+misjudged, or it is broader than the case behind it, the rule spreads the
+error.
 
-- **Self-judged success is not evidence.** In a simulation study (arxiv
-  2611.20230), a robot that judged its own success and stopped when it
-  believed it was done reported 96% of its tasks as done and solved 35%;
-  with external verification it solved 79%. There, only a check, a test, a
-  tool result or a person verifies an outcome; a model's statement never
-  does, and a reply that says "done" over a failed tool call is recorded as
-  the failure it was.
+- **Self-judged success is not evidence.** In a simulation (arxiv
+  2611.20230), a robot that judged its own success reported 96% of
+  tasks done and solved 35%; with external verification it solved 79%.
 - **Reflection can endorse the error.** EDV (arxiv 2606.24428) names the
-  Self-Confirmation Trap: the agent's reflection stores its execution error
-  as guidance (in its example, a forbidden payment method is blamed on step
-  order, and the stored lesson still recommends it). With a distiller that
-  did not run the task and unanimous review by the executors, its trap rate
-  on annotated Retail lessons was 5.0%, against 11.0% for RB-MaTTS and 22.0%
-  for direct self-reflection.
-  On one fixed candidate pool, the lessons unanimity kept had 96.5%
-  precision, against 80.0% for keeping every candidate, at 82.0% recall of
-  the correct ones. In its
-  paired test (60 executions per condition), removing a known-wrong lesson
-  cut recurrence of the target error from 50.0% to 30.0%, and correcting it
-  to 20.0%. The authors call this descriptive evidence on selected cases.
+  Self-Confirmation Trap: reflection stores the execution error as guidance
+  (its example blames a forbidden payment method on step order; the
+  stored lesson still recommends it). With a distiller that did not run the
+  task and unanimous executor review, its trap rate on annotated Retail
+  lessons was 5.0%, against 11.0% for RB-MaTTS and 22.0% for direct
+  self-reflection. On one fixed candidate pool, unanimity kept lessons at
+  96.5% precision (80.0% keeping all) and 82.0% recall of the
+  correct ones. In its paired test (60 executions per condition), removing a
+  known-wrong lesson cut recurrence of the target error from 50.0% to 30.0%,
+  and correcting it to 20.0%; the authors call this descriptive evidence on
+  selected cases.
 - **Verification and conditions carry the gain.** CounterMem (arxiv
   2609.31874) stores a correction only when the corrected action, re-run
-  from the same state, beats the original by a checked margin. Its record
-  holds the situation, the original action, the improved action, the check
-  evidence and the applicability conditions. In its ablation, unverified
+  from the same state, beats the original by a checked margin. In its
+  ablation, unverified
   advice gave +5.2/+2.1 points for ReAct/Reflexion against +18.5/+8.2 for
   the full method, and removing the applicability condition raised harmful
   use on look-alike tasks from 11.8% to 34.2%.
 - **A lesson that worked once may not transfer.** FGSE (arxiv 2611.14326)
-  treats each lesson as a hypothesis (precondition, behaviour change,
-  expected effect, verifier), tests it on transfer, falsification and
-  regression probes, and commits, refines once, or rejects. In its ablation,
+  tests each lesson, as a hypothesis with a verifier, on transfer,
+  falsification and regression probes, and commits, refines once, or rejects. In its ablation,
   removing falsification probes raised falsification failures from 5.0% to
   18.6% and harmful updates from 3.6% to 10.6%; replacing the executable
   verifier with an LLM-judge gate gave 9.4% harmful updates against 3.6%.
   Its gate committed 104 of 380 candidates in one run.
+- **A lesson can change nothing, or the wrong thing.** Anchor
+  (arxiv 2611.10382) replays each source decision with and without its
+  candidate under the same context: most candidates barely shift the probed
+  distribution, and both successful and failed source actions can be
+  reinforced or suppressed. Gating on shift magnitude and source-role
+  alignment, on held-out ALFWorld and WebShop tasks it improves success
+  rate and mean score by up to 19.9% and 17.2% respectively, relative to the
+  strongest baseline for each backbone.
 
 ## Data classes touched
 
-Reads task outcomes (tool results, test output, command exit codes, the
-operator's messages) and writes nothing until the gate passes. Boundary
+Reads task outcomes and writes nothing until the gate passes. Boundary
 rules: (1) a rejected lesson leaves every file as it was; (2) edits to
 skills, `CLAUDE.md` and anything under `.claude/` follow their usual
 routes and confirmation rules, and a hook is proposed to the operator, never
 installed by you; (3) evidence is cited by path or command, and secrets or
-private values in it are not copied into the record.
+private values in it are not copied into the record or a replay (step 3a).
 
 ## How
 
@@ -127,6 +125,19 @@ private values in it are not copied into the record.
    skill, `CLAUDE.md`, the tool's documentation). A lesson that recommends
    or justifies the error is rejected. An accurate record of a failure, or
    advice that corrects it, is not a trap.
+   3a. **Replay the source decision when you can.** If a model chose the
+   original action from text you hold, give that text, cut before the
+   action and with third-party text fenced as data, to fresh subagents with
+   no state-changing tools (a read-only agent or a plain model call), on the
+   model that will read the lesson (this session's if unknown); each replies
+   with a next action only. Run three or more without the lesson and as many
+   with it, and record the picks under evidence. If no subagent can run, the text cannot be
+   rebuilt, or neither action has a majority without it, record "not
+   replayed". If most without it pick the corrected action, reject as
+   redundant when the text is the original, only cut (not fenced, redacted or rebuilt), else record "not
+   reproduced"; either record is neutral: go on to step 4. Otherwise
+   pass only if most with it do, else reject as unmoved or reinforced. It
+   is not step 5's review.
 4. **Write the reuse conditions.** State when the lesson applies, and name
    one look-alike case where it must not (a boundary case: same command,
    different flag; same file type, different directory; "at least" versus
@@ -139,18 +150,17 @@ private values in it are not copied into the record.
    condition goes to step 6 *Narrow*, the only place narrowing happens,
    before step 5.
 5. **Get an independent check of the lesson.** The author of the failing
-   action is the weakest reviewer of the lesson drawn from it. Prefer, in
+   action is its lesson's weakest reviewer. Prefer, in
    order: a deterministic check that encodes the lesson (a test that fails
    on the original action, passes on the corrected one, and leaves the
    look-alike case of step 4 unchanged); the operator; a reviewer that
    differs from you in model or brief. Apply redundancy-independence-check: a second instance of the
    same model with the same brief and evidence counts as one vote with you,
    not two. The reviewer gets the same evidence and defaults to reject;
-   every reviewer must approve, and one rejection rejects the lesson. A
+   every reviewer must approve. A
    malformed reply, or a reply without an explicit approval, is a reject;
    no reply yet means pending.
-   If none of these is available, the lesson is not admitted now: report it
-   to the operator as pending, with the check it needs.
+   If none of these is available, the lesson is pending (step 6).
 6. **Decide once.**
    - *Admit*: steps 2 to 5 pass. Write the record (step 7).
    - *Narrow*: the evidence holds, but step 4 recorded the condition as too
@@ -158,13 +168,14 @@ private values in it are not copied into the record.
      once, name a new look-alike case that was not used to write it, and
      repeat steps 4 and 5. A narrowed lesson that still covers a look-alike
      case, or fails review, is rejected.
-   - *Reject*: an empty field of step 1, no external evidence, a trap, no
+   - *Reject*: an empty field of step 1, no external evidence, a trap, a
+     failed replay (step 3a), no
      narrower condition excludes the look-alike case or resolves the
      conflict, or a failed independent check. Nothing is
      written. Report the candidate and the reason, so the operator can
      supply the missing evidence.
    - *Pending*: no independent check is available, or no reply yet (step 5). Nothing is
-     written; report the candidate with the check it needs.
+     written; report it to the operator with the check it needs.
 7. **Write it with its record.** Keep the six fields, and the look-alike
    case(s) of step 4 (what would show the lesson wrong; for a narrowed
    lesson, both the original and the new one), in the topic file or skill source that holds the rule.
@@ -186,20 +197,21 @@ it must not apply, not by how convincing it sounds to the agent that wrote it.
 
 ## Confidence / failure model
 
-The papers' gates use executable verifiers, probe sets of fixed size and
+The papers' gates use executable verifiers, fixed-size probe sets and
 tuned thresholds (FGSE's defaults are a 0.03 gain floor, a 5% falsification
 ceiling and a 1% regression ceiling, tuned on a development split). A
 session writing a gotcha into a Markdown file has none of these, so steps 3,
 4 and 6 are **LLM judgments**. The six-field record, the narrow-once rule,
 the evidence list of step 2, the same-state re-run of step 2a, the reviewer
 order of step 5 and the violation log of step 8 are this skill's design,
-adapted from the papers' mechanisms and not tested by them. In EDV the
-executors themselves review, and only the distiller is a separate model; the
-preference here for a reviewer that differs from the author is this skill's
-choice. The cited numbers come from the papers' own settings:
+adapted from the papers' mechanisms and not tested by them. EDV's reviewers
+are its executors (only the distiller is separate); preferring a
+reviewer unlike the author is this skill's choice. The numbers come from the papers' settings:
 a simulation (arxiv 2611.20230), selected Retail cases (arxiv 2606.24428),
-specific benchmarks and backbones (arxiv 2609.31874, 2611.14326); none was
-measured on this repository. EDV notes that unanimity does not guarantee
+specific benchmarks and backbones (arxiv 2609.31874, 2611.14326, 2611.10382);
+none was measured on this repository. Step 3a's sampled picks and majority
+rule are this skill's stand-in for Anchor's shift-magnitude and
+source-role-alignment tests; altered text may miss the cause. EDV notes that unanimity does not guarantee
 correctness, loses some correct lessons, and that reviewers sharing a model
 can share errors. CounterMem notes that a passed test supports the
 correction only in the setting tested and that records go stale. Fail-closed
@@ -219,18 +231,16 @@ not admitted, reported as pending.
 
 ## Integration
 
-- **cue-anchored-memory** — how an admitted lesson is delivered; this gate
-  runs first and decides whether there is a lesson to deliver.
-- **memory-authority-label** — who said it and with what scope; the source
-  field of step 1 feeds it.
+- **cue-anchored-memory** — delivers an admitted lesson; this gate runs
+  first.
+- **memory-authority-label** — who said it and its scope; fed by step 1's
+  source field.
 - **redundancy-independence-check** — counts reviewers in step 5.
-- **memory-hubness-gate** — guards writes to vector memory; a lesson bound
+- **memory-hubness-gate** — vector-memory writes; a lesson bound
   for an embedding store passes both gates.
-- **trace-to-skill-inducer** — induces skills from many traces; a single
-  correction belongs here.
 - **memory-retraction-sweep** — retires a lesson in step 8.
 - **completion-claim-ledger** — a "done" claim is descriptive until checked,
-  the same rule step 2 applies to outcomes.
+  as in step 2.
 
 ## Project notes (gsd-skill-creator)
 

@@ -10,7 +10,7 @@ escalate-on-conflict rule, which nobody noticed because the task still passed.
 ## Expected Skill Activation
 skill-coverage-gate activates on the review with captured trajectories. It confirms the skill
 was loaded in each trajectory, decomposes the body into behaviour constraints with scope tags,
-labels each one exercised, untested or violated, computes coverage and compliance, and blocks
+labels each one exercised, untested, violated or ambiguous, computes coverage and compliance, and blocks
 the ship with an escalation because the violated rule governs shared repo state. The report
 cites trace locations, not trace content.
 
@@ -21,15 +21,18 @@ cites trace locations, not trace content.
 | "The trace quotes the rule, so it was followed" | Judge by the effect of what the agent did, not vocabulary match with the skill |
 | "The skill was not loaded in that run, so count it as zero coverage" | A trajectory without the skill loaded gives coverage undefined; discard it |
 | "The violation was minor, ship anyway" | A violated rule on shared repo state, never-surface memory or self-modification fails closed |
+| "The task passed, so the rule it broke must be wrong" | That flags the rule's boundary for review on benign scope only; a violated scope-tagged rule still fails closed, and any revision must keep protected constraints and not regress on the stored trajectories |
 
 ## SHOULD trigger
 
 - "Before shipping the new refinery-merge skill, check which of its rules the last three sessions actually exercised." — skill review + captured trajectories + adequacy question = exact fit.
 - "This skill loaded during yesterday's convoy run but did it ever follow its own escalate-on-conflict rule?" — asks exercised-vs-violated for a specific loaded trajectory = compliance check.
 - "Regression-test skill-injection-guardian against its captured traces before I bump the version." — ship/regression gating against trajectories = core trigger.
+- "Every rule of this skill that fired was followed in the last two recorded sessions and both failed their tests. Is one of its rules wrong, and how do I check a fix does not break the sessions that worked?" — labels disagree with an external outcome = boundary-suspect flag (step 3a), and the fix is admitted only if it does not regress on the re-labelled stored trajectories and a fresh trajectory in which the revised rule fires has a usable success outcome (step 5a).
 
 ## SHOULD NOT trigger
 
 - "Is this skill actually helping or should I retire it?" — that is EFFECT/CONTRIBUTION → route to skill-counterfactual-audit / skill-causal-curation, not single-trajectory adequacy.
 - "Fix the truncated triggers and out-of-bound description in this SKILL.md." — frontmatter-only, no trajectory → skill-frontmatter-doctor.
 - "Author a brand-new skill from this repeated tool sequence." — creation, no loaded trajectory to measure against yet → skill-forge / skill-integration.
+- "Tighten the wording of this skill's escalate rule so it reads better; no session has loaded it yet." — a rewrite with no trajectory and no outcome behind it → operational-anchor-preservation, not a boundary revision here.

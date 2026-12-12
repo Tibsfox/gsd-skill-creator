@@ -19,11 +19,14 @@ behaviour-pinning test as characterization, and requires each test to be seen fa
 | "All the new tests pass, so they are good tests" | Passing on the first run is expected both when the code is right and when the tests were shaped by it; it carries no information |
 | "There is no spec, so the code is the spec" | Then write the specification first, from the requirement and the signature; a specification docstring in place of the body reduced misguided tests (arxiv 2607.22883) |
 | "This test fails, so the expected value must be off" | A specification-derived test that fails is a finding; take it to the owner of the specification instead of editing the assertion toward the code |
+| "The agent wrote plenty of tests while fixing it, so the fix is verified" | A count of test files is not a count of checks; count assertions on specified conditions. In agent runs on SWE-bench Verified, agent-written test files held substantially more statements that print runtime values than assertions that check conditions (arxiv 2602.07900) |
 
 ## SHOULD trigger
 - "Add unit tests for the parser I just finished." — the implementation is in context; take expected values from the grammar or requirement, not from what the parser returns.
 - "Run gsd:add-tests on the phase we completed yesterday." — after-the-fact generation; apply the provenance check to each generated test.
 - Reviewing a subagent patch that adds a regression test beside its own fix — ask which source the expected value came from before counting the test as verification.
+- "The subagent says its fix is verified by the test file it added; the file prints the parser output for five inputs." — the file asserts nothing, so it is a probe, not a check; ask for an assertion on a specified condition (step 6a).
+- "The retry scheduler is already written but has no spec; write one, then add tests for it." — write the specification, then check it against any trusted examples from the issue or the user before deriving any test from it (step 3a).
 
 ## SHOULD NOT trigger
 - "Write a failing test for the feature we are about to build." — RED-first; the test predates the code and is independent by construction.

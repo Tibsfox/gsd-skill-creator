@@ -21,6 +21,7 @@ and admits the narrowed lesson or reports why it was rejected. Delivery is left 
 | "The rule is general, it will help everywhere" | Removing the applicability condition raised harmful use on look-alike tasks from 11.8% to 34.2% (arxiv 2609.31874) |
 | "A second instance of me agreed" | Same model, brief and evidence is one vote; apply redundancy-independence-check |
 | "An LLM judge approved it, that is enough" | An LLM-judge gate gave 9.4% harmful updates against 3.6% with an executable verifier (arxiv 2611.14326); prefer a check you can run |
+| "The lesson sounds right, so saving it can only help" | Replayed with and without their candidate, most candidate memories barely shift the probed distribution, and both successful and failed source actions can be reinforced or suppressed (arxiv 2611.10382); with Qwen3.5-27B, Anchor retains 41% fewer ALFWorld cards than unfiltered retention. Replay the source decision (step 3a). |
 | "Save it with a caveat, it cannot hurt" | A stored wrong lesson keeps acting: removing a human-confirmed wrong lesson cut recurrence of its error from 50.0% to 30.0% on selected Retail cases (arxiv 2606.24428). Missing evidence means reject (this skill's rule). |
 
 ## SHOULD trigger
@@ -29,6 +30,7 @@ and admits the narrowed lesson or reports why it was rejected. Delivery is left 
 - A subagent reports "fixed by adding --force, save that" — the fix rests on a subagent report; re-check before admitting, and check the trap (forcing past the failure).
 - "Write down what we learned from this debugging session." — each candidate lesson goes through the gate; reject those without evidence.
 - "The query was wrong because I used > instead of >=; save that." — re-run both from the same state if cheap, and name the look-alike ("strictly above") where it must not apply.
+- "The edit failed because I did not read the file first; save 'read before editing'." — replay the source decision with and without the lesson (step 3a), in subagents with no state-changing tools; if most fresh runs without it on the original, only-cut context already read first, reject it as redundant, and from altered context record "not reproduced".
 - "That lesson we saved last week keeps firing on the wrong files." — step 8; record the violation beside it, report the first one to the operator, and retract it through memory-retraction-sweep at a second recorded violation.
 
 ## SHOULD NOT trigger

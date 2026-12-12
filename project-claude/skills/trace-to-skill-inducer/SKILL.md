@@ -4,7 +4,7 @@ description: >
   Use when you have captured session evidence (session-retro or
   observatory traces in .planning/patterns/, tool logs, correction
   records) and want to induce a reusable skill, or deepen an existing one,
-  from it. Segments the traces into candidate units and
+  from it. Segments traces into candidate units and
   merges each batch's lessons into one three-part spec (workflow,
   execution semantics, runtime attachments) with a verification strength per
   session and event citations per field. Emits a spec for skill-forge or a patch spec for
@@ -13,19 +13,20 @@ description: >
   skill-forge (author), skill-causal-curation (keep or retire) and
   lesson-admission-gate (one lesson from one outcome). Triggers on inducing
   or deepening a skill from captured traces. Backed by arxiv 2606.06893v1,
-  2608.05810, 2610.07645, 2610.22984, 2603.25158 and 2611.01386.
+  2608.05810, 2610.07645, 2610.22984, 2603.25158, 2611.01386, 2611.08615
+  and 2606.02994.
 description-frequency: on-demand
 user-invocable: true
-version: 1.4.0
+version: 1.5.0
 format: 2025-10-02
 triggers:
   - "induce a skill from these captured session traces"
   - "turn this repeated pattern in .planning/patterns/ into a skill spec"
   - "prepare a structured spec from trace evidence for skill-forge"
   - "fold lessons from these traces into the existing skill"
-updated: 2026-12-09
+updated: 2026-12-11
 status: ACTIVE
-source: arxiv 2606.06893v1 (Agent-Trace-to-Skill Induction), 2608.05810 (lineage contamination), 2610.07645 (SkillPoison), 2610.22984 (repair-generalization gap), 2611.08615 (group contrast), 2603.25158 (Trace2Skill), 2611.01386 (Zep Agent Skills)
+source: arxiv 2606.06893v1, 2608.05810, 2610.07645, 2610.22984, 2611.08615, 2603.25158, 2611.01386, 2606.02994
 ---
 
 # Trace-to-Skill Inducer
@@ -33,17 +34,17 @@ source: arxiv 2606.06893v1 (Agent-Trace-to-Skill Induction), 2608.05810 (lineage
 Turn captured traces into a **structured skill spec**: segment, decompose,
 scrub, hand downstream.
 
-*Scope: any project. Items marked gsd-skill-creator are examples from its home repository; use your equivalents.*
+*Any project; gsd-skill-creator items are examples: use your equivalents.*
 
 ## Why
 
-A recurrence count (`skill-integration`) has no preconditions, verification,
-rollback or state model; skills authored from it pass validate and misbehave
+A recurrence count (`skill-integration`) lacks preconditions, verification,
+rollback and a state model; skills authored from it pass validate and misbehave
 in `skill-counterfactual-audit`.
 
 ## Data classes touched
 
-Traces are **project-internal** and can capture a **credential value** (a token in a tool arg) or
+Traces are **project-internal** and can capture a **credential value** or
 **operator-private business IP** / `never-surface` content. Boundary rule: the induced spec may **reference such a value by name** (an environment
 variable name, in gsd-skill-creator `RH_POSTGRES_URL`, or a
 `private-ip:<slug>` reference) but must **never embed the value itself**. Step 4
@@ -83,8 +84,8 @@ enforces it, fail-closed.
    Each candidate needs the 3-session floor, one a verified success. Fewer ->
    skip; no verified success (only failures, corrections,
    `self-reported` successes) -> repair note, no spec; covered by a finished
-   skill in the project's skill sources -> step 1's exception: under a retire
-   verdict or reported defective by the operator -> stop; else a patch spec
+   skill in the project's skill sources -> step 1's exception (not deepened
+   -> stop); else a patch spec
    (steps 3-4, 7b) for a lesson it lacks. Whether it stays is
    `skill-causal-curation`'s call; lineage stated.
 3. **Decompose each candidate into the three-part spec** (not a SKILL.md),
@@ -108,8 +109,7 @@ enforces it, fail-closed.
      successes is not a step but an `unverified` note for the author. A lesson
      cited only by corrections is a failure-mode note, kept only under §Batch
      rule. Instance values become placeholders.
-   - Only on operator request: contrast annotations (§Contrast note); never
-     remove a step.
+   - Only on operator request: contrast annotations (§Contrast note).
 4. **Scrub.** Apply the §Data-classes boundary rule: replace any credential or
    never-surface value with a named reference. If one cannot be replaced, or
    one is still present after the scrub, do not emit the spec: escalate to
@@ -123,6 +123,13 @@ enforces it, fail-closed.
    any doubt. Ask "emit or discard?": emit resumes
    here, discard stops. The spec is a candidate: admission happens at forge's
    gates (validate, critique, test-triggering), not the paper's critics.
+   a. **Form.** Before any "emit or discard?" check, a new spec
+      names its form: traces with the same steps in the same order, varying
+      only in values fit for named inputs -> a *subroutine* (a named procedure
+      with inputs and a result, authorable as an agent); else a skill. A step
+      that is the same deterministic code in every trace is marked a script
+      candidate within that form. Unsure -> name subroutine and skill both;
+      skill-forge picks skill or agent.
 6. **Low-confidence segmentation -> defer.** If step 2 cannot draw a stable
    boundary (spans overlap, unclear entry/exit), emit **no** spec: hand the raw
    evidence, scrubbed (or escalated) as in step 4, to the operator;
@@ -131,7 +138,7 @@ enforces it, fail-closed.
 7. **Batch, merge, deepen** (runs inside steps 3 and 5; §Batch rule).
    a. Read a candidate's traces as one batch: lessons from each trace on its
       own, against the skill as it stood, merged into one spec. Never merge
-      traces sequentially, one at a time.
+      traces one at a time.
    b. **Deepen** a finished skill covering the behaviour: a patch spec (section,
       edit, citations) for the refine path (in gsd-skill-creator
       `skill-creator refine <name>`), not `skill-forge`, not a second skill.
@@ -149,13 +156,12 @@ and it passes `lesson-admission-gate` steps 2 to 5 (pending: not kept yet).
 Opposite rules are a conflict: report both downstream, never merge them. No
 count makes a lesson prevalent; judge and say why.
 
-Trace2Skill (arxiv 2603.25158) drafts a patch per trajectory in parallel,
-merges them, and keeps recurring edits over idiosyncratic ones. It deepened
-existing skills; parallel merging (~3 min against 15
-and 60 sequentially) was generally stronger.
-It used ground-truth outcome labels; step 1 marking with 1a strength is
-weaker. In arxiv 2611.01386 a merge of two similar procedures with opposite
-rules kept one rule, which was wrong for one of the tasks.
+Trace2Skill (arxiv 2603.25158) deepened skills by merging per-trajectory
+patches drafted in parallel, keeping recurring edits over idiosyncratic ones;
+parallel merging (~3 min against 15 and 60 sequentially) was generally
+stronger. It used ground-truth outcome labels (1a strength is weaker). In
+arxiv 2611.01386 a merge of two similar procedures with opposite rules kept
+one rule, wrong for one task.
 
 ### Robustness rule
 
@@ -165,17 +171,16 @@ as a literal command string is weaker than one whose *outcome* recurs.
 
 ### Lineage rule
 
-A skill in context is source material for what is distilled next; removing
-a defective one later does not erase what its descendants inherited. On
+A skill in context is source material for what is distilled next, and
+removing it later does not erase what descendants inherited: on
 Terminal-Bench 2 (arxiv 2608.05810) unconditional accumulation peaks then gives
 back most gains, and removing culprit skills recovers little; Verifier-as-
 Gatekeeper (critics before commit) improves every round, reaching 72% pass@1 with a ~5x smaller pool. This skill's design: vet a
-skill before it is source material, and keep lineage with every spec so a defect
-traces to its descendants. Step 1 excludes sessions
+skill before it is source material; keep lineage with every spec. Step 1 excludes sessions
 under a skill that is unvetted (external, community or uncommitted: not tracked in the
 project's own skill sources, in gsd-skill-creator `project-claude/skills/`),
 withdrawn (named in a tombstone or the retirement log; in gsd-skill-creator
-`.claude/skills-retired/retirements.jsonl`) or known to be defective (under an
+`.claude/skills-retired/retirements.jsonl`) or known defective (under an
 open repair or retire verdict from `skill-causal-curation`, or reported
 defective by the operator).
 
@@ -192,30 +197,28 @@ project's own sessions are not evidence for widening a scope.
 
 ### Evidence rule
 
-Failure-derived experience repairs more than it transfers. In a cold-start,
-failure-only setting (arxiv 2610.22984) it helps repair failed tasks but rarely
-improves unseen ones; agents often misread failures, and even verified-correct
-experience transfers poorly. Verifier feedback and more interaction add little;
-successful trajectories substantially improve transfer. So a candidate needs a
-verified success (a floor, not a promise of transfer), and the spec marks each
-step's source: success or correction.
-A failed-then-corrected session is a correction even if it reached its goal. Until a verified success exists, the pattern is recorded
-as a repair note through `cue-anchored-memory`.
+In a cold-start, failure-only setting (arxiv 2610.22984) failure-derived
+experience helps repair failed tasks but rarely improves unseen ones; agents
+often misread failures and even verified-correct experience transfers
+poorly; successful trajectories substantially improve transfer. So step 2's verified-success
+floor is not a promise of transfer, and the spec marks each step's
+source: success or correction. A failed-then-corrected session is a
+correction even if it reached its goal.
 
 Zep Agent Skills (arxiv 2611.01386) compiles only strongly verified successes,
 every claim citing events. Across three benchmarks its skills raised weaker
 executors' pass rates by 4.5 to 18.8 points on tasks the teacher had
 run. On tau3 banking, tasks the teacher never passed gained +0.6 (CI -2.2 to
-+4.0); transfer to new tasks was untested.
++4.0); new-task transfer was untested.
 
 ### Contrast note (experimental, opt-in)
 
 Imitating successes keeps what they did, needed or not: in a multi-agent RL
 study (arxiv 2611.08615), fine-tuning on successful teams' actions reached 35%,
 comparing teams on the same problem 93%. That was weight updates on a 0.6B model, untested for
-traces: off by default, never changes a spec's steps.
+traces: it never changes a spec's steps.
 
-When the operator asks and the evidence holds a verified success and a failure
+On operator request, given a verified success and a failure
 or correction on the same kind of task (same goal, comparable conditions), label each step `discriminating` (in the successes,
 absent or different in the failures), `shared` (in both) or `not-comparable`
 (the failures never reached it or ran under other conditions).
@@ -230,29 +233,32 @@ outcome field).
 
 ## Confidence / failure model
 
-Segmentation is an **LLM judgment**, can over- or under-segment; this skill
+Segmentation can over- or under-segment; this skill
 **reduces**, not removes, the risk of an under-specified skill. The condition, evidence and batch rules,
-strength mapping (1a) and opposite-rule handling are this skill's design
-(Zep had a verifier registry); no paper tested them on session traces.
+strength mapping (1a), form choice (5a) and opposite-rule handling are this
+skill's design (Zep had a verifier registry); no paper tested them on session
+traces. In a controlled experiment ARISE's agent subroutines (arxiv
+2606.02994) beat the induced knowledge as skills by up to 15.6 points of
+average accuracy and as code tools by up to 19.1; as subagents, untested.
 Fail-closed default: on any uncertainty about **shared repo state, sensitive
 memory, or self-modification**, **escalate** to the operator (step 5; step 6
 for segmentation); never auto-emit past an unresolved boundary.
 
 ## When to skip
 
-- Fewer than 3 sessions - collect more traces.
+- Fewer than 3 sessions (collect more) or no verified success (repair
+  note) - step 2.
 - Keep, repair or retire an existing SKILL.md - `skill-causal-curation`.
-- No verified success (failures, corrections, self-reported) - repair note.
 
 ## Integration
 
-- **skill-integration** (upstream) - its frequency flags are the trigger.
+- **skill-integration** (upstream) - its flags trigger this.
 - **Trace capture** (gsd-skill-creator: `tools/session-retro/`,
-  session-observatory-live) - writes the traces.
+  session-observatory-live) - writes traces.
 - **skill-forge** (downstream) - authors and ships from the spec (patch specs: 7b).
-- **lesson-admission-gate** - takes a lesson from one outcome; batch lessons
+- **lesson-admission-gate** - one lesson from one outcome; batch lessons
   merge here (§Batch rule).
-- **security-hygiene** - receives escalations when a value cannot be scrubbed (step 4).
-- **cue-anchored-memory** - receives repair notes, under its memory-write rules.
+- **security-hygiene** - escalations for an unscrubbable value (step 4).
+- **cue-anchored-memory** - takes repair notes, under its memory-write rules.
 - **skill-revocation-sweep** - a skill in its tombstone or `retirements.jsonl`
   is not induced again; lineage lets the sweep find its descendants.
