@@ -41,6 +41,11 @@ export const informationDecompositionEmergenceTest: RosettaConcept = {
       targetId: "agent-spectral-topology",
       description: "Spectral topology is a pre-dispatch diagnostic computed on the team's communication graph; the emergence test is computed on observed behaviour over time and applies even without direct agent communication.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-causal-abstraction-collective-agency",
+      description: "The information decomposition emergence test separates spurious temporal coupling from performance-relevant cross-agent synergy; causal abstraction collective agency asks whether modelling the group as one goal-directed agent faithfully abstracts the multi-agent causal game, and quantifies collective agency across voting mechanisms.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -36,6 +36,16 @@ export const hypothesisTesting: RosettaConcept = {
       targetId: 'data-science-severity-probative-test-capacity',
       description: 'Hypothesis testing ends in a reject-or-not decision at a threshold such as p < 0.05; severity as probative test capacity grades, after the data, which particular claims a rejection or a non-rejection actually warrants.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-replicable-tester-canonical-form',
+      description: 'Hypothesis testing rejects the null when p falls below the conventional threshold of 0.05; replicable tester canonical form shows that any replicable tester can instead compare a deterministic, order-invariant statistic with a uniformly random threshold, losing no accuracy.',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-tolerant-testing-tradeoff',
+      description: 'Hypothesis testing warns that statistical significance is not practical significance; the tolerant testing tradeoff widens the null to a neighbourhood of a candidate distribution, tolerating small misspecification at a quantifiable cost in power.',
+    },
   ],
   complexPlanePosition: {
     real: 0.35,

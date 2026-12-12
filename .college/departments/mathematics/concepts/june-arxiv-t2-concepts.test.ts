@@ -92,6 +92,10 @@ import { smoothingCoverageOptimalityTradeOff } from './smoothing-coverage-optima
 import { superconcentrationChaosEquivalence } from './superconcentration-chaos-equivalence.js';
 import { variationalConvexity } from './variational-convexity.js';
 import { zTransformConvergenceRateAsymptotics } from './z-transform-convergence-rate-asymptotics.js';
+import { biorthogonalDirectedGraphFourier } from './biorthogonal-directed-graph-fourier.js';
+import { discGameLatentEmbedding } from './disc-game-latent-embedding.js';
+import { essentialConvergenceRate } from './essential-convergence-rate.js';
+import { sharpPropagationOfChaos } from './sharp-propagation-of-chaos.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -191,6 +195,10 @@ const allDeptConcepts: RosettaConcept[] = [
   superconcentrationChaosEquivalence,
   variationalConvexity,
   zTransformConvergenceRateAsymptotics,
+  biorthogonalDirectedGraphFourier,
+  discGameLatentEmbedding,
+  essentialConvergenceRate,
+  sharpPropagationOfChaos,
 ];
 
 describe('mathematics Department -- June-2026 arXiv T2 concepts', () => {

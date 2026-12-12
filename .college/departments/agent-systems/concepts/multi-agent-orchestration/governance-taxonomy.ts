@@ -43,6 +43,11 @@ export const governanceTaxonomy: RosettaConcept = {
       targetId: "agent-constraint-drift",
       description: "Both treat governance as maintained, auditable execution state rather than a one-time check: constraint-drift tracks whether an agent still honors its constraints over time, while this taxonomy's membership and audit/replay dimensions demand that a community's governance state stay live and inspectable.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-institutional-governance-graph",
+      description: "The governance taxonomy scores interoperability protocols on six dimensions, audit/replay among them, finding none encodes every governance primitive; the institutional governance graph's controller runtime records an append-only log for audit, and on its collusion case a prompt-only constitutional baseline gave no reliable improvement.",
+    },
   ],
   complexPlanePosition: {
     real,

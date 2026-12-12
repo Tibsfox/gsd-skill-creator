@@ -54,6 +54,16 @@ export const selectionAsLargeDeviationConditioning: RosettaConcept = {
       targetId: "adaptive-systems-selection-mutation-self-organized-criticality",
       description: "Both treat replacement of the less fit as a dynamical mechanism with a transition: that concept places a population of learners at the edge of ergodicity breaking, this one recasts genome-distribution shifts as dynamical phase transitions.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-ecological-feedback-fixation-suppression",
+      description: "Selection as large-deviation conditioning recasts transitions in a population's genome distribution as dynamical phase transitions of a fitness-tilted mutation walk; ecological feedback fixation suppression brings in community interactions whose negative frequency-dependent selection keeps moderately beneficial mutants coexisting with parents instead of fixing.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-growth-extinction-hedging-tradeoff",
+      description: "Selection as large-deviation conditioning holds in the large-population limit, where selection realizes a tilt of the mutation walk; growth extinction hedging tradeoff finds that in a randomly switching environment large populations converge to the growth-maximizing strategy, smaller ones to more resilient strategies.",
+    },
   ],
   complexPlanePosition: {
     real,

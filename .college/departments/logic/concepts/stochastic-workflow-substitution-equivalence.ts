@@ -54,6 +54,11 @@ export const stochasticWorkflowSubstitutionEquivalence: RosettaConcept = {
       targetId: "logic-probabilistic-circuits-tractable-inference",
       description: "Quotienting a kernel by an equivalence is the bisimulation-style reduction whose transfer between probabilistic model checking and weighted model counting the circuit concept's second paper discusses.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-normalized-kernel-non-associativity",
+      description: "Stochastic workflow substitution equivalence lets an equivalent component be swapped in because descent to quotient kernels commutes with composition; normalized kernel non-associativity concerns stages that renormalize after failure, where a later failure can reweight an earlier choice.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,11 @@ export const strategicAbilityDynamicActionGrants: RosettaConcept = {
       targetId: "logic-deontic-logic",
       description: "Deontic logic marks what is obligatory, permitted or forbidden while a violation can still occur in the actual world; revoking an action removes it from the model altogether, and the cited paper studies how its logic relates to normative systems.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-graded-knowledge-of-strategies",
+      description: "Strategic ability with dynamic action grants uses ATEL-D to track how granting and revoking actions affects knowledge; graded knowledge of strategies grades what agents know of one another's strategies, up to the common knowledge that consensus requires.",
+    },
   ],
   complexPlanePosition: {
     real,

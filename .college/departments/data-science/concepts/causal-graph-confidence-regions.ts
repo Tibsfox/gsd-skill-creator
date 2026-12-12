@@ -54,6 +54,11 @@ export const causalGraphConfidenceRegions: RosettaConcept = {
       targetId: "data-science-anytime-valid-distribution-function-bands",
       description: "Both give a set-valued guarantee for a whole structured object and not for one number: a band containing an entire distribution function there, a set of graphs containing the true CPDAG here.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-guess-guided-test-ordering",
+      description: "Causal graph confidence regions answer a single PC estimate's lack of an uncertainty statement with a set of CPDAGs carrying asymptotic coverage; guess-guided test ordering targets PC's finite-sample test errors, letting expert or language-model guesses order the tests without settling any edge.",
+    },
   ],
   complexPlanePosition: {
     real,

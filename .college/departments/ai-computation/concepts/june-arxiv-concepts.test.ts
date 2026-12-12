@@ -42,6 +42,11 @@ import { spuriousForgetting } from './spurious-forgetting.js';
 import { errorIncoherenceBiasVariance } from './error-incoherence-bias-variance.js';
 import { patterningDataSusceptibilityInversion } from './patterning-data-susceptibility-inversion.js';
 import { tensorProductRepresentationUnification } from './tensor-product-representation-unification.js';
+import { finiteEvaluationHackingEquilibrium } from './finite-evaluation-hacking-equilibrium.js';
+import { instructionInductionConflict } from './instruction-induction-conflict.js';
+import { interpretiveEquivalence } from './interpretive-equivalence.js';
+import { linearAbstractionLearningDynamics } from './linear-abstraction-learning-dynamics.js';
+import { weightSparseInterpretableCircuits } from './weight-sparse-interpretable-circuits.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -91,6 +96,11 @@ const allDeptConcepts: RosettaConcept[] = [
   errorIncoherenceBiasVariance,
   patterningDataSusceptibilityInversion,
   tensorProductRepresentationUnification,
+  finiteEvaluationHackingEquilibrium,
+  instructionInductionConflict,
+  interpretiveEquivalence,
+  linearAbstractionLearningDynamics,
+  weightSparseInterpretableCircuits,
 ];
 
 describe('AI Computation Department -- June-2026 arXiv concepts', () => {

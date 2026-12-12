@@ -26,6 +26,11 @@ export const privacyConsent: RosettaConcept = {
       targetId: 'psych-developmental-stages',
       description: 'Children require special privacy protections (COPPA) because developmental stages affect consent capacity',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-undeleted-data-deletion-leakage',
+      description: 'Privacy and informed consent warns that supposedly anonymous data can be re-identified, as Netflix Prize users were; undeleted data deletion leakage shows a separate exposure: for certain tasks, deletion requests under perfect retraining let an adversary reconstruct almost the entire dataset.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

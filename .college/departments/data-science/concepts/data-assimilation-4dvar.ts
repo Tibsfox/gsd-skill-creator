@@ -63,6 +63,11 @@ export const dataAssimilation4dvar: RosettaConcept = {
       targetId: 'math-ratios-proportions',
       description: 'The cost function weights observation vs background through error-covariance inverses -- precision ratios',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-variational-posterior-target-separation',
+      description: '4D-Var minimizes a cost combining background and observations through error covariances B and R; variational posterior target separation contrasts it with a likelihood-plus-KL objective whose unique minimizer, whenever admissible, is the analysis posterior.',
+    },
   ],
   complexPlanePosition: {
     real,

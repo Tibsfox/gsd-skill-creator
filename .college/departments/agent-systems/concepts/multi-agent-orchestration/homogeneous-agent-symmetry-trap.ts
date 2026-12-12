@@ -41,6 +41,11 @@ export const homogeneousAgentSymmetryTrap: RosettaConcept = {
       targetId: "agent-simultaneous-revision-aggregate-overshoot",
       description: "In the symmetry trap, homogeneous agents acting without communication form the same prediction of one another and collide, whereas in the congestion task of the simultaneous-revision study, agents did not sufficiently scale corrections to the number of concurrent revisers.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-kantian-equilibrium-universalization",
+      description: "The symmetry trap's remedy, Theory of Scene, has each agent read its public role, the only difference among the agents, whereas Kantian equilibrium universalization learns over action profiles in which every agent plays the same action; both report GovSim results.",
+    },
   ],
   complexPlanePosition: {
     real,

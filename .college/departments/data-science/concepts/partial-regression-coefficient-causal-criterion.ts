@@ -54,6 +54,11 @@ export const partialRegressionCoefficientCausalCriterion: RosettaConcept = {
       targetId: "data-science-identification-multiplicity-triangulation",
       description: "Identification multiplicity notes that one causal question can have several valid adjustment sets; the regression criterion characterizes, for a linear model, which sets of regressors make the coefficient equal the causal effect.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-text-confounder-treatment-leakage",
+      description: "The partial regression criterion quantifies post-treatment bias from acyclic directed mixed graphs; text confounder treatment leakage shows that bias arising when text standing in for an unobserved confounder also carries signals predictive of treatment status.",
+    },
   ],
   complexPlanePosition: {
     real,

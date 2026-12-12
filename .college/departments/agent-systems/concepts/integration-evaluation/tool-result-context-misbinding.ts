@@ -36,6 +36,11 @@ export const toolResultContextMisbinding: RosettaConcept = {
       targetId: "agent-memory-validity-gate",
       description: "The validity gate catches a retrieved fact that a later turn overturned before it is used; a runtime validity check asks the parallel question of a persisted tool result, whether it belongs to the current execution context.",
     },
+    {
+      type: "analogy",
+      targetId: "agent-action-outcome-binding-gap",
+      description: "In tool result context misbinding a persisted result reaches an incompatible context, and runtime validity mechanisms eliminated final-state errors in evaluated settings; in the action-outcome binding gap agents seem not to tie observations reliably to causing actions, and outcome labelling improves task success.",
+    },
   ],
   complexPlanePosition: {
     real,

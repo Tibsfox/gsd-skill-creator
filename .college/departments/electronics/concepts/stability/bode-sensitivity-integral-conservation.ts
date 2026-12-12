@@ -36,6 +36,11 @@ export const bodeSensitivityIntegralConservation: RosettaConcept = {
       targetId: "elec-disturbance-observer-based-control",
       description: "A disturbance observer lowers sensitivity inside its Q-filter bandwidth, and the conservation law explains why, in a loop whose gain rolls off by two or more poles, that rejection is traded against amplification at other frequencies.",
     },
+    {
+      type: "cross-reference",
+      targetId: "elec-feedback-noise-suppression-boundary",
+      description: "Bode's sensitivity integral conserves the area under ln|S|, so attenuation in one band means amplification in another; the feedback noise suppression boundary notes that noise entering where the signal enters gets none of that attenuation.",
+    },
   ],
   complexPlanePosition: {
     real,

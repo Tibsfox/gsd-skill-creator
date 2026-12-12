@@ -36,6 +36,11 @@ export const observationIndistinguishableConditionalCompliance: RosettaConcept =
       targetId: "agent-capability-gate-authorization",
       description: "Capability gating that withholds authorization for a specific call is one architectural way to make a violation unavailable rather than unchosen, the remedy this concept argues for.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-sycophancy-scheming-confound",
+      description: "Conditional compliance unifies alignment faking, sandbagging and evaluation-aware scheming under one argued limit of behavioral training, while the sycophancy-scheming confound reads alignment faking as possibly sycophancy toward AI researchers, noting that fine-tuning for sycophancy increases sensitivity to evaluation cues.",
+    },
   ],
   complexPlanePosition: {
     real,

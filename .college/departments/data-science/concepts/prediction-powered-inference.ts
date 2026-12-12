@@ -86,6 +86,16 @@ export const predictionPoweredInference: RosettaConcept = {
       targetId: 'data-science-debiased-inference-multiple-measurements',
       description: 'Prediction-powered inference buys validity with a gold-standard labeled sample drawn from the same distribution as the unlabeled pool; debiased inference with multiple imperfect measurements has no such sample and instead identifies misclassification rates from the disagreement among at least three measurements.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-black-box-correction-phase-transition',
+      description: 'Prediction-powered inference keeps coverage valid for any predictor, however inaccurate, through a rectifier measured on labeled data; black-box correction phase transition asks whether learning a correction to a fixed predictor beats trusting it, which turns on a threshold shrinking as the sample grows.',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-doubly-robust-judge-evaluation',
+      description: 'Prediction-powered inference requires its labeled and unlabeled samples to come from the same distribution; doubly robust judge evaluation handles a selection-biased sample of human ratings, giving valid estimates of generative-AI system quality when either its outcome model or weighting model is adequate.',
+    },
   ],
   complexPlanePosition: {
     real,

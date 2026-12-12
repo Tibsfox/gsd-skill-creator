@@ -59,6 +59,11 @@ export const martingalePosteriorPredictiveResampling: RosettaConcept = {
       targetId: "data-science-empirical-bayes-f-g-modeling",
       description: "Martingale posterior predictive resampling yields a posterior for any functional of its limit, read from the spread across forward simulations; empirical Bayes f-g modeling targets each parallel problem's posterior mean, seeking risk near that of the Bayes rule that knows the prior.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-forgetting-as-predictive-inconsistency",
+      description: "The martingale posterior needs only a predictive rule for the next observation and reads uncertainty off forward resampling; forgetting as predictive inconsistency makes a learner's predictive distribution the place to measure lost information, and proves that exact Bayesian inference allows adaptation without forgetting.",
+    },
   ],
   complexPlanePosition: {
     real,

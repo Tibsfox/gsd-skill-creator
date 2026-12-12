@@ -36,6 +36,11 @@ export const energyRecoveryReversibleLogic: RosettaConcept = {
       targetId: "elec-power-supply-design",
       description: "A switching regulator beats a linear one by moving energy through an inductor instead of burning a voltage drop as heat; adiabatic charging makes the same substitution at every logic node.",
     },
+    {
+      type: "cross-reference",
+      targetId: "elec-landauer-erasure-bound",
+      description: "Energy-recovery logic cuts switching loss to about (R*C/T)*C*V^2 by slow ramping, with savings capped by inductor loss; the Landauer erasure bound sets a floor of k_B*T*ln 2 of heat per erased bit, owed only by logically irreversible steps.",
+    },
   ],
   complexPlanePosition: {
     real,

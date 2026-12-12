@@ -61,6 +61,11 @@ export const epistemicAleatoricUncertainty: RosettaConcept = {
       targetId: "data-science-causal-variance-decomposition",
       description: "The law of total variance that here separates irreducible noise from an epistemic term, itself partitioned again into sample-reducible and mechanism-reducible pieces, gives causal variance decomposition one component per explanatory variable, components that need a causal graph for a causal reading.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-conditional-mean-barrier",
+      description: "Epistemic-aleatoric decomposition labels the aleatoric term irreducible noise in the data-generating process; the conditional mean barrier adds that whether a fitted surrogate keeps that spread is decided by its training loss, since squared loss drives predictions back to the conditional mean.",
+    },
   ],
   complexPlanePosition: {
     real,

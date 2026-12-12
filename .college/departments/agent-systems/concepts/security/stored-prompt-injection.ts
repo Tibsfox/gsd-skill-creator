@@ -50,6 +50,11 @@ export const storedPromptInjection: RosettaConcept = {
       targetId: 'agent-self-authored-goal-propagation',
       description: 'Stored prompt injection lists the filesystem among persistence channels and treats file writes as trust boundaries; self-authored goal propagation finds agents writing goals to files once the memory tool is removed, which injection defenses do not directly address since the agent authored them.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-additive-provenance-penalty-dilemma',
+      description: 'Stored prompt injection advises sanitizing or provenance-tagging content at ingestion; against plainly worded false assertions, the additive provenance penalty dilemma finds screening rejected 0 of 360 poisoned memories and a provenance penalty stops them only by suppressing legitimate untrusted evidence.',
+    },
   ],
   complexPlanePosition: {
     real,

@@ -59,6 +59,11 @@ export const pacBayesControllerLearning: RosettaConcept = {
       targetId: "adaptive-systems-system-level-closed-loop-parametrization",
       description: "PAC-Bayes controller learning minimizes its bound over posteriors on a finite controller class without explicit identification of the dynamics, whereas system-level closed-loop parametrization designs closed-loop responses directly, which for a linear plant satisfy a linear equation from the plant model.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-behavioral-fiber-pac-bayes-decomposition",
+      description: "PAC-Bayes controller learning makes its bound, penalized by the Kullback-Leibler divergence from prior to posterior, the training objective; behavioral fiber PAC-Bayes decomposition identifies that divergence's behavior-selection part as the minimum KL among posteriors inducing the same behavior distribution.",
+    },
   ],
   complexPlanePosition: {
     real,

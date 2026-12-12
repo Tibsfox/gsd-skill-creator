@@ -64,6 +64,11 @@ export const softUpdateEquilibriumSelection: RosettaConcept = {
       targetId: "adaptive-systems-equilibrium-guarantees-versus-learning-dynamics",
       description: "Soft update equilibrium selection shows the update step reshaping basins of attraction in the repeated Prisoner's Dilemma, while equilibrium guarantees versus learning dynamics calls for dynamically grounded metrics, as discrete-time learning in non-atomic congestion games can destabilize the unique equilibrium into chaos.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-hopfield-potential-game-equivalence",
+      description: "Soft-update equilibrium selection reshapes basins of attraction through the update step, leaving the equilibrium set unchanged; Hopfield potential game equivalence makes that set the design object, since writing a symmetric Hopfield network's couplings designs its pure Nash equilibria, which are its memories.",
+    },
   ],
   complexPlanePosition: {
     real,

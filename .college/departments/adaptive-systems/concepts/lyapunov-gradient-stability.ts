@@ -80,6 +80,11 @@ export const lyapunovGradientStability: RosettaConcept = {
       targetId: 'adaptive-systems-selection-mutation-self-organized-criticality',
       description: 'In Lyapunov gradient stability gradients vanish, explode or survive as the top Lyapunov exponent is negative, positive or near zero, a split that selection-mutation self-organized criticality mirrors in cascades that die quickly, may never stop, or follow a power law.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'adaptive-systems-non-normal-route-to-chaos',
+      description: 'Lyapunov gradient stability has residual connections pin the spectral radius near one and push the top exponent toward zero; the non-normal route to chaos shows eigenvalues inside the unit disk alongside a singular value above one and a positive maximal Lyapunov exponent.',
+    },
   ],
   complexPlanePosition: {
     real,

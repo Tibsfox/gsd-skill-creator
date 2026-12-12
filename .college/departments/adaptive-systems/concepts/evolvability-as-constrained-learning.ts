@@ -54,6 +54,16 @@ export const evolvabilityAsConstrainedLearning: RosettaConcept = {
       targetId: "adaptive-systems-two-time-scale-population-selection",
       description: "Both treat selection and mutation as an optimisation procedure over a population; that concept reduces it to a replicator-mutator equation on hyperparameters, while evolvability classifies which function classes such a procedure can learn.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-overfitness-evolved-complexity-matching",
+      description: "Evolvability as constrained learning finds neutral mutations essential for escaping fitness plateaus and evolvability able to depend strongly on the input distribution; overfitness evolved complexity matching equates replicator selection with Bayes' rule, so an Occam penalty selects against flexibility the environment leaves unused.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-pivotal-vote-credit-assignment",
+      description: "Evolvability as constrained learning gives selection only aggregate performance and confirms parity is not evolvable; pivotal vote credit assignment rewards members only when pivotal at every layer of a majority hierarchy, letting peer imitation solve non-linear decision tasks.",
+    },
   ],
   complexPlanePosition: {
     real,

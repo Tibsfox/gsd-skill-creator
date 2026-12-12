@@ -54,6 +54,11 @@ export const yaglomLimitsOpenDynamicalSystems: RosettaConcept = {
       targetId: "math-shrinking-target-recurrence-dimension",
       description: "Shrinking-target sets collect the points whose orbits enter a target ball infinitely often; an open system fixes the target as a hole and studies the complementary orbits that have not entered it yet.",
     },
+    {
+      type: "analogy",
+      targetId: "adaptive-systems-critical-patch-size-nonlocal-dispersal",
+      description: "Under a conditionally invariant law, a fixed fraction of an open system's mass survives each step, the rest falling through the hole; the critical patch size for nonlocal dispersal sets local growth against an analogous loss across the habitat edge.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -41,6 +41,11 @@ export const teamScalingCoverageConversion: RosettaConcept = {
       targetId: "agent-integrative-compromise-expert-dilution",
       description: "Coverage conversion finds plurality voting over direct answers on disjunctive tasks realises almost none of the rise in the chance that some agent is correct; integrative compromise shows self-organizing teams averaging expert and non-expert views even when told who the expert is.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-integration-bottleneck-coordination-cascades",
+      description: "Coverage conversion shows plurality voting on disjunctive tasks realising almost none of the gain in the chance that some agent is correct, while the integration bottleneck study finds heavy-tailed coordination cascades and adds Deficit-Triggered Integration, which improves performance precisely where coordination fails.",
+    },
   ],
   complexPlanePosition: {
     real,

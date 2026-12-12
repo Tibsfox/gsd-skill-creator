@@ -54,6 +54,11 @@ export const gradedInformationProcessingCapacity: RosettaConcept = {
       targetId: "math-walsh-system-dyadic-harmonic-analysis",
       description: "For independent inputs taking the values +1 and -1, products of inputs at distinct times form an orthonormal basis of the same kind as the Walsh system, and gradings are groupings of those basis functions.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-computation-as-system-machine-map",
+      description: "Graded information processing capacity partitions input-history functions into orthogonal sectors, turning one capacity total into a profile; computation as system-machine map asks which abstract machine a system implements, via a decoding that must commute with the machine step on every state.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,11 @@ export const primitiveRecursionTimeBoundCharacterization: RosettaConcept = {
       targetId: "logic-algorithmic-information-conservation",
       description: "Kolmogorov complexity is defined through a universal machine and is not computable, so it lies outside the primitive recursive functions, which the time-bound theorem ties to machines with primitive recursively bounded running time.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-universal-total-language-recognizability-limit",
+      description: "Primitive recursive functions are total and computable but not conversely, characterized by primitive recursively bounded running time; the universal total language recognizability limit shows a language with only total meanings cannot both describe every total computable object and recognize its valid programs.",
+    },
   ],
   complexPlanePosition: {
     real,

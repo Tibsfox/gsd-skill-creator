@@ -36,6 +36,11 @@ export const executableWorldModelInduction: RosettaConcept = {
       targetId: "log-scientific-reasoning",
       description: "The hypothetico-deductive cycle of observing, forming a hypothesis and testing it has the same shape: an induced program is the hypothesis and the interaction history is the test.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-product-level-world-model",
+      description: "Executable world-model induction is an agent harness verifying plan execution step by step within a persistent program workspace, whereas the product-level world model is internalized during training, with PreVision writing verified product forecasts into the agent's reasoning at key decision points.",
+    },
   ],
   complexPlanePosition: {
     real,

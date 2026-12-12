@@ -45,6 +45,11 @@ export const recursiveSelfGateCollapse: RosettaConcept = {
       targetId: 'ai-computation-self-authored-retrieval-collapse',
       description: 'Recursive self-gate collapse shows a gate powered by the generating model cannot arrest a fine-tuning loop, while self-authored retrieval collapse describes a loop running through a search tool, where an LLM disproportionately cites its own content.',
     },
+    {
+      type: 'analogy',
+      targetId: 'ai-computation-consistency-training-misalignment-asymmetry',
+      description: 'Recursive self-gate collapse holds that a verifier coupled to the generator carries no independent information, so recursive training needs exogenous verification; consistency training misalignment asymmetry concerns methods that bootstrap their own labels, where labeling-induced distribution shifts may drive behaviour-dependent alignment effects.',
+    },
   ],
   complexPlanePosition: {
     real,

@@ -43,6 +43,11 @@ export const lexicalAnchorProbe: RosettaConcept = {
       targetId: "ai-computation-narrative-framing-priors",
       description: "Same design of holding structure fixed while varying surface semantics: the lexical probe anonymises causal variable names to expose an accuracy gap, while the narrative-framing study swaps the story to expose the action-policy shift that narrative framing priors produce.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-potemkin-understanding",
+      description: "The lexical anchor probe measures the causal-reasoning accuracy lost when variable names are anonymized, a gap in 39 of 40 model-by-benchmark cells, while potemkin understanding finds illusory understanding ubiquitous across models, tasks and domains, its failures reflecting incoherence in concept representations.",
+    },
   ],
   complexPlanePosition: {
     real,

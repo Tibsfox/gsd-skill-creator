@@ -54,6 +54,11 @@ export const riskSensitiveControlRenyiDivergence: RosettaConcept = {
       targetId: "stat-expected-value-risk",
       description: "Expected value ranks choices by their probability-weighted average outcome; the exponential criterion of risk-sensitive control adds one parameter that also charges for, or rewards, the spread of outcomes around that average.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-planning-as-relaxation-dynamics",
+      description: "Risk-sensitive control maps risk attitude to Rényi divergence order, Kullback-Leibler control as inference being risk-neutral; planning as relaxation dynamics proves a hippocampal network's goal-locked field is the desirability field of a KL-regularized, linearly-solvable decision process.",
+    },
   ],
   complexPlanePosition: {
     real,

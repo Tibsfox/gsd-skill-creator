@@ -64,6 +64,16 @@ export const dynamicEpistemicLogic: RosettaConcept = {
       targetId: "logic-simplicial-models-distributed-knowledge",
       description: "Dynamic epistemic logic lets an agent know a formula when it holds at every world the agent cannot tell apart; simplicial models take agents' views as vertices and worlds as simplexes, adding group-pooled knowledge and logical obstructions to majority consensus.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-belief-versus-reasoning-depth",
+      description: "Dynamic epistemic logic tracks how announcements change knowledge, the Moore sentence turning false once announced; belief versus reasoning depth brings epistemic modelling to games, arguing that level-k and Cognitive Hierarchy summaries conflate a player's type with reasoning depth.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "logic-vague-knowledge-nontransitive-indistinguishability",
+      description: "Dynamic epistemic logic, whose S5 indistinguishability is an equivalence relation, changes its model by announcements deleting worlds where the announced formula is false; vague knowledge over non-transitive indistinguishability loses positive introspection and is faithfully expressed only through vague communication.",
+    },
   ],
   complexPlanePosition: {
     real,

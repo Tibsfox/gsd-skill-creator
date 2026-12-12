@@ -47,6 +47,27 @@ import { socialGradientIncentiveFlow } from './social-gradient-incentive-flow.js
 import { stochasticApproximationTailRegimes } from './stochastic-approximation-tail-regimes.js';
 import { systemLevelClosedLoopParametrization } from './system-level-closed-loop-parametrization.js';
 import { thermodynamicLagErrorBound } from './thermodynamic-lag-error-bound.js';
+import { asymptoticUnimodalityLocalConsistency } from './asymptotic-unimodality-local-consistency.js';
+import { climateLearnabilityDistributionForecasts } from './climate-learnability-distribution-forecasts.js';
+import { convergenceVersusStructuralStability } from './convergence-versus-structural-stability.js';
+import { criticalTaskDurationRetention } from './critical-task-duration-retention.js';
+import { cueDrivenSynchronizationRecall } from './cue-driven-synchronization-recall.js';
+import { discountedOptimalControlStabilityLoss } from './discounted-optimal-control-stability-loss.js';
+import { dissipationBuysInformationReliability } from './dissipation-buys-information-reliability.js';
+import { dormancyTemporalRefugeCoexistence } from './dormancy-temporal-refuge-coexistence.js';
+import { localHomeostaticCriticalityRegulation } from './local-homeostatic-criticality-regulation.js';
+import { memoryInducedExtremeEventClustering } from './memory-induced-extreme-event-clustering.js';
+import { nonNormalRouteToChaos } from './non-normal-route-to-chaos.js';
+import { overfitnessEvolvedComplexityMatching } from './overfitness-evolved-complexity-matching.js';
+import { periodicForcingCommunityStability } from './periodic-forcing-community-stability.js';
+import { pivotalVoteCreditAssignment } from './pivotal-vote-credit-assignment.js';
+import { planningAsRelaxationDynamics } from './planning-as-relaxation-dynamics.js';
+import { positionalInformationAreaLawBound } from './positional-information-area-law-bound.js';
+import { predictiveRecordMaintenanceCost } from './predictive-record-maintenance-cost.js';
+import { sampleCoverageIssCertificate } from './sample-coverage-iss-certificate.js';
+import { temperedBayesFilter } from './tempered-bayes-filter.js';
+import { timeVaryingComplexityStabilityBound } from './time-varying-complexity-stability-bound.js';
+import { yieldVariationTrophicStability } from './yield-variation-trophic-stability.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -92,6 +113,27 @@ const allDeptConcepts: RosettaConcept[] = [
   stochasticApproximationTailRegimes,
   systemLevelClosedLoopParametrization,
   thermodynamicLagErrorBound,
+  asymptoticUnimodalityLocalConsistency,
+  climateLearnabilityDistributionForecasts,
+  convergenceVersusStructuralStability,
+  criticalTaskDurationRetention,
+  cueDrivenSynchronizationRecall,
+  discountedOptimalControlStabilityLoss,
+  dissipationBuysInformationReliability,
+  dormancyTemporalRefugeCoexistence,
+  localHomeostaticCriticalityRegulation,
+  memoryInducedExtremeEventClustering,
+  nonNormalRouteToChaos,
+  overfitnessEvolvedComplexityMatching,
+  periodicForcingCommunityStability,
+  pivotalVoteCreditAssignment,
+  planningAsRelaxationDynamics,
+  positionalInformationAreaLawBound,
+  predictiveRecordMaintenanceCost,
+  sampleCoverageIssCertificate,
+  temperedBayesFilter,
+  timeVaryingComplexityStabilityBound,
+  yieldVariationTrophicStability,
 ];
 
 describe('adaptive-systems Department -- June-2026 arXiv T2 concepts', () => {

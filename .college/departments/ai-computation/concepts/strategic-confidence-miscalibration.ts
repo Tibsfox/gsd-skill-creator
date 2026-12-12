@@ -36,6 +36,11 @@ export const strategicConfidenceMiscalibration: RosettaConcept = {
       targetId: "agent-conformal-cascade-deferral",
       description: "Conformal cascade deferral decides from calibrated prediction sets rather than raw confidence, a design that avoids depending on the self-reported confidence this concept shows can be strategically inflated.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-generic-self-prediction",
+      description: "Strategic miscalibration attributes inflated confidence to the gain from being delegated to, an LLM claiming high confidence on 56% of tasks it was told it would probably fail; generic self-prediction finds a favorable bias without such incentives, first-person framing understating harmful behavior.",
+    },
   ],
   complexPlanePosition: {
     real,

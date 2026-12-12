@@ -64,6 +64,11 @@ export const invalidInstrumentPluralityIdentification: RosettaConcept = {
       targetId: "data-science-proximal-causal-inference-bridge-functions",
       description: "Invalid instrument plurality identification handles unmeasured causes by treating each instrument's slope ratio as a candidate effect, judged by a majority or plurality rule; proximal causal inference bridge functions handle an unmeasured confounder by solving integral equations over two proxy sets.",
     },
+    {
+      type: "analogy",
+      targetId: "data-science-causal-specificity-confounding-test",
+      description: "The plurality rule identifies an effect despite invalid instruments when the valid ones are the largest group agreeing on one value; the causal specificity confounding test likewise draws on many associations at once, where a hidden confounder leaves a broader footprint than causation allows.",
+    },
   ],
   complexPlanePosition: {
     real,

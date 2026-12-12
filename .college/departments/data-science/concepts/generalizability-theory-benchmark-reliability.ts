@@ -54,6 +54,16 @@ export const generalizabilityTheoryBenchmarkReliability: RosettaConcept = {
       targetId: "elec-measurement-uncertainty-budget",
       description: "An uncertainty budget itemises the sources of uncertainty in a physical measurement result; a generalizability study does the same for a benchmark score, itemising variance from tasks, runs and judges beside the model signal.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-judge-agreement-measurement-protocol",
+      description: "Generalizability theory asks whether a benchmark score supports a stated conclusion and how many tasks it needs; the judge agreement measurement protocol examines judge-human agreement, where protocol choice alone moved a rubric benchmark's reported accuracy from 0.551 to 0.899 without altering any verdict.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "data-science-subjective-noise-agreement-ceiling",
+      description: "Generalizability theory estimates variance components to give the share of variance in an averaged benchmark score that is model signal; the subjective noise agreement ceiling turns noise in mean opinion scores into a Pearson correlation ceiling and mean-squared-error floor for any predictor.",
+    },
   ],
   complexPlanePosition: {
     real,

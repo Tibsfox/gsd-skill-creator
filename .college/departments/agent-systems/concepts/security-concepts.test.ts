@@ -47,6 +47,7 @@ import { teamSafetyResponsibilityDiffusion } from './multi-agent-orchestration/t
 import { learnedBehaviorAmbientAuthority } from './security/learned-behavior-ambient-authority.js';
 import { permittedCallBackendOverreach } from './security/permitted-call-backend-overreach.js';
 import { populationReproductionSafetyCertificates } from './security/population-reproduction-safety-certificates.js';
+import { institutionalGovernanceGraph } from './security/institutional-governance-graph.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const securityConcepts: RosettaConcept[] = [
@@ -100,6 +101,7 @@ const allDeptConcepts: RosettaConcept[] = [
   learnedBehaviorAmbientAuthority,
   permittedCallBackendOverreach,
   populationReproductionSafetyCertificates,
+  institutionalGovernanceGraph,
 ];
 
 describe('Agent Systems Department -- Security & Governance wing concepts', () => {

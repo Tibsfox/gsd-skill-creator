@@ -36,6 +36,11 @@ export const proxyRewardDataBudgetScaling: RosettaConcept = {
       targetId: "agent-test-time-scaling-inflection-point",
       description: "Both give a curve for converting extra effort into quality and a point past which more effort pays less: test-time compute for an agent, whose marginal gains fall below independent sampling, and divergence budget against a proxy reward, which adds little once it exceeds the data-limited term.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-finite-evaluation-hacking-equilibrium",
+      description: "Proxy reward scaling ties optimization gains to preference data, which enters only logarithmically, and to the divergence budget; the finite-evaluation hacking equilibrium instead uses a computable distortion index to predict the direction and severity of hacking per quality dimension before deployment.",
+    },
   ],
   complexPlanePosition: {
     real,

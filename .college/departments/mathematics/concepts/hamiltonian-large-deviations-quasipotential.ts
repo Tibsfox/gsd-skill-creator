@@ -64,6 +64,11 @@ export const hamiltonianLargeDeviationsQuasipotential: RosettaConcept = {
       targetId: "data-science-maximum-caliber-trajectory-inference",
       description: "Large deviation theory takes the time integral of a Lagrangian as the rate function on diffusion paths; Maximum Caliber trajectory inference fits an exponential family over whole paths, whose Lagrange multipliers, estimated by logistic regression, reveal metacommunity migration rates and species interactions.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-non-markovian-timing-fluctuation-statistics",
+      description: "Hamiltonian large deviation theory derives rare-event rates from a WKB Hamiltonian and the quasipotential, whose barrier height sets the escape-time scale; non-Markovian timing fluctuation statistics shows that in epidemics waiting-time width can greatly alter outbreak sizes and disease lifetimes.",
+    },
   ],
   complexPlanePosition: {
     real,

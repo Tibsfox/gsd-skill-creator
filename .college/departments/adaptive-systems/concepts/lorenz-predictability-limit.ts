@@ -70,6 +70,11 @@ export const lorenzPredictabilityLimit: RosettaConcept = {
       targetId: 'adaptive-systems-dynamically-constructed-predictability',
       description: 'The Lorenz limit caps deterministic forecasts at roughly two weeks even with a perfect model; dynamically constructed predictability describes a cellular automaton whose fates machine-learning models could not read from disordered initial configurations, though a geometric recoding revealed vortices and a winding field.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'adaptive-systems-climate-learnability-distribution-forecasts',
+      description: 'The Lorenz predictability limit answers its roughly two-week cap on deterministic forecasts with ensemble forecasting; climate learnability distribution forecasts describes such an ensemble by a density the transfer operator carries forward, forgetting under a mixing measure the fine detail point forecasts need.',
+    },
   ],
   complexPlanePosition: {
     real,

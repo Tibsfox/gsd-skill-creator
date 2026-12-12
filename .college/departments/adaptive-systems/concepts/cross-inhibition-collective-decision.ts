@@ -54,6 +54,11 @@ export const crossInhibitionCollectiveDecision: RosettaConcept = {
       targetId: "adaptive-systems-tool-reliance-bistability",
       description: "Both are self-reinforcing loops with more than one stable outcome: in cross-inhibition a growing majority removes its rival's supporters, and in tool reliance outsourcing removes the practice that sustains competence.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-majority-sample-time-tradeoff",
+      description: "Cross-inhibition collective decision, via an uncommitted state, stays accurate under asocial biases that often deadlock direct switching; the majority sample-time trade-off prices consensus in samples against rounds, finding h-Majority nearly optimal among symmetric rules that pick a sampled or current opinion.",
+    },
   ],
   complexPlanePosition: {
     real,

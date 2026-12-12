@@ -56,6 +56,11 @@ export const cayleyGraphFourierEmbedding: RosettaConcept = {
       targetId: "math-walsh-system-dyadic-harmonic-analysis",
       description: "The Cayley graph Fourier embedding makes translation by a group element a true shift and the group's characters an exact Fourier basis; in Walsh system dyadic harmonic analysis, Walsh functions are the characters of the dyadic group and bitwise XOR replaces addition.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-biorthogonal-directed-graph-fourier",
+      description: "The Cayley graph Fourier embedding repairs one failure of graph Fourier transforms, the missing shift and modulation on graphs without group structure; the biorthogonal directed graph Fourier transform treats another, non-normal digraphs, where naive orthogonal assumptions break down.",
+    },
   ],
   complexPlanePosition: {
     real,

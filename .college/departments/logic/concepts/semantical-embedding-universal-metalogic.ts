@@ -59,6 +59,11 @@ export const semanticalEmbeddingUniversalMetalogic: RosettaConcept = {
       targetId: "logic-type-theory-internal-language",
       description: "A semantical embedding turns questions about many object logics into statements of one higher-order metalogic inside a single proof assistant, while with a type theory's internal language an argument made inside the type theory is a theorem in every category of its class.",
     },
+    {
+      type: "analogy",
+      targetId: "logic-linear-regime-intensional-semantics",
+      description: "A semantical embedding defines box in higher-order logic as truth at every accessible world; linear regime intensional semantics finds that, in vector spaces, such a modal over two or more accessible indices becomes a linear accumulation followed by a decision.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -64,6 +64,16 @@ export const targetTrialEstimandSpecification: RosettaConcept = {
       targetId: "data-science-induced-distribution-evaluation-estimands",
       description: "Target trial estimand specification fixes the estimand through a trial protocol before any estimator is chosen; induced distribution evaluation estimands show offline benchmarks estimating a common-distribution effect and live A/B tests an induced-distribution effect, so the two can rank models differently.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-competing-risks-km-overestimation",
+      description: "Target trial specification asks for an estimand precise enough that two analysts estimate the same number; competing risks KM overestimation measures how far two risk answers part, since one minus Kaplan-Meier with competing events censored never falls below the Aalen-Johansen cumulative incidence.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "data-science-epistemic-transfer-tool-removal-estimands",
+      description: "Target trial specification fixes one estimand through protocol components such as treatment strategies, assignment and follow-up; epistemic transfer tool-removal estimands show that an assistive tool raises two questions, needing a transfer contrast and a removal contrast that each answer only their own question.",
+    },
   ],
   complexPlanePosition: {
     real,

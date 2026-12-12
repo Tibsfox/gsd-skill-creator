@@ -102,6 +102,11 @@ export const cumulativeTidDoseBudget: RosettaConcept = {
       targetId: 'elec-displacement-damage-niel',
       description: 'The cumulative ionising-dose budget locates the elapsed time at which accumulated dose crosses the chain failure dose, and displacement damage is a parallel non-ionizing channel, budgeted apart, in which atoms knocked off lattice sites raise leakage current.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-bias-state-radiation-test-fidelity',
+      description: 'The cumulative-dose budget models h_FE and I_CBO drift as functions of accumulated dose; bias-state radiation test fidelity cautions that parts irradiated with leads shorted can look harder than they will be in service.',
+    },
   ],
   metadata: {
     elcDegree: '1.5',

@@ -64,6 +64,11 @@ export const decisionInducedUncertaintyMeasures: RosettaConcept = {
       targetId: "data-science-epistemic-uncertainty-regret-evaluation",
       description: "Decision-induced uncertainty measures derive mutual information from logarithmic loss and epistemic and aleatoric measures from a strictly proper loss; epistemic uncertainty regret evaluation reads such epistemic scores, mutual information among them, as estimates of excess error over the Bayes-optimal predictor.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-partial-information-decomposition-limits",
+      description: "Decision-induced uncertainty measures derive a dependence from each loss, mutual information for log loss, and show it essentially determines the matched uncertainty and discrepancy; partial information decomposition limits split mutual information among sources, finding lattice-based splits inconsistent beyond three sources.",
+    },
   ],
   complexPlanePosition: {
     real,

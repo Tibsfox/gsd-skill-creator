@@ -61,6 +61,11 @@ export const functionalIdentifiability: RosettaConcept = {
       targetId: "adaptive-systems-equation-discovery-attractor-equivalence",
       description: "Functional identifiability compares candidate functions through the input-output equation left after differential elimination, whereas equation discovery attractor equivalence compares fitted models by the attractors and Koopman spectra they generate, which agree in their large eigenvalues even when the symbolic terms differ.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-asymptotic-unimodality-local-consistency",
+      description: "Functional identifiability asks whether ideal noise-free records determine unknown functions, leaving estimation from noisy traces a separate problem; asymptotic unimodality local consistency shows local minimizers of a Kalman-gain prediction-error fit becoming consistent estimates as the data record grows.",
+    },
   ],
   complexPlanePosition: {
     real,

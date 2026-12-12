@@ -54,6 +54,11 @@ export const driftPlusPenaltyContinualLearning: RosettaConcept = {
       targetId: "adaptive-systems-optimization-algorithms-as-feedback-systems",
       description: "Treating an update rule as a dynamical system in feedback with its objective is the viewpoint drift-plus-penalty needs: the virtual queue is an extra state whose boundedness is the stability property to prove.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-critical-task-duration-retention",
+      description: "Drift-plus-penalty continual learning prices forgetting through a virtual queue of past constraint violations, with a control parameter tuning the stability-plasticity trade-off; critical task duration retention weighs bias inherited from conflicting past experience against the transient cost of learning from scratch.",
+    },
   ],
   complexPlanePosition: {
     real,

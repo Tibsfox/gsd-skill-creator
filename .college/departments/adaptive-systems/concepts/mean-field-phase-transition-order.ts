@@ -54,6 +54,16 @@ export const meanFieldPhaseTransitionOrder: RosettaConcept = {
       targetId: "math-equivariant-hopf-wave-selection",
       description: "In both, a symmetric state loses stability at a critical parameter and the coefficients of a small-amplitude expansion decide what emerges: which wave pattern in the Hopf case, a supercritical or subcritical branch of stationary states here.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-exact-oscillator-population-reduction",
+      description: "Mean-field phase transition order recasts stationary McKean-Vlasov solutions as an infinite quadratic system over Fourier coefficients; exact oscillator population reduction collapses Stuart-Landau populations, for certain couplings, onto ODE systems of seven or, with Cauchy frequencies, five dimensions capturing quasiperiodic solutions and chaos.",
+    },
+    {
+      type: "analogy",
+      targetId: "adaptive-systems-invasion-criteria-backward-bifurcation",
+      description: "Mean-field phase transition order ties discontinuous transitions to a finite-amplitude state winning while the uniform state stays locally stable; invasion criteria backward bifurcation finds a counterpart in spatial replicator dynamics, where invasion rates at boundary states miss the stable coexistence it creates.",
+    },
   ],
   complexPlanePosition: {
     real,

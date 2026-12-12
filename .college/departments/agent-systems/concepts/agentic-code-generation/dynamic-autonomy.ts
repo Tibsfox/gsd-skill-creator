@@ -31,6 +31,11 @@ export const dynamicAutonomy: RosettaConcept = {
       targetId: 'agent-harness-as-substrate',
       description: 'The autonomy ledger lives at the harness layer, between model and environment',
     },
+    {
+      type: 'analogy',
+      targetId: 'agent-verification-discount-trust-measure',
+      description: 'In dynamic autonomy each developer correction lowers a coding agent\'s autonomy floor, adding confirmation gates, and each clean run raises it; the verification-discount trust measure instead gauges trust between agents, finding failures reverse the discount and recovery slower than formation.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

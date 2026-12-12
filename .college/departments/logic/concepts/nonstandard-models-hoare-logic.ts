@@ -59,6 +59,11 @@ export const nonstandardModelsHoareLogic: RosettaConcept = {
       targetId: "logic-propositional-dynamic-logic-program-costs",
       description: "A Hoare triple states that if one assertion holds before a program runs and terminates, another holds afterwards; propositional dynamic logic with program costs gives each program its own modalities and expresses which properties executions reach within cost constraints.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-infinitesimal-timestep-temporal-verification",
+      description: "Nonstandard models of Hoare logic find that Hoare-based axiomatic semantics fixes no unique operational semantics; infinitesimal timestep temporal verification uses nonstandard analysis on purpose, carrying a broad class of temporal properties from discrete-time traces to smoothed continuous-time ones.",
+    },
   ],
   complexPlanePosition: {
     real,

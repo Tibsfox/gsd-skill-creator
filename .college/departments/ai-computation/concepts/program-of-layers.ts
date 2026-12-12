@@ -35,6 +35,11 @@ export const programOfLayers: RosettaConcept = {
       targetId: 'ai-computation-latent-world-model',
       description: 'The claim that fixed-depth inference captures only a narrow subset of an LLM\'s latent reasoning supports the view that richer latent computation exists inside the network than any single forward pass exposes.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'ai-computation-massive-activation-compression-valley',
+      description: 'Program-of-layers treats depth as an input-conditioned budget, letting a predictor choose layer skips and repeats per input, while the massive activation compression valley account ties middle-layer compression and attention sinks to the beginning-of-sequence token\'s extreme activation norms.',
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,11 @@ export const supportRestrictionJointOutcomeIdentification: RosettaConcept = {
       targetId: "data-science-identification-multiplicity-triangulation",
       description: "Triangulation compares several valid identification strategies for one causal question; the support-restriction criterion settles, for one family of assumptions, exactly which restrictions amount to a valid strategy for the joint distribution.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-overlap-obstruction-hypothesis-testability",
+      description: "An invertible similarity matrix marks when a support restriction identifies the joint distribution over potential-outcome strata; the overlap obstruction shows what identification buys a tester: hypotheses over identifiable observables reduce to classical testing, while those on non-identifiable quantities fail in the overlap sense.",
+    },
   ],
   complexPlanePosition: {
     real,

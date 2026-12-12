@@ -54,6 +54,11 @@ export const chainRecurrenceCompleteLyapunovFunctions: RosettaConcept = {
       targetId: "math-shrinking-target-recurrence-dimension",
       description: "Shrinking-target and recurrence sets collect points whose true orbit comes within a decreasing radius of a prescribed centre, or of its own starting point, infinitely often; chain recurrence instead asks for an exact return to the starting point while allowing a small error at every step.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-convergence-versus-structural-stability",
+      description: "The chain-recurrence concept illustrates how recurrent sets vary with a parameter in an epidemiological and a prey-predator model; convergence versus structural stability asks when small perturbations leave an oscillator network's whole phase portrait unchanged, giving a sharp criterion for Morse-Smale dynamics.",
+    },
   ],
   complexPlanePosition: {
     real,

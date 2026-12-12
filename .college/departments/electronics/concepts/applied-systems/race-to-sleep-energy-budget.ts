@@ -36,6 +36,11 @@ export const raceToSleepEnergyBudget: RosettaConcept = {
       targetId: "elec-ohms-law-fundamentals",
       description: "Starts from the power relation P = V*I of circuit fundamentals and multiplies it by the awake time, turning a power figure into the energy per task that a battery budget is counted in.",
     },
+    {
+      type: "analogy",
+      targetId: "elec-modulation-energy-crossover-distance",
+      description: "Race to sleep counts energy as power times awake time, so a faster part drawing 1.9x more power used 5.2x less energy; the modulation energy crossover distance likewise totals energy per bit from fixed circuit and distance-dependent radiated parts.",
+    },
   ],
   complexPlanePosition: {
     real,

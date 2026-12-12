@@ -54,6 +54,16 @@ export const delayConnectivityOscillationThreshold: RosettaConcept = {
       targetId: "adaptive-systems-mean-field-phase-transition-order",
       description: "Both locate a critical threshold at which a many-unit system leaves its uniform or steady state through a bifurcation, using a reduced description in place of the full high-dimensional dynamics.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-boundary-path-emergence-bound",
+      description: "Delay connectivity oscillation threshold predicts oscillation onset in delayed networks through reduced models and reservoir computing on timeseries, confirmed in an electronic circuit; boundary path emergence bound instead attributes the emergence discrepancy between whole and parts to nodes on interface-crossing paths.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-dangerous-middle-timescale-mismatch",
+      description: "Delay connectivity oscillation threshold finds greater connectivity lowering the feedback delay at which a network starts oscillating, while dangerous middle timescale mismatch finds intermediate reproductive lags cutting both growth and persistence in a population with time-correlated birth-rate noise.",
+    },
   ],
   complexPlanePosition: {
     real,

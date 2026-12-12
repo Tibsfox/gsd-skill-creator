@@ -64,6 +64,11 @@ export const selfConsistentAdaptiveEquilibrium: RosettaConcept = {
       targetId: "adaptive-systems-two-time-scale-population-selection",
       description: "Self-consistent adaptive equilibrium asks where one controller's averaged update vanishes and whether that rest point is stable, while two-time-scale population selection turns each hyperparameter's Boltzmann-Gibbs equilibrium into an effective fitness and states when the population mean moves toward the fittest hyperparameter.",
     },
+    {
+      type: "analogy",
+      targetId: "adaptive-systems-temperature-sharpening-spectral-collapse",
+      description: "Self-consistent adaptive equilibrium locates where a controller trained on closed-loop data rests and gives a local exponential convergence criterion; temperature sharpening spectral collapse follows a model retrained on its own samples, drifting toward a deterministic operator when sampled below temperature 1.",
+    },
   ],
   complexPlanePosition: {
     real,

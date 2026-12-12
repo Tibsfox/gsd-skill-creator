@@ -36,6 +36,11 @@ export const tensorProductRepresentationUnification: RosettaConcept = {
       targetId: "ai-computation-function-representation-dissociation",
       description: "That concept warns that similar representations need not mean similar function; a single representational hypothesis from which several methods are derived gives a common basis for comparing what those methods report.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-linear-abstraction-learning-dynamics",
+      description: "Tensor product representation unification derives linear probing, additive analogies, sparse autoencoders and activation patching from filler-role bindings, whereas linear abstraction learning dynamics solves exactly how abstraction unfolds in linear networks, shaped by data and target geometry, initialization scale and depth.",
+    },
   ],
   complexPlanePosition: {
     real,

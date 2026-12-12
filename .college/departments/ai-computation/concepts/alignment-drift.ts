@@ -50,6 +50,11 @@ export const alignmentDrift: RosettaConcept = {
       targetId: 'ai-computation-proxy-reward-data-budget-scaling',
       description: 'Alignment drift measures loss of adherence to the original instruction as conversational context accumulates, scored by the Behavioral Consistency Index; proxy reward data-budget scaling concerns instead the cap that preference data and divergence budget jointly place on gains from optimizing against a learned proxy.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'ai-computation-instruction-induction-conflict',
+      description: 'Alignment drift scores adherence to the original instruction over time with the Behavioral Consistency Index, while instruction-induction conflict tests instruction following against hardcoded assistant turns demonstrating a competing pattern, finding rates from 1% to 99% across models, largely uncorrelated with capability benchmarks.',
+    },
   ],
   complexPlanePosition: {
     real,

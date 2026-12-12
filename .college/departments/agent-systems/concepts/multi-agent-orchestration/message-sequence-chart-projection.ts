@@ -41,6 +41,11 @@ export const messageSequenceChartProjection: RosettaConcept = {
       targetId: "agent-formal-agent-verification",
       description: "Formal agent verification aims to prove an agent's plan internally consistent instead of auditing observed traces; projection establishes coordination properties independently of LLM nondeterminism, including for workflows an LLM generates at runtime.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-work-division-as-message",
+      description: "Chart projection generates deadlock-free local programs from a global specification, leaving only each step's content to the model; work division as message has agents exchange work proposals in Short DSL, and a complete request lets a deterministic receiver proceed without another model call.",
+    },
   ],
   complexPlanePosition: {
     real,

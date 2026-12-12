@@ -20,13 +20,21 @@ import { costControllabilityPredictiveControl } from './cost-controllability-pre
 import { dynamicallyConstructedPredictability } from './dynamically-constructed-predictability.js';
 import { selectionMutationSelfOrganizedCriticality } from './selection-mutation-self-organized-criticality.js';
 import { stochasticApproximationTailRegimes } from './stochastic-approximation-tail-regimes.js';
+import { climateLearnabilityDistributionForecasts } from './climate-learnability-distribution-forecasts.js';
+import { convergenceVersusStructuralStability } from './convergence-versus-structural-stability.js';
+import { discountedOptimalControlStabilityLoss } from './discounted-optimal-control-stability-loss.js';
+import { localHomeostaticCriticalityRegulation } from './local-homeostatic-criticality-regulation.js';
+import { memoryInducedExtremeEventClustering } from './memory-induced-extreme-event-clustering.js';
+import { nonNormalRouteToChaos } from './non-normal-route-to-chaos.js';
+import { sampleCoverageIssCertificate } from './sample-coverage-iss-certificate.js';
+import { temperedBayesFilter } from './tempered-bayes-filter.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [lyapunovGradientStability];
 const juneConceptNames = ['lyapunovGradientStability'];
 
 // Resolution target set for adaptive-systems- targetIds (math-* refs are external per D-13).
-const allDeptConcepts: RosettaConcept[] = [...juneConcepts, lorenzPredictabilityLimit, recurrentLyapunovFunctions, turnpikePropertyStrictDissipativity, nonlinearFilterStabilityDuality, optimizationAlgorithmsAsFeedbackSystems, chainRecurrenceCompleteLyapunovFunctions, costControllabilityPredictiveControl, dynamicallyConstructedPredictability, selectionMutationSelfOrganizedCriticality, stochasticApproximationTailRegimes];
+const allDeptConcepts: RosettaConcept[] = [...juneConcepts, lorenzPredictabilityLimit, recurrentLyapunovFunctions, turnpikePropertyStrictDissipativity, nonlinearFilterStabilityDuality, optimizationAlgorithmsAsFeedbackSystems, chainRecurrenceCompleteLyapunovFunctions, costControllabilityPredictiveControl, dynamicallyConstructedPredictability, selectionMutationSelfOrganizedCriticality, stochasticApproximationTailRegimes, climateLearnabilityDistributionForecasts, convergenceVersusStructuralStability, discountedOptimalControlStabilityLoss, localHomeostaticCriticalityRegulation, memoryInducedExtremeEventClustering, nonNormalRouteToChaos, sampleCoverageIssCertificate, temperedBayesFilter];
 
 describe('Adaptive Systems Department -- June-2026 arXiv concepts', () => {
 

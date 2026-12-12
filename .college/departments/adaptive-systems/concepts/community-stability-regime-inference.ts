@@ -54,6 +54,26 @@ export const communityStabilityRegimeInference: RosettaConcept = {
       targetId: "stat-regression",
       description: "The inference step recasts the representative species' effective dynamics as a regression model, so ordinary regression machinery turns community time series into estimates of interaction statistics and environmental variability.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-dormancy-temporal-refuge-coexistence",
+      description: "Community stability regime inference finds environmental stochasticity destabilizing coexistence in Lotka-Volterra communities and estimates extinction risk from abundance data; dormancy temporal refuge coexistence shows a seed bank sustaining rock-paper-scissors coexistence in a finite population by returning types lost to drift.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-periodic-forcing-community-stability",
+      description: "Community stability regime inference finds environmental stochasticity systematically destabilizing coexistence in stochastic Generalized Lotka-Volterra communities; periodic forcing community stability treats a deterministically cycling environment instead and finds that rapid oscillations can dynamically stabilize otherwise unstable ecosystems.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-time-varying-complexity-stability-bound",
+      description: "Community stability regime inference predicts three regimes, from stable coexistence to unbounded growth, for stochastic Generalized Lotka-Volterra dynamics; the time-varying complexity stability bound lets interactions vary in time, which postpones replica-symmetry breaking in generalized Lotka-Volterra equations.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-yield-variation-trophic-stability",
+      description: "Community stability regime inference estimates regime and extinction risk from aggregate statistics, never reconstructing the interaction network; yield variation trophic stability models feeding links with energy-transfer yields across three trophic levels, predicting that lower energy flow efficiency can stabilize complex food webs.",
+    },
   ],
   complexPlanePosition: {
     real,

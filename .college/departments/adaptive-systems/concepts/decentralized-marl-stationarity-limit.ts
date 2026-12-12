@@ -54,6 +54,11 @@ export const decentralizedMarlStationarityLimit: RosettaConcept = {
       targetId: "adaptive-systems-dual-variable-consensus-constraint-coordination",
       description: "Dual-variable consensus shows a coordination task that neighbour-to-neighbour exchange can solve, agreement on a Lagrange multiplier, whereas the stationarity limit names a task that k-hop exchange cannot certify, global optimality of the joint policy.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-phase-count-parallelism-threshold",
+      description: "The decentralized MARL stationarity limit attributes certifying only stationarity to multiagency and partial observability; the phase count parallelism threshold attributes its limit to too few feedback rounds, since exploration in ρ < H phases needs at least A^{H/ρ} agents for constant accuracy.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -36,6 +36,11 @@ export const underspecificationSemanticCollapse: RosettaConcept = {
       targetId: "agent-code-uncertainty-axes",
       description: "Bounds code uncertainty estimation that reads functional consistency across samples as confidence: when samples collapse onto one misaligned interpretation, high behavioural consistency coexists with code that misses the user's intent.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-reproduction-path-underspecification",
+      description: "Semantic collapse warns that agreement among a model's samples is not evidence of an adequate specification and calls for probing alternative interpretations explicitly; reproduction-path underspecification found ambiguity blocking a uniquely specified reproduction path in eleven of thirteen Nature astronomy papers.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,11 @@ export const gaifmanLocalityNormalForm: RosettaConcept = {
       targetId: "logic-local-verification-cohomological-obstruction",
       description: "Both relate a global question to local pieces: there overlapping patches of a cover of contexts, here bounded-radius neighbourhoods, which together with counts of far-apart witnesses fix the truth value of a first-order sentence.",
     },
+    {
+      type: "analogy",
+      targetId: "logic-aggregate-logic-concentration-meta-theorem",
+      description: "Gaifman's normal form reduces evaluating a first-order sentence to inspecting bounded-radius neighbourhoods; the aggregate logic concentration meta-theorem likewise lets syntax guarantee behaviour, as every term of its real-valued aggregate logic concentrates on Erdős-Rényi graphs.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,11 @@ export const costControllabilityPredictiveControl: RosettaConcept = {
       targetId: "adaptive-systems-recurrent-lyapunov-functions",
       description: "In the horizon-two argument the optimal value function acts as a Lyapunov function that decreases along the closed loop; recurrent Lyapunov functions relax that kind of decrease requirement to finite-time return to a sub-level set.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-discounted-optimal-control-stability-loss",
+      description: "Cost controllability lets MPC without terminal conditions stabilize maximal monotone systems, under coercivity already at horizon two; discounted optimal control stability loss states when a discounted infinite-horizon optimum stabilizes and, when it does not, constructs stabilizing near-optimal feedback by policy iteration.",
+    },
   ],
   complexPlanePosition: {
     real,

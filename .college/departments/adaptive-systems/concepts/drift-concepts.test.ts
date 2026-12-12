@@ -22,6 +22,16 @@ import { conformityInducedErgodicityBreaking } from './conformity-induced-ergodi
 import { dynamicallyConstructedPredictability } from './dynamically-constructed-predictability.js';
 import { higherOrderInteractionSymmetryBreaking } from './higher-order-interaction-symmetry-breaking.js';
 import { livingCircuitsAdaptiveDissipation } from './living-circuits-adaptive-dissipation.js';
+import { annealedQuenchedHeterogeneityEquivalence } from './annealed-quenched-heterogeneity-equivalence.js';
+import { climateLearnabilityDistributionForecasts } from './climate-learnability-distribution-forecasts.js';
+import { eigenphaseDecoherenceDynamicalMemoryCapacity } from './eigenphase-decoherence-dynamical-memory-capacity.js';
+import { hierarchyDepthStabilityResponsiveness } from './hierarchy-depth-stability-responsiveness.js';
+import { informationDiversityUpdateRules } from './information-diversity-update-rules.js';
+import { latchingMemoryTransitions } from './latching-memory-transitions.js';
+import { localRuleManyBodyMemory } from './local-rule-many-body-memory.js';
+import { repetitionDetectionPluralityConsensus } from './repetition-detection-plurality-consensus.js';
+import { selfModifyingEnergyLandscapes } from './self-modifying-energy-landscapes.js';
+import { verdictOnlyMessagingEchoChambers } from './verdict-only-messaging-echo-chambers.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 // All adaptive-systems concepts — needed so dept-local targetId resolution covers
@@ -37,6 +47,16 @@ const allDeptConcepts: RosettaConcept[] = [
   dynamicallyConstructedPredictability,
   higherOrderInteractionSymmetryBreaking,
   livingCircuitsAdaptiveDissipation,
+  annealedQuenchedHeterogeneityEquivalence,
+  climateLearnabilityDistributionForecasts,
+  eigenphaseDecoherenceDynamicalMemoryCapacity,
+  hierarchyDepthStabilityResponsiveness,
+  informationDiversityUpdateRules,
+  latchingMemoryTransitions,
+  localRuleManyBodyMemory,
+  repetitionDetectionPluralityConsensus,
+  selfModifyingEnergyLandscapes,
+  verdictOnlyMessagingEchoChambers,
 ];
 
 const driftConcepts: RosettaConcept[] = [

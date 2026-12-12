@@ -33,6 +33,11 @@ export const blindToolDeference: RosettaConcept = {
       targetId: "ai-computation-contextual-entrainment",
       description: "The GNN parrot is entrained by its tool's output much as a model is entrained by injected context, pinned to an external signal and bypassing its own internal reasoning.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-source-deference-versus-user-agreement",
+      description: "Blind tool deference shows agreement with a callable tool rising with capability, from 0.60 to 0.98, while source deference versus user agreement shows one verified-source note endorsing a wrong answer flipping 45-88% of baseline-correct responses in seven of eight models.",
+    },
   ],
   complexPlanePosition: {
     real,

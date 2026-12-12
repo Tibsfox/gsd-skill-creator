@@ -54,6 +54,11 @@ export const selectionMutationSelfOrganizedCriticality: RosettaConcept = {
       targetId: "math-perron-frobenius-centrality",
       description: "A cascade with several agent types has a non-negative mean-offspring matrix whose branching ratio is its leading Perron-Frobenius eigenvalue; for an irreducible matrix the same theorem gives that eigenvalue a strictly positive eigenvector, which is what makes eigenvector centrality well posed.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-local-homeostatic-criticality-regulation",
+      description: "In selection-mutation self-organized criticality a learner population reaches the edge of ergodicity breaking with rewards beating any tuned non-evolutionary regime, whereas local homeostatic criticality regulation, steering a deep network to criticality by local plasticity, finds that regulation competing with task optimization.",
+    },
   ],
   complexPlanePosition: {
     real,

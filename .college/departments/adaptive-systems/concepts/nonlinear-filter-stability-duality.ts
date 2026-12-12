@@ -54,6 +54,11 @@ export const nonlinearFilterStabilityDuality: RosettaConcept = {
       targetId: "data-science-data-assimilation-4dvar",
       description: "Variational data assimilation estimates a state by minimizing a cost that combines observations with a background forecast; the filter duality likewise turns estimation into optimization, with the dual problem's value equal to the minimum mean squared error.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-tempered-bayes-filter",
+      description: "Nonlinear filter stability duality settles whether a Bayesian filter forgets its initial prior by a dual optimal control problem; the tempered Bayes filter instead raises likelihood or posterior to a power, a region of its tempering space interpolating between Bayes and MAP filters.",
+    },
   ],
   complexPlanePosition: {
     real,

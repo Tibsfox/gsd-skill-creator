@@ -41,6 +41,11 @@ export const adversarialParameterDecomposition: RosettaConcept = {
       targetId: "ai-computation-patterning-data-susceptibility-inversion",
       description: "Adversarial parameter decomposition enables circuit analysis of a learned algorithm through interactions between weight subcomponents; patterning by susceptibility inversion instead acts on training, re-weighting data to accelerate or delay a circuit's formation or to select which algorithm the model learns.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-weight-sparse-interpretable-circuits",
+      description: "Adversarial parameter decomposition trains its decomposition to preserve behavior even under ablations selected to destroy it, whereas the weight-sparse interpretable circuits approach trains and prunes sparse transformers, trades capability for interpretability, and has only preliminary results toward explaining existing dense models.",
+    },
   ],
   complexPlanePosition: {
     real,

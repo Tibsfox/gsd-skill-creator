@@ -51,6 +51,11 @@ export const memoryAblationIdentifiabilityConditions: RosettaConcept = {
       targetId: "agent-retention-selection-disentanglement",
       description: "These conditions ask whether a workload leaves any memory effect for an ablation to detect, while retention selection disentanglement splits a reported memory gain into what was retained, what was selected once a query appeared, and what history was accessible.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-retrieval-level-positivity-violation",
+      description: "Where the ablation identifiability conditions guard a memory ablation by resetting stored traces between conditions and checking that one item's trace can inform another, retrieval-level positivity violation is repaired by intervening on retrieval, reserving context slots for memories sampled with known propensities.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,11 @@ export const bipartiteGraphicalCausalModels: RosettaConcept = {
       targetId: "math-systems-polynomials",
       description: "A bipartite graphical causal model is a system of simultaneous equations solved together; its graph records which variables appear in which equation, and an intervention swaps one equation before re-solving.",
     },
+    {
+      type: "analogy",
+      targetId: "data-science-aggregate-treatment-intervention-ambiguity",
+      description: "A bipartite model has each intervention name the equation it replaces, because under feedback different overrides can fix one value with different effects; aggregate treatment intervention ambiguity finds a parallel gap in coarse treatments like education, whose effect turns on component-level instantiation.",
+    },
   ],
   complexPlanePosition: {
     real,

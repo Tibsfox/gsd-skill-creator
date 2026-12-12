@@ -48,6 +48,23 @@ import { benchmarkConvergentDiscriminantValidity } from './benchmark-convergent-
 import { forcedResponseEmulatorValidation } from './forced-response-emulator-validation.js';
 import { partialRegressionCoefficientCausalCriterion } from './partial-regression-coefficient-causal-criterion.js';
 import { transductiveConformalEfficiencyBound } from './transductive-conformal-efficiency-bound.js';
+import { aggregateTreatmentInterventionAmbiguity } from './aggregate-treatment-intervention-ambiguity.js';
+import { blackBoxCorrectionPhaseTransition } from './black-box-correction-phase-transition.js';
+import { calibrationGuaranteesNotBeliefStates } from './calibration-guarantees-not-belief-states.js';
+import { competingRisksKmOverestimation } from './competing-risks-km-overestimation.js';
+import { doublyRobustJudgeEvaluation } from './doubly-robust-judge-evaluation.js';
+import { epistemicTransferToolRemovalEstimands } from './epistemic-transfer-tool-removal-estimands.js';
+import { excursionScalingDiffusionTest } from './excursion-scaling-diffusion-test.js';
+import { forgettingAsPredictiveInconsistency } from './forgetting-as-predictive-inconsistency.js';
+import { fuzzyPredictionSetsEValues } from './fuzzy-prediction-sets-e-values.js';
+import { guessGuidedTestOrdering } from './guess-guided-test-ordering.js';
+import { imperfectDetectionOccurrenceModels } from './imperfect-detection-occurrence-models.js';
+import { multiverseDecisionImportance } from './multiverse-decision-importance.js';
+import { repeatedJudgmentIntraclassCorrelation } from './repeated-judgment-intraclass-correlation.js';
+import { singlePredictorConformalCoverage } from './single-predictor-conformal-coverage.js';
+import { specificationAgreementBand } from './specification-agreement-band.js';
+import { textConfounderTreatmentLeakage } from './text-confounder-treatment-leakage.js';
+import { variationalPosteriorTargetSeparation } from './variational-posterior-target-separation.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -102,6 +119,23 @@ const allDeptConcepts: RosettaConcept[] = [
   forcedResponseEmulatorValidation,
   partialRegressionCoefficientCausalCriterion,
   transductiveConformalEfficiencyBound,
+  aggregateTreatmentInterventionAmbiguity,
+  blackBoxCorrectionPhaseTransition,
+  calibrationGuaranteesNotBeliefStates,
+  competingRisksKmOverestimation,
+  doublyRobustJudgeEvaluation,
+  epistemicTransferToolRemovalEstimands,
+  excursionScalingDiffusionTest,
+  forgettingAsPredictiveInconsistency,
+  fuzzyPredictionSetsEValues,
+  guessGuidedTestOrdering,
+  imperfectDetectionOccurrenceModels,
+  multiverseDecisionImportance,
+  repeatedJudgmentIntraclassCorrelation,
+  singlePredictorConformalCoverage,
+  specificationAgreementBand,
+  textConfounderTreatmentLeakage,
+  variationalPosteriorTargetSeparation,
 ];
 
 describe('Data-Science Department -- June-2026 arXiv concepts', () => {

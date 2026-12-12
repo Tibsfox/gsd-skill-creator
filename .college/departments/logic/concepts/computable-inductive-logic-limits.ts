@@ -54,6 +54,11 @@ export const computableInductiveLogicLimits: RosettaConcept = {
       targetId: "stat-conditional-probability",
       description: "Conditional probability updates an estimate on new information; inductive logic uses the same ratio on sentences, so confirmation of a hypothesis by evidence is the probability of the hypothesis given the evidence sentence.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-abstention-coverage-inseparability-tradeoff",
+      description: "Computable inductive logic limits set a language rich enough for arithmetic against computable probabilities; the abstention coverage inseparability tradeoff sets avoiding hallucination by abstention against a large domain of guaranteed coverage for computable answerers.",
+    },
   ],
   complexPlanePosition: {
     real,

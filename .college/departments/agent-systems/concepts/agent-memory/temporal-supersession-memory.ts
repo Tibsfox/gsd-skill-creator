@@ -43,6 +43,11 @@ export const temporalSupersessionMemory: RosettaConcept = {
       targetId: "agent-memory-validity-gate",
       description: "The validity-gate is the read-side counterpart to supersession's write-side bookkeeping: supersession records which memories are superseded, and the validity-gate is what enforces that a superseded record is not surfaced at read time. The pairing is currently declared only from the gate side; this closes the reciprocal link.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-reread-revert-ambiguity",
+      description: "Temporal supersession retires a prior object when a newer fact shares its subject and relation; reread-revert ambiguity notes that a re-read of an old source and a genuine revert can produce the same observed sequence yet require opposite current answers.",
+    },
   ],
   complexPlanePosition: {
     real,

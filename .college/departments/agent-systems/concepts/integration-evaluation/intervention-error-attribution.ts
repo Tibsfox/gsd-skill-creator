@@ -45,6 +45,11 @@ export const interventionErrorAttribution: RosettaConcept = {
       targetId: 'agent-fault-episode-control-reach',
       description: 'Intervention error attribution verifies its blame by patching the suspected step, replaying the trace and reading whether the outcome flips, whereas fault episode control reach is a written annotation protocol recording a fault\'s origin, its carrying state, and its detection and response events.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-cause-preserving-failure-replication',
+      description: 'Intervention error attribution stays actionable without a ground-truth answer because its outcome-flip is self-verifying, while cause-preserving failure replication treats a failure explanation as a hypothesis to test by replication and groups failures with similar causes into described failure modes.',
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,16 @@ export const higherOrderInteractionSymmetryBreaking: RosettaConcept = {
       targetId: "adaptive-systems-tool-reliance-bistability",
       description: "Both rest on a self-reinforcing feedback loop that creates several stable outcomes; there reliance erodes competence, here an option's lead recruits further support for the same option.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-information-diversity-update-rules",
+      description: "Higher-order interaction symmetry breaking traces consensus to group recruitment, which lets a small lead feed itself; the information diversity update-rule framework derives a closed-form weak-selection condition for cooperation in multiplayer social dilemmas on homogeneous hypergraphs, where higher information diversity promotes cooperation.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-repetition-detection-plurality-consensus",
+      description: "Under higher-order interaction symmetry breaking, pairwise recruitment alone leaves an evenly split population deadlocked; repetition detection plurality consensus uses an individual rule needing only the ability to detect a repeated opinion, no counters or sample size, and stays competitive with h-majority.",
+    },
   ],
   complexPlanePosition: {
     real,

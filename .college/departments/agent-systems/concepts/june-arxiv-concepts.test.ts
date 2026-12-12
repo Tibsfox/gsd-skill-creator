@@ -116,6 +116,15 @@ import { evidentiaryAdequacyCriterion } from './security/evidentiary-adequacy-cr
 import { indexTraversalParametricBypass } from './agent-memory/index-traversal-parametric-bypass.js';
 import { informationDecompositionEmergenceTest } from './multi-agent-orchestration/information-decomposition-emergence-test.js';
 import { integrativeCompromiseExpertDilution } from './multi-agent-orchestration/integrative-compromise-expert-dilution.js';
+import { causalAbstractionCollectiveAgency } from './multi-agent-orchestration/causal-abstraction-collective-agency.js';
+import { institutionalGovernanceGraph } from './security/institutional-governance-graph.js';
+import { integrationBottleneckCoordinationCascades } from './multi-agent-orchestration/integration-bottleneck-coordination-cascades.js';
+import { renderMatchedMemoryEvaluation } from './integration-evaluation/render-matched-memory-evaluation.js';
+import { reproductionPathUnderspecification } from './integration-evaluation/reproduction-path-underspecification.js';
+import { rereadRevertAmbiguity } from './agent-memory/reread-revert-ambiguity.js';
+import { retrievalLevelPositivityViolation } from './agent-memory/retrieval-level-positivity-violation.js';
+import { searchProvenanceHypergraph } from './integration-evaluation/search-provenance-hypergraph.js';
+import { verificationDiscountTrustMeasure } from './multi-agent-orchestration/verification-discount-trust-measure.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -259,6 +268,15 @@ const allDeptConcepts: RosettaConcept[] = [
   indexTraversalParametricBypass,
   informationDecompositionEmergenceTest,
   integrativeCompromiseExpertDilution,
+  causalAbstractionCollectiveAgency,
+  institutionalGovernanceGraph,
+  integrationBottleneckCoordinationCascades,
+  renderMatchedMemoryEvaluation,
+  reproductionPathUnderspecification,
+  rereadRevertAmbiguity,
+  retrievalLevelPositivityViolation,
+  searchProvenanceHypergraph,
+  verificationDiscountTrustMeasure,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv concepts', () => {

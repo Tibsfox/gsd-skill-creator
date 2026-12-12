@@ -36,6 +36,11 @@ export const budgetConditionedConsolidation: RosettaConcept = {
       targetId: "ai-computation-experience-compression-spectrum",
       description: "The compression spectrum places memory forms on one quantitative axis and leaves adaptive cross-level compression as a missing interface; this concept supplies a budget-dependent rule for selecting the compression operator.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-memory-budget-hysteresis",
+      description: "Budget-conditioned consolidation finds consolidation helps under tight budgets and retention under loose ones, while memory budget hysteresis shows any policy that only keeps or drops entries carries a residual-deficit floor, so CrystalMem demotes entries across four fidelity states instead.",
+    },
   ],
   complexPlanePosition: {
     real,

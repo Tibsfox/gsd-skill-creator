@@ -54,6 +54,11 @@ export const zTransformConvergenceRateAsymptotics: RosettaConcept = {
       targetId: "adaptive-systems-optimization-algorithms-as-feedback-systems",
       description: "Both treat an optimisation method as a linear dynamical system: the feedback view certifies worst-case bounds over a class of objectives by semidefinite programming, the generating function gives asymptotic rates on quadratics.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-essential-convergence-rate",
+      description: "The z-transform method shows how spectral dimension governs gradient descent convergence, reading rates from generating-function singularities; the essential convergence rate treats continuous-time models, whose rates a clock change alters, and, under appropriate discretization assumptions, caps what discretized methods can achieve.",
+    },
   ],
   complexPlanePosition: {
     real,

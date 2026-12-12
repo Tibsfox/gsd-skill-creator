@@ -54,6 +54,11 @@ export const replicationCorroborationLineageQuotient: RosettaConcept = {
       targetId: "agent-completion-invariant-authorization-gate",
       description: "Both judge merged reports from several agents through an invariance requirement: the gate acts only if every completion of unknown fields agrees, the quotient verdict ignores every replication of a root.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-projectibility-inference-chain-audit",
+      description: "The lineage quotient judges a single claim by its distinct evidential roots, ignoring relays and paraphrases of one root; the projectibility inference chain audit addresses chains of inference, where every link can be warranted while the whole chain is not.",
+    },
   ],
   complexPlanePosition: {
     real,

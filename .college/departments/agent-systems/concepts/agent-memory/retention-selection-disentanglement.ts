@@ -36,6 +36,11 @@ export const retentionSelectionDisentanglement: RosettaConcept = {
       targetId: "agent-delivered-memory-use-audit",
       description: "Both refuse to credit memory from a single end score: the use audit checks whether a delivered entry was used, this concept checks whether a gain came from retention, selection or access.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-render-matched-memory-evaluation",
+      description: "Retention-selection disentanglement found that 53.2 points of a 68.7-point mixed advantage were attributable to history access; render-matched memory evaluation finds presentation playing that role, with an apparent +0.182 RevisionLedger gain on changed-then-restored values coming almost entirely from easier presentation.",
+    },
   ],
   complexPlanePosition: {
     real,

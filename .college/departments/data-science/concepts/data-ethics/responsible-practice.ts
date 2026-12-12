@@ -25,6 +25,11 @@ export const responsiblePractice: RosettaConcept = {
       targetId: 'nutr-evaluating-claims',
       description: 'Nutritional science suffers from p-hacking and HARKing -- the same responsible practice principles apply',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-claim-design-guarantee-alignment',
+      description: 'Responsible practice warns that running many tests and reporting only significant ones inflates false positive rates; claim-design-guarantee alignment states a general audit: a result licenses a claim only when the claim, the design actually run and the method\'s guarantee line up.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

@@ -54,6 +54,11 @@ export const proximalRegretCorrelatedEquilibria: RosettaConcept = {
       targetId: "math-pareto-nash-equilibrium-scalarization",
       description: "Both define a game-theoretic equilibrium by fixing which unilateral deviations count: proximal deviations here, improvements in one objective without sacrificing another in the Pareto-Nash setting.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-disc-game-latent-embedding",
+      description: "Proximal regret shows no-proximal-regret play in a convex game converging to proximal correlated equilibria; the disc game latent embedding gives coordinates where replicator dynamics of a symmetric zero-sum game reduce to Hamiltonian oscillators exhibiting Poincaré recurrence.",
+    },
   ],
   complexPlanePosition: {
     real,

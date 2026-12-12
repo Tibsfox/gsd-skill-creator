@@ -41,6 +41,11 @@ export const replayedCheckSkillMaintenance: RosettaConcept = {
       targetId: "agent-trace-to-skill-induction",
       description: "Trace-to-skill induction builds a skill from execution evidence such as trajectories and logs; replayed-check maintenance reuses evidence of the same origin, the checks successful executions passed, to test whether the skill still holds.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-reasoning-contraction-change-detection",
+      description: "Replayed-check maintenance shows stale skills reused after an environment change can lower task performance or raise execution cost, and repairs only contradicted state; reasoning contraction change detection covers skill libraries, memories and caches that quietly answer wrong once their facts change.",
+    },
   ],
   complexPlanePosition: {
     real,

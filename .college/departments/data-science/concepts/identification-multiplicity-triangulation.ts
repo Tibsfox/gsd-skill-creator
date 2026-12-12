@@ -54,6 +54,16 @@ export const identificationMultiplicityTriangulation: RosettaConcept = {
       targetId: "stat-multiple-testing",
       description: "Multiple testing controls error rates when many different hypotheses are tested at once, whereas identification multiplicity concerns many analyses of one causal question, and the paper explicitly distinguishes the two.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-multiverse-decision-importance",
+      description: "Identification multiplicity describes a collection of analyses by their causal targets, shared assumptions and sampling dependence; multiverse decision importance studies another collection, every plausible combination of an analyst's judgment calls, and estimates how much of the outcome spread each call drives.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "data-science-specification-agreement-band",
+      description: "Identification multiplicity separates identification discrepancies from differences in causal targets across analyses; the specification agreement band lets each specification target its own population effect and gives simultaneous confidence bounds for the width of the smallest interval holding a prescribed weight of those effects.",
+    },
   ],
   complexPlanePosition: {
     real,

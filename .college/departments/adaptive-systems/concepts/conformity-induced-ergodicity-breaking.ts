@@ -54,6 +54,26 @@ export const conformityInducedErgodicityBreaking: RosettaConcept = {
       targetId: "adaptive-systems-trust-weighted-bregman-consensus",
       description: "Trust-weighted consensus treats agents pulling their separate estimates toward one another as the mechanism of agreement, whereas this concept shows that agreement reached through strong mutual influence can freeze responsiveness to an external signal.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-annealed-quenched-heterogeneity-equivalence",
+      description: "Conformity-induced ergodicity breaking locates the social sensitivity beyond which two-opinion agents stop tracking an external signal; annealed quenched heterogeneity equivalence gives agents differing preferences between two update mechanisms and names a constraint under which their dynamics reduce to one dimension without oscillations.",
+    },
+    {
+      type: "analogy",
+      targetId: "adaptive-systems-hierarchy-depth-stability-responsiveness",
+      description: "In conformity-induced ergodicity breaking, social sensitivity above its critical value brings persistent consensus with reduced adaptability to external changes; hierarchy depth stability responsiveness shows a parallel trade, since hierarchy layers that avoid a crowd-feedback instability exponentially suppress signals travelling upward.",
+    },
+    {
+      type: "analogy",
+      targetId: "adaptive-systems-local-rule-many-body-memory",
+      description: "Conformity-induced ergodicity breaking finds that above a critical social sensitivity a population's long-run behaviour is decided by where it started; a local rule many-body memory keeps information about its initial state for thermodynamically long times by erasing islands of wrong cells.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-verdict-only-messaging-echo-chambers",
+      description: "Both describe lock-in that stops a group tracking outside changes: conformity-induced ergodicity breaking finds memory in decision-making lowering the critical threshold, while verdict-only messaging echo chambers finds lock-in in models of neural circuits, insect colonies and animal groups.",
+    },
   ],
   complexPlanePosition: {
     real,

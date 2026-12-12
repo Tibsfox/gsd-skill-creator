@@ -64,6 +64,11 @@ export const internalModelPrincipleObservers: RosettaConcept = {
       targetId: "adaptive-systems-thermodynamic-lag-error-bound",
       description: "Internal model principle observers have a driven stable system settle onto a fixed function of the generator's state, while the thermodynamic lag error bound counts the lag of a finite-timescale relaxation as error, which only substantial dissipation or long-lived memory keeps small.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-cue-driven-synchronization-recall",
+      description: "Internal model principle observers have a driven system settle onto a function of the generator's state, with remaining loop modes deciding predictor stability; cue-driven synchronization recall uses a finite cue to drive the state into the robust head of an octopus-like basin.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,16 @@ export const debiasedInferenceMultipleMeasurements: RosettaConcept = {
       targetId: "agent-correlated-failure-reliability-composition",
       description: "Both hinge on conditional independence among components: reliability bounds over-credit redundant agents that share a model, and annotators that share errors break the assumption that identifies misclassification rates here.",
     },
+    {
+      type: "analogy",
+      targetId: "data-science-imperfect-detection-occurrence-models",
+      description: "Error-prone measurements of a hidden label, calibrating each other without an answer key, have a species-survey parallel in imperfect detection occurrence models: without false positives, one site visit identifies only the product of occupancy and detection probability, while repeat visits separate them.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "data-science-repeated-judgment-intraclass-correlation",
+      description: "Debiased inference with multiple measurements checks conditional independence with diagnostics; repeated judgment intraclass correlation finds such independence failing when one language model rates an item repeatedly: on a balanced split, ten ratings carried the information of only 1.07 to 1.81 independent ones.",
+    },
   ],
   complexPlanePosition: {
     real,

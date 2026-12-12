@@ -15,6 +15,7 @@ import { describe, it, expect } from 'vitest';
 import {
   aiVerifiedProof,
 } from './index.js';
+import * as logicBarrel from './index.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const allConcepts: RosettaConcept[] = [
@@ -83,7 +84,12 @@ describe('Logic Department Concepts (Phase 679)', () => {
 
   describe('LOG-05: Dept-local targetId resolution', () => {
     const deptPrefix = 'logic-';
-    const localIds = new Set(allConcepts.map((c) => c.id));
+    // every concept the logic barrel exports, so later cohorts' back-links resolve
+    const localIds = new Set(
+      Object.values(logicBarrel)
+        .filter((v): v is RosettaConcept => !!v && typeof v === 'object' && 'id' in v && 'domain' in v)
+        .map((c) => c.id),
+    );
 
     it.each(allConcepts.map((c, i) => [conceptNames[i], c] as const))(
       '%s dept-local targetIds resolve within logic dept',

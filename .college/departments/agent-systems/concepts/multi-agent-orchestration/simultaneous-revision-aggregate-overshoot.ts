@@ -36,6 +36,11 @@ export const simultaneousRevisionAggregateOvershoot: RosettaConcept = {
       targetId: "agent-semantic-concurrency-control",
       description: "Concurrency control resolves conflicting simultaneous writes to shared state; overshoot is the numeric analogue, where simultaneous correct-looking updates to one aggregate compound; in the congestion task, sequential revision raised goal attainment.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-pressure-field-stigmergic-coordination",
+      description: "For simultaneous-revision overshoot the repair is choosing update policy, such as sequential revision, with information policy, whereas pressure-field stigmergic coordination drops messages and hierarchy, reaching a 48.5% aggregate solve rate on meeting room scheduling versus 12.6% for conversation-based coordination.",
+    },
   ],
   complexPlanePosition: {
     real,

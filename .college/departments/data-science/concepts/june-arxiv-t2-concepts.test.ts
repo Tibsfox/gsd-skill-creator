@@ -56,6 +56,28 @@ import { forcedResponseEmulatorValidation } from './forced-response-emulator-val
 import { generalizabilityTheoryBenchmarkReliability } from './generalizability-theory-benchmark-reliability.js';
 import { partialRegressionCoefficientCausalCriterion } from './partial-regression-coefficient-causal-criterion.js';
 import { transductiveConformalEfficiencyBound } from './transductive-conformal-efficiency-bound.js';
+import { bestOfNTailCompetition } from './best-of-n-tail-competition.js';
+import { blackBoxCorrectionPhaseTransition } from './black-box-correction-phase-transition.js';
+import { calibrationGuaranteesNotBeliefStates } from './calibration-guarantees-not-belief-states.js';
+import { causalSpecificityConfoundingTest } from './causal-specificity-confounding-test.js';
+import { competingRisksKmOverestimation } from './competing-risks-km-overestimation.js';
+import { conditionalMeanBarrier } from './conditional-mean-barrier.js';
+import { doublyRobustJudgeEvaluation } from './doubly-robust-judge-evaluation.js';
+import { epistemicTransferToolRemovalEstimands } from './epistemic-transfer-tool-removal-estimands.js';
+import { fuzzyPredictionSetsEValues } from './fuzzy-prediction-sets-e-values.js';
+import { guessGuidedTestOrdering } from './guess-guided-test-ordering.js';
+import { imperfectDetectionOccurrenceModels } from './imperfect-detection-occurrence-models.js';
+import { judgeAgreementMeasurementProtocol } from './judge-agreement-measurement-protocol.js';
+import { multiverseDecisionImportance } from './multiverse-decision-importance.js';
+import { overlapObstructionHypothesisTestability } from './overlap-obstruction-hypothesis-testability.js';
+import { partialInformationDecompositionLimits } from './partial-information-decomposition-limits.js';
+import { repeatedJudgmentIntraclassCorrelation } from './repeated-judgment-intraclass-correlation.js';
+import { singlePredictorConformalCoverage } from './single-predictor-conformal-coverage.js';
+import { specificationAgreementBand } from './specification-agreement-band.js';
+import { subjectiveNoiseAgreementCeiling } from './subjective-noise-agreement-ceiling.js';
+import { ternaryTestsPartialIdentification } from './ternary-tests-partial-identification.js';
+import { textConfounderTreatmentLeakage } from './text-confounder-treatment-leakage.js';
+import { variationalPosteriorTargetSeparation } from './variational-posterior-target-separation.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -111,6 +133,28 @@ const allDeptConcepts: RosettaConcept[] = [
   generalizabilityTheoryBenchmarkReliability,
   partialRegressionCoefficientCausalCriterion,
   transductiveConformalEfficiencyBound,
+  bestOfNTailCompetition,
+  blackBoxCorrectionPhaseTransition,
+  calibrationGuaranteesNotBeliefStates,
+  causalSpecificityConfoundingTest,
+  competingRisksKmOverestimation,
+  conditionalMeanBarrier,
+  doublyRobustJudgeEvaluation,
+  epistemicTransferToolRemovalEstimands,
+  fuzzyPredictionSetsEValues,
+  guessGuidedTestOrdering,
+  imperfectDetectionOccurrenceModels,
+  judgeAgreementMeasurementProtocol,
+  multiverseDecisionImportance,
+  overlapObstructionHypothesisTestability,
+  partialInformationDecompositionLimits,
+  repeatedJudgmentIntraclassCorrelation,
+  singlePredictorConformalCoverage,
+  specificationAgreementBand,
+  subjectiveNoiseAgreementCeiling,
+  ternaryTestsPartialIdentification,
+  textConfounderTreatmentLeakage,
+  variationalPosteriorTargetSeparation,
 ];
 
 describe('data-science Department -- June-2026 arXiv T2 concepts', () => {

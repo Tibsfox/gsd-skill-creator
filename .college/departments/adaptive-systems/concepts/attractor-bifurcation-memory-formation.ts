@@ -54,6 +54,21 @@ export const attractorBifurcationMemoryFormation: RosettaConcept = {
       targetId: "adaptive-systems-short-term-plasticity-trampoline-recall",
       description: "Both study Hopfield memories whose couplings change over time; trampoline recall uses a fast temporary change to trap a state near a lost memory, while this concept follows the slow learned change that creates and removes attractors.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-eigenphase-decoherence-dynamical-memory-capacity",
+      description: "Attractor bifurcation memory formation shows Hebbian learning creating memory attractors through pitchfork and saddle-node bifurcations and abruptly destroying old ones; eigenphase decoherence dynamical memory capacity asks how many limit cycles or chaotic orbits nonreciprocal couplings store, with uniformly distributed eigenphases amplifying capacity.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-latching-memory-transitions",
+      description: "Attractor bifurcation memory formation shows memorisation and forgetting arising from one mechanism as Hebbian learning drives weights through bifurcations; latching memory transitions studies hops between stored memories once slow adaptive thresholds destabilize the current one, possible only within certain overlap ranges.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-self-modifying-energy-landscapes",
+      description: "Attractor bifurcation memory formation makes memorisation and catastrophic forgetting two outcomes of bifurcations crossed during learning; self-modifying energy landscapes generate differentiation trees and self-organize toward flip bifurcations, suggested as a generic mechanism for binary cell-fate decisions.",
+    },
   ],
   complexPlanePosition: {
     real,

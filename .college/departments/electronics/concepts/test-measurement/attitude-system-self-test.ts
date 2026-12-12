@@ -72,6 +72,11 @@ export const attitudeSystemSelfTest: RosettaConcept = {
         'have been established, the same way the BIT covariance dataset validates the bus ' +
         'design that has been established across earlier flights of the program',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-intrinsic-noise-circuit-identification',
+      description: 'Built-in self-test certifies the attitude bus through pass-or-fail tolerance checks on three subsystems; intrinsic noise circuit identification yields more than a verdict, reconstructing each stage\'s transfer function, even inside feedback loops, from passive measurements.',
+    },
   ],
   metadata: {
     elcDegree: '1.61',

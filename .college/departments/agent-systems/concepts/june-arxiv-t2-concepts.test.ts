@@ -170,6 +170,16 @@ import { indexTraversalParametricBypass } from './agent-memory/index-traversal-p
 import { informationDecompositionEmergenceTest } from './multi-agent-orchestration/information-decomposition-emergence-test.js';
 import { integrativeCompromiseExpertDilution } from './multi-agent-orchestration/integrative-compromise-expert-dilution.js';
 import { messageSequenceChartProjection } from './multi-agent-orchestration/message-sequence-chart-projection.js';
+import { causalAbstractionCollectiveAgency } from './multi-agent-orchestration/causal-abstraction-collective-agency.js';
+import { institutionalGovernanceGraph } from './security/institutional-governance-graph.js';
+import { integrationBottleneckCoordinationCascades } from './multi-agent-orchestration/integration-bottleneck-coordination-cascades.js';
+import { reasoningContractionChangeDetection } from './agent-memory/reasoning-contraction-change-detection.js';
+import { renderMatchedMemoryEvaluation } from './integration-evaluation/render-matched-memory-evaluation.js';
+import { rereadRevertAmbiguity } from './agent-memory/reread-revert-ambiguity.js';
+import { retrievalLevelPositivityViolation } from './agent-memory/retrieval-level-positivity-violation.js';
+import { searchProvenanceHypergraph } from './integration-evaluation/search-provenance-hypergraph.js';
+import { verificationDiscountTrustMeasure } from './multi-agent-orchestration/verification-discount-trust-measure.js';
+import { workDivisionAsMessage } from './multi-agent-orchestration/work-division-as-message.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -379,6 +389,16 @@ const allDeptConcepts: RosettaConcept[] = [
   informationDecompositionEmergenceTest,
   integrativeCompromiseExpertDilution,
   messageSequenceChartProjection,
+  causalAbstractionCollectiveAgency,
+  institutionalGovernanceGraph,
+  integrationBottleneckCoordinationCascades,
+  reasoningContractionChangeDetection,
+  renderMatchedMemoryEvaluation,
+  rereadRevertAmbiguity,
+  retrievalLevelPositivityViolation,
+  searchProvenanceHypergraph,
+  verificationDiscountTrustMeasure,
+  workDivisionAsMessage,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv T2 concepts', () => {

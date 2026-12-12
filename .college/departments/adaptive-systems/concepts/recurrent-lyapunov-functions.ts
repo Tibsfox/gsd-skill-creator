@@ -74,6 +74,11 @@ export const recurrentLyapunovFunctions: RosettaConcept = {
       targetId: "adaptive-systems-chain-recurrence-complete-lyapunov-functions",
       description: "Recurrent Lyapunov functions relax forward invariance of sub-level sets to return within a finite time and, under mild conditions, still guarantee stability, while chain recurrence complete Lyapunov functions, by Conley's theorem, mark the chain recurrent set as where dynamics fails to be gradient-like.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-sample-coverage-iss-certificate",
+      description: "Recurrent Lyapunov functions ease the certificate search by relaxing invariance to recurrence; the sample coverage ISS certificate instead keeps forward invariance for a learned Lyapunov function, certified from the maximum sampled violation and a Lipschitz bound without a separate counterexample search.",
+    },
   ],
   complexPlanePosition: {
     real,

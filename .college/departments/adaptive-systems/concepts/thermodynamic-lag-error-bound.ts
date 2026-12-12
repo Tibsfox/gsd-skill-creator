@@ -54,6 +54,21 @@ export const thermodynamicLagErrorBound: RosettaConcept = {
       targetId: "adaptive-systems-living-circuits-adaptive-dissipation",
       description: "Both tie what a driven network can do to the energy it dissipates: living circuits adapt their architecture to per-edge dissipation, while here entropy production limits how closely an output follows its input.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-dissipation-buys-information-reliability",
+      description: "The thermodynamic lag error bound relates a reversible Markov network's lag error to entropy production and memory time; dissipation buys information reliability shows that in Langevin dynamics, short-time fluctuations of predictability shrink with dissipation and grow with dynamical activity.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-positional-information-area-law-bound",
+      description: "The thermodynamic lag error bound makes accurate dynamical computation cost dissipation or long-lived memory; the positional information area-law bound caps positional information in short-range discrete-state systems, which long-range correlations can bypass via effective integral feedback.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-predictive-record-maintenance-cost",
+      description: "The thermodynamic lag error bound holds universally for reversible Markov networks tracking a time-varying input; predictive record maintenance cost gives a universal low-power bound for chemical memories fed by sparse samples, independent of network topology.",
+    },
   ],
   complexPlanePosition: {
     real,

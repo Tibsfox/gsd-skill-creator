@@ -33,6 +33,11 @@ export const specAnchoredDriftEnforcement: RosettaConcept = {
       targetId: "agent-decision-aware-context-selection",
       description: "The Spine context assembler's scoping of agent context to a single ownership path mirrors decision-aware context selection, both bounding what the model sees to the task-relevant slice to prevent quality decay from context explosion.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-artifact-source-origin-asymmetry",
+      description: "Spec-anchored drift enforcement's drift gate compares each code unit with its owning contract node, refusing the merge on divergence; artifact source-origin asymmetry finds LLMs detecting inconsistencies 21-43 percentage points less often when documentation stays intact but implementation changes.",
+    },
   ],
   complexPlanePosition: {
     real,

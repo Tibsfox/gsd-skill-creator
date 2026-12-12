@@ -66,6 +66,11 @@ export const wassersteinGradientFlowLangevin: RosettaConcept = {
       targetId: "adaptive-systems-mean-field-phase-transition-order",
       description: "Mean-field Langevin dynamics, whose particle form is a McKean-Vlasov SDE, has a sharp phase transition in temperature; mean-field phase transition order decides whether such transitions are continuous or discontinuous, placing discontinuity where the minimum free energy map is not differentiable.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-sharp-propagation-of-chaos",
+      description: "Mean-field Langevin dynamics models interacting particles minimizing an entropy-regularized risk, with a Gibbs stationary law; sharp propagation of chaos justifies replacing N such particles by one mean-field equation and gives the sharp error rate.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,11 @@ export const selectiveInferencePvalueFission: RosettaConcept = {
       targetId: "data-science-sequential-testing-by-betting",
       description: "Both keep a test valid when what gets reported depends on the data already seen: betting uses a test martingale valid at any stopping time, fission an inference component independent of the selection component under the null.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-post-bandit-sample-mean-bias",
+      description: "Selective inference separates the information used to select a hypothesis from that used to infer; post-bandit sample mean bias concerns data collected adaptively, where an arm's pull count reacts to its earlier rewards, so fixed-sample intervals and Z-tests can miss nominal coverage.",
+    },
   ],
   complexPlanePosition: {
     real,

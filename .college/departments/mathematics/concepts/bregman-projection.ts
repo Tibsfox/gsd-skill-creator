@@ -66,6 +66,11 @@ export const bregmanProjection: RosettaConcept = {
       targetId: "math-resolvent-moreau-algorithm-duality",
       description: "As the Legendre conjugate exchanges the m-projection and e-projection of a Bregman divergence, resolvent-Moreau algorithm duality pairs forward-backward splitting with Tseng's alternating minimization algorithm and Douglas-Rachford with ADMM, relationships that hold irrespective of problem assumptions.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-variational-tangent-space-functional-bias",
+      description: "The Bregman projection makes variational inference one instance of divergence minimization over a convex family, alongside maximum entropy and EM; variational tangent space functional bias finds that summaries aligned with the variational family's tangent space incur only second-order bias.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,11 @@ export const boundedSynapseMemoryHorizon: RosettaConcept = {
       targetId: "math-exponential-decay",
       description: "For one coupling clipped at 1 and pushed up or down at random by each write, the expected trace of a write halves with every later write: a geometric decay in age, like a cooling curve.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-critical-load-for-stability",
+      description: "Bounded synapse memory horizon replaces the Hopfield network's all-at-once confusion with age-ordered forgetting, measured by the oldest retrievable pattern; critical load for stability instead separates how many fixed points an attractor memory can hold from how many stay stable.",
+    },
   ],
   complexPlanePosition: {
     real,

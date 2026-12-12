@@ -59,6 +59,11 @@ export const extremeValueCausalIdentification: RosettaConcept = {
       targetId: "data-science-causal-tail-coefficient-ancestry",
       description: "Extreme-value causal identification selects extreme treatment observations whose safeguards remain non-extreme, isolating an extremal ray whose slope equals the causal effect; causal tail coefficient ancestry measures how far one variable's extreme value drags another into its upper tail, revealing causal ancestry.",
     },
+    {
+      type: "analogy",
+      targetId: "data-science-best-of-n-tail-competition",
+      description: "Extreme-value identification relies on a sum of independent power-law variables being extreme mainly when one term is extreme; Best-of-N tail competition likewise reasons from extremes, asking whether correct or incorrect responses own the upper tail of rewards as N grows.",
+    },
   ],
   complexPlanePosition: {
     real,

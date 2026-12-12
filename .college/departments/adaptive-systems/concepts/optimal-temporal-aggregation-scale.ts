@@ -54,6 +54,16 @@ export const optimalTemporalAggregationScale: RosettaConcept = {
       targetId: "math-effective-resistance-laplacian",
       description: "Effective resistance is defined on a connected graph, so it and the resistance Laplacian built from it apply system-wide to a temporal network only at aggregation windows long enough for the snapshot to be connected.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-edge-transmissibility-outbreak-reduction",
+      description: "Optimal temporal aggregation scale shows intermittent yet globally connected activity can arise solely from heterogeneous inter-event times and degrees; edge transmissibility outbreak reduction finds arbitrary infection and recovery timing entering outbreak statistics only through one edge transmissibility, giving an effective Markovian process.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-temporal-ordering-network-fragility",
+      description: "Both treat interaction timing as shaping a network: optimal temporal aggregation scale finds a pooling window where informational and societal networks stay locally dynamic yet connected, while temporal ordering network fragility finds seasonal temporal structure allowing alternative high- and low-diversity plant-pollinator states.",
+    },
   ],
   complexPlanePosition: {
     real,

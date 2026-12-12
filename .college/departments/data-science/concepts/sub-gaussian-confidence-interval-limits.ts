@@ -54,6 +54,11 @@ export const subGaussianConfidenceIntervalLimits: RosettaConcept = {
       targetId: "data-science-instrumental-variable-predictive-inference-limits",
       description: "Both mark a boundary of inference, not one more estimator: one locates where distribution-free prediction sets stop being available without further assumptions, the other where sub-Gaussian intervals for a heavy-tailed mean cannot be constructed.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-average-accuracy-masks-local-error",
+      description: "Sub-Gaussian interval limits separate estimating a mean well from certifying how well; average accuracy masks local error separates average from worst-case accuracy instead, showing that causal trees can have uniform errors shrinking more slowly than any power of sample size.",
+    },
   ],
   complexPlanePosition: {
     real,

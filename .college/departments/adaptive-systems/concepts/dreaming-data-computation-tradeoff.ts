@@ -54,6 +54,21 @@ export const dreamingDataComputationTradeoff: RosettaConcept = {
       targetId: "adaptive-systems-bounded-synapse-memory-horizon",
       description: "Both modify plain Hebbian storage to avoid interference failure, by different means: bounding each coupling trades old memories for new ones, whereas dreaming keeps every pattern and filters the correlations between them.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-attention-temperature-generalization-window",
+      description: "Dreaming data-computation tradeoff damps the high-eigenvalue correlation modes that carry crosstalk among Hebbian-stored patterns in an offline phase, while the attention temperature generalization window finds a temperature range where softmax retrieval over stored examples pools one class and recovers its unseen archetype.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-learning-repair-phase-separation",
+      description: "Dreaming data-computation tradeoff finds offline consolidation substituting for additional training data; learning repair phase separation finds a sleep-like repair phase improving continual learning in a disordered spring network, suggesting the need for offline restorative phases can emerge from physical learning even without biological components.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-pseudo-likelihood-generalizing-memory",
+      description: "Dreaming rewrites Hebbian couplings offline with no new data, substituting for additional training data; pseudo-likelihood generalizing memory learns couplings from a likelihood objective instead, with basins exceeding any classical Hopfield rule's on small training sets and generalizing as examples increase.",
+    },
   ],
   complexPlanePosition: {
     real,

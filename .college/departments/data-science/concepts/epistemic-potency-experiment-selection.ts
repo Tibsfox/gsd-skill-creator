@@ -54,6 +54,11 @@ export const epistemicPotencyExperimentSelection: RosettaConcept = {
       targetId: "data-science-dynamic-treatment-regime-sharp-bounds",
       description: "Sharp bounds on the value of a dynamic treatment regime are another partially identified target; potency-based selection addresses the next question of which experiment would tighten such an interval.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-ternary-tests-partial-identification",
+      description: "Epistemic potency picks affordable experiments by the bound-width reduction they guarantee in the worst case; ternary tests for partial identification decide a yes-or-no causal query and may answer undetermined on data where the two hypotheses' distribution sets overlap.",
+    },
   ],
   complexPlanePosition: {
     real,

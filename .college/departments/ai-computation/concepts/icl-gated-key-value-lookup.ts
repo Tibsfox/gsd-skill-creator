@@ -46,6 +46,11 @@ export const iclGatedKeyValueLookup: RosettaConcept = {
       targetId: "ai-computation-context-gated-associative-retrieval",
       description: "The gated key-value lookup establishes its circuit causally with activation patching, head ablations and steering; context-gated associative retrieval is a theory whose first-order approximation on Llama-3 confirms in-context learning acts as gated retrieval, with context localizing a memory subspace.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-geometric-algebraic-inference-tradeoff",
+      description: "The gated lookup is a causally established in-context circuit conserved across three transformers and surviving instruction tuning, whereas the geometric-algebraic inference tradeoff reports opposing transitive-inference signatures for familiar and novel relations in humans, networks trained from scratch and LLMs.",
+    },
   ],
   complexPlanePosition: {
     real,

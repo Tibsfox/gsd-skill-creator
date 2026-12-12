@@ -54,6 +54,16 @@ export const shortTermPlasticityTrampolineRecall: RosettaConcept = {
       targetId: "ai-computation-context-gated-associative-retrieval",
       description: "Both reshape the retrieval energy landscape instead of the stored patterns: context gating reshapes it from a context signal, while short-term plasticity reshapes it from the network's own recent trajectory.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-fast-noise-slow-noise-asymmetry",
+      description: "Short-term plasticity trampoline recall finds fast temporary plasticity aiding retrieval above critical capacity, at an optimal time constant matched to transient dynamics; fast-noise slow-noise asymmetry finds average recall maximized at an intermediate neural-noise amplitude, while synaptic noise rapidly degrades memory.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-multi-timescale-energy-sequence-memory",
+      description: "Trampoline recall uses a moving landscape to recover single memories that static weights no longer hold as minima above critical capacity, while multi-timescale energy sequence memory uses one to chain memories into timed sequences, reaching exponential sequence capacity.",
+    },
   ],
   complexPlanePosition: {
     real,

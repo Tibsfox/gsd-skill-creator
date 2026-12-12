@@ -59,6 +59,16 @@ export const robustBayesContaminationInference: RosettaConcept = {
       targetId: "data-science-learner-confidence-axioms",
       description: "Robust generalised Bayes downweights implausible observations by swapping the log-likelihood for a divergence-based loss; the learner confidence axioms instead treat trust in an incoming observation as its own quantity, with Bayes Rule as one special case.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-coherent-information-deletion",
+      description: "Robust generalised Bayes downweights observations the model finds implausible and flags the least compatible ones as outliers; coherent information deletion instead removes withdrawn records outright, asking that removal from such loss-based posteriors stay coherent when contributions are deleted one after another.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "data-science-predictively-oriented-posterior",
+      description: "Robust generalised Bayes bounds each observation's influence while assuming most data come from the model; a predictively oriented posterior handles a class in which every model is wrong, converging to the predictively optimal model average and predictively dominating generalised Bayes posterior predictives.",
+    },
   ],
   complexPlanePosition: {
     real,

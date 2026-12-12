@@ -36,6 +36,11 @@ export const functionRepresentationDissociation: RosettaConcept = {
       targetId: "ai-computation-adversarial-parameter-decomposition",
       description: "Adversarial parameter decomposition grounds explanation in ablation-tested behavior of parameters, the kind of functional check this dissociation says representational similarity alone cannot supply.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-interpretive-equivalence",
+      description: "Function-representation dissociation warns against reading matching activations as matching behavior without a functional check, while interpretive equivalence offers an algorithm estimating whether two models share a common interpretation, with guarantees relating a model's algorithmic interpretations, circuits and representations.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -59,6 +59,11 @@ export const decreasingDiagramsConfluence: RosettaConcept = {
       targetId: "logic-without-loss-generality-equivariant-extension",
       description: "As decreasing diagrams certify the confluence of a whole transition system from checks on pairs of diverging single steps, the without-loss-of-generality equivariant extension fixes an equivariant function on its whole domain from its values on canonical inputs.",
     },
+    {
+      type: "analogy",
+      targetId: "logic-monotonicity-coordination-criterion",
+      description: "Confluence frees a rewriting result from step order, which decreasing diagrams certify via well-founded labels; in the monotonicity coordination criterion, monotone tasks give distributed agents that freedom on partial histories, while non-monotone tasks need coordination.",
+    },
   ],
   complexPlanePosition: {
     real,

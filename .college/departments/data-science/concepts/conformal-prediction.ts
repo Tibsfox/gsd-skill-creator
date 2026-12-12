@@ -94,6 +94,21 @@ export const conformalPrediction: RosettaConcept = {
       targetId: 'data-science-conformal-set-size-information',
       description: 'Conformal prediction forms the set C(X) from a calibrated quantile and guarantees marginal coverage of at least 1-alpha under exchangeability; conformal set-size information reads how much such a set shrinks when a feature is added as an information gain.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-calibration-guarantees-not-belief-states',
+      description: 'Conformal prediction earns coverage of at least 1-alpha from exchangeability alone, without a well-specified likelihood; calibration guarantees not belief states calls it a descendant of the fiducial tradition rather than Bayesian conditioning, noting canonical conformal sets can vary with the marginal design.',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-fuzzy-prediction-sets-e-values',
+      description: 'Split conformal prediction fixes one miscoverage level alpha and returns a single set; fuzzy prediction sets as e-values grade every candidate outcome by its own data-driven exclusion level and, applied to conformal prediction, characterize in what sense the classical conformal set is optimal.',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-single-predictor-conformal-coverage',
+      description: 'Conformal prediction\'s marginal coverage bound holds in finite samples under exchangeability; single predictor conformal coverage fixes one calibration set, whose coverage follows a Beta law for i.i.d. continuous scores and can fall below nominal at small n, and gives a guarantee for it.',
+    },
   ],
   complexPlanePosition: {
     real,

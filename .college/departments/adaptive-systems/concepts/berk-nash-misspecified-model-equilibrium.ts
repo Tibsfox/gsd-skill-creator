@@ -54,6 +54,11 @@ export const berkNashMisspecifiedModelEquilibrium: RosettaConcept = {
       targetId: "adaptive-systems-social-gradient-incentive-flow",
       description: "Social-gradient incentive flow has a planner steer self-interested agents by updating incentives; cognitive arbitrage steers the same kind of agents by distorting what they observe, acting on representations and leaving incentives alone.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-capacity-bound-misspecified-model-persistence",
+      description: "Learners refitting wrong models to signals their actions help generate come to rest at a Berk-Nash equilibrium, which distorted observations can steer; capacity-bound misspecified model persistence shows a complexity cap sustaining misspecified model classes by suppressing choices that would reveal their errors.",
+    },
   ],
   complexPlanePosition: {
     real,

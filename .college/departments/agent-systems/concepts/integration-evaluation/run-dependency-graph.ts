@@ -50,6 +50,11 @@ export const runDependencyGraph: RosettaConcept = {
       targetId: 'agent-trace-corpus-behavior-automaton',
       description: 'A run dependency graph predicts one run\'s failure from its dependency layer and localizes the faulting step from its execution layer, whereas a trace corpus behavior automaton collapses the entire corpus into one finite-state machine whose per-state features predict failure.',
     },
+    {
+      type: 'analogy',
+      targetId: 'agent-search-provenance-hypergraph',
+      description: 'The run dependency graph\'s dependency layer records the prior outputs and state each step relied on, while the search provenance hypergraph records which prior solutions could have influenced each new one, so detectors can count redundant rediscovery and poorly grounded next steps.',
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,31 @@ export const equilibriumGuaranteesVersusLearningDynamics: RosettaConcept = {
       targetId: "math-proximal-regret-correlated-equilibria",
       description: "Proximal regret ties a regret notion between external and swap regret to an equilibrium class reached by empirical play; this concept warns that such regret-to-equilibrium statements constrain averages of play, not the trajectory.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-exposure-weighted-selection-reversal",
+      description: "Equilibrium guarantees versus learning dynamics finds worst-case pure Nash equilibria behind Price of Anarchy bounds acting as unstable strict saddles, and as global repellers in congestion games; exposure-weighted selection reversal finds strict pure Nash equilibria destabilized once exposure sufficiently favors rare strategies.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-learning-cycle-spectral-stability",
+      description: "Equilibrium guarantees versus learning dynamics finds optimal swap-regret minimization need not exclude chaotic limit sets and calls for dynamically grounded metrics; learning cycle spectral stability gives a polynomial-time spectral test of whether a periodic cycle of strategy profiles is stable.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-oscillatory-evolutionarily-stable-state",
+      description: "Equilibrium guarantees versus learning dynamics shows learning trajectories can cycle, diverge or turn chaotic while static equilibrium bounds hold; the oscillatory evolutionarily stable state gives cycling populations their own non-invasion notion, proved to be a stable limit cycle of replicator dynamics.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-uncoupled-learning-simultaneous-stabilization",
+      description: "Equilibrium guarantees versus learning dynamics finds worst-case Nash equilibria behind robust Price of Anarchy bounds acting as strict saddles or global repellers; uncoupled learning simultaneous stabilization casts learning a mixed equilibrium as decentralized feedback stabilization, each player reading only its own payoffs.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-uniform-stability-collective-rationality",
+      description: "Equilibrium guarantees versus learning dynamics shows optimal swap-regret minimization can still produce chaotic limit sets in minimal games; uniform stability collective rationality finds that, up to strategic equivalence, a mixed equilibrium uniformly stable under individually utility-seeking dynamics is weakly Pareto optimal.",
+    },
   ],
   complexPlanePosition: {
     real,

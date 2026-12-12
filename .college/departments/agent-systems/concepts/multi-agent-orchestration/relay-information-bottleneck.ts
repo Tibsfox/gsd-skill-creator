@@ -46,6 +46,11 @@ export const relayInformationBottleneck: RosettaConcept = {
       targetId: "agent-receiver-relative-message-utility",
       description: "The relay information bottleneck weighs reduced redundant context against lost task-relevant information across isolated contexts connected by bounded relay messages, whereas receiver-relative message utility scores a message as receiver gain minus protocol tax and separates externalization, absorption and action closure.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-team-size-bandwidth-expressivity-bounds",
+      description: "The relay bottleneck weighs context reduction against relay loss, with an effective parameter β capturing how model capability shifts that balance, whereas team-size bandwidth expressivity bounds identify regimes where inter-agent communication is provably beneficial and delineate tradeoffs between agent count and bandwidth.",
+    },
   ],
   complexPlanePosition: {
     real,

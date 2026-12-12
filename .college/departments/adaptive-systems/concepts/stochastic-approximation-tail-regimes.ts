@@ -54,6 +54,11 @@ export const stochasticApproximationTailRegimes: RosettaConcept = {
       targetId: "math-tail-integral-moment-representation",
       description: "Tail classes are compared through the survival function P(X > t), and the tail-integral representation links how fast that function decays to which moments of the error exist.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-memory-induced-extreme-event-clustering",
+      description: "Stochastic approximation tail regimes show how occasional expansion of a random operator can compound into heavy error tails even when the average operator contracts; memory-induced extreme event clustering shows long-term memory making extreme events arrive in clusters, beyond the Arrhenius picture.",
+    },
   ],
   complexPlanePosition: {
     real,

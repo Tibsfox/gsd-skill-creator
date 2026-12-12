@@ -74,6 +74,13 @@ import { contextGatedAssociativeRetrieval } from './context-gated-associative-re
 import { errorIncoherenceBiasVariance } from './error-incoherence-bias-variance.js';
 import { patterningDataSusceptibilityInversion } from './patterning-data-susceptibility-inversion.js';
 import { tensorProductRepresentationUnification } from './tensor-product-representation-unification.js';
+import { finiteEvaluationHackingEquilibrium } from './finite-evaluation-hacking-equilibrium.js';
+import { geometricAlgebraicInferenceTradeoff } from './geometric-algebraic-inference-tradeoff.js';
+import { instructionInductionConflict } from './instruction-induction-conflict.js';
+import { interpretiveEquivalence } from './interpretive-equivalence.js';
+import { linearAbstractionLearningDynamics } from './linear-abstraction-learning-dynamics.js';
+import { potemkinUnderstanding } from './potemkin-understanding.js';
+import { weightSparseInterpretableCircuits } from './weight-sparse-interpretable-circuits.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -157,6 +164,13 @@ const allDeptConcepts: RosettaConcept[] = [
   errorIncoherenceBiasVariance,
   patterningDataSusceptibilityInversion,
   tensorProductRepresentationUnification,
+  finiteEvaluationHackingEquilibrium,
+  geometricAlgebraicInferenceTradeoff,
+  instructionInductionConflict,
+  interpretiveEquivalence,
+  linearAbstractionLearningDynamics,
+  potemkinUnderstanding,
+  weightSparseInterpretableCircuits,
 ];
 
 describe('AI Computation Department -- June-2026 arXiv T2 concepts', () => {

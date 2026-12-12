@@ -69,6 +69,11 @@ export const aiVerifiedProof: RosettaConcept = {
       targetId: 'math-computer-assisted-proof-newton-kantorovich',
       description: 'AI-verified proof is the pattern of AI-proposed, formally verified, human-audited mathematics, whereas in a Newton-Kantorovich computer-assisted proof interval arithmetic makes the bounds rigorous, so the computation is part of an existence proof obtained from a numerical approximation.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-formalization-proof-transfer-gap',
+      description: 'AI-verified proof pairs AI proposal with formal verification and human audit, and the Erdős problem #1196 proof was formalised in Lean; the formalization proof transfer gap warns that theorems about a program\'s Lean model need separate evidence that they hold of the program.',
+    },
   ],
   complexPlanePosition: {
     real,

@@ -25,6 +25,8 @@ import { kampTemporalExpressiveCompleteness } from './kamp-temporal-expressive-c
 import { imperfectInformationAsHyperproperty } from './imperfect-information-as-hyperproperty.js';
 import { strategicAbilityDynamicActionGrants } from './strategic-ability-dynamic-action-grants.js';
 import { temporalDeonticStitLogic } from './temporal-deontic-stit-logic.js';
+import { formalizationProofTransferGap } from './formalization-proof-transfer-gap.js';
+import { gradedKnowledgeOfStrategies } from './graded-knowledge-of-strategies.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -50,6 +52,8 @@ const allDeptConcepts: RosettaConcept[] = [
   imperfectInformationAsHyperproperty,
   strategicAbilityDynamicActionGrants,
   temporalDeonticStitLogic,
+  formalizationProofTransferGap,
+  gradedKnowledgeOfStrategies,
 ];
 
 describe('logic Department -- June-2026 arXiv T2 concepts', () => {

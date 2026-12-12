@@ -59,6 +59,11 @@ export const birnbaumLikelihoodPrinciple: RosettaConcept = {
       targetId: "data-science-confidence-distribution-likelihood-combination",
       description: "The Birnbaum likelihood principle treats two observations with proportional likelihood functions as evidentially equal, even from different experiments; confidence distribution likelihood combination turns a past study's confidence distribution back into a likelihood, which is possible if its probability basis is reported.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-bernstein-von-mises-adaptive-data",
+      description: "The likelihood principle counts observations with proportional likelihood functions as evidentially equal, even across experiments; Bernstein-von Mises for adaptive data turns to coverage, finding Bayesian intervals from bandits or adaptive experiments asymptotically frequentist valid only where a stability condition holds.",
+    },
   ],
   complexPlanePosition: {
     real,

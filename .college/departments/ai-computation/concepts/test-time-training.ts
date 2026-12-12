@@ -35,6 +35,11 @@ export const testTimeTraining: RosettaConcept = {
       targetId: 'ai-computation-serialization-attention-decay',
       description: 'TTT-NTP targets the long-context regime (RULER, LongBench-v2) where serialized attention degrades, supplying an adaptive fast-weight store that supplements the decaying attention pattern over long inputs.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'ai-computation-bayesian-filtering-memory-layer',
+      description: 'TTT-NTP writes fast weights toward a projection of the next-position hidden state and improves released checkpoints on RULER; the Bayesian filtering memory layer also improved RULER retrieval when distilled into a pretrained Gated DeltaNet, at a 2.5-2.7% perplexity cost.',
+    },
   ],
   complexPlanePosition: {
     real,

@@ -64,6 +64,11 @@ export const jeffreysApproximateBayesFactor: RosettaConcept = {
       targetId: "data-science-improper-prior-proper-approximation",
       description: "The Jeffreys approximate Bayes factor assumes a unit-information prior, about as informative as one observation; improper prior proper approximation studies a prior of infinite total mass and tests whether its posterior is a limit of posteriors from proper priors.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-statistic-conditioned-credibility",
+      description: "The Jeffreys approximate Bayes factor needs a point null, a regular model and a unit-information prior on the effect; statistic-conditioned credibility obtains prior-free Bayes factors even for composite hypotheses by applying Bayes' theorem to a chosen statistic instead of the full dataset.",
+    },
   ],
   complexPlanePosition: {
     real,
