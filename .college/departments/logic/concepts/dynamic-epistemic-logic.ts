@@ -54,6 +54,16 @@ export const dynamicEpistemicLogic: RosettaConcept = {
       targetId: "log-logic-puzzles",
       description: "Logic puzzles train systematic reasoning under constraints; the muddy children puzzle is solved mechanically here, each public statement deleting the worlds it rules out until only the actual one is left.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-multi-agent-agm-belief-revision",
+      description: "Dynamic epistemic logic changes a multi-agent model through public announcements and event models; multi-agent AGM belief revision supplies rationality postulates for revising all agents' beliefs held in one Kripke model, with a generalized full-meet operator that satisfies all of them.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "logic-simplicial-models-distributed-knowledge",
+      description: "Dynamic epistemic logic lets an agent know a formula when it holds at every world the agent cannot tell apart; simplicial models take agents' views as vertices and worlds as simplexes, adding group-pooled knowledge and logical obstructions to majority consensus.",
+    },
   ],
   complexPlanePosition: {
     real,

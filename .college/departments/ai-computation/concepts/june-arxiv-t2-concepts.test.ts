@@ -70,6 +70,10 @@ import { adversarialParameterDecomposition } from './adversarial-parameter-decom
 import { functionRepresentationDissociation } from './function-representation-dissociation.js';
 import { proxyRewardDataBudgetScaling } from './proxy-reward-data-budget-scaling.js';
 import { spuriousForgetting } from './spurious-forgetting.js';
+import { contextGatedAssociativeRetrieval } from './context-gated-associative-retrieval.js';
+import { errorIncoherenceBiasVariance } from './error-incoherence-bias-variance.js';
+import { patterningDataSusceptibilityInversion } from './patterning-data-susceptibility-inversion.js';
+import { tensorProductRepresentationUnification } from './tensor-product-representation-unification.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -149,6 +153,10 @@ const allDeptConcepts: RosettaConcept[] = [
   functionRepresentationDissociation,
   proxyRewardDataBudgetScaling,
   spuriousForgetting,
+  contextGatedAssociativeRetrieval,
+  errorIncoherenceBiasVariance,
+  patterningDataSusceptibilityInversion,
+  tensorProductRepresentationUnification,
 ];
 
 describe('AI Computation Department -- June-2026 arXiv T2 concepts', () => {

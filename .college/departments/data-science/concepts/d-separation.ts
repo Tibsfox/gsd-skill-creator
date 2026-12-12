@@ -94,6 +94,11 @@ export const dSeparation: RosettaConcept = {
       targetId: 'data-science-markov-boundary-causal-discovery',
       description: 'Under d-separation, completeness means the graph captures exactly the conditional independences shared by every distribution it admits; Markov boundary causal discovery notes that graphs sharing a skeleton and v-structures imply the same independences, so observational data determine only that equivalence class.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-partial-regression-coefficient-causal-criterion',
+      description: 'D-separation reads conditional independences off a directed acyclic graph without touching the numbers; the partial regression coefficient causal criterion unifies it with the single-door and back-door criteria to say when a linear model\'s regression coefficient is a causal effect.',
+    },
   ],
   complexPlanePosition: {
     real,

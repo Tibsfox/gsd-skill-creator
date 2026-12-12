@@ -36,6 +36,11 @@ export const adversarialParameterDecomposition: RosettaConcept = {
       targetId: "ai-computation-feature-use-versus-steering",
       description: "Feature use versus steering warns that pushing a feature outside its natural range shows control rather than use; adversarial ablation instead tests faithfulness by checking that behavior survives removals chosen to destroy it.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-patterning-data-susceptibility-inversion",
+      description: "Adversarial parameter decomposition enables circuit analysis of a learned algorithm through interactions between weight subcomponents; patterning by susceptibility inversion instead acts on training, re-weighting data to accelerate or delay a circuit's formation or to select which algorithm the model learns.",
+    },
   ],
   complexPlanePosition: {
     real,

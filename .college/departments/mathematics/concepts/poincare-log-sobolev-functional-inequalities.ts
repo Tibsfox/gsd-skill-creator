@@ -54,6 +54,11 @@ export const poincareLogSobolevFunctionalInequalities: RosettaConcept = {
       targetId: "math-entropic-curvature-displacement-convexity",
       description: "Entropic curvature measures how entropy bends along transport geodesics, and a positive bound of that kind is another route, beside Bakry-Emery, to the Poincare-type inequalities defined here.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-superconcentration-chaos-equivalence",
+      description: "The Poincare inequality bounds Var(f) by C times the mean squared gradient; the superconcentration-chaos equivalence covers functionals where that bound is far from sharp, proving for Poisson point processes that such low variance is equivalent to chaotic decorrelation under small resampling.",
+    },
   ],
   complexPlanePosition: {
     real,

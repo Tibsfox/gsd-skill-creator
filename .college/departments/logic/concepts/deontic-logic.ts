@@ -56,6 +56,11 @@ export const deonticLogic: RosettaConcept = {
       targetId: "logic-instruction-autoformalization",
       description: "Instruction autoformalization compiles this deontic content (obligations, permissions, prohibitions) into Cedar policy-as-code, showing the downstream enforcement path from the modal logic to executable authorization policy.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-temporal-deontic-stit-logic",
+      description: "Deontic logic matters because legal norms, contracts and AI-agent policies are exactly obligations, permissions and prohibitions; temporal deontic STIT logic adds agency and discrete temporal operators to deontic ones, so that persistent duty and Hohfeld's power can be formalized.",
+    },
   ],
   complexPlanePosition: {
     real,

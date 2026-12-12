@@ -36,6 +36,11 @@ export const modelScaffoldVariancePartition: RosettaConcept = {
       targetId: "agent-tool-ablation-operational-perceptual-split",
       description: "Both divide one aggregate measurement into attributable parts: the ablation split separates a tool's operational effect from its perceptual effect, and the variance partition separates model, scaffold and pair contributions to ability.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-behavioral-signal-sign-reversal",
+      description: "Where models and scaffolds cross, the variance partition credits the model with most ability variance, while behavioral signal sign reversal finds framework identity explaining more variation than LLM family, such as 64% of the between-configuration variance for mean turns against the LLM's 10%.",
+    },
   ],
   complexPlanePosition: {
     real,

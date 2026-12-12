@@ -54,6 +54,11 @@ export const optimizationAlgorithmsAsFeedbackSystems: RosettaConcept = {
       targetId: "adaptive-systems-turnpike-property-strict-dissipativity",
       description: "An integral quadratic constraint acts as a quadratic supply rate for the gradient block, so the stability certificate is a dissipation inequality, the same storage-and-supply bookkeeping that strict dissipativity brings to turnpike analysis.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-stochastic-approximation-tail-regimes",
+      description: "Optimization algorithms as feedback systems certifies tight worst-case bounds on a method's terminal distance to the optimizer by semidefinite programming, whereas stochastic approximation tail regimes shows that a random operator occasionally expanding distances can make errors heavy-tailed though the average operator contracts.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -17,13 +17,16 @@ import { nonlinearFilterStabilityDuality } from './nonlinear-filter-stability-du
 import { optimizationAlgorithmsAsFeedbackSystems } from './optimization-algorithms-as-feedback-systems.js';
 import { chainRecurrenceCompleteLyapunovFunctions } from './chain-recurrence-complete-lyapunov-functions.js';
 import { costControllabilityPredictiveControl } from './cost-controllability-predictive-control.js';
+import { dynamicallyConstructedPredictability } from './dynamically-constructed-predictability.js';
+import { selectionMutationSelfOrganizedCriticality } from './selection-mutation-self-organized-criticality.js';
+import { stochasticApproximationTailRegimes } from './stochastic-approximation-tail-regimes.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [lyapunovGradientStability];
 const juneConceptNames = ['lyapunovGradientStability'];
 
 // Resolution target set for adaptive-systems- targetIds (math-* refs are external per D-13).
-const allDeptConcepts: RosettaConcept[] = [...juneConcepts, lorenzPredictabilityLimit, recurrentLyapunovFunctions, turnpikePropertyStrictDissipativity, nonlinearFilterStabilityDuality, optimizationAlgorithmsAsFeedbackSystems, chainRecurrenceCompleteLyapunovFunctions, costControllabilityPredictiveControl];
+const allDeptConcepts: RosettaConcept[] = [...juneConcepts, lorenzPredictabilityLimit, recurrentLyapunovFunctions, turnpikePropertyStrictDissipativity, nonlinearFilterStabilityDuality, optimizationAlgorithmsAsFeedbackSystems, chainRecurrenceCompleteLyapunovFunctions, costControllabilityPredictiveControl, dynamicallyConstructedPredictability, selectionMutationSelfOrganizedCriticality, stochasticApproximationTailRegimes];
 
 describe('Adaptive Systems Department -- June-2026 arXiv concepts', () => {
 

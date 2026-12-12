@@ -54,6 +54,11 @@ export const robustBayesContaminationInference: RosettaConcept = {
       targetId: "data-science-martingale-posterior-predictive-resampling",
       description: "Two departures from the prior-times-likelihood update: the martingale posterior replaces it with a predictive recursion, while robust generalised Bayes keeps the prior and replaces the likelihood with a loss chosen for bounded influence.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-learner-confidence-axioms",
+      description: "Robust generalised Bayes downweights implausible observations by swapping the log-likelihood for a divergence-based loss; the learner confidence axioms instead treat trust in an incoming observation as its own quantity, with Bayes Rule as one special case.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -51,6 +51,16 @@ export const functionalIdentifiability: RosettaConcept = {
       targetId: "adaptive-systems-controller-identifiability-regret",
       description: "Functional identifiability holds that no feedback law can tune what the data cannot distinguish, whereas in controller identifiability regret a certainty-equivalent policy estimating only the visible parameter component attains the logarithmic regret bound when invisible directions leave the optimal gain unchanged.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-community-stability-regime-inference",
+      description: "Functional identifiability eliminates unobserved states to reach an input-output equation and asks whether the map from unknown functions to it is injective; community stability regime inference reads a community's stability regime from abundance time series through a mean-field reduction, measuring no interaction.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-equation-discovery-attractor-equivalence",
+      description: "Functional identifiability compares candidate functions through the input-output equation left after differential elimination, whereas equation discovery attractor equivalence compares fitted models by the attractors and Koopman spectra they generate, which agree in their large eigenvalues even when the symbolic terms differ.",
+    },
   ],
   complexPlanePosition: {
     real,

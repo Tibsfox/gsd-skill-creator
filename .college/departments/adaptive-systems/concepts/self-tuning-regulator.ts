@@ -64,6 +64,11 @@ export const selfTuningRegulator: RosettaConcept = {
       targetId: "adaptive-systems-dual-control-hyperstate-belief-propagation",
       description: "The self-tuning regulator feeds one least-squares estimate into its control law by certainty equivalence, and dual control over a hyperstate describes what that omits: a certainty-equivalent controller ignores how informative each input makes the next observation and never probes on purpose.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-excitation-gramian-as-information-curvature",
+      description: "The self-tuning regulator's closed-loop data fix its coefficient ratios quickly and its input gain only slowly, while the excitation Gramian as information curvature reads persistent, finite and partial excitation of a linearly parameterized estimator as uniform, finite-horizon and restricted temporal curvature.",
+    },
   ],
   complexPlanePosition: {
     real,

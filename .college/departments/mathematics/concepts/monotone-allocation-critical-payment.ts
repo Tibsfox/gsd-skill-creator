@@ -54,6 +54,11 @@ export const monotoneAllocationCriticalPayment: RosettaConcept = {
       targetId: "math-discrete-convex-analysis",
       description: "Allocating indivisible resources is optimisation over integer points; discrete convex analysis describes valuations for which welfare maximisation behaves well, the efficiency side complementing the incentive criterion taught here.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-pareto-nash-equilibrium-scalarization",
+      description: "Monotone allocation with critical payments makes truth-telling maximise utility for a single-valued agent facing an accept-or-reject outcome; Pareto-Nash equilibrium scalarization handles vector payoffs, showing that in multi-objective Markov games these equilibria are the Nash equilibria of scalarized games with strictly positive weights.",
+    },
   ],
   complexPlanePosition: {
     real,

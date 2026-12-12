@@ -50,6 +50,12 @@ import { interventionalMediationEffects } from './interventional-mediation-effec
 import { supportRestrictionJointOutcomeIdentification } from './support-restriction-joint-outcome-identification.js';
 import { conformalSetSizeInformation } from './conformal-set-size-information.js';
 import { inferenceUnderPerformativity } from './inference-under-performativity.js';
+import { epistemicPotencyExperimentSelection } from './epistemic-potency-experiment-selection.js';
+import { epistemicUncertaintyRegretEvaluation } from './epistemic-uncertainty-regret-evaluation.js';
+import { forcedResponseEmulatorValidation } from './forced-response-emulator-validation.js';
+import { generalizabilityTheoryBenchmarkReliability } from './generalizability-theory-benchmark-reliability.js';
+import { partialRegressionCoefficientCausalCriterion } from './partial-regression-coefficient-causal-criterion.js';
+import { transductiveConformalEfficiencyBound } from './transductive-conformal-efficiency-bound.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -99,6 +105,12 @@ const allDeptConcepts: RosettaConcept[] = [
   supportRestrictionJointOutcomeIdentification,
   conformalSetSizeInformation,
   inferenceUnderPerformativity,
+  epistemicPotencyExperimentSelection,
+  epistemicUncertaintyRegretEvaluation,
+  forcedResponseEmulatorValidation,
+  generalizabilityTheoryBenchmarkReliability,
+  partialRegressionCoefficientCausalCriterion,
+  transductiveConformalEfficiencyBound,
 ];
 
 describe('data-science Department -- June-2026 arXiv T2 concepts', () => {

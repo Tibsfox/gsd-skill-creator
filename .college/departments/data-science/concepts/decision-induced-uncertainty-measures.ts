@@ -59,6 +59,11 @@ export const decisionInducedUncertaintyMeasures: RosettaConcept = {
       targetId: "data-science-bayesian-optimal-experimental-design",
       description: "Decision-induced uncertainty measures show that Bayesian predictive experimental design may take a coherent choice criterion from any of the loss-derived functions; Bayesian optimal experimental design maximizes one criterion, the average Kullback-Leibler divergence of posterior from prior.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-epistemic-uncertainty-regret-evaluation",
+      description: "Decision-induced uncertainty measures derive mutual information from logarithmic loss and epistemic and aleatoric measures from a strictly proper loss; epistemic uncertainty regret evaluation reads such epistemic scores, mutual information among them, as estimates of excess error over the Bayes-optimal predictor.",
+    },
   ],
   complexPlanePosition: {
     real,

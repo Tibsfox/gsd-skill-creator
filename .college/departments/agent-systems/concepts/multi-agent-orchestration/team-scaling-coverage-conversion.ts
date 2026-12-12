@@ -36,6 +36,11 @@ export const teamScalingCoverageConversion: RosettaConcept = {
       targetId: "agent-test-time-scaling-inflection-point",
       description: "Both ask what added compute returns: that concept tracks best-so-far solution quality per token budget against independent sampling, this one splits the gain from added team calls into coverage and conversion.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-integrative-compromise-expert-dilution",
+      description: "Coverage conversion finds plurality voting over direct answers on disjunctive tasks realises almost none of the rise in the chance that some agent is correct; integrative compromise shows self-organizing teams averaging expert and non-expert views even when told who the expert is.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,11 @@ export const plasmodeBenchmarkValidityLimits: RosettaConcept = {
       targetId: "log-inductive-reasoning",
       description: "The refute-but-not-certify asymmetry is the limit of induction applied to simulations: one counterexample law defeats a universal claim, while any number of favorable benchmark laws cannot establish it.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-benchmark-convergent-discriminant-validity",
+      description: "Plasmode validity limits show a design choice, an injected outcome model handing a matching estimator the right answer, can reverse estimator rankings; convergent and discriminant validity finds benchmarks sharing design elements like score format sometimes correlate more strongly than those sharing an assigned concept.",
+    },
   ],
   complexPlanePosition: {
     real,

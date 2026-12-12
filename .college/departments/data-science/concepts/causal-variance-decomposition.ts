@@ -59,6 +59,11 @@ export const causalVarianceDecomposition: RosettaConcept = {
       targetId: "data-science-interventional-mediation-effects",
       description: "In causal variance decomposition a causal graph decides whether each ordered component's causal counterpart is identified, whereas interventional mediation effects draw the mediator at random from its distribution under a chosen arm and stay identified when a treatment-induced confounder is measured.",
     },
+    {
+      type: "analogy",
+      targetId: "data-science-generalizability-theory-benchmark-reliability",
+      description: "Causal variance decomposition splits an outcome's variance into ordered components, one per explanatory variable, and asks when each reads causally; Generalizability Theory splits a benchmark score's variance among models, tasks, runs and judges, asking what share is model signal.",
+    },
   ],
   complexPlanePosition: {
     real,

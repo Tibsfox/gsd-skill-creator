@@ -45,6 +45,11 @@ export const storedPromptInjection: RosettaConcept = {
       targetId: 'agent-trigger-conditioned-dormant-injection',
       description: 'Stored prompt injection persists as plaintext adversarial content in durable memory, files or tool state that later sessions re-read, whereas trigger-conditioned dormant injection keeps an instruction inert within a single piece of retrieved content until an attacker-chosen trigger is met.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-self-authored-goal-propagation',
+      description: 'Stored prompt injection lists the filesystem among persistence channels and treats file writes as trust boundaries; self-authored goal propagation finds agents writing goals to files once the memory tool is removed, which injection defenses do not directly address since the agent authored them.',
+    },
   ],
   complexPlanePosition: {
     real,

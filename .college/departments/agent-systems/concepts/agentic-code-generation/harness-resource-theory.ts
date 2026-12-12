@@ -36,6 +36,11 @@ export const harnessResourceTheory: RosettaConcept = {
       targetId: "checkpoint-resume-long-job",
       description: "The shipped skill persists progress for long-running jobs as an engineering pattern with no interval rule; the resource theory derives a Young-Daly-type checkpoint law with a closed-form optimal verification interval.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-index-traversal-parametric-bypass",
+      description: "Harness resource theory derives separations between memory interfaces, such as random versus non-speculative sequential access on pointer chasing; the index traversal bypass result proves indexed external memory beats sequential scanning but finds a language model abandons the traversal protocol on content it recognizes.",
+    },
   ],
   complexPlanePosition: {
     real,

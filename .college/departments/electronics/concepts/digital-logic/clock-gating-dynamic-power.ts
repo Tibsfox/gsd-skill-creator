@@ -50,6 +50,11 @@ export const clockGatingDynamicPower: RosettaConcept = {
       targetId: 'elec-race-to-sleep-energy-budget',
       description: 'Clock gating holds an idle block\'s clock static so its flip-flops stop toggling, without altering function, much as a race-to-sleep energy budget shortens a node\'s awake time and follows it with deep sleep to keep the idle term small.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-idle-predictability-matched-power-gating',
+      description: 'Clock gating holds an idle block\'s clock static, lowering the activity factor without altering function; idle-predictability-matched power gating instead disconnects the block\'s supply through a sleep transistor to stop its leakage, paying off only beyond a break-even time.',
+    },
   ],
   complexPlanePosition: {
     real,

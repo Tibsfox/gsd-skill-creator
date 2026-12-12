@@ -59,6 +59,11 @@ export const combinatorialDiscrepancy: RosettaConcept = {
       targetId: "math-generic-chaining-majorizing-measures",
       description: "Combinatorial discrepancy bounds the worst-case imbalance of a signing across a set system, with careful colourings beating random ones; generic chaining with majorizing measures bounds a random process's expected supremum through its index set's geometry, not its cardinality.",
     },
+    {
+      type: "analogy",
+      targetId: "math-signed-graph-structural-balance",
+      description: "Discrepancy measures how evenly a two-colouring can split every set of a family, minimising the largest absolute signed sum; signed graph structural balance measures imbalance by the frustration index, the fewest edges whose removal or sign reversal leaves every cycle positive.",
+    },
   ],
   complexPlanePosition: {
     real,

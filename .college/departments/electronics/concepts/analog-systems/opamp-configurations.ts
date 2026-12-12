@@ -25,6 +25,11 @@ export const opampConfigurations: RosettaConcept = {
       targetId: 'elec-feedback-stability',
       description: 'Op-amp stability requires understanding loop gain, phase margin, and frequency compensation',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-analog-kkt-circuit-optimization',
+      description: 'Among the op-amp configurations, the integrator uses a capacitor as R_f and the summing amplifier adds scaled inputs; analog KKT circuit optimization composes both into a circuit that comes to rest where the Lagrangian gradient is zero, with diodes enforcing inequality constraints.',
+    },
   ],
   complexPlanePosition: {
     real: 0.60,

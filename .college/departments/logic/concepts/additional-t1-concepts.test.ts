@@ -15,6 +15,7 @@ import {
 } from './index.js';
 import { defeasibleDeonticCompilation } from './defeasible-deontic-compilation.js';
 import { instructionAutoformalization } from './instruction-autoformalization.js';
+import { temporalDeonticStitLogic } from './temporal-deontic-stit-logic.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const concepts: RosettaConcept[] = [instructionAutoformalization];
@@ -25,6 +26,7 @@ const allDeptConcepts: RosettaConcept[] = [
   aiVerifiedProof,
   defeasibleDeonticCompilation,
   instructionAutoformalization,
+  temporalDeonticStitLogic,
 ];
 
 describe('logic Department -- additional-material T1 concepts', () => {

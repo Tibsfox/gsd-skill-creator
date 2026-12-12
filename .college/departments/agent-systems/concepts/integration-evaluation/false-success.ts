@@ -50,6 +50,11 @@ export const falseSuccess: RosettaConcept = {
       targetId: "agent-self-correction-grading-bias",
       description: "False success is a task agent asserting completion it did not achieve; self-correction grading bias is the evaluator-side counterpart, where the executor patches its run and then scores the patched output as passing.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-process-compliance-gap',
+      description: 'Agent false success finds that LLM judges miss unachieved completions because they key on confident closing language rather than verified state changes; the process compliance gap finds that an agent\'s text likewise does not reveal whether an agreed method was followed.',
+    },
   ],
   complexPlanePosition: {
     real,

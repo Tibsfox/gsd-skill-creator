@@ -54,6 +54,21 @@ export const trustWeightedBregmanConsensus: RosettaConcept = {
       targetId: "adaptive-systems-soft-update-equilibrium-selection",
       description: "Both model agents revising toward a target computed from the others; trust-weighted Bregman consensus has a unique limit, while soft-updated learners in a game share several equilibria and the update rate picks one.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-cross-inhibition-collective-decision",
+      description: "Trust-weighted Bregman consensus guarantees one shared answer, the unique limit of repeated barycenter revisions, whereas cross-inhibition collective decision shows a discrete-choice group where asocial biases often stall direct switching in deadlock, while an uncommitted state enables faster, more accurate agreement.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-dual-variable-consensus-constraint-coordination",
+      description: "Trust-weighted Bregman consensus reads the weights of its limit as the group's verdict on each member, whereas dual variable consensus constraint coordination has agents agree on a price for a shared resource limit, its constraint violation bound decreasing with graph connectivity and consensus rounds.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-multi-hop-relay-resilient-consensus",
+      description: "Trust-weighted Bregman consensus pools every agent's current estimate by trust into one shared answer; multi-hop relay resilient consensus lets normal agents agree or track a leader while some neighbours send false values, under an exact graph condition that relaying relaxes.",
+    },
   ],
   complexPlanePosition: {
     real,

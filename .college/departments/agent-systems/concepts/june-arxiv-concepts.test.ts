@@ -111,6 +111,11 @@ import { improvementDynamicsForecasting } from './skill-design/improvement-dynam
 import { populationReproductionSafetyCertificates } from './security/population-reproduction-safety-certificates.js';
 import { retentionSelectionDisentanglement } from './agent-memory/retention-selection-disentanglement.js';
 import { semanticInterferenceCollapse } from './agent-memory/semantic-interference-collapse.js';
+import { behavioralSignalSignReversal } from './integration-evaluation/behavioral-signal-sign-reversal.js';
+import { evidentiaryAdequacyCriterion } from './security/evidentiary-adequacy-criterion.js';
+import { indexTraversalParametricBypass } from './agent-memory/index-traversal-parametric-bypass.js';
+import { informationDecompositionEmergenceTest } from './multi-agent-orchestration/information-decomposition-emergence-test.js';
+import { integrativeCompromiseExpertDilution } from './multi-agent-orchestration/integrative-compromise-expert-dilution.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -249,6 +254,11 @@ const allDeptConcepts: RosettaConcept[] = [
   populationReproductionSafetyCertificates,
   retentionSelectionDisentanglement,
   semanticInterferenceCollapse,
+  behavioralSignalSignReversal,
+  evidentiaryAdequacyCriterion,
+  indexTraversalParametricBypass,
+  informationDecompositionEmergenceTest,
+  integrativeCompromiseExpertDilution,
 ];
 
 describe('Agent Systems Department -- June-2026 arXiv concepts', () => {

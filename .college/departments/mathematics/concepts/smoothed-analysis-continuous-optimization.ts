@@ -54,6 +54,16 @@ export const smoothedAnalysisContinuousOptimization: RosettaConcept = {
       targetId: "adaptive-systems-optimization-algorithms-as-feedback-systems",
       description: "The feedback-system view studies a first-order method over a whole class of objectives, a worst-case stance; smoothed analysis keeps the same methods and averages the cost over random perturbations of each objective before taking the worst case.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-matrix-vector-query-complexity",
+      description: "Smoothed analysis gives Conjugate Gradient guarantees averaged over random perturbations of arbitrary functions; matrix-vector query complexity proves a lower bound on products, valid for every randomized algorithm that queries a matrix and its transpose, matching conjugate gradient's upper bound on the normal equations.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "math-smoothing-coverage-optimality-trade-off",
+      description: "Smoothed analysis moves from worst-case complexity as the perturbation size sigma shrinks to average-case as noise swamps the instance; in the smoothing coverage-optimality trade-off, Gaussian smoothing enlarges the locally convex region around the global minimizer but introduces an optimality gap.",
+    },
   ],
   complexPlanePosition: {
     real,

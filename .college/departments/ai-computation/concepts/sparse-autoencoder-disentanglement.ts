@@ -64,6 +64,11 @@ export const sparseAutoencoderDisentanglement: RosettaConcept = {
       targetId: 'ai-computation-adversarial-parameter-decomposition',
       description: 'A top-k sparse autoencoder factors superposed embedding features into rarely active, human-readable latents that can be clamped to steer retrieval; adversarial parameter decomposition splits a language model\'s weights into simple subcomponents and tests faithfulness under ablations selected to destroy behavior.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'ai-computation-tensor-product-representation-unification',
+      description: 'Sparse autoencoder disentanglement trains an overcomplete dictionary under a top-k constraint to recover human-readable latents; the tensor product representation unification constructs its own sparse autoencoder variants in models from small toy models to LLMs and finds they perform comparably to standard ones.',
+    },
   ],
   complexPlanePosition: {
     real,

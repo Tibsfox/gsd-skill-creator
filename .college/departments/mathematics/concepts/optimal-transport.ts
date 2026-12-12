@@ -87,6 +87,11 @@ export const optimalTransport: RosettaConcept = {
       targetId: 'adaptive-systems-transport-separation-cooperative-marl',
       description: 'Optimal transport seeks the cheapest way to move one probability distribution onto another, relaxed by Kantorovich to a linear program over couplings; transport separation cooperative MARL uses it as the coordination layer that assigns a fleet of agents to targets.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'math-hellinger-kantorovich-cone-lift',
+      description: 'Optimal transport\'s Wasserstein distance prices the cheapest move of one probability distribution onto another; the Hellinger-Kantorovich cone lift also allows mass to be created or destroyed, lifting mass m to radius sqrt(m) on a metric cone, where radial motion encodes growth and decay.',
+    },
   ],
   complexPlanePosition: {
     real,

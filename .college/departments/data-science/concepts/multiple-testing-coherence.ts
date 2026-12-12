@@ -54,6 +54,11 @@ export const multipleTestingCoherence: RosettaConcept = {
       targetId: "log-propositional-logic",
       description: "Coherence is modus tollens applied to test decisions: when A implies B and B is rejected as false, propositional reasoning obliges the rejection of A as well.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-e-closure-principle",
+      description: "Multiple testing coherence shows a coherent procedure can sometimes be improved further by exploiting remaining logical inconsistencies; the e-Closure Principle obtains uniform improvements by writing expected-loss methods such as e-Benjamini-Hochberg as closed testing on e-values.",
+    },
   ],
   complexPlanePosition: {
     real,

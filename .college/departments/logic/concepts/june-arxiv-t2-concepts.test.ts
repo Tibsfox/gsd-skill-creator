@@ -22,6 +22,9 @@ import { instructionAutoformalization } from './instruction-autoformalization.js
 import { ltlFiniteInfiniteTraceSemantics } from './ltl-finite-infinite-trace-semantics.js';
 import { relevantLogicVariableSharing } from './relevant-logic-variable-sharing.js';
 import { kampTemporalExpressiveCompleteness } from './kamp-temporal-expressive-completeness.js';
+import { imperfectInformationAsHyperproperty } from './imperfect-information-as-hyperproperty.js';
+import { strategicAbilityDynamicActionGrants } from './strategic-ability-dynamic-action-grants.js';
+import { temporalDeonticStitLogic } from './temporal-deontic-stit-logic.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -44,6 +47,9 @@ const allDeptConcepts: RosettaConcept[] = [
   ltlFiniteInfiniteTraceSemantics,
   relevantLogicVariableSharing,
   kampTemporalExpressiveCompleteness,
+  imperfectInformationAsHyperproperty,
+  strategicAbilityDynamicActionGrants,
+  temporalDeonticStitLogic,
 ];
 
 describe('logic Department -- June-2026 arXiv T2 concepts', () => {

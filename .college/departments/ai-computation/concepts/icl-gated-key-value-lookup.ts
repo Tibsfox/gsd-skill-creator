@@ -41,6 +41,11 @@ export const iclGatedKeyValueLookup: RosettaConcept = {
       targetId: "ai-computation-composable-latent-operation-interfaces",
       description: "The gated lookup is one composed circuit traced within a single task; composable latent operation interfaces address how separately identified operations pass values to one another and can be linked across tasks.",
     },
+    {
+      type: "cross-reference",
+      targetId: "ai-computation-context-gated-associative-retrieval",
+      description: "The gated key-value lookup establishes its circuit causally with activation patching, head ablations and steering; context-gated associative retrieval is a theory whose first-order approximation on Llama-3 confirms in-context learning acts as gated retrieval, with context localizing a memory subspace.",
+    },
   ],
   complexPlanePosition: {
     real,

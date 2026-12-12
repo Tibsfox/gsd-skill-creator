@@ -15,13 +15,15 @@ import {
 import { ltlFiniteInfiniteTraceSemantics } from './ltl-finite-infinite-trace-semantics.js';
 import { relevantLogicVariableSharing } from './relevant-logic-variable-sharing.js';
 import { kampTemporalExpressiveCompleteness } from './kamp-temporal-expressive-completeness.js';
+import { imperfectInformationAsHyperproperty } from './imperfect-information-as-hyperproperty.js';
+import { strategicAbilityDynamicActionGrants } from './strategic-ability-dynamic-action-grants.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [manyValuedLogic, abductiveReasoning];
 const juneConceptNames = ['manyValuedLogic', 'abductiveReasoning'];
 
 // Resolution target set for logic- targetIds (log-* foundational + math-* are external per D-13).
-const allDeptConcepts: RosettaConcept[] = [...juneConcepts, aiVerifiedProof, ltlFiniteInfiniteTraceSemantics, relevantLogicVariableSharing, kampTemporalExpressiveCompleteness];
+const allDeptConcepts: RosettaConcept[] = [...juneConcepts, aiVerifiedProof, ltlFiniteInfiniteTraceSemantics, relevantLogicVariableSharing, kampTemporalExpressiveCompleteness, imperfectInformationAsHyperproperty, strategicAbilityDynamicActionGrants];
 
 describe('Logic Department -- June-2026 arXiv concepts', () => {
 

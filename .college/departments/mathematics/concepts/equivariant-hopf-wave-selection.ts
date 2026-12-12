@@ -59,6 +59,11 @@ export const equivariantHopfWaveSelection: RosettaConcept = {
       targetId: "math-multiple-time-scales-method",
       description: "Equivariant Hopf wave selection lets two cubic normal-form coefficients choose between traveling and standing waves when two wave modes go unstable together, while the multiple time scales method imposes secularity conditions to get slow amplitude equations for a master set of retained modes.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-delay-connectivity-oscillation-threshold",
+      description: "Equivariant Hopf wave selection uses two cubic normal-form coefficients to choose a traveling or standing wave when, under O(2) symmetry, two wave modes go unstable together; the delay connectivity oscillation threshold locates Hopf onset in delayed networks, where greater connectivity lowers the required delay.",
+    },
   ],
   complexPlanePosition: {
     real,

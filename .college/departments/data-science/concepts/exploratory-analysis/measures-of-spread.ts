@@ -24,6 +24,11 @@ export const measuresOfSpread: RosettaConcept = {
       targetId: 'data-normal-distribution',
       description: 'Standard deviation defines the normal distribution -- the 68-95-99.7 rule applies only to normal distributions',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-diversity-metric-axiom-audit',
+      description: 'Measures of spread characterizes summaries by their behaviour under outliers, range being dominated by them and the interquartile range robust; the diversity metric axiom audit instead checks a descriptive metric against stated required properties and synthetic scenarios with known correct behaviour.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

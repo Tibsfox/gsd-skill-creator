@@ -44,6 +44,10 @@ import { inducedDistributionEvaluationEstimands } from './induced-distribution-e
 import { interferenceExposureMappingEstimands } from './interference-exposure-mapping-estimands.js';
 import { conformalSetSizeInformation } from './conformal-set-size-information.js';
 import { inferenceUnderPerformativity } from './inference-under-performativity.js';
+import { benchmarkConvergentDiscriminantValidity } from './benchmark-convergent-discriminant-validity.js';
+import { forcedResponseEmulatorValidation } from './forced-response-emulator-validation.js';
+import { partialRegressionCoefficientCausalCriterion } from './partial-regression-coefficient-causal-criterion.js';
+import { transductiveConformalEfficiencyBound } from './transductive-conformal-efficiency-bound.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const juneConcepts: RosettaConcept[] = [
@@ -94,6 +98,10 @@ const allDeptConcepts: RosettaConcept[] = [
   interferenceExposureMappingEstimands,
   conformalSetSizeInformation,
   inferenceUnderPerformativity,
+  benchmarkConvergentDiscriminantValidity,
+  forcedResponseEmulatorValidation,
+  partialRegressionCoefficientCausalCriterion,
+  transductiveConformalEfficiencyBound,
 ];
 
 describe('Data-Science Department -- June-2026 arXiv concepts', () => {

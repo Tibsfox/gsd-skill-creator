@@ -59,6 +59,16 @@ export const descriptiveComplexity: RosettaConcept = {
       targetId: "logic-formula-size-games-succinctness",
       description: "Descriptive complexity says a logic captures a complexity class when the properties it defines are exactly the class's problems, whereas formula size games and succinctness use model-comparison games to prove lower bounds on the size of the smallest formula defining a property.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-primitive-recursion-time-bound-characterization",
+      description: "Descriptive complexity measures problems by the logic needed to state them rather than by time, capturing NP via Fagin's theorem; the primitive recursion time-bound characterization instead uses a running-time bound to show satisfiability and every NP problem are primitive recursive.",
+    },
+    {
+      type: "analogy",
+      targetId: "logic-type-system-polynomial-time-characterization",
+      description: "Descriptive complexity's founding case is Fagin's theorem, existential second-order logic defining exactly the NP properties; a polynomial-time type system matches its class exactly by typing: every well-typed program runs in polynomial time, and some such program solves each polynomial-time problem.",
+    },
   ],
   complexPlanePosition: {
     real,

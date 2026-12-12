@@ -54,6 +54,11 @@ export const bayesianOptimalExperimentalDesign: RosettaConcept = {
       targetId: "data-science-data-assimilation-4dvar",
       description: "Variational assimilation combines a background covariance with an observation-error covariance to analyse observations already taken; linear-Gaussian design uses the same two covariances to decide which observations are worth taking.",
     },
+    {
+      type: "analogy",
+      targetId: "data-science-epistemic-potency-experiment-selection",
+      description: "Bayesian optimal experimental design bounds expected information gain from covariance and Fisher information matrices so the criterion needs no nested sampling, much as epistemic potency selection prunes candidate experiments using only the causal graph and query, without solving a polynomial program.",
+    },
   ],
   complexPlanePosition: {
     real,

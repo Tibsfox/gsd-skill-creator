@@ -81,6 +81,17 @@ import { smoothedAnalysisContinuousOptimization } from './smoothed-analysis-cont
 import { walshSystemDyadicHarmonicAnalysis } from './walsh-system-dyadic-harmonic-analysis.js';
 import { multipleTimeScalesMethod } from './multiple-time-scales-method.js';
 import { monotoneAllocationCriticalPayment } from './monotone-allocation-critical-payment.js';
+import { gaussianComparisonExtremeEigenvalues } from './gaussian-comparison-extreme-eigenvalues.js';
+import { hellingerKantorovichConeLift } from './hellinger-kantorovich-cone-lift.js';
+import { laplacianModeNodeLocalization } from './laplacian-mode-node-localization.js';
+import { matrixVectorQueryComplexity } from './matrix-vector-query-complexity.js';
+import { paretoNashEquilibriumScalarization } from './pareto-nash-equilibrium-scalarization.js';
+import { proximalRegretCorrelatedEquilibria } from './proximal-regret-correlated-equilibria.js';
+import { signedGraphStructuralBalance } from './signed-graph-structural-balance.js';
+import { smoothingCoverageOptimalityTradeOff } from './smoothing-coverage-optimality-trade-off.js';
+import { superconcentrationChaosEquivalence } from './superconcentration-chaos-equivalence.js';
+import { variationalConvexity } from './variational-convexity.js';
+import { zTransformConvergenceRateAsymptotics } from './z-transform-convergence-rate-asymptotics.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -169,6 +180,17 @@ const allDeptConcepts: RosettaConcept[] = [
   walshSystemDyadicHarmonicAnalysis,
   multipleTimeScalesMethod,
   monotoneAllocationCriticalPayment,
+  gaussianComparisonExtremeEigenvalues,
+  hellingerKantorovichConeLift,
+  laplacianModeNodeLocalization,
+  matrixVectorQueryComplexity,
+  paretoNashEquilibriumScalarization,
+  proximalRegretCorrelatedEquilibria,
+  signedGraphStructuralBalance,
+  smoothingCoverageOptimalityTradeOff,
+  superconcentrationChaosEquivalence,
+  variationalConvexity,
+  zTransformConvergenceRateAsymptotics,
 ];
 
 describe('mathematics Department -- June-2026 arXiv T2 concepts', () => {

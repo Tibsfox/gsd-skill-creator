@@ -13,6 +13,7 @@ import {
   aiWeatherPipeline,
   dataAssimilation4dvar,
 } from './index.js';
+import * as barrel from './index.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const allConcepts: RosettaConcept[] = [
@@ -83,7 +84,13 @@ describe('Data-Science Department Concepts (Phase 679)', () => {
 
   describe('DS-05: Dept-local targetId resolution', () => {
     const deptPrefix = 'data-science-';
-    const localIds = new Set(allConcepts.map((c) => c.id));
+    // Resolve against every concept the department barrel exports, so a later
+    // cohort's concept is a valid dept-local target too.
+    const localIds = new Set(
+      Object.values(barrel)
+        .filter((v): v is RosettaConcept => typeof v === 'object' && v !== null && 'id' in v && 'relationships' in v)
+        .map((c) => c.id),
+    );
 
     it.each(allConcepts.map((c, i) => [conceptNames[i], c] as const))(
       '%s dept-local targetIds resolve within data-science dept',

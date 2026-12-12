@@ -59,6 +59,16 @@ export const ltlFiniteInfiniteTraceSemantics: RosettaConcept = {
       targetId: "logic-kamp-temporal-expressive-completeness",
       description: "Trace semantics writes every linear-time property as the intersection of a safety and a liveness property, while Kamp temporal expressive completeness uses Gabbay's separation theorem to split every formula with until and since into pure-past, present and pure-future parts.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-imperfect-information-as-hyperproperty",
+      description: "LTL trace semantics states properties of infinite traces, judged from finite prefixes; imperfect information, read as a hyperproperty, is instead a condition on pairs of executions: a strategy must choose the same action after histories the agent cannot tell apart.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "logic-strategic-ability-dynamic-action-grants",
+      description: "LTL trace semantics asks what a finite prefix settles about a property of an infinite trace; strategic ability with dynamic action grants asks instead what coalitions can enforce in a game whose available actions can be granted and revoked.",
+    },
   ],
   complexPlanePosition: {
     real,

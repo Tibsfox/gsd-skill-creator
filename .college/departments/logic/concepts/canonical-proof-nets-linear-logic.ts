@@ -54,6 +54,11 @@ export const canonicalProofNetsLinearLogic: RosettaConcept = {
       targetId: "logic-relevant-logic-variable-sharing",
       description: "Relevant logic requires premises and conclusion to share content, so unused hypotheses are refused; linear logic goes further and demands each hypothesis be used exactly once, the discipline proof nets draw as links.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-graded-modal-types-erasure",
+      description: "Canonical proof nets identify permutation-equivalent derivations in intuitionistic multiplicative linear logic with units, where each hypothesis is used exactly once; graded modal types with erasure annotate each variable with a usage grade from an ordered semiring, so erasable arguments can be deleted before running.",
+    },
   ],
   complexPlanePosition: {
     real,

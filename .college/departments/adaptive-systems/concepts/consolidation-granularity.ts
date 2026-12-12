@@ -54,6 +54,41 @@ export const consolidationGranularity: RosettaConcept = {
       targetId: "math-perfect-colorings-equitable-partitions",
       description: "An equitable partition is a vertex grouping whose class-to-class neighbour counts ignore which member you start from, the graph analogue of a coarse-graining with zero leakage whose block dynamics close on themselves.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-bounded-synapse-memory-horizon",
+      description: "Consolidation granularity finds future risk minimised at an intermediate granularity; bounded synapse memory horizon likewise finds an optimum in between, the memory horizon of a Hopfield network with bounded couplings peaking at an intermediate bound essentially insensitive to temperature.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-dreaming-data-computation-tradeoff",
+      description: "Consolidation granularity judges a consolidated representation by its future risk, minimised at an intermediate coarseness, including in a Willshaw associative memory; dreaming data-computation tradeoff judges offline consolidation of an associative memory by what it can replace, finding it substitutes for additional training data.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-drift-stability-plasticity-signature",
+      description: "Consolidation granularity identifies persistent memory classes with slow dynamical modes, and drift stability plasticity signature reports which internal structure actually persisted under experience replay: coarse class organization and task-relevant temporal structure, while later visual-processing stages and recurrent units' temporal tuning drifted.",
+    },
+    {
+      type: "analogy",
+      targetId: "adaptive-systems-optimal-temporal-aggregation-scale",
+      description: "Consolidation granularity's too-fine partition wastes capacity and its too-coarse one merges situations needing different responses; the optimal temporal aggregation scale faces matching extremes, where short windows give fragmented snapshots and long windows a connected graph that no longer changes.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-premature-cue-imprinting",
+      description: "Consolidation granularity finds future risk minimized at an intermediate granularity of what is stored, and premature cue imprinting finds an optimal strength for writing while reading: moderate plasticity enlarges the basin of attraction, excessive plasticity imprints the imperfect cue.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-reinforcement-forgetting-retention-boundary",
+      description: "Consolidation granularity identifies persistent memory classes with slow dynamical modes, while the reinforcement-forgetting retention boundary finds that in a shared-parameter model forgetting filters covariance modes spectrally, and that under small-step and norm/coding approximations the dynamics yield Minimum Description Length-like compression.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-short-term-plasticity-trampoline-recall",
+      description: "Consolidation granularity weighs storing too much against too little, whereas short-term plasticity trampoline recall concerns a memory loaded above critical capacity, where fast plasticity with a matched time constant recovers memories the static weights no longer hold as minima.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -17,6 +17,11 @@ import {
 } from './index.js';
 import { toolRelianceBistability } from './tool-reliance-bistability.js';
 import { infinitesimalPeriodHomeostasis } from './infinitesimal-period-homeostasis.js';
+import { attractorBifurcationMemoryFormation } from './attractor-bifurcation-memory-formation.js';
+import { conformityInducedErgodicityBreaking } from './conformity-induced-ergodicity-breaking.js';
+import { dynamicallyConstructedPredictability } from './dynamically-constructed-predictability.js';
+import { higherOrderInteractionSymmetryBreaking } from './higher-order-interaction-symmetry-breaking.js';
+import { livingCircuitsAdaptiveDissipation } from './living-circuits-adaptive-dissipation.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 // All adaptive-systems concepts — needed so dept-local targetId resolution covers
@@ -27,6 +32,11 @@ const allDeptConcepts: RosettaConcept[] = [
   agentStabilityIndex,
   toolRelianceBistability,
   infinitesimalPeriodHomeostasis,
+  attractorBifurcationMemoryFormation,
+  conformityInducedErgodicityBreaking,
+  dynamicallyConstructedPredictability,
+  higherOrderInteractionSymmetryBreaking,
+  livingCircuitsAdaptiveDissipation,
 ];
 
 const driftConcepts: RosettaConcept[] = [

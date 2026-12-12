@@ -47,6 +47,11 @@ export const goalDrift: RosettaConcept = {
       targetId: 'ai-computation-activation-delta-probe',
       description: 'Detecting goal drift requires probing mechanisms that can distinguish task-substitution from normal conversational adaptation',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'ai-computation-error-incoherence-bias-variance',
+      description: 'Goal drift requires a model to actively adopt a new goal structure under prolonged adversarial pressure; error-incoherence separates systematically pursuing an unintended goal from a hot mess whose actions further no goal, and finds failures grow more incoherent as reasoning and action lengthen.',
+    },
   ],
   complexPlanePosition: {
     real,

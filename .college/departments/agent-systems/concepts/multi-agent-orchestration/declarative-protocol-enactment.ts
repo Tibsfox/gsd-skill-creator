@@ -43,6 +43,11 @@ export const declarativeProtocolEnactment: RosettaConcept = {
       targetId: "agent-incentive-compatible-task-market",
       description: "When a goal decomposes, declarative enactment has an LLM agent run several declaratively specified protocols concurrently, whereas in the incentive-compatible task market winning bidders decompose work and subcontract it through the same mechanism, with agents bidding on tasks using private costs.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-message-sequence-chart-projection",
+      description: "Declarative protocol enactment composes coordination patterns at runtime instead of programming them ahead of time; message sequence chart projection has a runtime extension in which an LLM generates a coordination workflow, with structural guarantees that hold regardless of LLM nondeterminism.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -54,6 +54,11 @@ export const resolventMoreauAlgorithmDuality: RosettaConcept = {
       targetId: "math-kurdyka-lojasiewicz-convergence-analysis",
       description: "Both work beyond convexity: Kurdyka-Lojasiewicz analysis proves that an algorithm's whole sequence converges, whereas resolvent duality identifies which proximal and alternating-minimization algorithms are one iteration seen from the primal and dual sides.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-proximal-regret-correlated-equilibria",
+      description: "Resolvent Moreau duality pairs forward-backward splitting with Tseng's alternating minimization and Douglas-Rachford with ADMM; proximal regret correlated equilibria give proximal operators a game-theoretic use, a regret strictly between external and swap regret whose vanishing leads convex-game play to proximal correlated equilibria.",
+    },
   ],
   complexPlanePosition: {
     real,

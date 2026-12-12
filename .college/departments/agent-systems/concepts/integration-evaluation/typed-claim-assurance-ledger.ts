@@ -41,6 +41,11 @@ export const typedClaimAssuranceLedger: RosettaConcept = {
       targetId: "logic-ltl-finite-infinite-trace-semantics",
       description: "The ledger's outer tier is a finite-trace temporal logic over recorded events; that concept covers what a temporal property can mean when a monitor sees only a finite prefix.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-evidentiary-adequacy-criterion",
+      description: "The typed claim assurance ledger writes requirements in an outer finite-trace temporal logic over recorded events, while the evidentiary adequacy criterion holds that intact records answer a finding only if they also carry event typing and the relation, such as provenance, behind its truth.",
+    },
   ],
   complexPlanePosition: {
     real,

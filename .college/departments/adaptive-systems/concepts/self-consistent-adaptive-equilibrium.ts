@@ -59,6 +59,11 @@ export const selfConsistentAdaptiveEquilibrium: RosettaConcept = {
       targetId: "adaptive-systems-soft-update-equilibrium-selection",
       description: "Self-consistent adaptive equilibrium locates where one controller's parameters rest when its training data move with them; soft update equilibrium selection leaves the fixed points of agents learning in a shared game unchanged and lets a partial update step decide which equilibrium each start reaches.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-two-time-scale-population-selection",
+      description: "Self-consistent adaptive equilibrium asks where one controller's averaged update vanishes and whether that rest point is stable, while two-time-scale population selection turns each hyperparameter's Boltzmann-Gibbs equilibrium into an effective fitness and states when the population mean moves toward the fittest hyperparameter.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -41,6 +41,11 @@ export const receiverRelativeMessageUtility: RosettaConcept = {
       targetId: "agent-pull-based-inbox",
       description: "Receiver-relative utility judges a handoff by what the receiver can do with the message; the pull-based agent inbox treats reading as the scarce resource in large agent groups, holding messages outside the context so the recipient's private rules decide what it reads and keeps.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-zero-cost-cooperation-failure",
+      description: "Receiver-relative utility splits a handoff into externalization, absorption and action closure to locate where errors remain; zero-cost cooperation failure uses a causal decomposition that automates one side of agent communication to separate withheld information from inability to do the work.",
+    },
   ],
   complexPlanePosition: {
     real,

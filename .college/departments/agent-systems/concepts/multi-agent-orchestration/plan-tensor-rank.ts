@@ -38,6 +38,11 @@ export const planTensorRank: RosettaConcept = {
       targetId: "agent-multi-order-communication",
       description: "Analogous coupling measures over different substrates: multi-order-communication counts influence propagating through successive communication rounds, while plan-tensor-rank counts it as CP-rank excess in the joint plan tensor; both collapse to the independent-agent baseline (zero excess) when agents do not interact.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-information-decomposition-emergence-test",
+      description: "Plan tensor rank scores coupling before execution as a coordination cost that is zero exactly when the joint plans are separable; the information decomposition emergence test uses observed behaviour over time to separate spurious temporal coupling from performance-relevant cross-agent synergy.",
+    },
   ],
   complexPlanePosition: {
     real,

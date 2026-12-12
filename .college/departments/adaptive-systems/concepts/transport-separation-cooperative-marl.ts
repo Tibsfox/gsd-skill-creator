@@ -54,6 +54,11 @@ export const transportSeparationCooperativeMarl: RosettaConcept = {
       targetId: "math-wasserstein-gradient-flow-langevin",
       description: "Both describe a large population by a probability measure on states; mean-field Langevin dynamics flows that measure to minimise an entropy-regularised risk, while the separation principle prices moving it by learned costs.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-decentralized-marl-stationarity-limit",
+      description: "Transport separation avoids learning joint behaviour by learning one single-agent policy and assigning agents through optimal transport, while decentralized MARL stationarity limit lets each agent learn its own policy from k-hop information and shows this can generally be certified only up to stationarity.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -70,6 +70,11 @@ export const strainGaugeNoiseBudget: RosettaConcept = {
         'the dynamic-range gesture, the level at which the inner-voice detail clears the ' +
         'tape-hiss threshold',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-measurement-uncertainty-budget',
+      description: 'The strain-gauge budget adds bridge, amplifier and excitation noise in quadrature into one total input-referred noise; a measurement uncertainty budget combines uncorrelated, sensitivity-weighted standard uncertainties the same way and reports an expanded uncertainty with its coverage factor.',
+    },
   ],
   metadata: {
     elcDegree: '1.6',

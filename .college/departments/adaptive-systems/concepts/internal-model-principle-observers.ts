@@ -54,6 +54,16 @@ export const internalModelPrincipleObservers: RosettaConcept = {
       targetId: "adaptive-systems-stochastic-behavioral-predictive-control",
       description: "Behavioral predictive control describes a system by the trajectories it can produce instead of a state-space model; readout training likewise builds a predictor from recorded signal trajectories, with the internal model left implicit in the closed loop.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-graded-information-processing-capacity",
+      description: "Internal model principle observers read reservoir forecasting as a driven state settling onto a function of the generator's state, the loop's remaining modes deciding predictor stability, while graded information processing capacity derives capacity profiles of state-affine systems from covariance matrices satisfying Lyapunov equations.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-thermodynamic-lag-error-bound",
+      description: "Internal model principle observers have a driven stable system settle onto a fixed function of the generator's state, while the thermodynamic lag error bound counts the lag of a finite-timescale relaxation as error, which only substantial dissipation or long-lived memory keeps small.",
+    },
   ],
   complexPlanePosition: {
     real,

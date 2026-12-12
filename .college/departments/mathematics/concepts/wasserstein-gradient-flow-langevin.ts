@@ -61,6 +61,11 @@ export const wassersteinGradientFlowLangevin: RosettaConcept = {
       targetId: "math-hamiltonian-large-deviations-quasipotential",
       description: "The Langevin Wasserstein gradient flow is steepest descent on an entropy-regularized risk, with a Gibbs stationary law, whereas the Hamiltonian large deviations quasipotential is the least action over paths leaving a stable state, its barrier height setting the exponential scale of escape times.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-mean-field-phase-transition-order",
+      description: "Mean-field Langevin dynamics, whose particle form is a McKean-Vlasov SDE, has a sharp phase transition in temperature; mean-field phase transition order decides whether such transitions are continuous or discontinuous, placing discontinuity where the minimum free energy map is not differentiable.",
+    },
   ],
   complexPlanePosition: {
     real,

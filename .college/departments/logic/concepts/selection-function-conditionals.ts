@@ -54,6 +54,11 @@ export const selectionFunctionConditionals: RosettaConcept = {
       targetId: "logic-deontic-logic",
       description: "Standard deontic logic evaluates obligation over the deontically ideal accessible worlds, while the selection-function conditional evaluates its consequent at the single antecedent world closest to the current one; both replace truth tables with possible-world models.",
     },
+    {
+      type: "cross-reference",
+      targetId: "logic-shared-history-ultrametric-world-similarity",
+      description: "Stalnaker's selection function picks the most similar antecedent world, giving a logic recursively axiomatizable in sentential form but not with quantifiers; the shared-history ultrametric measures similarity by shared history and axiomatizes a sound and complete multi-modal logic of it.",
+    },
   ],
   complexPlanePosition: {
     real,

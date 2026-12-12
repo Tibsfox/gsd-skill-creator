@@ -30,6 +30,11 @@ export const inductiveReasoning: RosettaConcept = {
       targetId: 'logic-pessimistic-meta-induction',
       description: 'Inductive reasoning ties inductive strength to sample size, representativeness and number of confirming instances; the pessimistic meta-induction projects science\'s record of once-successful, later-rejected theories onto present ones and is graded by a further standard, convergence to the truth.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'logic-computable-inductive-logic-limits',
+      description: 'Inductive reasoning grades a conclusion\'s strength by sample size, representativeness and confirming instances; the limits of computable inductive logic concern support measured as a conditional probability on sentences, where natural proposals lose computability once the language expresses arithmetic.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

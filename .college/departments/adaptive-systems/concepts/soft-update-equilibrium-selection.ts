@@ -54,6 +54,16 @@ export const softUpdateEquilibriumSelection: RosettaConcept = {
       targetId: "math-hamiltonian-large-deviations-quasipotential",
       description: "Both ask which of several stable states a process ends in: the quasipotential ranks equilibria by the cost of noise-driven escape, while soft updating reshapes the basins through the step size.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-berk-nash-misspecified-model-equilibrium",
+      description: "Soft update equilibrium selection steers learners among ε-greedy Nash equilibria through their update step, leaving the equilibrium set unchanged; Berk-Nash misspecified model equilibrium steers learners through what they observe, a designer distorting observations to move a resting point that can differ from Nash.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-equilibrium-guarantees-versus-learning-dynamics",
+      description: "Soft update equilibrium selection shows the update step reshaping basins of attraction in the repeated Prisoner's Dilemma, while equilibrium guarantees versus learning dynamics calls for dynamically grounded metrics, as discrete-time learning in non-atomic congestion games can destabilize the unique equilibrium into chaos.",
+    },
   ],
   complexPlanePosition: {
     real,

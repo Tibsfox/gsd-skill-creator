@@ -54,6 +54,11 @@ export const conformalSetSizeInformation: RosettaConcept = {
       targetId: "data-science-bayesian-optimal-experimental-design",
       description: "Optimal experimental design ranks experiments by expected information gain, a mutual information; set-size reduction ranks features in the same greedy way but by coverage-based shrinkage, and the two rankings can differ.",
     },
+    {
+      type: "cross-reference",
+      targetId: "data-science-transductive-conformal-efficiency-bound",
+      description: "Conformal set-size information values added information by how much a conformal set shrinks; the transductive conformal efficiency bound shows that a joint set over many uncertain outcomes must grow exponentially, at a rate proportional to conditional entropy.",
+    },
   ],
   complexPlanePosition: {
     real,

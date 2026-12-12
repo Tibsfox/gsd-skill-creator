@@ -61,6 +61,11 @@ export const discreteNodalDomains: RosettaConcept = {
       targetId: "math-perfect-colorings-equitable-partitions",
       description: "Discrete nodal domains turn an eigenvector's connected sign-constant vertex sets into an upper bound on the second adjacency eigenvalue, whereas perfect colorings and equitable partitions give exact eigenvalues: every eigenvalue of the quotient matrix of neighbour counts is an adjacency eigenvalue.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-laplacian-mode-node-localization",
+      description: "Discrete nodal domains are an eigenvector's maximal connected same-sign vertex sets, linking its oscillation to graph structure; Laplacian mode node localization instead uses the inverse participation ratio to see how few nodes carry a mode's squared weight, naming nodes responsible for collective behavior.",
+    },
   ],
   complexPlanePosition: {
     real,

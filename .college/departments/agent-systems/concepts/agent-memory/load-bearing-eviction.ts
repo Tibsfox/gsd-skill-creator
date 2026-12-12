@@ -45,6 +45,11 @@ export const loadBearingEviction: RosettaConcept = {
       targetId: 'agent-failure-history-context-cost',
       description: 'Load-bearing eviction learns which history units to preserve verbatim once history outgrows the context window, whereas the failure history context cost measures the share of an interaction history occupied by execution-failure content and treats deleting failure turns as a context-management decision.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-brittle-memory-source-first-compression',
+      description: 'Load-bearing eviction keeps decisive units verbatim because a corrupted token is worse than a dropped one; brittle memory source-first compression finds a similar asymmetry: a wrong conclusion kept without its source can yield a confident stale answer, whereas an empty memory yields abstention.',
+    },
   ],
   complexPlanePosition: {
     real,

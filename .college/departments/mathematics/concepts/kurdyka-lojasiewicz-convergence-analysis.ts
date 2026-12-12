@@ -59,6 +59,16 @@ export const kurdykaLojasiewiczConvergenceAnalysis: RosettaConcept = {
       targetId: "math-smoothed-analysis-continuous-optimization",
       description: "Kurdyka-Lojasiewicz analysis reads a linear or sublinear rate for one descent sequence from the KL exponent of its potential, whereas smoothed analysis of continuous optimization takes the expected cost over random perturbations of an arbitrary function, then the worst case over instances.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-variational-convexity",
+      description: "Kurdyka-Lojasiewicz analysis proves convergence without convexity from a sharpness property near a critical point; variational convexity instead asks for a convex function below the given one near a point, sharing its subgradient graph there, and yields new conditions for local minimizers in nonlinear programs.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "math-z-transform-convergence-rate-asymptotics",
+      description: "Kurdyka-Lojasiewicz analysis reads a linear or sublinear rate from whether the KL exponent lies in (0, 1/2]; the z-transform method reads geometric decay from a simple pole at z = 1/rho and power-law behaviour from a singularity at z = 1.",
+    },
   ],
   complexPlanePosition: {
     real,

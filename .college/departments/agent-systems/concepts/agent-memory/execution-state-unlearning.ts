@@ -36,6 +36,11 @@ export const executionStateUnlearning: RosettaConcept = {
       targetId: "agent-run-dependency-graph",
       description: "Selective replay needs a provenance graph to locate the injection point; a run dependency graph, which models one run as a graph over its step nodes, is the kind of record that supports that lookup.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-support-certificate-memory-repair",
+      description: "Execution-state unlearning records provenance so a forget request can replay from the injection step; support certificate memory repair finds material-support provenance reaches 95-100% of stale state while covering only about half of structural descendants at greater depth.",
+    },
   ],
   complexPlanePosition: {
     real,

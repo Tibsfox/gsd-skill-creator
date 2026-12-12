@@ -59,6 +59,26 @@ export const toolRelianceBistability: RosettaConcept = {
       targetId: "adaptive-systems-infinitesimal-period-homeostasis",
       description: "In tool reliance bistability, pushing tool availability past a critical value destroys the competent state and returning it to that value does not restore that state, whereas infinitesimal period homeostasis keeps an oscillator's period nearly flat near an isolated parameter value.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-attractor-bifurcation-memory-formation",
+      description: "In tool reliance bistability, pushing a parameter past a critical value destroys a state that returning it does not restore; attractor bifurcation memory formation finds similar loss in a learning Hopfield network, where a memory attractor collides with a saddle and vanishes abruptly.",
+    },
+    {
+      type: "analogy",
+      targetId: "adaptive-systems-conformity-induced-ergodicity-breaking",
+      description: "In tool reliance bistability, history of practice rather than the current tool fixes a user's state; conformity-induced ergodicity breaking shows a population counterpart, where above a critical social sensitivity a group's consensus survives a signal reversal, its long-run behaviour set by where it started.",
+    },
+    {
+      type: "analogy",
+      targetId: "adaptive-systems-higher-order-interaction-symmetry-breaking",
+      description: "In tool reliance bistability a critical tool availability destroys the competent state of a self-reinforcing loop; in higher-order interaction symmetry breaking, weak enough independent discovery relative to group recruitment likewise destabilizes the evenly split state, and the population commits to one option.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-living-circuits-adaptive-dissipation",
+      description: "In tool reliance bistability, crossing a critical tool availability destroys the competent state, whereas in living circuits adaptive dissipation, crossing a critical driving potential lifts the network out of equilibrium death, its failure mode, into a nonequilibrium dissipative state.",
+    },
   ],
   complexPlanePosition: {
     real,

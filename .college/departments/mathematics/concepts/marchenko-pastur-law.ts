@@ -59,6 +59,11 @@ export const marchenkoPasturLaw: RosettaConcept = {
       targetId: "math-brown-measure-free-probability",
       description: "As the Marchenko-Pastur law is the deterministic density to which the eigenvalue histogram of a sample covariance matrix converges, the Brown measure of free probability is the almost sure limit of empirical eigenvalue distributions of noncommutative polynomials in independent GUE matrices.",
     },
+    {
+      type: "cross-reference",
+      targetId: "math-gaussian-comparison-extreme-eigenvalues",
+      description: "The Marchenko-Pastur law fixes the interval over which noise alone spreads sample covariance eigenvalues; Gaussian comparison targets the extreme eigenvalue of a random matrix sum, and its techniques give the first complete proof of Nelson and Nguyen's injectivity conjecture for sparse dimension reduction.",
+    },
   ],
   complexPlanePosition: {
     real,

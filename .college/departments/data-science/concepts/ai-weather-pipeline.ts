@@ -67,6 +67,11 @@ export const aiWeatherPipeline: RosettaConcept = {
       targetId: 'math-logarithmic-scales',
       description: 'Forecast-skill-score decay with lead time is expressed on logarithmic scales; benchmark comparisons use log-domain metrics',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-forced-response-emulator-validation',
+      description: 'The AI weather pipeline\'s models, all trained on ERA5, still underestimate 99th-percentile precipitation; forced-response emulator validation adds a different test for such learned models, whether their statistics shift under an external perturbation as the system\'s do.',
+    },
   ],
   complexPlanePosition: {
     real,

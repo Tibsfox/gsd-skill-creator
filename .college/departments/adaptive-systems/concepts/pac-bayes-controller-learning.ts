@@ -54,6 +54,11 @@ export const pacBayesControllerLearning: RosettaConcept = {
       targetId: "adaptive-systems-dual-control-hyperstate-belief-propagation",
       description: "Both keep a distribution where certainty equivalence keeps a point estimate: dual control propagates a belief about the dynamics through its plan, while PAC-Bayes learning holds a posterior over controllers and plans over no belief updates.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-system-level-closed-loop-parametrization",
+      description: "PAC-Bayes controller learning minimizes its bound over posteriors on a finite controller class without explicit identification of the dynamics, whereas system-level closed-loop parametrization designs closed-loop responses directly, which for a linear plant satisfy a linear equation from the plant model.",
+    },
   ],
   complexPlanePosition: {
     real,

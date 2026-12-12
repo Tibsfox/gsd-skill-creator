@@ -31,6 +31,11 @@ export const hypothesisTesting: RosettaConcept = {
       targetId: "data-science-jeffreys-approximate-bayes-factor",
       description: "The p-value produced by a hypothesis test is the input to the Jeffreys approximate Bayes factor, which re-expresses it, together with the effective sample size, as relative evidence for the null versus the alternative.",
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-science-severity-probative-test-capacity',
+      description: 'Hypothesis testing ends in a reject-or-not decision at a threshold such as p < 0.05; severity as probative test capacity grades, after the data, which particular claims a rejection or a non-rejection actually warrants.',
+    },
   ],
   complexPlanePosition: {
     real: 0.35,

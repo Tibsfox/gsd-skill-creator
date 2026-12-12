@@ -43,6 +43,11 @@ export const biTemporalFactInvalidation: RosettaConcept = {
       targetId: "agent-silent-skill-staleness",
       description: "Bi-temporal fact invalidation tags every fact with a valid-time and closes that interval on contradiction, much as silent skill staleness argues for tying each skill to the release it describes, since a skill can go stale with no explicit signal.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-contradiction-resolution-isolation-contract",
+      description: "Bi-temporal fact invalidation tags every fact with valid-time and transaction-time for auditable temporal provenance, while the contradiction resolution isolation contract types four resolution heuristics as bitemporal operators that preserve the losing fact in an audit row.",
+    },
   ],
   complexPlanePosition: {
     real,

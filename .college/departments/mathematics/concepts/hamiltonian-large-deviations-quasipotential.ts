@@ -54,6 +54,16 @@ export const hamiltonianLargeDeviationsQuasipotential: RosettaConcept = {
       targetId: "adaptive-systems-risk-sensitive-control-renyi-divergence",
       description: "The exponential criterion (1/theta) log E[exp(theta C)] of risk-sensitive control is a scaled cumulant generating function, the same kind of object whose Legendre transform is a large deviation rate function.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-selection-as-large-deviation-conditioning",
+      description: "Large deviation theory treats long times at finite noise through tilted generators; selection as large deviation conditioning shows that in large-population Moran model variants, reproduction and selection realize large-deviation dynamics of the random walk, recasting genome-distribution transitions as dynamical phase transitions.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "data-science-maximum-caliber-trajectory-inference",
+      description: "Large deviation theory takes the time integral of a Lagrangian as the rate function on diffusion paths; Maximum Caliber trajectory inference fits an exponential family over whole paths, whose Lagrange multipliers, estimated by logistic regression, reveal metacommunity migration rates and species interactions.",
+    },
   ],
   complexPlanePosition: {
     real,

@@ -75,6 +75,11 @@ export const lyapunovGradientStability: RosettaConcept = {
       targetId: 'adaptive-systems-recurrent-lyapunov-functions',
       description: 'Gradient stability seeks marginal stability, with residual connections pushing the top exponent toward zero so error signals survive many layers, whereas recurrent Lyapunov functions guarantee stability under mild conditions and let algorithms certify practical stability from trajectory data alone.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'adaptive-systems-selection-mutation-self-organized-criticality',
+      description: 'In Lyapunov gradient stability gradients vanish, explode or survive as the top Lyapunov exponent is negative, positive or near zero, a split that selection-mutation self-organized criticality mirrors in cascades that die quickly, may never stop, or follow a power law.',
+    },
   ],
   complexPlanePosition: {
     real,

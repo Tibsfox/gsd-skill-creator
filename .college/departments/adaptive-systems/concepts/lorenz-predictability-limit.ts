@@ -65,6 +65,11 @@ export const lorenzPredictabilityLimit: RosettaConcept = {
       targetId: 'math-exponential-decay',
       description: 'Error-doubling on the attractor is exponential in time, the canonical exponential-growth / decay pattern',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'adaptive-systems-dynamically-constructed-predictability',
+      description: 'The Lorenz limit caps deterministic forecasts at roughly two weeks even with a perfect model; dynamically constructed predictability describes a cellular automaton whose fates machine-learning models could not read from disordered initial configurations, though a geometric recoding revealed vortices and a winding field.',
+    },
   ],
   complexPlanePosition: {
     real,

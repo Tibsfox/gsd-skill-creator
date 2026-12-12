@@ -54,6 +54,11 @@ export const extremumSeekingControl: RosettaConcept = {
       targetId: "math-trig-functions",
       description: "Demodulation rests on averages of sinusoids over one period: sine and sine cubed average to zero while sine squared averages to one half, which isolates the slope term of the performance map from everything else.",
     },
+    {
+      type: "cross-reference",
+      targetId: "adaptive-systems-social-gradient-incentive-flow",
+      description: "Extremum seeking adapts slower than its dither, itself slower than the plant, and settles only near a local extremum; the social-gradient incentive flow likewise moves incentives slower than agent learning and, with observable equilibrium responses, converges to the unique socially optimal incentive.",
+    },
   ],
   complexPlanePosition: {
     real,

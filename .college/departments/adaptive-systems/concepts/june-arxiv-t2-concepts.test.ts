@@ -34,6 +34,19 @@ import { chainRecurrenceCompleteLyapunovFunctions } from './chain-recurrence-com
 import { costControllabilityPredictiveControl } from './cost-controllability-predictive-control.js';
 import { dualControlHyperstateBeliefPropagation } from './dual-control-hyperstate-belief-propagation.js';
 import { pacBayesControllerLearning } from './pac-bayes-controller-learning.js';
+import { communityStabilityRegimeInference } from './community-stability-regime-inference.js';
+import { driftPlusPenaltyContinualLearning } from './drift-plus-penalty-continual-learning.js';
+import { dynamicallyConstructedPredictability } from './dynamically-constructed-predictability.js';
+import { equationDiscoveryAttractorEquivalence } from './equation-discovery-attractor-equivalence.js';
+import { evolvabilityAsConstrainedLearning } from './evolvability-as-constrained-learning.js';
+import { excitationGramianAsInformationCurvature } from './excitation-gramian-as-information-curvature.js';
+import { gainBoundedOnlineControllerUpdates } from './gain-bounded-online-controller-updates.js';
+import { gradedInformationProcessingCapacity } from './graded-information-processing-capacity.js';
+import { selectionMutationSelfOrganizedCriticality } from './selection-mutation-self-organized-criticality.js';
+import { socialGradientIncentiveFlow } from './social-gradient-incentive-flow.js';
+import { stochasticApproximationTailRegimes } from './stochastic-approximation-tail-regimes.js';
+import { systemLevelClosedLoopParametrization } from './system-level-closed-loop-parametrization.js';
+import { thermodynamicLagErrorBound } from './thermodynamic-lag-error-bound.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';
 
 const t2Concepts: RosettaConcept[] = [
@@ -66,6 +79,19 @@ const allDeptConcepts: RosettaConcept[] = [
   costControllabilityPredictiveControl,
   dualControlHyperstateBeliefPropagation,
   pacBayesControllerLearning,
+  communityStabilityRegimeInference,
+  driftPlusPenaltyContinualLearning,
+  dynamicallyConstructedPredictability,
+  equationDiscoveryAttractorEquivalence,
+  evolvabilityAsConstrainedLearning,
+  excitationGramianAsInformationCurvature,
+  gainBoundedOnlineControllerUpdates,
+  gradedInformationProcessingCapacity,
+  selectionMutationSelfOrganizedCriticality,
+  socialGradientIncentiveFlow,
+  stochasticApproximationTailRegimes,
+  systemLevelClosedLoopParametrization,
+  thermodynamicLagErrorBound,
 ];
 
 describe('adaptive-systems Department -- June-2026 arXiv T2 concepts', () => {
