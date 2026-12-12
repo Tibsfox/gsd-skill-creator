@@ -119,3 +119,9 @@ export { variationalConvexity } from './variational-convexity.js';
 export { hellingerKantorovichConeLift } from './hellinger-kantorovich-cone-lift.js';
 export { signedGraphStructuralBalance } from './signed-graph-structural-balance.js';
 export { laplacianModeNodeLocalization } from './laplacian-mode-node-localization.js';
+
+// arXiv 18-month scan 3 2025-2026 (4 concepts)
+export { discGameLatentEmbedding } from './disc-game-latent-embedding.js';
+export { essentialConvergenceRate } from './essential-convergence-rate.js';
+export { biorthogonalDirectedGraphFourier } from './biorthogonal-directed-graph-fourier.js';
+export { sharpPropagationOfChaos } from './sharp-propagation-of-chaos.js';

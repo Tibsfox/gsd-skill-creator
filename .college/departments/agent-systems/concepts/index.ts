@@ -325,3 +325,25 @@ export { messageSequenceChartProjection } from './multi-agent-orchestration/mess
 export { informationDecompositionEmergenceTest } from './multi-agent-orchestration/information-decomposition-emergence-test.js';
 export { evidentiaryAdequacyCriterion } from './security/evidentiary-adequacy-criterion.js';
 export { selfAuthoredGoalPropagation } from './security/self-authored-goal-propagation.js';
+
+// arXiv 18-month scan 3 2025-2026 (20 concepts)
+export { retrievalLevelPositivityViolation } from './agent-memory/retrieval-level-positivity-violation.js';
+export { rereadRevertAmbiguity } from './agent-memory/reread-revert-ambiguity.js';
+export { memoryBudgetHysteresis } from './agent-memory/memory-budget-hysteresis.js';
+export { reasoningContractionChangeDetection } from './agent-memory/reasoning-contraction-change-detection.js';
+export { actionOutcomeBindingGap } from './agent-memory/action-outcome-binding-gap.js';
+export { productLevelWorldModel } from './agentic-code-generation/product-level-world-model.js';
+export { searchProvenanceHypergraph } from './integration-evaluation/search-provenance-hypergraph.js';
+export { causePreservingFailureReplication } from './integration-evaluation/cause-preserving-failure-replication.js';
+export { artifactSourceOriginAsymmetry } from './integration-evaluation/artifact-source-origin-asymmetry.js';
+export { renderMatchedMemoryEvaluation } from './integration-evaluation/render-matched-memory-evaluation.js';
+export { reproductionPathUnderspecification } from './integration-evaluation/reproduction-path-underspecification.js';
+export { pressureFieldStigmergicCoordination } from './multi-agent-orchestration/pressure-field-stigmergic-coordination.js';
+export { verificationDiscountTrustMeasure } from './multi-agent-orchestration/verification-discount-trust-measure.js';
+export { integrationBottleneckCoordinationCascades } from './multi-agent-orchestration/integration-bottleneck-coordination-cascades.js';
+export { causalAbstractionCollectiveAgency } from './multi-agent-orchestration/causal-abstraction-collective-agency.js';
+export { workDivisionAsMessage } from './multi-agent-orchestration/work-division-as-message.js';
+export { teamSizeBandwidthExpressivityBounds } from './multi-agent-orchestration/team-size-bandwidth-expressivity-bounds.js';
+export { kantianEquilibriumUniversalization } from './multi-agent-orchestration/kantian-equilibrium-universalization.js';
+export { institutionalGovernanceGraph } from './security/institutional-governance-graph.js';
+export { additiveProvenancePenaltyDilemma } from './security/additive-provenance-penalty-dilemma.js';

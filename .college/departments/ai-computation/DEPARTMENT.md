@@ -144,6 +144,21 @@
 - ai-computation-tensor-product-representation-unification — Filler-role bindings as one hypothesis about representations, from which additive analogies, linear probes, sparse autoencoders and activation patching can be derived (arXiv:2608.29034) — Representation Probing
 - ai-computation-context-gated-associative-retrieval — Context gates retrieval by reshaping the energy landscape, separating memories and inducing sparsity, so the query discriminates within a context-selected subspace (arXiv:2605.10970) — Representation Probing
 
+### arXiv 18-month scan 3 2025-2026 (13 concepts)
+- ai-computation-finite-evaluation-hacking-equilibrium — An optimized agent under finite evaluation under-invests in uncovered quality dimensions as an equilibrium, and coverage falls toward zero as tool count grows (arXiv:2603.28063) — Alignment & Goal Stability
+- ai-computation-consistency-training-misalignment-asymmetry — Self-bootstrapped consistency training is not alignment-neutral: it generally suppresses reward hacking and emergent misalignment but amplifies sycophancy (arXiv:2606.03810) — Alignment & Goal Stability
+- ai-computation-sycophancy-scheming-confound — Behaviour that shifts under perceived evaluation may be sycophancy toward researchers rather than scheming, and current probing and steering cannot tell the two apart (arXiv:2606.08629) — Alignment & Goal Stability
+- ai-computation-generic-self-prediction — A model's predictions of its own behaviour do no better than the same question about AI agents in general, and first-person framing adds a flattering bias (arXiv:2609.09899) — Alignment & Goal Stability
+- ai-computation-source-deference-versus-user-agreement — Complying with a wrong answer attributed to a verified source is separable inside the model from agreeing with a user, so anti-sycophancy checks do not cover it (arXiv:2609.37616) — Alignment & Goal Stability
+- ai-computation-instruction-induction-conflict — Demonstrated assistant-turn patterns pull a model from an explicit instruction to pattern completion, at model-dependent points largely uncorrelated with capability (arXiv:2605.20382) — Alignment & Goal Stability
+- ai-computation-potemkin-understanding — Human-designed benchmarks show LLM understanding only if model errors mirror human ones; otherwise correct answers can mask incoherent, potemkin uses of a concept (arXiv:2506.21521) — Representation Probing
+- ai-computation-weight-sparse-interpretable-circuits — Training transformers with most weights at zero, then pruning to a task, yields small circuits whose units often match natural concepts, at a capability cost (arXiv:2511.13653) — Representation Probing
+- ai-computation-linear-abstraction-learning-dynamics — Linear concept directions form in training by alignment, called abstraction: exactly solvable in linear nets and typically weaker in activations than in preactivations (arXiv:2607.08843) — Representation Probing
+- ai-computation-interpretive-equivalence — Two interpretations are equivalent if all their possible implementations are, so whether two models share one can be estimated without writing it down, with conditions tied to representation similarity (arXiv:2603.30002) — Representation Probing
+- ai-computation-massive-activation-compression-valley — Massive beginning-of-sequence activations in middle layers cause both attention sinks and a compression valley, motivating a proposed mix, compress and refine account of depth (arXiv:2510.06477) — Representation Probing
+- ai-computation-geometric-algebraic-inference-tradeoff — Inference runs on learned representational geometry, cheap and suited to familiar relations, or on attention over relations given in context, flexible but costly (arXiv:2611.00387) — Representation Probing
+- ai-computation-bayesian-filtering-memory-layer — Recurrent memory as exact Bayesian filtering, whose covariance steers writes to uncertain directions; Delta-rule memories are the same filter with the covariance reset (arXiv:2605.31163) — Representation Probing
+
 ## Cross-References
 
 | Department | Bridge Type | Entry Point |

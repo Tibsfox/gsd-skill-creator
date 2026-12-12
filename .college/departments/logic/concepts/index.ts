@@ -82,3 +82,18 @@ export { primitiveRecursionTimeBoundCharacterization } from './primitive-recursi
 export { computableInductiveLogicLimits } from './computable-inductive-logic-limits.js';
 export { sharedHistoryUltrametricWorldSimilarity } from './shared-history-ultrametric-world-similarity.js';
 export { temporalDeonticStitLogic } from './temporal-deontic-stit-logic.js';
+
+// arXiv 18-month scan 3 2025-2026 (13 concepts)
+export { monotonicityCoordinationCriterion } from './monotonicity-coordination-criterion.js';
+export { projectibilityInferenceChainAudit } from './projectibility-inference-chain-audit.js';
+export { formalizationProofTransferGap } from './formalization-proof-transfer-gap.js';
+export { gradedKnowledgeOfStrategies } from './graded-knowledge-of-strategies.js';
+export { infinitesimalTimestepTemporalVerification } from './infinitesimal-timestep-temporal-verification.js';
+export { aggregateLogicConcentrationMetaTheorem } from './aggregate-logic-concentration-meta-theorem.js';
+export { abstentionCoverageInseparabilityTradeoff } from './abstention-coverage-inseparability-tradeoff.js';
+export { normalizedKernelNonAssociativity } from './normalized-kernel-non-associativity.js';
+export { universalTotalLanguageRecognizabilityLimit } from './universal-total-language-recognizability-limit.js';
+export { linearRegimeIntensionalSemantics } from './linear-regime-intensional-semantics.js';
+export { vagueKnowledgeNontransitiveIndistinguishability } from './vague-knowledge-nontransitive-indistinguishability.js';
+export { computationAsSystemMachineMap } from './computation-as-system-machine-map.js';
+export { beliefVersusReasoningDepth } from './belief-versus-reasoning-depth.js';

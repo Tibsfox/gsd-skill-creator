@@ -104,6 +104,13 @@ elec-ohms-law-fundamentals
 - elec-measurement-uncertainty-budget -- Uncertainty is a stated property of a result, distinct from its error, evaluated by a GUM budget that combines all contributions or by Monte Carlo simulation (arXiv:2606.09385)
 - elec-analog-kkt-circuit-optimization -- Variables become capacitor voltages and op-amp, diode and multiplier dynamics enforce the KKT conditions, so the optimum is the state the circuit settles to (arXiv:2604.19100)
 
+### arXiv 18-month scan 3 2025-2026 (5 concepts)
+- elec-modulation-energy-crossover-distance -- Energy per bit is fixed circuit power plus radiated power set by required SNR and range, so a carrier-free modulation beats coherent ones only below a crossover distance (arXiv:2604.19391)
+- elec-intrinsic-noise-circuit-identification -- A circuit's own device noise can excite system identification, recovering stage connectivity and each stage's transfer function, even inside loops, with no stimulus (arXiv:2612.08669)
+- elec-feedback-noise-suppression-boundary -- Feedback divides by 1 + L only noise generated inside the element it corrects; sources outside it, like a parasitic series resistance, pass unsuppressed at any loop gain (arXiv:2509.01850)
+- elec-bias-state-radiation-test-fidelity -- Total-ionizing-dose damage depends on bias during exposure, so a part irradiated unbiased can falsely pass; qualify parts under operating or worst-case bias (arXiv:2509.20267)
+- elec-landauer-erasure-bound -- Erasing a bit must dissipate at least kT ln 2 of heat, and any logically irreversible step pays for the information it discards; only reversible logic escapes the floor (arXiv:2506.10876)
+
 ## Calibration Models
 
 - Electronics domain: circuit simulation parameters, MNA convergence tolerances, safety voltage thresholds

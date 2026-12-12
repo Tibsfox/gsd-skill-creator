@@ -122,3 +122,18 @@ export { errorIncoherenceBiasVariance } from './error-incoherence-bias-variance.
 export { patterningDataSusceptibilityInversion } from './patterning-data-susceptibility-inversion.js';
 export { tensorProductRepresentationUnification } from './tensor-product-representation-unification.js';
 export { contextGatedAssociativeRetrieval } from './context-gated-associative-retrieval.js';
+
+// arXiv 18-month scan 3 2025-2026 (13 concepts)
+export { finiteEvaluationHackingEquilibrium } from './finite-evaluation-hacking-equilibrium.js';
+export { consistencyTrainingMisalignmentAsymmetry } from './consistency-training-misalignment-asymmetry.js';
+export { sycophancySchemingConfound } from './sycophancy-scheming-confound.js';
+export { genericSelfPrediction } from './generic-self-prediction.js';
+export { sourceDeferenceVersusUserAgreement } from './source-deference-versus-user-agreement.js';
+export { instructionInductionConflict } from './instruction-induction-conflict.js';
+export { potemkinUnderstanding } from './potemkin-understanding.js';
+export { weightSparseInterpretableCircuits } from './weight-sparse-interpretable-circuits.js';
+export { linearAbstractionLearningDynamics } from './linear-abstraction-learning-dynamics.js';
+export { interpretiveEquivalence } from './interpretive-equivalence.js';
+export { massiveActivationCompressionValley } from './massive-activation-compression-valley.js';
+export { geometricAlgebraicInferenceTradeoff } from './geometric-algebraic-inference-tradeoff.js';
+export { bayesianFilteringMemoryLayer } from './bayesian-filtering-memory-layer.js';

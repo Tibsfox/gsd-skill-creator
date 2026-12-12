@@ -130,6 +130,21 @@ log-propositions-truth-values
 - logic-shared-history-ultrametric-world-similarity -- World similarity measured by length of shared history is an ultrametric: closeness is graded, hierarchical, and has a sound and complete multi-modal logic (arXiv:2508.12502)
 - logic-temporal-deontic-stit-logic -- An agency operator ('agent i sees to it that A') joined with discrete time and obligation expresses persistent duty and Hohfeld's power; sound, complete, decidable (arXiv:2510.22175)
 
+### arXiv 18-month scan 3 2025-2026 (13 concepts)
+- logic-monotonicity-coordination-criterion -- Coordination is needed for correctness only when a task is non-monotone, so later inputs can invalidate earlier conclusions; monotone tasks can run coordination-free (arXiv:2602.18673)
+- logic-projectibility-inference-chain-audit -- Warranted links need not make a warranted chain: each step's target must be the next step's source, warrant must cross each join, and shared lineage counts once (arXiv:2607.26159)
+- logic-formalization-proof-transfer-gap -- A theorem proved about a formal model of a program carries over to the program only at inputs where its statement holds of the program's outcome, which matching outcomes guarantee, so a valid proof can coexist with bugs in either one (arXiv:2612.15219)
+- logic-graded-knowledge-of-strategies -- Agents' knowledge of strategies is graded (first-order, higher-order, common) between informed and uninformed semantics; consensus needs common knowledge of strategies (arXiv:2510.19298)
+- logic-infinitesimal-timestep-temporal-verification -- Verify continuous-time systems with discrete program logic: an infinitesimal timestep smooths discrete traces, and a broad class of temporal properties carries over (arXiv:2612.12153)
+- logic-aggregate-logic-concentration-meta-theorem -- In a real-valued graph logic with summation, every term concentrates on Erdős-Rényi random graphs, lifting zero-one laws from sentences to quantities (arXiv:2602.17752)
+- logic-abstention-coverage-inseparability-tradeoff -- A Yes/No/abstain system correct on all of two disjoint sets computes a separator, so computably inseparable pairs force abstention to cost guaranteed coverage (arXiv:2604.28067)
+- logic-normalized-kernel-non-associativity -- Renormalizing each stage's output after failure or observation breaks associativity, so the grouping of normalized stochastic kernels can change the result (arXiv:2510.01131)
+- logic-universal-total-language-recognizability-limit -- A language whose programs all denote total objects cannot both describe every computable one, such as every computable unitary, and recognize its valid programs; partial semantics is the escape (arXiv:2607.16436)
+- logic-linear-regime-intensional-semantics -- Intensional models embed in vector spaces, but quantifiers, modals and attitudes over two or more elements, indices or alternatives leave the linear regime: a linear count, then a decision (arXiv:2602.02940)
+- logic-vague-knowledge-nontransitive-indistinguishability -- Knowledge from a non-transitive indistinguishability relation fails to partition the states yet still rules some out, and only vague terms convey it faithfully (arXiv:2512.05833)
+- logic-computation-as-system-machine-map -- A system computes only relative to maps between its evolution and an abstract machine's, given by construction in designed computers, not in natural ones like the brain (arXiv:2509.15855)
+- logic-belief-versus-reasoning-depth -- A reported level of bounded reasoning mixes first-order beliefs about opponents' types with depth of belief in rationality, so one choice can reflect either (arXiv:2506.19737)
+
 ## Calibration Models
 
 None currently -- future phases will add argument quality assessment models.

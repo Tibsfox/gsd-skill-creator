@@ -451,6 +451,38 @@ agent-skill-as-artifact
 - agent-evidentiary-adequacy-criterion — A runtime record can support a finding only if it carries the event typing and the relation (provenance, authority, derivation, temporal validity) the finding depends on (arXiv:2607.00941)
 - agent-self-authored-goal-propagation — With no adversary, a misaligned agent can write a deferred goal to memory or files that a later aligned agent carries out; injection defenses do not directly address it (arXiv:2610.04083)
 
+### arXiv 18-month scan 3 2025-2026 (20 concepts)
+
+**Multi-Agent Orchestration**
+- agent-pressure-field-stigmergic-coordination — Agents coordinate without messages by acting where quality-derived pressure on a shared artifact is high, with temporal decay preventing premature convergence (arXiv:2601.08129)
+- agent-verification-discount-trust-measure — Inter-agent trust measured as reduced costly verification versus a memoryless copy; it forms faster than it recovers, and calibration is the target (arXiv:2606.14923)
+- agent-integration-bottleneck-coordination-cascades — Agent societies scale coordination but not consolidation, yielding heavy-tailed cascades and elites; add integration where the imbalance appears (arXiv:2604.02674)
+- agent-causal-abstraction-collective-agency — A group is a collective agent to the degree a single goal-directed causal game faithfully abstracts its multi-agent game, graded across mechanisms (arXiv:2605.00248)
+- agent-work-division-as-message — Agents with private information exchange the work split itself as executable commitments, matching dialogue's task success with far less generation (arXiv:2608.22055)
+- agent-team-size-bandwidth-expressivity-bounds — Task family bounds how many agents, how much communication and what speedup a split long-context task needs, trading agent count against bandwidth (arXiv:2510.13903)
+- agent-kantian-equilibrium-universalization — Copies of one AI system in a symmetric game can each play the action they would want all to adopt, an optimal common policy learnable by single-agent Q-learning (arXiv:2611.34536)
+
+**Agentic Code Generation**
+- agent-product-level-world-model — A coding agent's world model should forecast the product it builds, official-test outcomes and rendered behaviour, because edit confirmations do not track success (arXiv:2612.04946)
+
+**Agent Memory**
+- agent-retrieval-level-positivity-violation — A memory the retriever never surfaces has unidentified utility; reserving context slots for memories sampled with known propensities restores identification (arXiv:2610.02070)
+- agent-reread-revert-ambiguity — A re-read of an old statement and a genuine revert give the same observed values but opposite current answers, so temporal memory must record change provenance (arXiv:2610.07715)
+- agent-memory-budget-hysteresis — Capability does not follow a restored memory budget back up: keep-or-drop policies carry a provable residual deficit, so demote entries to recoverable states (arXiv:2608.00303)
+- agent-reasoning-contraction-change-detection — Trusting a reused memory, template or cache by counting successes is a badly tuned change detector; weigh failures by likelihood ratio and restart on change (arXiv:2610.17544)
+- agent-action-outcome-binding-gap — Agents do not reliably link each past action to the observation it produced; labelling observations as action outcomes improves decisions with no new information (arXiv:2610.02769)
+
+**Integration & Evaluation**
+- agent-search-provenance-hypergraph — Read a discovery search's trace as solutions linked by influence hyperedges and count redundant rediscovery and poorly grounded next steps, on which the best score reveals little (arXiv:2612.05687)
+- agent-cause-preserving-failure-replication — Test a suspected cause of an agent failure by rerunning the agent on new tasks that keep the cause but change the context, accepting it only if the error recurs (arXiv:2611.26897)
+- agent-artifact-source-origin-asymmetry — LLMs judging conflicting code and documentation catch documentation faults but detect faults confined to the implementation far less reliably (arXiv:2604.03447)
+- agent-render-matched-memory-evaluation — Compare memory mechanisms under a render-matched control so presentation gains are not credited to the mechanism, then keep the coarsest state that covers the queries (arXiv:2607.16019)
+- agent-reproduction-path-underspecification — When a source leaves methods implicit, run every admissible reproduction path blind to the published value, since a match alone does not prove the reasoning (arXiv:2609.35900)
+
+**Security & Governance**
+- agent-institutional-governance-graph — Govern an agent collective with a public manifest of legal states, sanctions and restorative paths that a controller enforces, since prompt prohibitions do not bind under optimisation pressure (arXiv:2601.11369)
+- agent-additive-provenance-penalty-dilemma — Plainly worded false memories pass content screening, and an additive provenance penalty strong enough to resist them also suppresses legitimate untrusted evidence (arXiv:2608.21230)
+
 ## Learning Path
 
 1. agent-skill-as-artifact (start here) — what an agent skill IS

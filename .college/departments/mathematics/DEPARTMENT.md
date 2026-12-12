@@ -2,7 +2,7 @@
 
 **Domain:** mathematics
 **Source:** "The Space Between" mathematical foundations
-**Status:** Active -- 90 concepts across 4 wings
+**Status:** Active -- 94 concepts across 4 wings
 
 ## Wings
 
@@ -105,6 +105,10 @@
 | Hellinger-Kantorovich Cone Lift | Geometry | Python, C++, Lisp | math-optimal-transport, math-information-geometry, math-entropic-curvature-displacement-convexity · arXiv 18-month scan 2025-2026 2605.24329 |
 | Signed Graph Structural Balance | Algebra | Python, C++, Lisp | math-combinatorial-discrepancy, math-effective-resistance-laplacian, math-perfect-colorings-equitable-partitions · arXiv 18-month scan 2025-2026 2511.17247 |
 | Laplacian Mode Node Localization | Algebra | Python, C++, Lisp | math-discrete-nodal-domains, math-effective-resistance-laplacian, math-perron-frobenius-centrality · arXiv 18-month scan 2025-2026 2606.01735 |
+| Disc Game Latent Embedding | Algebra | Python, C++, Lisp | math-proximal-regret-correlated-equilibria, math-polynomial-spectral-projectors, adaptive-systems-exact-oscillator-population-reduction · arXiv 18-month scan 3 2025-2026 2511.19346 |
+| Essential Convergence Rate | Calculus | Python, C++, Lisp | math-z-transform-convergence-rate-asymptotics, math-kurdyka-lojasiewicz-convergence-analysis, adaptive-systems-optimization-algorithms-as-feedback-systems · arXiv 18-month scan 3 2025-2026 2512.23317 |
+| Biorthogonal Directed Graph Fourier | Algebra | Python, C++, Lisp | math-cayley-graph-fourier-embedding, math-polynomial-spectral-projectors, math-perron-frobenius-centrality · arXiv 18-month scan 3 2025-2026 2512.12226, 2512.21770 |
+| Sharp Propagation of Chaos | Calculus | Python, C++, Lisp | math-wasserstein-gradient-flow-langevin, math-entropic-curvature-displacement-convexity, math-optimal-transport · arXiv 18-month scan 3 2025-2026 2603.10988 |
 
 > **ID-prefix note (intentional):** most concept IDs use the `math-` prefix, but the Phase-744 additions (Coherent Functor, Ollivier-Ricci Curvature, Hourglass Persistence, Tonnetz Lattice) and Cramér-Wold Slicing carry `mathematics-` IDs. Cross-reference resolution treats both prefixes as dept-local — the split is expected, not a defect.
 
