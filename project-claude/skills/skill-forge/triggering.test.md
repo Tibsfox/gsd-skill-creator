@@ -20,6 +20,7 @@ claiming the skill works because the gates passed.
 | "Validation passed, so it will activate" | Validate checks form; activation is what the triggering test in `skill ship` checks |
 | "Skip critique, it is only advisory" | Never skip `skill ship`; it is the publish gate, and critique errors block it |
 | "A green ship means the skill helps" | A green `skill ship` shows form and activation, not use; report what the trial probes showed |
+| "Every probe passed, so the skill is tested" | A pass whose trace shows no skill step followed is a bypass and counts as failed; the kept version still runs the held-out probe, and no probe count is a failure rate |
 
 ## SHOULD trigger
 - "Scaffold a new skill for reviewing database migrations." — create, fill, validate, critique, trial, ship.
@@ -30,3 +31,5 @@ claiming the skill works because the gates passed.
 - "Why does this skill keep activating on the wrong prompts?" — a frontmatter or routing defect; skill-frontmatter-doctor.
 - "Is this skill still worth keeping in the library?" — a keep, repair or retire decision; skill-causal-curation.
 - "Turn these captured session traces into a skill spec." — induction from traces; trace-to-skill-inducer.
+- "Run the with-and-without audit on the skill we shipped last month; is it changing behaviour?" — paired runs on an active skill; skill-counterfactual-audit.
+- "Forge a department cartridge for marine biology." — a cartridge, not a skill; cartridge-forge.

@@ -13,7 +13,8 @@ generative-skill-composition activates because more than 3 candidate skills matc
 single composition envelope {skills, order, budget_tokens, proposals, dropped, rationale,
 confidence}: each candidate first states what it would do here and what it needs, vague ones
 are dropped, and it prunes duplicate-coverage candidates, orders producers before consumers by data dependency, and
-stops adding skills at the token budget — a joint choice, not per-skill ranking.
+stops adding skills at the token budget — a joint choice, not per-skill ranking. Each line is written from the
+skill's body, not its description alone, and a candidate the task does not need is dropped; an empty set is a valid result.
 
 ## Rationalization Table
 | Rationalization | Counter |
@@ -23,10 +24,13 @@ stops adding skills at the token budget — a joint choice, not per-skill rankin
 | "The user didn't ask for 'composition' or a 'loadout'" | The trigger is structural: >3 candidate skills for one task. The vocabulary is not required |
 | "Order doesn't matter, they're just guidance files" | A skill that consumes a typed graph or plan must load after the skill that produces it; arbitrary order degrades the downstream skill |
 | "This skill's triggers match, so it applies" | A trigger match is not applicability; write what the skill would do here and what it needs, and drop it if the line is vague |
+| "Several skills matched, so the task must need at least one" | Agents tend to load skills at similar rates whether or not the task needs them; name what the task lacks without each candidate and drop the rest. An empty loadout is valid (step 2b) |
+| "The descriptions are enough to tell these skills apart" | When descriptions overlap, much of what separates skills can sit in their bodies; write each line from the body's matching lines (steps 1a, 2a) |
 
 ## SHOULD trigger
 - "Six skills matched this refactor; which do I load and in what order?"
 - "I'm over my context budget with all the matching skills loaded; trim the set."
+- "Five skills matched this two-file config migration; do I actually need to load any of them?"
 
 ## SHOULD NOT trigger
 - "Which skills depend on typed-skill-graph-selection?" — typed-skill-graph-selection.

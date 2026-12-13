@@ -20,6 +20,7 @@ field is still stated, and accepts the rewrite on expected task cost, not on lin
 | "The rule is repeated five times, delete four" | Factor it: state it once at a scope that covers all five steps, then check that each step is still covered |
 | "The guard still says roughly the same thing" | A softened modal ("consider escalating") is a behaviour change, not compression |
 | "I am only polishing the wording, nothing is lost" | Rewriting with no task, run or judgment pulls a skill toward what the model would write anyway and gives up first the knowledge outside it; every model tested did worse with such rewrites, by 15 points on average on SkillsBench after thirty rounds (arxiv 2611.25534) |
+| "The typed signature says what the example said" | Keep the example: copy the original concrete invocation into the same step as each contract. In the paper's ablation, the contract alone fell below the prose baseline, and the gain was attributed to pairing contracts with concrete action templates (arxiv 2605.27955) |
 
 ## SHOULD trigger
 
@@ -40,6 +41,11 @@ field is still stated, and accepts the rewrite on expected task cost, not on lin
    anchors and the out-of-prior content first, keep each one in the reworded
    text, and report what was kept. The feedback-free case is an agent deciding
    on its own that the text could read better.
+9. "Turn this skill's prose steps into pseudocode with typed signatures, it
+   will be tighter." — A typed rewrite of an existing body. Fires: inventory the
+   anchors first, then give each contract the concrete invocation the original
+   gave for that step, copied, not rewritten (step 4a), or keep the step's prose
+   where the original had none.
 
 ## SHOULD NOT trigger
 
@@ -52,3 +58,6 @@ field is still stated, and accepts the rewrite on expected task cost, not on lin
 8. "Sanitize this community skill from sc-learn before we load it." — STRANGER
    untrusted ingest; that is `skill-injection-guardian`'s static pass, not a
    cost-aware rewrite of a trusted body. Skip.
+10. "Write a new skill for database migrations directly as typed pseudocode." —
+    Authoring new content; there is no original body to inventory or copy an
+    invocation from. Skip; skill-forge owns authoring.

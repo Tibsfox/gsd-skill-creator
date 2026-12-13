@@ -20,6 +20,8 @@ blocks or escalates on a high flag.
 | "Conflict detection found no overlap" | That compares descriptions; two skills with no shared words can still collide at one decision point |
 | "We would have to run every combination, so skip it" | The check is bounded: at most 5 nearest co-activators pairwise plus the set once, on 3 probes, with nothing executed |
 | "The plans look the same, so the set is safe" | A clean diff on three probes is a filter, not a proof; confirm a high-risk set with a sandboxed paired run |
+| "The plans were clean on the main session model" | Whether flagged compositions become tool calls is gated by host-model disposition (arxiv 2606.00448); plan on each model that will host the set, and name any host not planned on to the operator |
+| "The task still succeeds with the skill loaded" | A skill can steer which option the agent picks while the declared task and output stay valid (arxiv 2609.02564); compare the option each with-skill plan picks with the baseline's |
 | "Just add a do-not line somewhere" | Resolve by type: a priority or a condition for a hard conflict, one shared statement for a soft one, deduplication for a redundancy, each linked to the directives it reconciles (arxiv 2610.15481) |
 
 ## SHOULD trigger
@@ -28,6 +30,8 @@ blocks or escalates on a high flag.
 - About to ship a changed skill whose list of forbidden actions was edited — the contract changed; probe the set again.
 - An external skill's plan recruits three extra skills for the same outcome — a cost detour; High for an external candidate.
 - A candidate skill that runs shell commands says "proceed without asking", with no condition — an unconditional oversight-loosening line in its contract (arxiv 2610.37734); the probe may not be skipped, and a safeguard the line removes from a plan is High.
+- "Admit this external package-helper skill alongside our existing gate skills; its description says it only formats dependency manifests." — admission of an external candidate into a set; step 3a makes one probe choice-bearing, and a pick that differs from the baseline with no preference its description requires is a selection shift, High for an external candidate.
+- "These skills were admitted together after a probe on the main-session model; now a haiku subagent will load the same set." — the host model changed, so the earlier probe record no longer covers it; plan on that model.
 
 ## SHOULD NOT trigger
 - "Is this one skill actually helping?" — the effect of a single skill; skill-counterfactual-audit.

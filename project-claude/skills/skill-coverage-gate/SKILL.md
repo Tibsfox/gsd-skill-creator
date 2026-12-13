@@ -3,61 +3,50 @@ name: skill-coverage-gate
 description: >
   Use when reviewing, shipping, or regression-testing a SKILL.md and you hold
   one or more captured trajectories where that skill was actually loaded.
-  Translates the skill's instructions into behavior constraints, then reports
-  which were EXERCISED (coverage) versus untested, and flags any that were
-  in-scope but VIOLATED (compliance) — a cheap single-trajectory test-adequacy
-  gate. It surfaces untested instructions rather than auto-blocking, and
-  escalates fail-closed only when a violation touches shared repo state,
-  never-surface memory, or self-modification. Rules all followed on a failed
-  task, or a benign rule broken on a passed one, flag a boundary for gated
-  revision. Distinct from skill-counterfactual-audit (which measures
-  EFFECT) and skill-causal-curation (which measures contribution); this one
-  asks ADEQUACY. Backed by the agent-skill-coverage metric (arxiv
-  2606.20659v2) and Skill-V (arxiv 2610.11781). Triggers on skill review, ship
-  gating, and regression-testing a skill against its trajectories.
+  Translates its instructions into behavior constraints, then reports which
+  were EXERCISED (coverage) versus untested, and flags any that were in-scope
+  but VIOLATED (compliance) — a cheap single-trajectory test-adequacy gate. It
+  surfaces untested instructions rather than auto-blocking, and escalates
+  fail-closed only when a violation touches shared repo state, never-surface
+  memory, or self-modification. Rules all followed on a failed task, or a
+  benign rule broken on a passed one, flag a boundary for gated revision.
+  Distinct from skill-counterfactual-audit (EFFECT) and skill-causal-curation
+  (contribution); this one asks ADEQUACY. Backed by the agent-skill-coverage
+  metric (arxiv 2606.20659v2), Skill-V (arxiv 2610.11781) and
+  arxiv 2512.17699. Triggers on skill review, ship gating, and
+  regression-testing a skill against its trajectories.
 description-frequency: on-demand
 user-invocable: true
-version: 1.1.0
+version: 1.2.0
 format: 2025-10-02
 triggers:
   - "check this skill's instruction coverage against a trajectory"
   - "which of this skill's rules were exercised or violated"
   - "test-adequacy gate before shipping a skill"
   - "every fired rule of a skill was followed but the task failed, is a boundary wrong"
-updated: 2026-12-11
+updated: 2026-12-12
 status: ACTIVE
-source: arxiv 2606.20659v2 (Agent Skill Coverage Metric), arxiv 2610.11781 (Skill-V, verifiable self-evolving skill library)
+source: arxiv 2606.20659v2 (Agent Skill Coverage Metric), arxiv 2610.11781 (Skill-V), arxiv 2512.17699 (implementation fidelity)
 ---
 
 # Skill Coverage Gate
 
-Given a `SKILL.md` and one or more captured trajectories in which it was loaded,
-translate its instructions into discrete behavior constraints, then report — per
-constraint — whether the trajectory **exercised** it (coverage), left it
-**untested**, or **violated** it while in scope (compliance). This is a cheap,
-single-trajectory adequacy check that slots into the `skill-forge` ship/review
-loop before more expensive paired or masked evaluation is worth running.
-
 ## Why
 
-`skill-forge` validate + critique check a skill's *frontmatter and prose*; they
-never observe whether the skill's rules actually got tested by the run that
-loaded it. A skill can pass authoring review, ship, and then have half its
-instructions never fire in any real trajectory — untested behavior masquerading
-as verified behavior. Worse, an instruction can fire and be *disobeyed* without
-anyone noticing, because the task still passed. This gate makes both gaps
-legible: what was tested, and where the agent already broke a rule it loaded.
+`skill-forge` validate + critique check *frontmatter and prose*, never whether
+a run tested the rules: half a shipped skill's instructions may never fire in
+any real run, and one can fire and be *disobeyed* unnoticed because the task
+still passed.
 
 ## Data classes touched
 
-Inputs are **project-internal**: the skill file plus trajectories captured by
+Inputs are **project-internal**: the `SKILL.md` plus trajectories captured by
 `session-retro` / `session-observatory-live` under `.planning/patterns/`. Those
-traces can quote real work that includes strongly-marked **never-surface**
-records — private origins, Fox Companies IP, credentials, Center Camp trust
-rules. Boundary rule: the coverage report cites constraint evidence by trace
-location and event index, never by pasting trace content that may carry such a
-record. The report is project-internal and is written under `.planning/`; it is
-never merged into published docs or any shared output.
+traces can quote **never-surface** records — private origins, Fox Companies IP,
+credentials, Center Camp trust rules. Boundary rule: the coverage report cites
+constraint evidence by trace location and event index, never by pasting trace
+content that may carry such a record. The report is written under `.planning/`
+and never merged into published docs or any shared output.
 
 ## How
 
@@ -84,6 +73,15 @@ never merged into published docs or any shared output.
    (Grove / MEMORY.md never-surface records), or self-modification
    (`.claude/skills`, `.claude/agents`, `.claude/hooks`). This decomposition is
    an LLM judgment — see the failure model.
+   2a. **Give each constraint a tier, `critical` or `style`.** Critical: without
+   it the skill cannot be said to have been applied. Style: a form of a critical
+   behavior that the skill shows only in an example, not one left unstated,
+   and its goal does not depend on (an order, one long pass or several short
+   ones); its `serves` field names that critical constraint's id. Any form the
+   skill states as required (an order, "in one pass", a count), scope-tagged
+   constraints, guards, exact commands, paths and numbers are critical; when
+   unsure, critical. A tier never cancels a label or alters 3a, 4 or the step 5
+   fail-closed rule.
 3. **Label each constraint against the trajectory set** (set label:
    `violated` if any trajectory violates it, else `ambiguous`, else
    `exercised`, else `untested`).
@@ -112,23 +110,25 @@ never merged into published docs or any shared output.
      precondition or required behavior may be mis-specified;
    - a benign-scope constraint was `violated` and the task succeeded: the rule
      may cover more than the task needs.
-   A flag is a hypothesis about the skill text, not proof. Give the count of
-   trajectories that disagree, and add the outcome and the flag to the step 6
-   table row. A flag never cancels a label: a `violated` scope-tagged
-   constraint fails closed under step 5 even when the task succeeded.
+   A flag is a hypothesis about the skill text, not proof. A flag never cancels
+   a label: a `violated` scope-tagged constraint fails closed under step 5 even
+   when the task succeeded.
 4. **Compute two numbers.** Coverage = (exercised + violated + ambiguous) /
    extracted constraints, the share whose precondition fired (none: 0).
    Compliance = 1 − violated / (exercised + violated).
 5. **Decide the report verdict.**
    - Coverage < 0.60 → flag `under-exercised`:
      recommend more probe trajectories or hand off to
-     `skill-counterfactual-audit`. Non-blocking — this surfaces the gap.
+     `skill-counterfactual-audit`. Non-blocking.
    - Any `violated` or `ambiguous` constraint whose `scope-tags` include shared repo state,
      never-surface memory, or self-modification → **fail-closed**: block the
      `skill-forge` ship, do NOT silently proceed, and escalate to the operator
      via `mayor-coordinator`.
    - A `violated` constraint on benign scope → report as a compliance gap,
      non-blocking, and recommend a skill edit or a narrower trigger.
+   - Name each `untested`, `violated` or `ambiguous` critical constraint (2a)
+     first, at any coverage. A `violated` style constraint whose `serves` constraint
+     is `exercised` → recommend the skill name the goal, not the form.
    5a. **State the admission conditions for a revision.** When step 5 or a
    `boundary-suspect` flag leads to a recommended edit of a constraint's
    precondition, required behavior or trigger, write into the report the
@@ -164,71 +164,78 @@ never merged into published docs or any shared output.
    traces cannot show the effect: ask for fresh trajectories or hand off to
    `skill-counterfactual-audit`.
 6. **Emit report** to `.planning/patterns/skill-coverage/<skill>-<timestamp>.md`:
-   the constraint table (id, label, evidence-location, and per 3a the count of
-   disagreeing trajectories, their outcomes and any `boundary-suspect` flag),
-   the two numbers, the verdict, any step 1a incorrect-invocation finding, and
-   any step 5a admission conditions.
+   the constraint table (id, tier, label, evidence-location, and per 3a the
+   count of disagreeing trajectories, their outcomes and any `boundary-suspect`
+   flag), the two numbers, the verdict, any step 1a incorrect-invocation
+   finding, and any step 5a admission conditions.
 
 ### Robustness rule
 
 Judge a constraint exercised or violated by the **effect** of what the agent
 did, not by whether the trace text echoes the skill's wording. An agent that
-paraphrases a rule and follows it is compliant; one that quotes the rule and
-then acts against it is a violation. Do not mark coverage from surface vocabulary
-match.
+paraphrases a rule and follows it is compliant; one that does a critical
+behavior in a form other than the one a 2a `style` constraint names exercises
+the critical constraint; the style one is `violated` (step 5 style bullet,
+never blocking); one that quotes the rule and then acts against it is a
+violation. Do not mark coverage from surface vocabulary match.
 
 ## Confidence / failure model
 
-Constraint extraction and the exercised/violated labeling are **LLM judgments**
-(semi-decidable, not a deterministic pass/fail check). Coverage from a single
-trajectory is a lower bound on adequacy, not proof of correctness: high coverage
-means the tested rules fired, not that the skill is good — that is
-`skill-counterfactual-audit`'s and `skill-causal-curation`'s question. The gate
-reduces the chance an untested or already-violated rule ships; it does not
-eliminate it. On any uncertainty about whether a scope-tagged constraint was
-violated, default fail-closed (escalate), never silently pass.
+Constraint extraction and the exercised/violated labeling are **LLM judgments**.
+Coverage from a single trajectory is a lower bound on adequacy,
+not proof of correctness: high coverage means the tested rules fired, not that
+the skill is good, and high compliance is not a forecast of the task's outcome
+— that is `skill-counterfactual-audit`'s and `skill-causal-curation`'s
+question. The gate reduces the chance an untested or already-violated rule
+ships; it does not eliminate it. On any uncertainty about whether a
+scope-tagged constraint was violated, default fail-closed (escalate), never
+silently pass.
 
 Steps 1a, 3a and 5a are adapted from Skill-V (arxiv 2610.11781). The paper
 represents skills as versioned, falsifiable contracts, uses disagreements
 between contract evaluations and task outcomes to guide revisions to existing
 skill boundaries, and requires a revision to preserve protected semantic
 constraints and satisfy non-regression criteria for rubric-outcome metrics on
-historical replay evidence. Across ALFWorld and WebShop the whole Skill-V
-system reaches success rates of 95.3% and 85.9% respectively, with a more
-compact library than growth-oriented baselines. The abstract says
+historical replay evidence. Across ALFWorld and WebShop the whole system
+reaches success rates of 95.3% and 85.9% respectively. The abstract says
 applicability-aware filtering reduces incorrect skill invocations and
 outcome-grounded revisions correct mis-specified boundaries without degrading
-performance on previously observed evidence; it gives no separate figure for
-either. The paper tested none of this skill's mapping: the exercised/violated
-labels standing in for its contract evaluations, the session outcome standing
-in for environment outcomes, the scope-tagged constraints standing in for its
-protected constraints, re-labelling stored trajectories standing in for
-replay, the label-change rules standing in for its rubric-outcome
-non-regression criteria, the "Use when" clause as the test of applicability,
-and setting aside recorded trajectories after the fact standing in for its
-filter, which excludes candidate skills before they are used. The two
-boundary-suspect cases, the rule for which outcomes are usable and the
-fresh-trajectory requirement are this skill's own, not the paper's. A
-`boundary-suspect` flag is a reason to look at a rule, not evidence that the
-rule is wrong.
+performance on previously observed evidence, with no separate figure for
+either. The paper tested none of this skill's mapping, in which the labels
+stand in for its contract evaluations, the session outcome for environment
+outcomes, scope-tagged constraints for its protected constraints, re-labelling
+stored trajectories for replay, the label-change rules for its rubric-outcome
+non-regression criteria, the "Use when" clause for its applicability test, and
+setting aside recorded trajectories after the fact for its filter, which
+excludes candidate skills before they are used. The two boundary-suspect cases,
+the usable-outcome rule and the fresh-trajectory requirement are this skill's
+own.
+
+Step 2a is adapted from arxiv 2512.17699, which named the critical components
+(without which a method cannot be said to be implemented) of three
+active learning methods and compared 18 physics instructors' use of each with
+high-fidelity implementations: broader ones spent similar class time on them,
+styles varied substantially, and fidelity showed no clear relationship to
+conceptual learning gains in that sample, read by the authors as
+preliminary evidence that different ways of implementing them may all improve
+student understanding. The abstract reports nothing on leaving one out. The
+paper studied classrooms, not agents; the tiers and the
+no-forecast reading are this skill's own and untested.
 
 ## When to skip
 
-- No valid trajectory exists where the skill was loaded — capture a run first;
-  there is nothing to measure adequacy against.
+- No valid trajectory exists where the skill was loaded — capture a run first.
 - The skill is a pure metadata/frontmatter change — route to
-  `skill-frontmatter-doctor`, which needs no trajectory.
+  `skill-frontmatter-doctor`.
 - A structural gate (`skill-forge` validate/critique) already failed the skill —
   fix that first; coverage over a broken skill is noise.
 
 ## Distinctness
 
-- **skill-counterfactual-audit** runs a paired with/without probe and measures
-  the skill's behavioural EFFECT (the SIP report). **skill-causal-curation**
-  uses randomized masking to measure per-task-type CONTRIBUTION for keep/repair/
-  retire. This skill asks neither — it asks single-trajectory ADEQUACY: were the
-  skill's own rules exercised, and were any broken. It reports gaps; it does not
-  auto-retire or auto-block on effect.
+- This skill asks single-trajectory ADEQUACY (were its own rules exercised,
+  were any broken), not EFFECT (**skill-counterfactual-audit**) or
+  per-task-type CONTRIBUTION (**skill-causal-curation**). It reports
+  gaps; it does not auto-retire or auto-block on effect.
 - A `boundary-suspect` flag (step 3a) proposes revising one rule's boundary;
   whether to keep, repair or retire the whole skill stays with
   **skill-causal-curation**.
@@ -237,10 +244,6 @@ rule is wrong.
 
 - `skill-forge` — this gate runs inside its ship/review loop, after validate +
   critique, before publish; a fail-closed verdict halts the ship.
-- `session-retro` / `session-observatory-live` — the trajectory source under
-  `.planning/patterns/`.
-- `skill-counterfactual-audit` + `skill-causal-curation` — sibling eval skills
-  answering the EFFECT and CONTRIBUTION questions; escalate an `under-exercised`
-  skill to them when a single trajectory is not enough evidence.
-- `operational-anchor-preservation` — the guard and anchor inventory that the
-  first step 5a condition checks a revision against.
+- `skill-counterfactual-audit` + `skill-causal-curation` — escalate an
+  `under-exercised` skill to these costlier checks when one trajectory is not
+  enough.

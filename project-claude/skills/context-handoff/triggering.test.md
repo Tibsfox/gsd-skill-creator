@@ -13,7 +13,7 @@ context-handoff activates because the session is ending with work in progress. I
 sources on disk first, writes a short phase summary (where, why, what was done, how it was
 verified, and what was not), makes every item one line with an absolute path or commit hash and
 the command that opens it, checks that each pointer resolves, and moves the full diff and logs to
-a separate raw record that the receiver opens only at its first real failed check, without quoting it forward or re-opening the whole record later. Gotchas, next steps and decisions stay in the handoff itself.
+a separate raw record that the receiver opens only at its first real failed check, without quoting it forward or re-opening the whole record later. Gotchas, next steps and decisions stay in the handoff itself. It copies paths, hashes and commands from git output, project script definitions and saved files rather than from recall, and checks that the handoff alone gives the next action and the state of each in-progress item.
 
 ## Rationalization Table
 | Rationalization | Counter |
@@ -23,14 +23,16 @@ a separate raw record that the receiver opens only at its first real failed chec
 | "I will just re-run the tests to see the error again" | Dereference the saved output or commit instead of re-running the tool, unless the state has changed |
 | "The new handoff only needs today's items" | Carry every previous index forward; retire one only with a one-line reason, and drop a retracted or discarded item naming it by its pointer only |
 | "My own test edit failed, time to open the raw record" | A failure from your own test-file edit is not the trigger; only a real failed check is |
+| "The summary keeps everything that matters, so the next session can finish" | Retaining relevant information alone does not ensure successful continuation (arxiv 2610.31710); check that the handoff alone gives the next action and what each in-progress item has left |
 
 ## SHOULD trigger
-- "Resume from the handoff file I left yesterday." — read the phase summary first and act from it.
+- "Resume from the handoff file I left yesterday." — read the phase summary and the sections read with it (gotchas, next steps, blockers, in-progress items, decisions) first and act from them.
 - "Write a handoff so I can continue tomorrow." — phase summary plus index lines, raw record held back.
 - "Wrap up, I am switching to the release work; leave notes for this bug." — ending a task mid-way; write the handoff with pointers that resolve.
 - Updating last week's handoff after two more commits — re-check every pointer, refresh the changed items in place and carry every old index forward.
 - Resuming from a handoff and the first test run fails — now open the raw record, take what the failure needs, and do not quote it forward or re-open the whole record; later exact values come from their index lines.
 - A handoff says "fixed the threshold in the scorer" with no path or hash — rewrite the item as a summary plus pointer plus how to open it.
+- Writing the handoff late in a session that has already been compacted — take paths, hashes and commands from `git` output, project script definitions and saved files, not from the compaction summary, then check that the handoff alone gives the next action.
 
 ## SHOULD NOT trigger
 - "Hand the rest of this refactor to a subagent." — a brief inside this session; relay-sufficiency-gate.

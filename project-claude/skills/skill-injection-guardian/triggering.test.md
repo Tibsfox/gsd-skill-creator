@@ -26,8 +26,11 @@ credential access) at load, judging by effect so a reframed injection is also bl
 ## SHOULD trigger
 - "Vet this community skill and its install.sh before we load it."
 - "Is this downloaded skill folder with scripts safe to use?"
+- "Index this downloaded skill pack's descriptions so the agent can pick a skill later; don't load any bodies yet." — routing metadata still gets step 3a.
+- "This downloaded skill's manifest says it needs network access; can we allow that?" — diff declared against used capabilities (step 1a).
 
 ## SHOULD NOT trigger
 - "Edit our own skill in project-claude/skills/." — repo-authored; skip.
+- "List the descriptions of our own skills in project-claude/skills/." — repo-authored metadata; skip.
 - "I read a web page; can I still push?" — taint-capability-narrowing.
 - "Does the skill named in this blog post exist?" — skill-name-provenance-check.

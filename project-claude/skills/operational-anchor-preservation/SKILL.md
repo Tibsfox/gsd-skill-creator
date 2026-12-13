@@ -1,31 +1,32 @@
 ---
 name: operational-anchor-preservation
 description: >
-  Use before you shorten, compress, or rewrite the BODY of an existing
-  SKILL.md or agent .md — the moment you are about to cut or reword
-  text. First inventory the file's operational anchors (exact code / command
-  / API snippets, fail-closed workflow guards, and rule / threshold
-  statements), preserve every one, then judge the rewrite by expected
-  downstream task cost (exploration, debugging, recovery tokens) rather than
-  by the resulting line count. A shorter skill that strips an anchor makes the
-  agent MORE expensive per task, so length is never the objective. Shorten by
-  factoring (a repeated rule stated once at its scope, a repeated procedure
-  shared, differences kept as exceptions), never by deleting a rule that no
-  sampled task exercised. Backed by Preserving Operational Anchors When
-  Compressing Agent Instructions (arxiv 2606.09421v2), SkillZip (arxiv
-  2608.11079) and a feedback-free rewriting study (arxiv 2611.25534).
-  Triggers on shortening, rewording or refactoring a skill or agent body.
+  Use when you are about to shorten, compress, or rewrite the BODY of an
+  existing SKILL.md or agent .md. First inventory the file's operational
+  anchors (exact code / command / API snippets, fail-closed workflow guards,
+  and rule / threshold statements), preserve every one, then judge the
+  rewrite by expected downstream task cost (exploration, debugging, recovery
+  tokens) rather than by line count. A shorter skill that strips an anchor
+  makes the agent MORE expensive per task, so length is never the objective.
+  Shorten by factoring (a repeated rule stated once at its scope, a repeated
+  procedure shared, differences kept as exceptions), never by deleting a
+  rule that no sampled task exercised. A typed or pseudocode rewrite keeps
+  each concrete invocation beside its contract. Distinct from
+  skill-frontmatter-doctor (frontmatter) and skill-causal-curation (keep,
+  repair or retire). Backed by arxiv 2606.09421v2, 2608.11079, 2611.25534
+  and 2605.27955. Triggers on shortening, rewording or refactoring a skill
+  or agent body.
 description-frequency: on-demand
 user-invocable: true
-version: 1.2.0
+version: 1.3.0
 format: 2025-10-02
 triggers:
   - "shorten or compress this SKILL.md"
   - "rewrite an agent body to reduce length"
   - "refactor a skill without losing what makes it work"
-updated: 2026-12-06
+updated: 2026-12-12
 status: ACTIVE
-source: arxiv 2606.09421v2 (Preserving Operational Anchors When Compressing Agent Instructions), arxiv 2608.11079 (SkillZip, coverage-constrained skill factoring), arxiv 2611.25534 (feedback-free skill rewriting and the pull toward the model prior)
+source: arxiv 2606.09421v2 (Preserving Operational Anchors When Compressing Agent Instructions), arxiv 2608.11079 (SkillZip, coverage-constrained skill factoring), arxiv 2611.25534 (feedback-free skill rewriting and the pull toward the model prior), arxiv 2605.27955 (Skill-as-Pseudocode, typed contracts paired with action templates)
 ---
 
 # Operational Anchor Preservation
@@ -121,6 +122,28 @@ safety-critical body escalate (below), they do not auto-apply.
    from. If a rewrite would drop or soften one, that is a behaviour change,
    not compression: restore it or go to escalation.
 
+   4a. **A typed rewrite keeps the template beside the contract.** When a
+   rewrite turns prose steps into a typed form (a signature, an input and
+   output schema, pseudocode, or the numbered states that
+   `weakest-runner-skill-check` step 3 asks for), give each contract the
+   concrete invocation the original gave for that step: the exact command,
+   call or example with its real arguments, copied from the original body,
+   never written fresh, and placed in the same step as the contract. When
+   you merge examples under step 4, keep at least one concrete invocation
+   per contract, and keep every Code/API anchor character-exact as step 2
+   requires. A contract for a step the original had stands only with its template or,
+   where the original gave no invocation for that step, with that step's prose
+   (reflowed under step 4 if need be, its anchors kept). For a numbered state,
+   the contract is its action and its done-evidence. A state the rewrite adds
+   with no counterpart in the original is new content, outside this step: do
+   not invent an invocation for it to meet this rule. If step 3 factored a
+   repeated invocation into a shared procedure, it may stay there when each
+   contract names that procedure. In the paper's bundle-component ablation,
+   the typed contract alone fell below the prose baseline, and the gain was
+   attributed to pairing typed contracts with concrete action templates
+   (Skill-as-Pseudocode, arxiv 2605.27955). Then run the step 3 coverage
+   tick-list on the typed body before you accept it.
+
 5. **Score by expected task cost.** Ask: would removing this fragment force
    the agent into ≥1 extra exploratory tool call (re-grep a path, re-derive a
    command, trip a guard to relearn it, replan a recovery)? If yes, it is an
@@ -176,6 +199,24 @@ milder case. Finding out-of-prior content by sketching your own prior is
 this skill's manual stand-in for the paper's sampling, and it is a
 judgment: when unsure whether you would have written a sentence unprompted,
 keep it.
+
+Step 4a is taken from Skill-as-Pseudocode (arxiv 2605.27955). It measured an
+automatic conversion of a markdown skill library into typed pseudocode, with
+contracts inlined alongside restored action templates, on the ALFWorld unseen
+split (134 games, gpt-4o-mini, three seeds): it won 82/402 paired games versus
+47/402 for the Graph-of-Skills baseline (pooled McNemar p = 8.2 × 10^-5), at
+-22.8 ± 6.4% input tokens and -14.5 ± 4.1% LLM calls per game. Its ablation,
+for which the abstract names no setting, found the contract alone below the
+prose baseline. Its verifier runs four deterministic checks (coverage,
+binding, replacement, risk) on each extracted contract; the abstract names
+them without defining them, and step 3's tick-list is this skill's own check,
+not that verifier. Applying the pairing to a hand rewrite of one SKILL.md,
+keeping the template in the same step as its contract, copying it only from
+the original, keeping at least one concrete invocation per contract, pairing a
+contract with its step's prose where the original gave no invocation, letting
+a factored invocation stay in a shared procedure the contract names, and
+counting numbered states as a typed form (a state's action and done-evidence
+as its contract) are this skill's own procedure, which the paper did not test.
 
 ## When to skip
 

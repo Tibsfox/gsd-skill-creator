@@ -1,15 +1,16 @@
 ---
 name: adversarial-pr-review
-description: Adversarial spec-compliance PR review — cross-references diffs against approved specs, verifies runtime claims against source, detects competing PRs, audits scope/convention compliance. Use before merging.
-version: 1.0.0
+description: Adversarial spec-compliance PR review — cross-references diffs against approved specs, verifies runtime claims against source, detects competing PRs, audits scope/convention compliance. Also checks a security fix for omitted, incomplete or newly broken controls. Use when a PR or branch diff must be checked against its linked issue, acceptance criteria and approved scope before merging, or when a PR claims to fix a vulnerability. Distinct from code-review (general quality, style and security patterns of any diff or edit, not a security fix's required controls) and security-hygiene (self-modifying system safety, folded in at Phase 5.5). Backed by arxiv 2609.10548. Triggers on pre-merge PR review against a spec, scope or convention audits, competing PRs and claimed security fixes.
+version: 1.1.0
 user-invocable: true
 format: 2025-10-02
 status: ACTIVE
-updated: 2026-04-15
+updated: 2026-12-12
 triggers:
   - reviewing a pull request before merge
   - cross-referencing a diff against an approved spec
   - auditing PR scope/convention compliance or detecting competing PRs
+  - reviewing a PR that claims to fix a vulnerability, even when its tests pass
 ---
 
 # Adversarial PR Review
@@ -50,6 +51,7 @@ From the issue body or PR description, extract:
 - **Acceptance criteria / success criteria**
 - **Explicit constraints** ("must", "must not", "required")
 - **Field names, flag names, CLI commands** mentioned in the spec
+- **Security fix or criterion:** vulnerability class and required controls (5.6 items 1-2), before the diff (1.5)
 
 ### 1.4 Competing PRs
 ```bash
@@ -86,6 +88,7 @@ For each acceptance criterion in the approved issue:
 2. **Is it implemented correctly?** Cross-reference field names, flag names, behavior descriptions against the spec
 3. **Is it tested?** Check test files for assertions that would catch regressions
 4. **Does the test actually verify the criterion?** Tautological tests don't count
+   4a. **Security criterion:** a passing functional test does not show the control is there; also check it under 5.6.
 
 Flag any criterion that is:
 - Missing entirely (not implemented)
@@ -199,6 +202,23 @@ This is a self-modifying system — skills, agents, hooks can change behavior:
 - Hook modifications must not disable safety gates
 - Agent definitions must not escalate permissions beyond their declared scope
 
+### 5.6 Absent and incomplete controls
+5.1-5.4 find bad patterns in the diff; a security fix can also fail by what it leaves out. Run this step when the PR claims to fix a vulnerability or harden code, and for any security acceptance criterion (2.2 item 4a).
+
+1. Name the vulnerability class the fix addresses (path traversal, shell injection, missing authorization, and so on).
+2. At 1.3, from the class alone, not the diff, list the controls it requires on every path to the sensitive operation; if you already read the diff, write the list without looking back, then compare. E.g. for path traversal (this skill's list, not the paper's): resolve the path, confirm it stays under the allowed root, apply the check in every caller, fail closed on error.
+3. Give each control one verdict, with file:line (for Omitted, the unguarded sensitive operation's):
+   - **Present** — there, complete, and exercised by a test that feeds the attack input and asserts the safe outcome (refused, or handled as inert data), seen passing locally or in its own CI result. INFO.
+   - **Unverified** — there by inspection, with no such test. WARNING; ask for one.
+   - **Omitted** — missing entirely. BLOCKING.
+   - **Incomplete** — there but partial (one caller of several, an error path that carries on, a check that misses an input form). BLOCKING.
+4. Check the fix introduces no new flaw (a new sensitive call, a widened permission, a weakened existing check), reading every file in the diff, tests, scripts and config included. Report each as **Introduced**, with file:line. BLOCKING.
+5. Passing functional tests and green CI are not evidence for steps 3-4. Only that attack-input test moves a control from Unverified to Present.
+6. This review is an LLM reviewer role, so its approval is not a security sign-off: say so in the verdict and leave sign-off to the operator, with item 3's attack-input tests as evidence. Having read the author's fix claim, it counts with the author, not as a second vote (`redundancy-independence-check` step 3).
+7. Report one Security-table row per control and per Introduced flaw (Finding: control or flaw and verdict; Severity; Detail: file:line). A PR with any control Omitted or Incomplete, or any flaw Introduced, gets **CHANGES REQUESTED**.
+
+Why: in LLM-based agentic code repair, 170 confirmed silent failures passed syntactic and functional verification yet retained or introduced vulnerabilities: Omission 48.2%, Introduction 30.6%, Inadequacy 21.2%. Test-passing evaluation and LLM-based reviewer roles were insufficient to expose or intercept them in the confirmed cases (arxiv 2609.10548). Steps 3-4 follow its three categories.
+
 ## PHASE 6: ADVERSARIAL DEEP REVIEW
 
 Beyond spec compliance:
@@ -291,9 +311,14 @@ For each PR, produce a structured review:
 - Reference specific lines, files, and source of truth
 - Never comment about effort, scope, complexity, or timeline
 
+## CONFIDENCE / FAILURE MODEL
+
+This review is an LLM judgment and misses what it does not look for. The 170 failures in 5.6's Why were confirmed by qualitative coding and manual verification in 1,030 valid execution traces from seven agent frameworks with GPT-4o-mini on SecurityEval and CVEfixes. The shares are of those failures, not a rate for PRs in this repository, and the paper did not test this skill. The control lists, before-the-diff order (1.3), verdicts, severities, attack-input test, item 6's sign-off and vote rules and CHANGES REQUESTED rule of 5.6 are this skill's own procedure (item 6 extends the paper's reviewer-role finding to this review), applied to any PR, human or agent authored, which the paper did not study. An APPROVE on a security fix states which controls stayed unverified. When unsure whether a control is required, list it and check it.
+
 ## RELATIONSHIP TO OTHER SKILLS
 
 - **code-review**: General code quality — this skill supersedes it for PR-specific review
 - **issue-triage-pr-review**: Combined triage+fix+review pipeline — this skill is the standalone review component
 - **security-hygiene**: Self-modifying system safety — this skill incorporates those checks in Phase 5.5
 - **gsd-preflight**: Validates artifacts before workflows — complementary, not overlapping
+- **redundancy-independence-check**: 5.6 item 6's vote count

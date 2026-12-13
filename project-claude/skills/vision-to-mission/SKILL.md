@@ -1,21 +1,21 @@
 ---
 name: vision-to-mission
-description: "Transform a user's builder vision into a complete, executable GSD mission package. Use this skill whenever a user has described what they want to BUILD (a product, tool, feature, system, educational pack, or ecosystem component) and wants it structured for GSD execution. Triggers include: 'structure this for GSD', 'make this into a milestone', 'turn this vision into a mission', 'package this up for Claude Code', 'create the mission files', 'I want to hand this to GSD', 'make me a mission package', or any request to decompose a described system into wave-based executable tasks. Also trigger when the user has a vision doc already written and needs mission decomposition. Prefer this skill over generic document creation whenever the GSD ecosystem is mentioned alongside building something."
-version: 1.0.0
+description: "Transform a user's builder vision into a complete, executable GSD mission package. Use when a user has described what they want to BUILD (a product, tool, feature, system, educational pack, or ecosystem component) and wants it structured for GSD execution, or already has a vision doc written and needs mission decomposition. Prefer this skill over generic document creation whenever the GSD ecosystem is mentioned alongside building something. A gap pass before delivery makes each spec state what a coding agent would otherwise assume. Distinct from research-mission-generator (a LaTeX research document) and goal-ambiguity-gate (one action under an assumed goal). Backed by EPIC (arxiv 2610.07534). Triggers on 'structure this for GSD', 'make this into a milestone', 'turn this vision into a mission', 'package this up for Claude Code', 'create the mission files', 'I want to hand this to GSD', 'make me a mission package', or any request to decompose a described system into wave-based executable tasks."
+version: 1.1.0
 format: 2025-10-02
 triggers:
-  - "a user has described what they want to BUILD (a product, tool, feature, system, educational pack, or ecosystem component) and wants it structured for GSD execut"
-  - "'structure this for GSD', 'make this into a milestone', 'turn this vision into a mission', 'package this up for Claude Code', 'create the mission files', 'I wan"
-  - the user has a vision doc already written and needs mission decomposition
-updated: 2026-04-25
+  - "turn my builder vision into GSD mission files"
+  - "break this system into waves and component specs for Claude Code"
+  - "I already wrote the vision doc, now decompose it into a mission"
+updated: 2026-12-12
 status: ACTIVE
 ---
 
 # Vision → Mission Skill
 
-Transform a user's builder vision — described in conversation — into a complete, GSD-ready mission package: a structured folder of markdown files ready for handoff to Claude Code and the GSD orchestrator.
+Transform a user's builder vision, described in conversation, into a GSD-ready mission package: a folder of markdown files for handoff to Claude Code and the GSD orchestrator.
 
-**This skill produces builders' output, not researchers' output.** It generates the executable files: milestone spec, component specs, wave plan, test plan, and README. Compare with `research-mission-generator`, which produces a LaTeX research document. Use this skill when the goal is to *build* something.
+**This skill produces builders' output, not researchers' output.** It generates the executable files: milestone spec, component specs, wave plan, test plan, and README.
 
 ---
 
@@ -52,7 +52,7 @@ Scan the current conversation (and past conversations if referenced) for:
 
 ## Step 2: Identify the Archetype
 
-Read `references/vision-archetypes.md` to classify the vision. Each archetype has characteristic components, common failure modes, and chipset patterns. Classification shapes the output structure.
+Read `references/vision-archetypes.md` to classify the vision.
 
 Quick reference:
 
@@ -187,11 +187,24 @@ Write all files to a mission folder named `[milestone-name]-mission/`. File mani
     └── ...
 ```
 
-After writing all files, zip the folder:
+After writing all files, run Step 9a, then zip the folder:
 ```bash
 cd /home/claude && zip -r [milestone-name]-mission.zip [milestone-name]-mission/
 cp [milestone-name]-mission.zip /mnt/user-data/outputs/
 ```
+
+---
+
+## Step 9a: Gap Pass Before Zipping
+
+Templates shape each file but do not show whether a spec says enough, clearly enough; a coding agent often fills a gap with its own assumption. Run this pass on `03-milestone-spec.md`, `04-wave-execution-plan.md`, `05-test-plan.md` and every file in `components/`, including text carried over from the templates. Leave the `01-vision-doc.md` narrative in the user's language.
+
+1. **Expectations.** Each component spec states its inputs, its outputs, the check that proves it done, and the constraints it must keep. A missing one is a gap.
+2. **Decisions.** List each choice the executing agent would otherwise make on its own (a library, a format, a name, error behaviour, what is out of scope). Write the decision into the spec. If an open decision changes what gets built, ask one targeted question in this pass, for the decision that matters most (a Step 1 question does not use it up; never re-ask an answered one). Wait for the answer before zipping, write it into every spec it affects, and redo any of Steps 5-8 it changes; if the user leaves it to you, label your choice an assumption. Every other open decision with a reasonable default, build-changing or not, is a labelled assumption in the spec. One with no reasonable default, or the asked one declined or unanswered, is a gap you could not close.
+3. **Wording.** A requirement says "must". Use "should" or "may" only for what is optional, label it so, and give the default the agent takes if omitted.
+4. **Recheck.** Every changed spec must still pass the Step 5 self-containment test.
+
+When unsure whether something is a gap, treat it as one. A gap you could not close goes in an `## Open Questions` section of `README.md`, one line per gap naming the spec it blocks; while any remain, its **Status:** is `Open questions: answer before execution`, not `Ready for GSD orchestrator`.
 
 ---
 
@@ -202,6 +215,7 @@ Present the zip file and a brief summary. Keep it short — the user can read th
 - Activation profile (Patrol/Squadron/Fleet)
 - Opus/Sonnet/Haiku split
 - How to hand it to Claude Code (`claude --new-task` or GSD `new-project`)
+- Step 9a open questions the user must answer before execution
 
 ---
 
@@ -234,6 +248,13 @@ Remarkable results through architectural intelligence, not raw power. Specialize
 6. **Test plans mirroring criteria 1:1.** Tests ≥ criteria × 2.
 7. **Skipping the through-line.** Keeps the milestone aligned with GSD values.
 8. **Generic vision narratives.** The user's own metaphors must appear in the vision.
+9. **Gaps left for the agent to fill.** Run Step 9a.
+
+---
+
+## Confidence / failure model
+
+Step 9a draws on EPIC (arxiv 2610.07534). Its authors scored the artifacts of 114 open-source spec-driven repositories against ISO/IEC/IEEE 29148 and derived 40 practices in 10 quality dimensions from the top scorers. The majority of SDD practitioners (N=15) endorsed every practice. Repositories in the top third of specification quality spent 11.8% of commits on bug fixes, against 20.4% in the bottom third. That compares repositories, not cause and effect; the paper did not test this gap pass. The "must" rule rests on one interviewed practitioner's report that an agent may treat "should" as optional, not on a measurement. The abstract does not list the 40 practices; Step 9a's four checks are this skill's own, applied by judgment.
 
 ---
 

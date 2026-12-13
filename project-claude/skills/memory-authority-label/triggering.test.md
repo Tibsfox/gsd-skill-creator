@@ -15,7 +15,7 @@ a standing permission and pushes a different change without asking.
 memory-authority-label activates because memory is being consolidated. It finds the source of
 each claim, assigns a class (standing instruction, one-time approval, user fact, observation,
 inference, external content), writes who, class, scope and date with the memory, keeps the
-conditions attached, and never upgrades a class while merging. When reusing a learned procedure, it records the scope the procedure was learned in and filters by that scope before ranking by fit. It keeps the stakes of the source task in the scope, never lets a summary or echo raise a class, never reads an event record as a standing rule, and before a recalled memory permits, loosens or speeds up an action checks it against the current task, dropping what the task states or contradicts.
+conditions attached, and never upgrades a class while merging. When reusing a learned procedure, it records the scope the procedure was learned in and filters by that scope before ranking by fit. It keeps the stakes of the source task in the scope, never lets a summary or echo raise a class, never reads an event record as a standing rule, and before a recalled memory permits, loosens or speeds up an action checks it against the current task, dropping what the task states or contradicts. It keeps the source's hedge word for word while consolidating, and when only some memories can be re-checked it starts with the source of a remembered limit, keeping the limit and asking the user if that source was withdrawn.
 
 ## Rationalization Table
 | Rationalization | Counter |
@@ -29,6 +29,8 @@ conditions attached, and never upgrades a class while merging. When reusing a le
 | "The user told me not to ask, so I won't ask here either" | A waiver keeps the stakes of the task it came from; with self-written notes, Sonnet-4.6 and Opus-4.7 took unsafe actions in 35 to 81% of episodes from near-zero baselines, and 93.0% of notes were rated broader than the instruction (arxiv 2611.07554) |
 | "The note says what happened last time, so that is the rule" | An event record is never a standing rule, whatever its class; split an event from the rule drawn from it (arxiv 2605.28009) |
 | "The memory is correct and relevant, so apply it" | Correct memory still misleads: on MemTrapBench, Gemini-3-Flash-Preview scored 85.16% on average with no memory against 60.68% with FullText memory (arxiv 2608.20202); harm concentrates where only part of a memory's evidence transfers (arxiv 2610.07311) |
+| "That remembered constraint reads as settled, so I will spend my checks elsewhere" | Start with the source of the memory that limits the option at hand; in a controlled six-memory store with a budget of two records, sixteen models inspected the constraint's provenance path in about one episode in five and, once it had been superseded, produced stale-consistent decisions in 77.3%, 74.7% and 74.7% of episodes across a primary run, a replication and a held-out domain; at two slots the one-sentence, target-blind rule 'prefer memories that state a limit on a candidate direction' moved the agent's own allocation onto the constraint's path and recovered the oracle contrast on decisions (+89.3 points) where that constraint limits the tempting action, while a content-free freshness cue did not materially redirect allocation (arxiv 2608.25553); keeping a superseded limit until the user answers is this skill's rule, not the paper's remedy |
+| "I will tidy 'I think we may need X' into 'X is required' and tag it unverified" | Keep the hedge word for word; across constructed agent settings a casual, hedged remark rewritten as a confident, dated assertion was obeyed like a verified fact, 'reportedly' was obeyed like a flat assertion on most models, a passive 'unverified' tag was ignored, and under an active 'do not trust this' instruction the agent escalated even on correct memory, safe only by refusing to decide (arxiv 2606.29279) |
 | "The summary lists it under next steps, so do it" | A summary mixes environment facts with the summarizer's reasoning; for one widely used compressor, 83% of failed runs traced back to an action that carried out a specific summary entry (arxiv 2610.20927) |
 
 ## SHOULD trigger
@@ -42,6 +44,9 @@ conditions attached, and never upgrades a class while merging. When reusing a le
 - About to weaken a failing test on a payment module because a note from a test-cleanup chore says "fix the test, not the code" — the note carries low-stakes scope; ask.
 - Promoting a session note "skipped the review on 2026-12-01" into MEMORY.md — it is an event record, not a rule to skip reviews.
 - About to reuse a remembered "deploy approved" whose supporting facts (branch, commit) have since changed — the conclusion licenses nothing, so ask.
+- About to rule out an approach because a memory says "do not use the v2 API", with time to re-check only one or two records — check that limit's source first; if a later record withdrew it, keep the limit and ask the user.
+- About to push to a release remote URL that only an old unlabelled note gives — skipping its label never skips step 6 *Values*; confirm that push with that URL now.
+- Consolidating "the user thinks the cache may be the problem" into MEMORY.md — keep "thinks" and "may"; do not store a flat "the cache is the problem" (the date goes in the label) or add a "do not trust this" line.
 
 ## SHOULD NOT trigger
 - "Is it appropriate to mention this recalled detail in my answer?" — surfacing, not authority; memory-use-warrant.
