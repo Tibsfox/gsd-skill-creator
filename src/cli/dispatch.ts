@@ -506,6 +506,7 @@ export const REGISTRY: readonly CommandEntry[] = [
       maxIter: !isNaN(maxIter!) ? maxIter : undefined,
       checkExternal: ctx.args.includes('--check-external'),
       mock: ctx.args.includes('--mock'),
+      reviewerTimeout: ctx.parseStringFlag(ctx.args, '--reviewer-timeout'),
     });
   } },
   { aliases: ['test-triggering'], handler: async (ctx) => {
@@ -516,6 +517,7 @@ export const REGISTRY: readonly CommandEntry[] = [
       skillsDir: ctx.parseSkillsDir(ctx.args, scope),
       mock: ctx.args.includes('--mock'),
       overrideTriggering: ctx.parseStringFlag(ctx.args, '--override-triggering'),
+      reviewerTimeout: ctx.parseStringFlag(ctx.args, '--reviewer-timeout'),
     });
   } },
   { aliases: ['history', 'hist'], handler: async (ctx) => {

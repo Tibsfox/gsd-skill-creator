@@ -8,6 +8,8 @@
  *   SC_CRITIQUE_MODEL   model for the reviewer (claude-cli default 'opus';
  *                       sdk default is RealSubagentClient's)
  *   SC_CLAUDE_BIN       executable for the claude-cli backend (default 'claude')
+ *   SC_CRITIQUE_TIMEOUT_S  seconds before one claude-cli reviewer call is cut
+ *                       off (default 300); `--reviewer-timeout` overrides it
  *
  * A subscription's OAuth token is not accepted by the Messages API for direct
  * calls, so exporting it as ANTHROPIC_AUTH_TOKEN does not make the sdk backend
@@ -40,6 +42,26 @@ export function describeCritiqueBackend(env: Env = process.env): string {
   return `claude-cli (model ${model || DEFAULT_CLAUDE_CLI_MODEL})`;
 }
 
+/**
+ * Reviewer call timeout in milliseconds for the claude-cli backend: the
+ * explicit value (the `--reviewer-timeout` flag, in seconds) when given, else
+ * SC_CRITIQUE_TIMEOUT_S, else undefined (the client's default, 300 s).
+ *
+ * Why: some skills near the 15,000-character cap timed out at 300 s in every
+ * one of three runs, and a timeout fails the critique gate without a finding
+ * (2026-12-12). A bad value throws, like an unknown backend name, so a typo
+ * never falls back to the default without notice.
+ */
+export function resolveReviewerTimeoutMs(env: Env = process.env, seconds?: string): number | undefined {
+  const raw = (seconds ?? env.SC_CRITIQUE_TIMEOUT_S)?.trim();
+  if (raw === undefined || raw === '') return undefined;
+  const s = Number(raw);
+  if (!Number.isFinite(s) || s <= 0) {
+    throw new Error(`reviewer timeout must be a positive number of seconds, got "${raw}"`);
+  }
+  return Math.round(s * 1000);
+}
+
 export interface CreateSubagentClientOptions {
   /**
    * The caller expects a findings list (critique reviewers). The claude-cli
@@ -47,6 +69,8 @@ export interface CreateSubagentClientOptions {
    * relies on the prompt and the fail-closed parser.
    */
   structuredFindings?: boolean;
+  /** Reviewer call timeout in seconds, as given on the command line (claude-cli backend). */
+  reviewerTimeout?: string;
 }
 
 export function createSubagentClient(
@@ -55,6 +79,7 @@ export function createSubagentClient(
 ): SubagentClient {
   const backend = resolveCritiqueBackend(env);
   const model = env.SC_CRITIQUE_MODEL?.trim() || undefined;
+  const timeoutMs = resolveReviewerTimeoutMs(env, opts.reviewerTimeout);
   if (backend === 'sdk') {
     return new RealSubagentClient(new Anthropic(), model);
   }
@@ -62,5 +87,6 @@ export function createSubagentClient(
     model,
     command: env.SC_CLAUDE_BIN?.trim() || undefined,
     jsonSchema: opts.structuredFindings ? FINDINGS_JSON_SCHEMA : undefined,
+    timeoutMs,
   });
 }

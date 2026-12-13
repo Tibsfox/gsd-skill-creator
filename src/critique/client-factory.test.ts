@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createSubagentClient, describeCritiqueBackend, resolveCritiqueBackend } from './client-factory.js';
+import { createSubagentClient, describeCritiqueBackend, resolveCritiqueBackend, resolveReviewerTimeoutMs } from './client-factory.js';
 import { ClaudeCliSubagentClient } from './claude-cli-client.js';
 import { RealSubagentClient } from './subagent-client.js';
 
@@ -26,7 +26,39 @@ describe('resolveCritiqueBackend', () => {
   });
 });
 
+describe('resolveReviewerTimeoutMs', () => {
+  it('leaves the timeout to the client default when nothing is set', () => {
+    expect(resolveReviewerTimeoutMs({})).toBeUndefined();
+    expect(resolveReviewerTimeoutMs({ SC_CRITIQUE_TIMEOUT_S: '  ' })).toBeUndefined();
+  });
+
+  it('reads SC_CRITIQUE_TIMEOUT_S in seconds', () => {
+    expect(resolveReviewerTimeoutMs({ SC_CRITIQUE_TIMEOUT_S: '900' })).toBe(900_000);
+    expect(resolveReviewerTimeoutMs({ SC_CRITIQUE_TIMEOUT_S: '1.5' })).toBe(1_500);
+  });
+
+  it('lets the flag value win over the environment', () => {
+    expect(resolveReviewerTimeoutMs({ SC_CRITIQUE_TIMEOUT_S: '900' }, '1200')).toBe(1_200_000);
+  });
+
+  it('rejects zero, negative and non-numeric values instead of falling back', () => {
+    for (const bad of ['0', '-5', 'abc', 'Infinity', '10s']) {
+      expect(() => resolveReviewerTimeoutMs({}, bad)).toThrow(/positive number of seconds/);
+    }
+    expect(() => resolveReviewerTimeoutMs({ SC_CRITIQUE_TIMEOUT_S: 'x' })).toThrow(/positive number of seconds/);
+  });
+});
+
 describe('createSubagentClient', () => {
+  it('passes the reviewer timeout to the CLI client', () => {
+    const fromFlag = createSubagentClient({}, { reviewerTimeout: '900' }) as unknown as { opts: { timeoutMs?: number } };
+    const fromEnv = createSubagentClient({ SC_CRITIQUE_TIMEOUT_S: '600' }) as unknown as { opts: { timeoutMs?: number } };
+    const none = createSubagentClient({}) as unknown as { opts: { timeoutMs?: number } };
+    expect(fromFlag.opts.timeoutMs).toBe(900_000);
+    expect(fromEnv.opts.timeoutMs).toBe(600_000);
+    expect(none.opts.timeoutMs).toBeUndefined();
+  });
+
   it('builds the CLI client by default', () => {
     expect(createSubagentClient({})).toBeInstanceOf(ClaudeCliSubagentClient);
   });

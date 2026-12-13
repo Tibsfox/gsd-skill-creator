@@ -22,6 +22,7 @@ export async function skillCommand(
         skillsDir: parseSkillsDir(subArgs, scope),
         mock: subArgs.includes('--mock'),
         overrideTriggering: parseStringFlag(subArgs, '--override-triggering'),
+        reviewerTimeout: parseStringFlag(subArgs, '--reviewer-timeout'),
       });
     }
 
@@ -39,6 +40,7 @@ export async function skillCommand(
       const skillsDir = parseSkillsDir(subArgs, scope);
       const mock = subArgs.includes('--mock');
       const continueOnFail = subArgs.includes('--continue');
+      const reviewerTimeout = parseStringFlag(subArgs, '--reviewer-timeout');
       const { validateCommand } = await import('./validate.js');
       const { critiqueCommand } = await import('./critique.js');
       const { testTriggeringCommand } = await import('./test-triggering.js');
@@ -54,9 +56,9 @@ export async function skillCommand(
 
       const okValidate = await gate('validate', () => validateCommand(skillName, { skillsDir }));
       if (okValidate || continueOnFail) {
-        const okCritique = await gate('critique', () => critiqueCommand(skillName, { skillsDir, mock }));
+        const okCritique = await gate('critique', () => critiqueCommand(skillName, { skillsDir, mock, reviewerTimeout }));
         if (okCritique || continueOnFail) {
-          await gate('test-triggering', () => testTriggeringCommand(skillName, { skillsDir, mock }));
+          await gate('test-triggering', () => testTriggeringCommand(skillName, { skillsDir, mock, reviewerTimeout }));
         }
       }
 
@@ -152,6 +154,7 @@ export async function skillCommand(
       p.log.message('Skill subcommands:');
       p.log.message('  test-triggering <name>   Run triggering test for a skill');
       p.log.message('  ship <name>              Run validate -> critique -> test-triggering gates');
+      p.log.message('                           (--reviewer-timeout=<s> raises the 300 s reviewer limit)');
       p.log.message('  retire <name>|--suggest  Retire a skill (move out of auto-load) or list candidates');
       p.log.message('  restore <name>           Restore a retired skill back into auto-load');
       p.log.message('');

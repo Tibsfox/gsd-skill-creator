@@ -40,6 +40,8 @@ export interface TestTriggeringOptions {
   mock?: boolean;
   /** Bypass test execution and write audit entry to overrides.log instead. */
   overrideTriggering?: string;
+  /** Seconds before the router call is cut off (claude-cli backend; default 300, or SC_CRITIQUE_TIMEOUT_S). */
+  reviewerTimeout?: string;
   /** Injected store (for testing; production resolves via filesystem). */
   _store?: { exists: (name: string) => Promise<boolean> };
   /** Injected SubagentClient (for testing; production uses createSubagentClient()). */
@@ -195,7 +197,7 @@ export async function testTriggeringCommand(
 ): Promise<number> {
   if (!skillName) {
     p.log.error(
-      'Usage: skill-creator test-triggering <skill-name> [--mock] [--override-triggering <reason>]',
+      'Usage: skill-creator test-triggering <skill-name> [--mock] [--override-triggering <reason>] [--reviewer-timeout=<s>]',
     );
     return 1;
   }
@@ -313,7 +315,12 @@ export async function testTriggeringCommand(
     // MockSubagentClient with bodyOverride = expectedSkill → rawResponse will contain it
     client = new MockSubagentClient([[]], expectedSkill);
   } else {
-    client = createSubagentClient();
+    try {
+      client = createSubagentClient(process.env, { reviewerTimeout: options.reviewerTimeout });
+    } catch (err) {
+      p.log.error(`Failed to initialize router client: ${err instanceof Error ? err.message : String(err)}`);
+      return 1;
+    }
   }
 
   // --- Ask the router ---

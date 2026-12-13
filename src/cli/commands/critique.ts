@@ -12,6 +12,7 @@
  *   --mock              Use MockSubagentClient (all stages return []); a mock
  *                       run makes no model call and writes no status file
  *   --max-iter <N>      Accepted and ignored (the revise loop was removed)
+ *   --reviewer-timeout=<s>  Seconds before a reviewer call is cut off (default 300)
  */
 
 import * as p from '@clack/prompts';
@@ -42,6 +43,8 @@ export interface CritiqueOptions {
   checkExternal?: boolean;
   /** Use MockSubagentClient (immediate convergence) */
   mock?: boolean;
+  /** Seconds before one reviewer call is cut off (claude-cli backend; default 300, or SC_CRITIQUE_TIMEOUT_S). */
+  reviewerTimeout?: string;
   /** For tests: scripted findings override on mock client */
   _mockFindingsOverride?: CritiqueFinding[];
   /** For tests: injected reviewer client (the run then counts as a real review). */
@@ -65,6 +68,8 @@ Options:
   --check-external      Enable external HEAD checks in link-check stage
   --mock                Dry run with a mock reviewer (no model calls, CI-safe);
                         writes no status file, so it never satisfies the publish gate
+  --reviewer-timeout=<s>
+                        Seconds before one reviewer call is cut off (default 300)
   --help, -h            Show this help message
 
 Reviewer backend (environment):
@@ -73,6 +78,7 @@ Reviewer backend (environment):
                         Claude Code login)
   SC_CRITIQUE_MODEL     reviewer model (claude-cli default: opus)
   SC_CLAUDE_BIN         claude executable for the claude-cli backend
+  SC_CRITIQUE_TIMEOUT_S reviewer call timeout in seconds (default 300)
 
 Each run reviews SKILL.md as it is on disk, once, in five stages:
   1. spec-compliance       model review against the skill-authoring rules
@@ -160,7 +166,7 @@ export async function critiqueCommand(
     client = new MockSubagentClient(scriptedFindings);
   } else {
     try {
-      client = createSubagentClient(process.env, { structuredFindings: true });
+      client = createSubagentClient(process.env, { structuredFindings: true, reviewerTimeout: options.reviewerTimeout });
       p.log.message(pc.dim(`Reviewer backend: ${describeCritiqueBackend()}`));
     } catch (err) {
       p.log.error(`Failed to initialize reviewer client: ${err instanceof Error ? err.message : String(err)}`);
