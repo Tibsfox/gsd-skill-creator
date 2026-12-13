@@ -6,8 +6,10 @@
  * stored verdict that matches a finding is visible as a badge, and no finding
  * changes severity, order or visibility because of one. The badge wording
  * ("judged <verdict> <date>", ", evidence changed since: review again",
- * ", verdict expired"), the count line and the eval table columns are the
- * ones the design states. Fixtures are synthetic.
+ * ", verdict expired"; for a list or relation finding, ", <k> of <n> members
+ * new or edited since: review those" or "... pairs ...: review the group
+ * again", finding-identity.ts), the count line and the eval table columns
+ * are the ones the design states. Fixtures are synthetic.
  */
 
 import { describe, it, expect, afterEach } from 'vitest';
@@ -180,11 +182,11 @@ describe('H4: a verdict is a badge and changes no finding', () => {
 describe('a verdict that no longer stands', () => {
   const judgedOnLatest = ledger([['echo/echo-0', 'false-positive']]);
 
-  it('a member edited since the verdict renders "evidence changed since: review again"', () => {
+  it('a member edited since the verdict renders the changed pairs of the echo relation: "review the group again"', () => {
     const edited = record('dream-3', T2 + DAY, { ...BODIES, 'feedback_alpha.md': 'alpha body, rewritten after the verdict' });
     const files = renderDreamWiki([LATEST(), edited], { now: T2 + 2 * DAY, verdicts: judgedOnLatest });
-    expect(files.get('sessions/dream-3.html')).toContain('>judged false-positive 2026-12-10, evidence changed since: review again</span>');
-    expect(files.get('report.html')).toContain('>judged false-positive 2026-12-10, evidence changed since: review again</span>');
+    expect(files.get('sessions/dream-3.html')).toContain('>judged false-positive 2026-12-10, 1 of 1 pairs new or edited since: review the group again</span>');
+    expect(files.get('report.html')).toContain('>judged false-positive 2026-12-10, 1 of 1 pairs new or edited since: review the group again</span>');
     // It counts as needing a reviewer again, and the finding is still a review card.
     expect(files.get('report.html')).toContain('>0 of 4 review findings carry a verdict; 4 need a reviewer (1 of them judged before: the evidence changed or the verdict expired).</p>');
     expect(cards(files.get('sessions/dream-3.html')!)).toContainEqual(['card review', 'f-echo_echo-0']);
@@ -197,12 +199,12 @@ describe('a verdict that no longer stands', () => {
     const files = renderDreamWiki([noHashes, EARLIER(), LATEST()], { now: NOW, verdicts: judgedOnLatest });
     expect(files.get(SESSION)).toContain('>judged false-positive 2026-12-10</span>');
     for (const older of ['sessions/dream-1.html', 'sessions/dream-0.html']) {
-      expect(files.get(older), older).toContain('>judged false-positive 2026-12-10, evidence changed since: review again</span>');
+      expect(files.get(older), older).toContain('>judged false-positive 2026-12-10, 1 of 1 pairs new or edited since: review the group again</span>');
       expect(cards(files.get(older)!), older).toEqual(cards(files.get(SESSION)!));
     }
     // A memory page lists the earlier dreams' findings as rows, each with that dream's own badge.
     const page = files.get('memories/feedback_alpha.html')!;
-    expect(page).toMatch(/sessions\/dream-1\.html#f-echo_echo-0">Echo family of 2 memories<\/a> <span class="badge verdict reopened">/);
+    expect(page).toMatch(/sessions\/dream-1\.html#f-echo_echo-0">Echo family of 2 memories<\/a> <span class="badge verdict delta">/);
   });
 
   it('an expired verdict renders "verdict expired" once the render time passes the expiry', () => {

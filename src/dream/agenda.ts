@@ -19,8 +19,18 @@
  * The findings station also reads the finding-verdict ledger (verdicts.ts,
  * passed in parsed): a finding whose verdict still stands is counted, not
  * handed out, so review slots go to findings nobody has judged and to those
- * whose verdict was re-opened or has expired. The agenda only reads the
- * ledger; verdicts are recorded with `dream judge`.
+ * whose verdict was re-opened, has expired, or covers only part of the
+ * finding's units now (a delta). The agenda only reads the ledger; verdicts
+ * are recorded with `dream judge`.
+ *
+ * Recording a verdict is the only way out of review. A findings item names
+ * the findings it hands out by their identity key (finding-identity.ts, the
+ * key the ledger uses), and it can be marked done only when each of them has
+ * a verdict recorded since the agenda was built, or when the mark says which
+ * it leaves open. An earlier agenda's coverage never hides a finding: until
+ * 2026-12-13 it did, through a second key of the agenda's own, and 29 of 67
+ * reviewable findings were parked that way with no verdict
+ * (notes/dream-2026-12-13-s7-explore-leverage.md).
  *
  * Pure: no IO, no clock (the caller passes now). Built from a record that the
  * caller has already read through the withheld scrub.
@@ -31,6 +41,7 @@
 import { ideaBoard, rankScore, type IdeaBoard, type IdeaDecisions, type IdeaEntry } from './ideation.js';
 import { isUnwired } from './survey.js';
 import type { DreamFinding, DreamSessionRecord } from './types.js';
+import { identityKeys } from './finding-identity.js';
 import { unjudgedFindings, type CarriedVerdict, type FindingVerdicts } from './verdicts.js';
 
 export type AgendaItemStatus = 'open' | 'done' | 'skipped';
@@ -62,8 +73,10 @@ export interface AgendaItem {
   note?: string;
   /** ISO time the item was marked. */
   markedAt?: string;
-  /** findings station: content keys (phase + title) of the findings the item hands out, so a later agenda moves past them. */
+  /** findings station: identity keys of the findings the item hands out (finding-identity.ts), the keys their verdicts are recorded under. */
   covers?: string[];
+  /** findings station: the ids of those findings in the agenda's dream, in the same order as covers. */
+  findings?: string[];
 }
 
 export interface DreamAgenda {
@@ -171,16 +184,6 @@ export function coveredRefs(previous: readonly DreamAgenda[] = []): Map<string, 
   return out;
 }
 
-/**
- * Content key of a finding: phase, title, and a hash of its memory ids and
- * evidence (engine finding ids are positional and shift between dreams; titles
- * repeat across templated findings). Hashed, so no memory id lands in the agenda.
- */
-export function findingKey(phase: string, f: { title: string; memoryIds?: readonly string[]; evidence?: readonly string[] }): string {
-  const members = [...(f.memoryIds ?? [])].sort().join('\u0001') + '\u0002' + [...(f.evidence ?? [])].join('\u0001');
-  return phase + '|' + f.title.replace(/\s+/g, ' ').trim().toLowerCase() + '|' + fnv(members).toString(16);
-}
-
 /** The UTC day of an ISO time, for a verdict date in a prompt or a listing; '?' when it does not parse. */
 export function isoDay(iso: string): string {
   const t = Date.parse(iso);
@@ -196,13 +199,12 @@ export function buildAgenda(record: DreamSessionRecord, opts: AgendaOptions): Dr
   const covered = coveredRefs(opts.previous);
   const seen = (station: string, ref: string) => covered.get(station)?.has(ref) ?? false;
   const items: AgendaItem[] = [];
-  const add = (station: string, ref: string, title: string, prompt: string, covers?: string[]) => {
+  const add = (station: string, ref: string, title: string, prompt: string, covers?: string[], findings?: string[]) => {
     const n = items.filter((i) => i.station === station).length + 1;
-    items.push({ id: station + '-' + n, station, ref, title: oneLine(title), prompt, status: 'open', ...(covers?.length ? { covers } : {}) });
+    items.push({ id: station + '-' + n, station, ref, title: oneLine(title), prompt, status: 'open', ...(covers?.length ? { covers } : {}), ...(findings?.length ? { findings } : {}) });
   };
-  // Findings judged on an earlier agenda (done or skipped), by content key: engine finding ids are positional.
-  const judged = new Set((opts.previous ?? []).flatMap((a) => a.items.filter((i) => i.status !== 'open').flatMap((i) => i.covers ?? [])));
-  // Findings the verdict ledger says still need a reviewer, with the earlier verdict when one was re-opened or has expired.
+  const keyOf = identityKeys(record);
+  // Findings the verdict ledger says still need a reviewer, with the earlier verdict when one was re-opened, has expired or covers part of the units.
   const needs = new Map<DreamFinding, CarriedVerdict | undefined>(unjudgedFindings(record, opts.verdicts ?? {}, opts.now).map((u) => [u.finding, u.previous] as const));
   const judgedPhases: string[] = [];
 
@@ -213,19 +215,19 @@ export function buildAgenda(record: DreamSessionRecord, opts: AgendaOptions): Dr
     const unjudged = flagged.filter((f) => needs.has(f));
     // Every flagged finding carries a standing verdict: a review slot here would re-ask a settled question.
     if (flagged.length > 0 && unjudged.length === 0) { judgedPhases.push(p.id); continue; }
-    // A re-opened or expired verdict goes back on the agenda even when an earlier agenda covered the finding: its evidence changed since.
-    const fresh = unjudged.filter((f) => needs.get(f) !== undefined || !judged.has(findingKey(p.id, f)));
-    if (fresh.length === 0) continue;
-    const pick = fresh.slice(0, 3);
+    const pick = unjudged.slice(0, 3);
+    if (pick.length === 0) continue;
     const was = (f: DreamFinding): string => {
       const v = needs.get(f);
-      return v ? '; ' + (v.state === 'expired' ? 'verdict expired' : 're-opened') + ', was ' + v.verdict + ' on ' + isoDay(v.judgedAt) : '';
+      if (!v) return '';
+      if (v.state === 'delta' && v.delta) return '; ' + v.delta.delta + ' of ' + v.delta.of + ' ' + v.delta.unit + 's new or edited since ' + v.verdict + ' on ' + isoDay(v.judgedAt) + (v.delta.unit === 'member' ? ', check only those' : ', judge the group again');
+      return '; ' + (v.state === 'expired' ? 'verdict expired' : 're-opened') + ', was ' + v.verdict + ' on ' + isoDay(v.judgedAt);
     };
     const top = pick.map((f) => f.id + ' (' + oneLine(f.title, 90) + was(f) + ')').join('; ');
     const carried = flagged.length - unjudged.length;
-    add('findings', p.id, p.stage + ': ' + p.title + ' — ' + flagged.length + ' flagged' + (carried ? ', ' + carried + ' already judged, not listed' : '') + (fresh.length < unjudged.length ? ', ' + (unjudged.length - fresh.length) + ' judged before on an earlier agenda' : ''),
-      'Check these flagged findings of phase ' + p.id + ' against the repository: ' + top + '. Real, stale, or a false positive of the check? Record each verdict with dream judge <id> <verdict> --note <note path>.',
-      pick.map((f) => findingKey(p.id, f)));
+    add('findings', p.id, p.stage + ': ' + p.title + ' — ' + flagged.length + ' flagged' + (carried ? ', ' + carried + ' already judged, not listed' : '') + (unjudged.length > pick.length ? ', ' + (unjudged.length - pick.length) + ' more waiting' : ''),
+      'Check these flagged findings of phase ' + p.id + ' against the repository: ' + top + '. Real, stale, or a false positive of the check? Record each verdict with dream judge <id> <verdict> --note <note path>; the item can be marked done once each has one.',
+      pick.map((f) => keyOf.get(f)!), pick.map((f) => f.id));
   }
 
   // idea boards: open, undecided, not covered before; ranked.
@@ -295,21 +297,51 @@ export function buildAgenda(record: DreamSessionRecord, opts: AgendaOptions): Dr
   };
 }
 
+/** Identity keys (finding-identity.ts) start with fk-; covers written before 2026-12-13 hold the agenda's old phase|title|hash keys. */
+const IDENTITY_COVER = /^fk-[0-9a-f]{20}$/;
+
+/**
+ * The findings a findings item hands out that have no verdict recorded since
+ * the agenda was built: their ids (or keys, for an item without ids). Empty
+ * for other stations and for items written before identity keys.
+ * `judgedAt` maps a ledger key to the time its verdict was recorded.
+ */
+export function findingsWithoutVerdict(a: DreamAgenda, item: AgendaItem, judgedAt: (key: string) => string | undefined): string[] {
+  if (item.station !== 'findings' || !item.covers?.length || !item.covers.every((c) => IDENTITY_COVER.test(c))) return [];
+  const since = Date.parse(a.createdAt);
+  return item.covers.flatMap((k, i) => {
+    const t = judgedAt(k);
+    const ok = t !== undefined && Number.isFinite(Date.parse(t)) && (!Number.isFinite(since) || Date.parse(t) >= since);
+    return ok ? [] : [item.findings?.[i] ?? k];
+  });
+}
+
 /**
  * Mark one item. done needs an artifact path (the caller checks it exists);
  * skipped needs a reason of at least MIN_SKIP_NOTE characters; open reopens.
- * Returns a new agenda; throws on an unknown item or a missing artifact/reason.
+ * A findings item is done only when every finding it hands out has a verdict
+ * recorded since the agenda was built (`judgedAt`, read from the ledger by
+ * the caller), unless `leaveOpen` says the mark leaves the rest open: they
+ * are named in the note and stay in the review queue, since only a verdict
+ * takes a finding out of it. Without `judgedAt` the check is not made.
+ * Returns a new agenda; throws on an unknown item, a missing artifact or
+ * reason, or findings without a verdict.
  */
-export function markAgendaItem(a: DreamAgenda, itemId: string, status: AgendaItemStatus, opts: { now: number; artifact?: string; note?: string }): DreamAgenda {
+export function markAgendaItem(a: DreamAgenda, itemId: string, status: AgendaItemStatus, opts: { now: number; artifact?: string; note?: string; judgedAt?: (key: string) => string | undefined; leaveOpen?: boolean }): DreamAgenda {
   const item = a.items.find((i) => i.id === itemId);
   if (!item) throw new Error('no item ' + itemId + ' on ' + a.id);
   if (status === 'done' && !(opts.artifact && opts.artifact.trim())) throw new Error('done needs --artifact <path>: the note or file that covers the item');
   if (status === 'skipped' && (opts.note ?? '').trim().length < MIN_SKIP_NOTE) throw new Error('skip needs --note with the reason (at least ' + MIN_SKIP_NOTE + ' characters): why there is nothing to do');
-  const next: AgendaItem = { id: item.id, station: item.station, ref: item.ref, title: item.title, prompt: item.prompt, status, ...(item.covers ? { covers: item.covers } : {}) };
+  const open = status === 'done' && opts.judgedAt ? findingsWithoutVerdict(a, item, opts.judgedAt) : [];
+  if (open.length && !opts.leaveOpen) {
+    throw new Error(itemId + ' hands out ' + open.length + ' finding' + (open.length === 1 ? '' : 's') + ' with no verdict recorded since the agenda was built (' + open.join(', ') + '). Record each with dream judge <id> <verdict> --note <note path>, or mark with --leave-open to leave them in the review queue.');
+  }
+  const next: AgendaItem = { id: item.id, station: item.station, ref: item.ref, title: item.title, prompt: item.prompt, status, ...(item.covers ? { covers: item.covers } : {}), ...(item.findings ? { findings: item.findings } : {}) };
   if (status !== 'open') {
     next.markedAt = new Date(opts.now).toISOString();
     if (status === 'done') next.artifact = opts.artifact!.trim();
-    if (opts.note?.trim()) next.note = oneLine(opts.note, 400);
+    const note = [opts.note?.trim() ?? '', open.length ? 'left open without a verdict: ' + open.join(', ') : ''].filter(Boolean).join('; ');
+    if (note) next.note = oneLine(note, 400);
   }
   return { ...a, items: a.items.map((i) => (i.id === itemId ? next : i)) };
 }
@@ -355,7 +387,7 @@ export const AGENDA_PROTOCOL: readonly string[] = Object.freeze([
   'Work the stations in order. Spend real effort per item: read the sources, check claims against the repository, research outward, write down what you found and how you know.',
   'Write notes under notes/ (dream-<date>-<station>.md) and creative pieces under creative/. Never edit memory, never record idea decisions: propose the dream decide command instead.',
   'Finding verdicts are yours to record: at the findings station, record each verdict with dream judge <id> <verdict> --note <note path> (verdict: real, stale, false-positive or mixed). The next agenda then spends its review slots on findings nobody has judged; dream judge with no id lists them.',
-  'Mark each item as you finish it: dream agenda <item> done --artifact <path> [--note "..."] or dream agenda <item> skip --note "why".',
+  'Mark each item as you finish it: dream agenda <item> done --artifact <path> [--note "..."] or dream agenda <item> skip --note "why". A findings item is done only when each finding it hands out has a verdict; --leave-open marks it done and leaves the rest in the review queue.',
   'Subagents: one station per agent; give them wiki pages or --json slices under 26k characters, never the raw memory directory.',
   'Close with dream render and a leak check of the rendered pages.',
 ]);

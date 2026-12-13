@@ -27,6 +27,7 @@
  * @module dream/authority
  */
 
+import { createHash } from 'node:crypto';
 import { isWithheldText } from './memory-docs.js';
 import type { DeclaredMemoryKeys, DreamFinding, DreamPhase, MemoryDoc } from './types.js';
 
@@ -113,16 +114,9 @@ export interface ApprovalGap {
  * `**Authority:**` label line in the body. Negated mentions ("never
  * authorize", "not approved", "you may not") are prohibitions and skipped.
  */
-export function approvalGaps(body: string, declared?: DeclaredMemoryKeys): ApprovalGap[] {
-  // A recognised declared source names both who said it and what kind of
-  // statement it was; a declared scope names the scope. Those are taken as
-  // stated instead of being guessed from the paragraph.
-  const hasSource = declaredSource(declared?.source) !== null;
-  const hasScope = typeof declared?.scope === 'string' && declared.scope.trim().length > 0;
-  const text = stripFences(body);
-  const labels = (text.match(AUTHORITY_LINE) ?? []).join('\n');
+/** The lines of a fence-stripped body, the paragraph index of each line (-1 for a blank line) and the paragraphs: runs of non-blank lines. */
+function paragraphsOf(text: string): { lines: string[]; paraOf: number[]; paras: string[] } {
   const lines = text.split(/\r?\n/);
-  // Paragraph of each line: runs of non-blank lines.
   const paraOf: number[] = [];
   const paras: string[] = [];
   let cur: string[] = [];
@@ -136,6 +130,36 @@ export function approvalGaps(body: string, declared?: DeclaredMemoryKeys): Appro
     }
   }
   if (cur.length) paras.push(cur.join('\n'));
+  return { lines, paraOf, paras };
+}
+
+/**
+ * A short hash of the context an approval finding rests on: the paragraph
+ * holding the given 1-based body line (as approvalGaps numbers lines) and the
+ * body's `**Authority:**` label lines. It goes into the finding's evidence so
+ * a verdict on the finding re-opens when that paragraph or a label changes,
+ * not when the memory is edited elsewhere (finding-identity.ts, paragraph
+ * type; a link renamed in another paragraph re-opened authority-7, s7 2026-12-13).
+ * Undefined for a line outside any paragraph.
+ */
+export function approvalParagraphHash(body: string, line: number): string | undefined {
+  const text = stripFences(body);
+  const { paraOf, paras } = paragraphsOf(text);
+  const pi = paraOf[line - 1];
+  if (pi === undefined || pi < 0) return undefined;
+  const labels = (text.match(AUTHORITY_LINE) ?? []).join('\n');
+  return createHash('sha256').update('paragraph/v1\0' + paras[pi] + '\0' + labels).digest('hex').slice(0, 12);
+}
+
+export function approvalGaps(body: string, declared?: DeclaredMemoryKeys): ApprovalGap[] {
+  // A recognised declared source names both who said it and what kind of
+  // statement it was; a declared scope names the scope. Those are taken as
+  // stated instead of being guessed from the paragraph.
+  const hasSource = declaredSource(declared?.source) !== null;
+  const hasScope = typeof declared?.scope === 'string' && declared.scope.trim().length > 0;
+  const text = stripFences(body);
+  const labels = (text.match(AUTHORITY_LINE) ?? []).join('\n');
+  const { lines, paraOf, paras } = paragraphsOf(text);
   const out: ApprovalGap[] = [];
   const seenPara = new Set<number>();
   for (let i = 0; i < lines.length; i++) {
@@ -234,7 +258,7 @@ export function phaseAuthority(docs: MemoryDoc[], withheldIds: ReadonlySet<strin
         (gaps.length === 1 ? '' : 's') + ' with no stated ' + missing.join(', ') +
         '. A summary that keeps the claim and drops these widens it (authority collapse, 2608.01679).',
       memoryIds: [d.id],
-      evidence: gaps.map((g) => d.id + ' body line ' + g.line),
+      evidence: gaps.map((g) => { const h = approvalParagraphHash(d.body, g.line); return d.id + ' body line ' + g.line + (h ? ' paragraph ' + h : ''); }),
       action: 'Recover the source and add a label line: **Authority:** who, kind (standing instruction, one-time approval, user fact, observation, inference, external content), scope, date. Until then treat it as the lowest class that fits; a remembered go-ahead is not a fresh confirmation.',
     });
   }

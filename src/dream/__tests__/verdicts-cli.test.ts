@@ -12,8 +12,10 @@
  *     writes nothing; an existing file that is not a JSON object is left as
  *     it is;
  *   - a finding with a standing verdict is not listed for review; it is
- *     listed again, as re-opened, once a member's body hash changes, and as
+ *     listed again once a member's body hash changes (an echo finding is a
+ *     relation, so with the pairs that changed: finding-identity.ts), and as
  *     expired once the verdict's expiry has passed;
+ *   - each verdict is also appended to findings-verdict-log.jsonl;
  *   - the agenda leaves out a phase whose flagged findings are all judged
  *     and counts the judged ones of the others.
  * Fixtures are synthetic: invented memory names, titles and hashes.
@@ -25,6 +27,7 @@ import { join } from 'node:path';
 import { dreamCommand, formatJudgeListing, judgeListing, parseDreamArgs, readFindingVerdicts, recordFindingVerdict, type JudgeListing } from '../../cli/commands/dream.js';
 import { runDream } from '../run.js';
 import { evidenceDigest, findingKey } from '../verdicts.js';
+import { typedFindingKey, unitToken } from '../finding-identity.js';
 import type { DreamFinding, DreamPhase, DreamSessionRecord, MemoryNote } from '../types.js';
 
 const NOW = Date.UTC(2026, 11, 10, 12, 0, 0);
@@ -104,7 +107,9 @@ async function run(args: string[], at = NOW): Promise<{ code: number; out: strin
 }
 
 const ledgerOf = (out: string) => JSON.parse(readFileSync(join(out, LEDGER), 'utf8')) as Record<string, Record<string, unknown>>;
-const ECHO0_KEY = findingKey('echo', { title: ECHO_TITLE, memoryIds: ['widget-notes.md', 'gadget-notes.md'] });
+// echo is a relation phase: its key is phase, rule and members, without the title (finding-identity.ts).
+const ECHO0_KEY = typedFindingKey('echo', { id: 'echo/echo-0', title: ECHO_TITLE, memoryIds: ['widget-notes.md', 'gadget-notes.md'] });
+const LOG = 'findings-verdict-log.jsonl';
 
 // ─── Arguments ──────────────────────────────────────────────────────────────
 
@@ -165,7 +170,7 @@ describe('parseDreamArgs: judge', () => {
 // ─── Recording a verdict ────────────────────────────────────────────────────
 
 describe('dream judge <finding-id> <verdict>', () => {
-  it('writes exactly one file, findings-decisions.json, and changes nothing else in the wiki or the memory directory', async () => {
+  it('writes findings-decisions.json and its append-only log, and changes nothing else in the wiki or the memory directory', async () => {
     const { out, mem } = wiki([rec('dream-a', NOW - DAY)]);
     mkdirSync(join(out, 'notes'));
     writeFileSync(join(out, 'notes', 'review.md'), '# Review\n');
@@ -176,7 +181,10 @@ describe('dream judge <finding-id> <verdict>', () => {
     expect(r.code).toBe(0);
     expect(r.err).toBe('');
     const after = snapshot(out);
-    expect(Object.keys(after).sort()).toEqual([...Object.keys(before), LEDGER].sort());
+    expect(Object.keys(after).sort()).toEqual([...Object.keys(before), LEDGER, LOG].sort());
+    const logged = JSON.parse(after[LOG]!.trim()) as Record<string, unknown>;
+    expect(logged).toMatchObject({ key: ECHO0_KEY, verdict: 'real', note: 'notes/review.md' });
+    expect(after[LOG]).not.toMatch(/widget-notes|gadget-notes|Echo family/);
     for (const k of Object.keys(before)) expect(after[k], k).toBe(before[k]);
     expect(readdirSync(mem)).toEqual([]);
     expect(r.out).toContain('echo/echo-0');
@@ -194,6 +202,8 @@ describe('dream judge <finding-id> <verdict>', () => {
       verdict: 'real', judgedAt: '2026-12-10T12:00:00.000Z',
       digest: evidenceDigest({ detail: 'synthetic detail', memoryIds: ['widget-notes.md', 'gadget-notes.md'] }, (id) => HASHES[id]),
       phase: 'echo', rule: 'echo', members: 2, dreamId: 'dream-a', note: 'notes/review.md', expires: '2027-01-09T12:00:00.000Z',
+      identity: 3, unit: 'relation',
+      units: [unitToken('gadget-notes.md', HASHES['gadget-notes.md']), unitToken('widget-notes.md', HASHES['widget-notes.md'])],
     });
     expect(text).not.toMatch(/widget-notes|gadget-notes|sprocket-notes|Echo family/);
   });
@@ -354,7 +364,7 @@ describe('dream judge (listing)', () => {
     expect(snapshot(out)).toEqual(before);
   });
 
-  it('omits a finding that carries a verdict, and shows it again as re-opened after a member body hash changes', async () => {
+  it('omits a finding that carries a verdict, and shows it again with the changed pairs after a member body hash changes', async () => {
     const { out, mem } = wiki([rec('dream-a', NOW - DAY)]);
     await run(['judge', 'echo/echo-0', 'fp', '--note', 'notes/review.md', '--out', out, '--memory-dir', mem]);
     await run(['judge', 'thresholds/cliff-0', 'stale', '--out', out, '--memory-dir', mem]);
@@ -371,8 +381,7 @@ describe('dream judge (listing)', () => {
     const second = await run(['judge', '--out', out, '--memory-dir', mem], NOW + DAY + 1000);
     const line = second.out.split('\n').find((l) => l.startsWith('echo/echo-0  review  ' + ECHO_TITLE));
     expect(line).toBeDefined();
-    expect(line).toMatch(/re-opened/);
-    expect(line).toContain('false-positive');
+    expect(line).toMatch(/1 of 1 pairs new or edited since false-positive/);
     expect(line).toContain('2026-12-10');
     expect(second.out.split('\n')).toContain('echo/echo-1  review  ' + ECHO_TITLE);
     expect(second.out).not.toContain('thresholds/cliff-0');
@@ -408,7 +417,7 @@ describe('dream judge (listing)', () => {
     expect(j.phases.map((p) => p.phase)).toEqual(['echo']);
     expect(j.phases[0]!.flagged).toBe(2);
     expect(j.phases[0]!.findings).toEqual([
-      { id: 'echo/echo-0', severity: 'review', title: ECHO_TITLE, previous: { verdict: 'false-positive', judgedAt: '2026-12-10T12:00:00.000Z', state: 'reopened' } },
+      { id: 'echo/echo-0', severity: 'review', title: ECHO_TITLE, previous: { verdict: 'false-positive', judgedAt: '2026-12-10T12:00:00.000Z', state: 'delta', delta: { delta: 1, of: 1, unit: 'pair' } } },
       { id: 'echo/echo-1', severity: 'review', title: ECHO_TITLE },
     ]);
     expect(j.needReview).toBe(2);

@@ -5,7 +5,7 @@ import { ideaId } from '../ideation.js';
 import { isUnwired, surveyProject } from '../survey.js';
 import type { DreamSessionRecord } from '../types.js';
 import type { IdeaEntry } from '../ideation.js';
-import { judgeFinding, type FindingVerdicts } from '../verdicts.js';
+import { identityKeyOf, judgeFinding, type FindingVerdicts } from '../verdicts.js';
 
 const NOW = Date.UTC(2026, 11, 10, 12, 0, 0);
 
@@ -79,22 +79,31 @@ describe('dream agenda', () => {
     expect(agendaCoverage(a).complete).toBe(false);
   });
 
-  it('moves the findings station past findings an earlier agenda judged', () => {
+  it('an earlier agenda moves the findings station past nothing: only verdicts do, by content key', () => {
+    // Until 2026-12-13 a finding an earlier agenda handed out was parked without a verdict (path B);
+    // now covers only records what an item handed out, under the key the ledger uses.
     const r = record();
-    r.phases[0]!.findings = Array.from({ length: 5 }, (_, k) => ({ id: 'auth-' + k, title: 'flag ' + k, detail: '', memoryIds: [], evidence: [], action: '', severity: 'review' as const }));
+    // Word titles: the ledger key normalises numbers, so "flag 0" and "flag 1" would be one finding to it.
+    const W = ['alpha', 'bravo', 'charlie', 'delta', 'echo'];
+    r.phases[0]!.findings = W.map((w, k) => ({ id: 'auth-' + k, title: 'flag ' + w, detail: '', memoryIds: [], evidence: [], action: '', severity: 'review' as const }));
     let a = buildAgenda(r, { now: NOW });
     const f = a.items.find((i) => i.station === 'findings')!;
-    expect(f.covers!.map((c) => c.split('|').slice(0, 2).join('|'))).toEqual(['authority|flag 0', 'authority|flag 1', 'authority|flag 2']);
+    expect(f.covers).toEqual(r.phases[0]!.findings.slice(0, 3).map((x) => identityKeyOf(r, 'authority', x)));
+    expect(f.findings).toEqual(['auth-0', 'auth-1', 'auth-2']);
     a = markAgendaItem(a, f.id, 'done', { now: NOW, artifact: 'n.md' });
-    expect(a.items.find((i) => i.id === f.id)!.covers).toHaveLength(3);
     // positional ids shift; the content key does not
     r.phases[0]!.findings = [...r.phases[0]!.findings].reverse().map((x, k) => ({ ...x, id: 'auth-' + k }));
     const next = buildAgenda(r, { now: NOW + 1, previous: [a] });
     const g = next.items.find((i) => i.station === 'findings')!;
-    expect(g.covers!.map((c) => c.split('|').slice(0, 2).join('|'))).toEqual(['authority|flag 4', 'authority|flag 3']);
-    expect(g.title).toContain('3 judged before');
-    const b = markAgendaItem(next, g.id, 'done', { now: NOW, artifact: 'n.md' });
-    expect(buildAgenda(r, { now: NOW + 2, previous: [a, b] }).items.filter((i) => i.station === 'findings')).toEqual([]);
+    expect(g.prompt).toContain('(flag echo)');
+    expect(g.title).toContain('2 more waiting');
+    // Verdicts on three of them move the station on.
+    let ledger: FindingVerdicts = {};
+    for (const id of ['auth-4', 'auth-3', 'auth-2']) { const res = judgeFinding(r, id, 'real', { nowMs: NOW + 2 }, ledger); if ('error' in res) throw new Error(res.error); ledger = res.verdicts; }
+    const after = buildAgenda(r, { now: NOW + 3, previous: [a], verdicts: ledger }).items.find((i) => i.station === 'findings')!;
+    expect(after.findings).toEqual(['auth-0', 'auth-1']); // engine order
+    expect(after.prompt).toContain('(flag delta)');
+    expect(after.prompt).toContain('(flag echo)');
   });
 
   it('tells templated findings apart by their members, and keeps memory ids out of the key', () => {
@@ -105,8 +114,9 @@ describe('dream agenda', () => {
     expect(new Set(f.covers).size).toBe(3);
     expect(f.covers!.join(' ')).not.toContain('m0.md');
     a = markAgendaItem(a, f.id, 'done', { now: NOW, artifact: 'n.md' });
+    // No verdict was recorded, so the same three come back: marking an item done takes nothing out of review.
     const g = buildAgenda(r, { now: NOW + 1, previous: [a] }).items.find((i) => i.station === 'findings')!;
-    expect(g.covers).toHaveLength(1);
+    expect(g.covers).toEqual(f.covers);
   });
 
   it('leaves out notes an earlier agenda produced', () => {
@@ -200,19 +210,18 @@ describe('dream agenda: findings that carry a verdict', () => {
     }
   });
 
-  it('hands a finding out again when a member body changed, marked as re-opened, even if an earlier agenda covered it', () => {
+  it('hands a finding out again when a member body changed, with what changed since the verdict', () => {
     const r = judgedRecord();
     const all = ['authority/auth-0', 'authority/auth-1', 'authority/auth-2', 'authority/auth-3', 'authority/auth-4'];
     const ledger = judge(r, all);
-    // An earlier agenda covered auth-0..2 before any verdict existed.
     let earlier = buildAgenda(r, { now: NOW - 5000 });
     earlier = markAgendaItem(earlier, findingsOf(earlier).find((i) => i.ref === 'authority')!.id, 'done', { now: NOW - 4000, artifact: 'notes/a.md' });
 
     const edited = judgedRecord([1]); // topic-1.md has a new body hash in the next dream
     const next = buildAgenda(edited, { now: NOW + 86_400_000, verdicts: ledger, previous: [earlier] });
     const item = findingsOf(next).find((i) => i.ref === 'authority')!;
-    expect(item.prompt).toContain('authority/auth-1');
-    expect(item.prompt).toMatch(/authority\/auth-1 \([^)]*re-opened[^)]*real[^)]*2026-12-10[^)]*\)/);
+    // These authority findings carry no line evidence, so they are lists of one member: the edited member is the delta.
+    expect(item.prompt).toMatch(/authority\/auth-1 \([^)]*1 of 1 members new or edited since real on 2026-12-10[^)]*\)/);
     for (const id of ['authority/auth-0', 'authority/auth-2', 'authority/auth-3', 'authority/auth-4']) expect(item.prompt).not.toContain(id);
     expect(item.title).toContain('4 already judged, not listed');
     expect(next.judgedPhases).toBeUndefined();
@@ -229,16 +238,16 @@ describe('dream agenda: findings that carry a verdict', () => {
     expect(item.title).toContain('4 already judged, not listed');
   });
 
-  it('still passes over unjudged findings an earlier agenda covered', () => {
+  it('hands out unjudged findings an earlier agenda covered: no exit from review without a verdict', () => {
     const r = judgedRecord();
     let earlier = buildAgenda(r, { now: NOW - 5000 });
     earlier = markAgendaItem(earlier, findingsOf(earlier).find((i) => i.ref === 'authority')!.id, 'done', { now: NOW - 4000, artifact: 'notes/a.md' });
     const next = buildAgenda(r, { now: NOW, verdicts: judge(r, ['authority/auth-4']), previous: [earlier] });
     const item = findingsOf(next).find((i) => i.ref === 'authority')!;
-    expect(item.prompt).toContain('authority/auth-3');
-    for (const id of ['authority/auth-0', 'authority/auth-1', 'authority/auth-2', 'authority/auth-4']) expect(item.prompt).not.toContain(id);
+    for (const id of ['authority/auth-0', 'authority/auth-1', 'authority/auth-2']) expect(item.prompt).toContain(id);
+    expect(item.prompt).not.toContain('authority/auth-4');
     expect(item.title).toContain('1 already judged, not listed');
-    expect(item.title).toContain('3 judged before');
+    expect(item.title).toContain('1 more waiting');
   });
 });
 

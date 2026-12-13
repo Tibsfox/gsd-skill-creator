@@ -318,7 +318,12 @@ covered (done or skipped) are passed over, so successive sessions work through
 the backlog instead of revisiting its head. The findings station repeats every
 session, but hands out only findings that still need a reviewer: a phase whose
 findings all carry a standing verdict gets no item, and a re-opened or expired
-verdict puts its finding back on the agenda.
+verdict, or one whose finding gained new or edited units, puts its finding back
+on the agenda. Recording a verdict is the only way out of review: an earlier
+agenda's coverage hides nothing, and a findings item can be marked done only
+when each finding it hands out has a verdict recorded since the agenda was
+built (`--leave-open` marks it done anyway and names the rest in the note;
+they stay in the queue).
 
 A session is over when every item is **done** (with an artifact that exists on
 disk) or **skipped** (with a reason of at least 20 characters). It is not over
@@ -384,22 +389,36 @@ npx tsx src/cli.ts dream judge echo/echo-3 fp --note notes/echo-families.md
 npx tsx src/cli.ts dream render
 ```
 
-- A verdict is `real`, `stale`, `false-positive` or `mixed`. It is stored
-  under a hash of the phase, the finding title (counts normalised) and the
-  member memory ids, with a digest of the members' bodies. The file names no
-  memory.
-- It is carried only while the evidence is unchanged. Editing the body of any
-  member re-opens it; a frontmatter-only edit does not; a renamed member gives
-  a new key, so the finding comes back unjudged. A finding with no members is
-  identified by its title and detail with numbers normalised: a drifting count,
-  age or percentage keeps the verdict, and new wording brings the finding back
-  unjudged. Give a verdict `--expires-days` when it should be looked at again.
+- A verdict is `real`, `stale`, `false-positive` or `mixed`. One rule
+  (`src/dream/finding-identity.ts`) decides which findings are the same, for
+  the ledger and the agenda alike. Each phase declares what a verdict is about,
+  and that unit type sets the key and what re-opens it:
+
+  | Unit type | Phases | Key | Re-opened by |
+  |---|---|---|---|
+  | list | perishability, index-audit, authority rules without line evidence | phase, rule, title (counts normalised) | a new or edited member: only those are handed out |
+  | relation | replay, echo, provenance | phase, rule, members (provenance in edge order); no title | a new member or pair, or an edited body: the group is asked again, with the changed pairs named; a changed group is matched by member overlap (Jaccard 0.5 or more), except a provenance edge, whose reverse is another claim |
+  | statistic | ledger | phase, rule, title (counts normalised) | new wording of the detail; edits to sample members do not |
+  | paragraph | authority approvals | phase, title, member | a change to the cited paragraph or the `**Authority:**` labels (its hash is in the evidence); an edit elsewhere in the memory does not |
+  | whole, memberless | everything else | phase, title, members, or title and detail | any member body edit, or new wording |
+
+  List and relation verdicts store a token per member (a hashed id and the
+  body hash). The file names no memory. A frontmatter-only edit re-opens
+  nothing. Give a verdict `--expires-days` when it should be looked at again.
+- Every verdict is also appended to `findings-verdict-log.jsonl`, with the
+  verdict it replaced, so successive judgments of one finding can be compared.
+- Verdicts recorded before identity v3 (2026-12-13) keep matching by their old
+  key. `dream judge --migrate` re-keys them through the record each was judged
+  on, after copying the ledger to `findings-decisions.pre-v3.json`. Measured
+  over 554 finding-steps in 8 saved record pairs, the old key lost 17
+  identities (3.07%) and identity v3 lost 5 (0.90%).
 - Checked on this store (2026-12-10): between two dreams with one memory body
   edited and one more session stream written, all 143 review and attention
   findings kept their key, and the only verdict that would have re-opened was
   on the finding that names the edited memory.
 - It is a badge. A verdict never hides a finding, never changes its severity
-  and never reorders a page. Re-opened and expired verdicts say so on the badge.
+  and never reorders a page. Re-opened, expired and partly changed verdicts say
+  so on the badge.
 - `eval.html` and `dream eval` tally verdicts per rule (real, stale, false
   positive, mixed, precision). Rules with fewer than 5 verdicts are too thin to
   rank, and nothing is reordered by the table.

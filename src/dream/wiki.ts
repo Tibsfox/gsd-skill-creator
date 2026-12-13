@@ -126,7 +126,7 @@ h1{font-size:26px;margin:4px 0 8px}h2{font-size:20px;margin:28px 0 8px;border-bo
 .card.review{border-left-color:var(--rev)}.card.attention{border-left-color:var(--att)}
 .badge{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:1px 7px;border-radius:10px;border:1px solid var(--line);color:var(--dim);margin-right:6px}
 .badge.review{color:var(--rev);border-color:var(--rev)}.badge.attention{color:var(--att);border-color:var(--att)}.badge.info{color:var(--info);border-color:var(--info)}
-.badge.verdict{text-transform:none;letter-spacing:0;color:var(--acc);border-color:var(--acc);margin:0 0 0 6px}.badge.verdict.reopened,.badge.verdict.expired{border-style:dashed}
+.badge.verdict{text-transform:none;letter-spacing:0;color:var(--acc);border-color:var(--acc);margin:0 0 0 6px}.badge.verdict.reopened,.badge.verdict.delta,.badge.verdict.expired{border-style:dashed}
 .stage{color:var(--acc);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:600}
 .chips a,.chips span{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin:2px 4px 2px 0;font-size:12.5px}
@@ -219,9 +219,13 @@ export type VerdictLookup = (dreamId: string, findingId: string) => CarriedVerdi
  * happened since when it no longer stands. The date is re-formatted from the
  * parsed time, so no raw ledger text reaches the page through it.
  */
-export function verdictText(c: Pick<CarriedVerdict, 'verdict' | 'judgedAt' | 'state'>): string {
+export function verdictText(c: Pick<CarriedVerdict, 'verdict' | 'judgedAt' | 'state' | 'delta'>): string {
   const t = Date.parse(c.judgedAt);
   const base = 'judged ' + c.verdict + ' ' + (Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : 'on an unknown date');
+  if (c.state === 'delta') {
+    const d = c.delta;
+    return base + (d ? ', ' + d.delta + ' of ' + d.of + ' ' + d.unit + 's new or edited since: review ' + (d.unit === 'member' ? 'those' : 'the group again') : ', members changed since: review again');
+  }
   return c.state === 'reopened' ? base + ', evidence changed since: review again' : c.state === 'expired' ? base + ', verdict expired' : base;
 }
 

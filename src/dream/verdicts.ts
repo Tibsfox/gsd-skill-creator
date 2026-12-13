@@ -10,7 +10,17 @@
  * gives each finding a content key, stores a verdict under it, and tells a
  * later dream whether that verdict still stands.
  *
- * Rules (pre-registered in that note as H3 and H4):
+ * Identity (since 2026-12-13, identity v3): which findings are "the same"
+ * and what re-opens a verdict is decided per unit type in
+ * finding-identity.ts, the one rule the agenda uses too. A list or relation
+ * verdict stores a token per member (hashed id and body hash), so a later
+ * dream hands out only the units that are new or edited (state `delta`)
+ * instead of the whole finding, and a relation whose members changed is
+ * matched by Jaccard rather than lost. Entries recorded before v3 keep
+ * matching by their finding/v2 key until `dream judge --migrate` re-keys
+ * them through the record each was judged on.
+ *
+ * Rules (pre-registered in that note as H3 and H4; refined by type above):
  * - A verdict is carried only while the evidence is unchanged. Editing the
  *   body of any member memory re-opens it; a frontmatter-only edit does not
  *   (the digest is over body hashes); renaming a member changes the key, so
@@ -39,8 +49,14 @@
  * @module dream/verdicts
  */
 
-import { createHash } from 'node:crypto';
 import type { DreamFinding, DreamSessionRecord } from './types.js';
+import {
+  compareUnits, findingRule, identityDigest, identityKeys, jaccard, legacyEvidenceDigest, legacyFindingKey, membersOfUnits,
+  MIN_RELATION_JACCARD, ORDERED_RELATIONS, sha, unitTokens, unitTypeOf, UNIT_TYPES, type UnitDelta, type UnitType,
+} from './finding-identity.js';
+
+export { findingRule, normaliseNumbers } from './finding-identity.js';
+export type { UnitDelta, UnitType } from './finding-identity.js';
 
 /** What a reviewer concluded about a finding. */
 export type FindingVerdict = 'real' | 'stale' | 'false-positive' | 'mixed';
@@ -66,6 +82,12 @@ export interface VerdictEntry {
   note?: string;
   /** ISO time after which the verdict no longer stands (optional). */
   expires?: string;
+  /** 3 when the entry was keyed and recorded by finding-identity.ts; absent for finding/v2 entries. */
+  identity?: 3;
+  /** Unit type of the finding when judged (identity v3). */
+  unit?: UnitType;
+  /** list and relation: one token per member (hashed id and body hash) when judged (identity v3). */
+  units?: string[];
 }
 
 /** The ledger: finding key to verdict. */
@@ -77,8 +99,17 @@ export interface CarriedVerdict {
   verdict: FindingVerdict;
   judgedAt: string;
   note?: string;
-  /** carried: evidence unchanged. reopened: a member body or the detail changed. expired: past its expiry. */
-  state: 'carried' | 'reopened' | 'expired';
+  /**
+   * carried: evidence unchanged. delta: a list or relation finding has units
+   * that are new or edited since the verdict (`delta` says how many); only
+   * those need a look, though a relation's group verdict is asked again.
+   * reopened: the evidence changed. expired: past its expiry.
+   */
+  state: 'carried' | 'delta' | 'reopened' | 'expired';
+  /** state delta: how many units a reviewer is asked about, of how many. */
+  delta?: UnitDelta;
+  /** How the verdict was found: the identity key, the finding/v2 key of an entry recorded before identity v3, or a Jaccard match of a relation's members. */
+  via?: 'key' | 'legacy' | 'jaccard';
 }
 
 /** Per-rule tallies for the eval page. */
@@ -94,83 +125,43 @@ export interface RulePrecision {
   precision: number | null;
 }
 
-function sha(parts: readonly string[]): string {
-  const h = createHash('sha256');
-  for (const p of parts) { h.update(p); h.update('\0'); }
-  return h.digest('hex');
-}
-
 /** Short body digest stored on a memory note. */
 export function bodyHashOf(body: string): string {
   return sha(['body/v1', body]).slice(0, 16);
 }
 
 /**
- * Text with free-standing numbers replaced by `#`: counts, decimals,
- * percentages and signed changes ("88 of 354 streams (24.9%)", "momentum
- * 0.04", "3 days ago", "+286%"). Numbers that identify something are kept:
- * digits inside a word or id (`abc1234`, `echo-3`), versions (`1.49.1137`),
- * dates (`2026-12-10`) and arXiv ids (`2606.03979`).
- *
- * Measured on two real dreams 8 minutes apart (2026-12-10): with numbers left
- * in, the session-ledger findings changed key or digest because one more
- * stream had been written, and idea and survey findings carry a momentum or
- * an age in days, so their verdicts would re-open every session.
- */
-export function normaliseNumbers(text: string): string {
-  return text.replace(/\s+/g, ' ').trim().toLowerCase()
-    .replace(/(?<![\w.-])[+-]?\d+(?:\.\d+)?%?(?!\w|\.\d|-\w)/g, (m) => (/^\d{4}\.\d{4,5}$/.test(m) ? m : '#'));
-}
-
-/**
- * The rule a finding belongs to: its id without the phase prefix and the
- * trailing number. An id with no number that ends in a slug of two or more
- * parts (`unwired-src-agc`) names one subject of a rule, so its rule is the
- * leading word (`unwired`); otherwise the per-rule table would hold one row
- * per subject. A two-part id (`fade-coverage`) is taken as the rule name,
- * unless its first word is a rule known to carry a subject: the survey writes
- * `unwritten-electronics` and `unwritten-agent-systems` for one check, and
- * read by part count alone they gave one rule per department (found
- * 2026-12-11: 16 rules, 15 of which could never reach the ranking minimum).
- */
-const SUBJECT_RULES: ReadonlySet<string> = new Set(['unwired', 'unwritten']);
-export function findingRule(findingId: string): string {
-  const bare = findingId.includes('/') ? findingId.slice(findingId.indexOf('/') + 1) : findingId;
-  if (/-\d+$/.test(bare)) return bare.replace(/-\d+$/, '') || bare;
-  const parts = bare.split('-');
-  return parts.length >= 3 || SUBJECT_RULES.has(parts[0]!) ? parts[0]! : bare;
-}
-
-/**
- * Content key of a finding: phase, title with numbers normalised and sorted
- * member ids, hashed. Stable across dreams while the same memories trip the
- * same rule with the same title; a renamed member or a changed title gives a
- * new key, so the finding comes back unjudged.
- *
- * A finding with no members has only its text to say what it is about, and
- * several can share a title (three index lines "name a path that does not
- * exist", each naming another path in the detail), so its detail, numbers
- * normalised, is part of the key.
+ * The finding/v2 content key: phase, title with numbers normalised and sorted
+ * member ids (the detail too for a finding with no members), hashed. It is
+ * still the identity key of whole, paragraph and memberless findings, and the
+ * key of every entry recorded before identity v3. Use identityKeyOf for the
+ * key a verdict is recorded and looked up under.
  */
 export function findingKey(phaseId: string, finding: Pick<DreamFinding, 'title' | 'memoryIds'> & { detail?: string }): string {
-  const subject = finding.memoryIds.length === 0 && finding.detail !== undefined ? ['detail', normaliseNumbers(finding.detail)] : [];
-  return 'fk-' + sha(['finding/v2', phaseId, normaliseNumbers(finding.title), ...[...finding.memoryIds].sort(), ...subject]).slice(0, 20);
+  return legacyFindingKey(phaseId, finding);
 }
 
 /**
- * Digest of the evidence under a finding: the body hashes of its members,
- * or, for a finding with no members, its detail text with numbers
- * normalised. A drifting count or age therefore does not re-open a verdict on
- * a member-less finding; a change of wording gives it a new key instead. A
- * verdict that should be looked at again is given an expiry.
+ * The identity key of one finding of a record (finding-identity.ts): the
+ * typed key of its unit type, or its finding/v2 key when the type has none or
+ * the typed key collides with another finding of the same record.
+ */
+export function identityKeyOf(record: Pick<DreamSessionRecord, 'phases'>, phaseId: string, finding: DreamFinding): string {
+  return identityKeys(record).get(finding) ?? legacyFindingKey(phaseId, finding);
+}
+
+/**
+ * The finding/v2 evidence digest: the body hashes of the members, or, for a
+ * finding with no members, its detail with numbers normalised.
  */
 export function evidenceDigest(
   finding: Pick<DreamFinding, 'detail' | 'memoryIds'>,
   bodyHash: (memoryId: string) => string | undefined,
 ): string {
-  if (finding.memoryIds.length === 0) return sha(['evidence/v2/detail', normaliseNumbers(finding.detail)]).slice(0, 20);
-  return sha(['evidence/v1/members', ...[...finding.memoryIds].sort().map((id) => id + ':' + (bodyHash(id) ?? 'none'))]).slice(0, 20);
+  return legacyEvidenceDigest(finding, bodyHash);
 }
+
+const UNIT_RE = /^[0-9a-f]{16}:(?:[0-9a-f]{16}|none)$/;
 
 /** Tolerant parse of findings-decisions.json: anything malformed is skipped, never thrown on. */
 export function parseVerdicts(raw: unknown): FindingVerdicts {
@@ -189,6 +180,16 @@ export function parseVerdicts(raw: unknown): FindingVerdicts {
     if (typeof e.dreamId === 'string') entry.dreamId = e.dreamId;
     if (typeof e.note === 'string' && e.note.length > 0) entry.note = e.note.slice(0, 500);
     if (typeof e.expires === 'string' && !Number.isNaN(Date.parse(e.expires))) entry.expires = e.expires;
+    if (e.identity === 3 && UNIT_TYPES.includes(e.unit as UnitType)) {
+      const unit = e.unit as UnitType;
+      const units = Array.isArray(e.units) && e.units.every((u) => typeof u === 'string' && UNIT_RE.test(u)) ? (e.units as string[]) : undefined;
+      // A list or relation entry without well-formed units is read as a finding/v2 entry: its digest still decides.
+      if ((unit !== 'list' && unit !== 'relation') || units) {
+        entry.identity = 3;
+        entry.unit = unit;
+        if (units) entry.units = [...units];
+      }
+    }
     out[key] = entry;
   }
   return out;
@@ -201,22 +202,77 @@ function bodyHashes(record: RecordView): (id: string) => string | undefined {
   return (id) => m.get(id);
 }
 
+/** The state of a stored v3 verdict against the finding as it is now. */
+function compareEntry(e: VerdictEntry, phaseId: string, f: DreamFinding, hashOf: (id: string) => string | undefined): Pick<CarriedVerdict, 'state' | 'delta'> {
+  if ((e.unit === 'list' || e.unit === 'relation') && e.units) {
+    const d = compareUnits(e.unit, e.units, unitTokens(phaseId, f, hashOf));
+    return d.delta === 0 ? { state: 'carried' } : { state: 'delta', delta: d };
+  }
+  if (e.digest === identityDigest(phaseId, f, hashOf)) return { state: 'carried' };
+  // A paragraph verdict given before the evidence held paragraph hashes rests on the whole body: an unchanged body carries it.
+  if (e.unit === 'paragraph' && e.digest === legacyEvidenceDigest(f, hashOf)) return { state: 'carried' };
+  return { state: 'reopened' };
+}
+
 /**
  * Match the ledger against one dream record. Returns, per finding id that has
  * a stored verdict, the verdict and whether it still stands. Findings with no
  * stored verdict are absent from the map.
+ *
+ * Lookup order: the identity key (an identity v3 entry is compared by its
+ * unit type); then the finding/v2 key of an entry recorded before v3 (by its
+ * digest, as before); then, for a relation finding only, the v3 relation
+ * entry of the same phase and rule whose members overlap most, at Jaccard
+ * MIN_RELATION_JACCARD or more, which comes back as a delta (not for a
+ * directed relation: a reversed provenance edge has the same members and is
+ * a different claim). An entry whose key belongs to a finding of this record
+ * is not used for a Jaccard match.
  */
 export function carryVerdicts(record: RecordView, verdicts: FindingVerdicts, nowMs: number): Map<string, CarriedVerdict> {
   const out = new Map<string, CarriedVerdict>();
   const hashOf = bodyHashes(record);
+  const keys = identityKeys(record);
+  const ownKeys = new Set(keys.values());
+  const relationEntries = Object.entries(verdicts).filter(([k, e]) => e.identity === 3 && e.unit === 'relation' && e.units && !ownKeys.has(k));
   for (const p of record.phases) {
     for (const f of p.findings) {
-      const key = findingKey(p.id, f);
-      const e = verdicts[key];
-      if (!e) continue;
+      const key = keys.get(f) ?? legacyFindingKey(p.id, f);
+      let hit: { key: string; entry: VerdictEntry; via: 'key' | 'legacy' | 'jaccard'; cmp: Pick<CarriedVerdict, 'state' | 'delta'> } | undefined;
+      const own = verdicts[key];
+      if (own && own.identity === 3) hit = { key, entry: own, via: 'key', cmp: compareEntry(own, p.id, f, hashOf) };
+      else {
+        const legacyKey = legacyFindingKey(p.id, f);
+        const old = verdicts[legacyKey] ?? (own && own.identity !== 3 ? own : undefined);
+        const oldKey = verdicts[legacyKey] ? legacyKey : key;
+        if (old && old.identity !== 3) {
+          hit = { key: oldKey, entry: old, via: key === oldKey ? 'key' : 'legacy', cmp: { state: old.digest === legacyEvidenceDigest(f, hashOf) ? 'carried' : 'reopened' } };
+        }
+      }
+      // No fuzzy match for a directed relation: an edge reversed has the same members and is another claim.
+      if (!hit && unitTypeOf(p.id, f) === 'relation' && !ORDERED_RELATIONS.has(p.id)) {
+        const rule = findingRule(f.id);
+        const members = membersOfUnits(unitTokens(p.id, f, hashOf));
+        let best: [string, VerdictEntry] | undefined;
+        let bestJ = 0;
+        for (const [k, e] of relationEntries) {
+          if (e.phase !== p.id || e.rule !== rule) continue;
+          const j = jaccard(membersOfUnits(e.units!), members);
+          if (j > bestJ) { bestJ = j; best = [k, e]; }
+        }
+        if (best && bestJ >= MIN_RELATION_JACCARD) {
+          const d = compareUnits('relation', best[1].units!, unitTokens(p.id, f, hashOf));
+          // A matched group whose units are all unchanged would have had the same key; anything else is a delta.
+          hit = { key: best[0], entry: best[1], via: 'jaccard', cmp: { state: 'delta', delta: d.delta > 0 ? d : { ...d, delta: d.of } } };
+        }
+      }
+      if (!hit) continue;
+      const e = hit.entry;
       const expired = e.expires !== undefined && Date.parse(e.expires) <= nowMs;
-      const state: CarriedVerdict['state'] = expired ? 'expired' : e.digest === evidenceDigest(f, hashOf) ? 'carried' : 'reopened';
-      out.set(f.id, { key, verdict: e.verdict, judgedAt: e.judgedAt, state, ...(e.note ? { note: e.note } : {}) });
+      out.set(f.id, {
+        key: hit.key, verdict: e.verdict, judgedAt: e.judgedAt, via: hit.via,
+        ...(expired ? { state: 'expired' as const } : hit.cmp),
+        ...(e.note ? { note: e.note } : {}),
+      });
     }
   }
   return out;
@@ -236,10 +292,21 @@ export function locateFinding(record: RecordView, findingId: string): { phaseId:
   return hits[0];
 }
 
+/** The identity v3 entry fields of a finding as it is in a record: key, unit type, units and digest. */
+export function identityFields(record: RecordView, phaseId: string, finding: DreamFinding): { key: string; unit: UnitType; units?: string[]; digest: string } {
+  const hashOf = bodyHashes(record);
+  const key = identityKeyOf(record, phaseId, finding);
+  const unit = unitTypeOf(phaseId, finding);
+  const units = unit === 'list' || unit === 'relation' ? unitTokens(phaseId, finding, hashOf) : undefined;
+  return { key, unit, ...(units ? { units } : {}), digest: identityDigest(phaseId, finding, hashOf) };
+}
+
 /**
  * Record a verdict on a finding of a dream record. Returns a new ledger (the
  * input is not mutated) and the key written. A later verdict on the same key
- * replaces the earlier one.
+ * replaces the earlier one (the history of verdicts is the append-only log,
+ * verdictLogLine), and so does a verdict on a finding whose earlier verdict
+ * sits under its finding/v2 key.
  */
 export function judgeFinding(
   record: RecordView,
@@ -252,19 +319,86 @@ export function judgeFinding(
   const hit = locateFinding(record, findingId);
   if ('error' in hit) return hit;
   if (opts.expiresDays !== undefined && !(Number.isFinite(opts.expiresDays) && opts.expiresDays > 0)) return { error: 'expiry must be a positive number of days' };
-  const key = findingKey(hit.phaseId, hit.finding);
+  const id = identityFields(record, hit.phaseId, hit.finding);
+  const key = id.key;
   const entry: VerdictEntry = {
     verdict,
     judgedAt: new Date(opts.nowMs).toISOString(),
-    digest: evidenceDigest(hit.finding, bodyHashes(record)),
+    digest: id.digest,
     phase: hit.phaseId,
     rule: findingRule(hit.finding.id),
     members: hit.finding.memoryIds.length,
     ...(record.dreamId ? { dreamId: record.dreamId } : {}),
     ...(opts.note && opts.note.trim().length > 0 ? { note: opts.note.trim().slice(0, 500) } : {}),
     ...(opts.expiresDays !== undefined ? { expires: new Date(opts.nowMs + opts.expiresDays * 86_400_000).toISOString() } : {}),
+    identity: 3,
+    unit: id.unit,
+    ...(id.units ? { units: id.units } : {}),
   };
-  return { verdicts: { ...existing, [key]: entry }, key, entry };
+  const next: FindingVerdicts = { ...existing };
+  const legacyKey = legacyFindingKey(hit.phaseId, hit.finding);
+  if (legacyKey !== key && next[legacyKey] && next[legacyKey]!.identity !== 3) delete next[legacyKey];
+  next[key] = entry;
+  return { verdicts: next, key, entry };
+}
+
+/**
+ * One line of the append-only verdict history (findings-verdict-log.jsonl):
+ * the key, the entry as recorded and the verdict it replaced. The ledger keeps
+ * only the latest verdict per key; the log keeps every one, so agreement
+ * between successive judgments can be measured instead of read from notes.
+ * Like the ledger it names no memory; the note is the reviewer's text.
+ */
+export function verdictLogLine(key: string, entry: VerdictEntry, previous?: VerdictEntry): string {
+  return JSON.stringify({
+    key, ...entry,
+    ...(previous ? { previous: { verdict: previous.verdict, judgedAt: previous.judgedAt } } : {}),
+  });
+}
+
+/** What migrateVerdicts did. */
+export interface VerdictMigration {
+  verdicts: FindingVerdicts;
+  /** Entries re-keyed or given units under identity v3. */
+  migrated: number;
+  /** finding/v2 entries whose finding was not found in the record they were judged on; kept under their old key. */
+  unresolved: number;
+  /** Entries already at identity v3, left as they were. */
+  current: number;
+  /** Entries dropped because a later verdict landed on the same identity key. */
+  superseded: number;
+}
+
+/**
+ * Re-key the finding/v2 entries of a ledger under identity v3. Each entry is
+ * matched to its finding in the record it was judged on (entry.dreamId), by
+ * its finding/v2 key, and rewritten with the identity key, unit type, units
+ * and digest of that finding in that record: the evidence the verdict was
+ * given on. An entry whose record or finding is not found is kept as it is
+ * (carryVerdicts still matches it by its finding/v2 key). When two entries
+ * land on one key, the later verdict wins. Pure; the input is not mutated.
+ */
+export function migrateVerdicts(verdicts: FindingVerdicts, records: readonly (RecordView & { dreamId: string })[]): VerdictMigration {
+  const byId = new Map(records.map((r) => [r.dreamId, r]));
+  const out: FindingVerdicts = {};
+  let migrated = 0, unresolved = 0, current = 0, superseded = 0;
+  const put = (k: string, e: VerdictEntry) => {
+    const prev = out[k];
+    if (prev) { superseded++; if (Date.parse(prev.judgedAt) >= Date.parse(e.judgedAt)) return; }
+    out[k] = e;
+  };
+  for (const [k, e] of Object.entries(verdicts)) {
+    if (e.identity === 3) { current++; put(k, e); continue; }
+    const rec = e.dreamId ? byId.get(e.dreamId) : undefined;
+    let found: { phaseId: string; finding: DreamFinding } | undefined;
+    if (rec) for (const p of rec.phases) for (const f of p.findings) if (!found && p.id === e.phase && legacyFindingKey(p.id, f) === k) found = { phaseId: p.id, finding: f };
+    if (!rec || !found) { unresolved++; put(k, e); continue; }
+    const id = identityFields(rec, found.phaseId, found.finding);
+    const { units: _u, unit: _t, identity: _i, ...rest } = e;
+    put(id.key, { ...rest, digest: id.digest, identity: 3, unit: id.unit, ...(id.units ? { units: id.units } : {}) });
+    migrated++;
+  }
+  return { verdicts: out, migrated, unresolved, current, superseded };
 }
 
 /** Per-rule tallies over the whole ledger, sorted by phase then rule. Read-only: nothing is reordered by it. */

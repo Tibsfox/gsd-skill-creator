@@ -116,8 +116,10 @@ describe('H3: when a verdict is carried', () => {
   it('editing a member body re-opens every verdict that rests on it, and no other', () => {
     const { ledger } = judged();
     const c = carryVerdicts(record({ ...BODIES, 'b.md': 'bravo body, edited' }, PHASES()), ledger, NOW);
-    expect(c.get('echo/echo-0')?.state).toBe('reopened');
-    expect(c.get('echo/echo-1')?.state).toBe('reopened');
+    // echo findings are relations (finding-identity.ts): the pair that touches the edited body is handed out again.
+    expect(c.get('echo/echo-0')?.state).toBe('delta');
+    expect(c.get('echo/echo-0')?.delta).toEqual({ delta: 1, of: 1, unit: 'pair' });
+    expect(c.get('echo/echo-1')?.state).toBe('delta');
     expect(c.get('thresholds/cliff-0')?.state).toBe('carried');
   });
 
@@ -227,7 +229,9 @@ describe('judgeFinding', () => {
     const text = JSON.stringify(ledger);
     expect(text).not.toMatch(/a\.md|b\.md|c\.md|Echo family|Cliff/);
     const e = Object.values(ledger)[0];
-    expect(Object.keys(e).sort()).toEqual(['digest', 'dreamId', 'judgedAt', 'members', 'note', 'phase', 'rule', 'verdict']);
+    expect(Object.keys(e).sort()).toEqual(['digest', 'dreamId', 'identity', 'judgedAt', 'members', 'note', 'phase', 'rule', 'unit', 'units', 'verdict']);
+    // Units are hashed member ids with body hashes.
+    for (const u of e.units ?? []) expect(u).toMatch(/^[0-9a-f]{16}:[0-9a-f]{16}$/);
     expect(e.judgedAt).toBe('2026-12-10T12:00:00.000Z');
   });
 
@@ -277,6 +281,6 @@ describe('ledger file handling', () => {
     const rec = record({ ...BODIES, 'a.md': 'alpha body, edited' }, PHASES());
     const u = unjudgedFindings(rec, ledger, NOW);
     expect(u.map((x) => x.finding.id)).toEqual(['echo/echo-0']);
-    expect(u[0].previous?.state).toBe('reopened');
+    expect(u[0].previous?.state).toBe('delta');
   });
 });

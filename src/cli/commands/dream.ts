@@ -10,6 +10,7 @@
  *   dream decide <idea-id> accept|dismiss|done [--note "..."]
  *   dream judge [--json]
  *   dream judge <finding-id> real|stale|false-positive|fp|mixed [--note "..."] [--expires-days <n>]
+ *   dream judge --migrate    re-key finding/v2 verdicts under identity v3 (finding-identity.ts)
  *   dream agenda [--new] [--limit n] [--json]
  *   dream agenda <item> done --artifact <path> | skip --note "why" | open
  *
@@ -26,7 +27,7 @@
  * @module cli/commands/dream
  */
 
-import { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import pc from 'picocolors';
 import { defaultMemoryDir, gatherCommits, gatherDecisions, gatherMemory, gatherNotes, gatherRecords, gatherSessions } from '../../dream/gather.js';
@@ -42,10 +43,12 @@ import { scrubDecisionsWithheld } from '../../dream/privacy.js';
 import { dreamDigest, formatDigest } from '../../dream/digest.js';
 import { agendaCoverage, buildAgenda, formatAgenda, isoDay, markAgendaItem } from '../../dream/agenda.js';
 import { readAgendas, writeAgenda } from '../../dream/run.js';
-import { carryVerdicts, FINDING_VERDICTS, judgeFinding, locateFinding, parseVerdicts, unjudgedFindings, type FindingVerdict, type FindingVerdicts, type VerdictEntry } from '../../dream/verdicts.js';
+import { carryVerdicts, FINDING_VERDICTS, judgeFinding, locateFinding, migrateVerdicts, parseVerdicts, unjudgedFindings, verdictLogLine, type FindingVerdict, type FindingVerdicts, type UnitDelta, type VerdictEntry } from '../../dream/verdicts.js';
 
 /** File name of the finding-verdict ledger under the wiki directory (dream/verdicts.ts). */
 export const VERDICTS_FILE = 'findings-decisions.json';
+/** Append-only history of every verdict recorded with dream judge (one JSON object per line). */
+export const VERDICT_LOG_FILE = 'findings-verdict-log.jsonl';
 
 /**
  * Nothing to report on yet. With --json stdout carries the empty value of the
@@ -73,6 +76,10 @@ export interface ParsedDreamArgs {
   /** dream agenda <item> done|skip|open. */
   agendaItem?: string;
   agendaMark?: 'done' | 'skipped' | 'open';
+  /** dream agenda <item> done: leave the item's findings that have no verdict in the review queue. */
+  leaveOpen?: boolean;
+  /** dream judge --migrate: re-key finding/v2 verdicts under identity v3. */
+  migrate?: boolean;
   limit: number;
   /** True when --limit was given (digest: otherwise the per-board quotas alone bound the ideas). */
   limitGiven?: boolean;
@@ -112,6 +119,8 @@ export function parseDreamArgs(args: string[]): ParsedDreamArgs {
     else if (a === '--note' || a.startsWith('--note=')) p.note = take('--note');
     else if (a === '--artifact' || a.startsWith('--artifact=')) p.artifact = take('--artifact');
     else if (a === '--new') p.newAgenda = true;
+    else if (a === '--leave-open') p.leaveOpen = true;
+    else if (a === '--migrate') p.migrate = true;
     else if (a === '--dry-run') p.dryRun = true;
     else if (a === '--json') p.json = true;
     else if (a === '--memory-dir' || a.startsWith('--memory-dir=')) p.memoryDir = take('--memory-dir');
@@ -164,6 +173,9 @@ export function parseDreamArgs(args: string[]): ParsedDreamArgs {
   }
   if (!p.error && p.expiresDays !== undefined && !p.findingId) p.error = '--expires-days applies only to dream judge <finding-id> <verdict>';
   if (!p.error && p.artifact !== undefined && p.agendaMark !== 'done') p.error = '--artifact applies only to dream agenda <item> done';
+  if (!p.error && p.leaveOpen && p.agendaMark !== 'done') p.error = '--leave-open applies only to dream agenda <item> done';
+  if (!p.error && p.migrate && (p.subcommand !== 'judge' || p.findingId)) p.error = '--migrate applies only to dream judge (without a finding id)';
+  if (!p.error && p.migrate && p.json) p.error = '--json is not supported by dream judge --migrate, which prints one line';
   if (!p.error && p.newAgenda && (p.subcommand !== 'agenda' || p.agendaItem)) p.error = '--new applies only to dream agenda (without an item)';
   if (!p.error && p.note !== undefined && p.subcommand !== 'decide' && !p.agendaItem && !p.findingId) p.error = '--note applies only to dream decide, dream judge <finding-id> and dream agenda <item>';
   if (!p.error && p.force && p.subcommand !== 'run') p.error = '--force applies only to a dream run, not to dream ' + p.subcommand;
@@ -207,7 +219,11 @@ function printDreamHelp(): void {
     '                           Show the open session agenda, or build one from the latest dream: the work a dream',
     '                           session covers, station by station (writes only <out>/agenda/)',
     '  dream agenda <item> done --artifact <path> [--note "..."] | skip --note "why" | open',
-    '                           Mark an agenda item; the session is over when every item is done or skipped',
+    '                           Mark an agenda item; the session is over when every item is done or skipped.',
+    '                           A findings item is done only when each finding it hands out has a verdict;',
+    '                           --leave-open marks it done and leaves those findings in the review queue',
+    '  dream judge --migrate    Re-key verdicts recorded before identity v3 through the record each was judged on',
+    '                           (writes findings-decisions.json, after a copy to findings-decisions.pre-v3.json)',
     '',
     'Options:',
     '  --memory-dir <d>   File-memory directory (default: the Claude Code project memory dir)',
@@ -368,6 +384,8 @@ export function recordFindingVerdict(
     try { if (existsSync(tmp)) unlinkSync(tmp); } catch { /* best effort */ }
     throw e;
   }
+  // The history is append-only and best effort: the ledger above is the record the engine reads.
+  try { appendFileSync(join(outDir, VERDICT_LOG_FILE), verdictLogLine(res.key, res.entry, led.verdicts[res.key]) + '\n', 'utf8'); } catch { /* the ledger write stands */ }
   const previous = led.verdicts[res.key]?.verdict;
   return { path, findingId: 'error' in hit ? findingId : hit.finding.id, key: res.key, entry: res.entry, skipped: led.skipped, ...(previous !== undefined ? { previous } : {}) };
 }
@@ -386,7 +404,7 @@ export interface JudgeListing {
       severity: DreamFinding['severity'];
       title: string;
       /** The earlier verdict, when it no longer stands. */
-      previous?: { verdict: FindingVerdict; judgedAt: string; state: 'reopened' | 'expired' };
+      previous?: { verdict: FindingVerdict; judgedAt: string; state: 'reopened' | 'expired' | 'delta'; delta?: UnitDelta };
     }[];
   }[];
   /** Findings listed across the phases. */
@@ -415,7 +433,7 @@ export function judgeListing(record: Pick<DreamSessionRecord, 'phases' | 'memori
         const prev = need.get(f);
         return {
           id: f.id, severity: f.severity, title: titleLine(f.title),
-          ...(prev && prev.state !== 'carried' ? { previous: { verdict: prev.verdict, judgedAt: prev.judgedAt, state: prev.state } } : {}),
+          ...(prev && prev.state !== 'carried' ? { previous: { verdict: prev.verdict, judgedAt: prev.judgedAt, state: prev.state, ...(prev.delta ? { delta: prev.delta } : {}) } } : {}),
         };
       }),
     });
@@ -442,11 +460,14 @@ export function formatJudgeListing(l: JudgeListing): string {
   const id = (s: string) => s.replace(/[^A-Za-z0-9._:/-]/g, '');
   const lines: string[] = [l.needReview === 0
     ? 'No finding of ' + id(l.dreamId) + ' needs a reviewer.'
-    : l.needReview + ' finding' + (l.needReview === 1 ? '' : 's') + ' of ' + id(l.dreamId) + ' need' + (l.needReview === 1 ? 's' : '') + ' a reviewer (no verdict, or one that was re-opened or has expired):', ''];
+    : l.needReview + ' finding' + (l.needReview === 1 ? '' : 's') + ' of ' + id(l.dreamId) + ' need' + (l.needReview === 1 ? 's' : '') + ' a reviewer (no verdict, one that was re-opened or has expired, or new or edited units):', ''];
   for (const p of l.phases) {
     lines.push(p.phase + ': ' + p.title + ' (' + p.findings.length + ' of ' + p.flagged + ' flagged)');
     for (const f of p.findings) {
-      const was = f.previous ? '  [' + (f.previous.state === 'expired' ? 'expired' : 're-opened') + ': was ' + f.previous.verdict + ', judged ' + isoDay(f.previous.judgedAt) + ']' : '';
+      const p0 = f.previous;
+      const was = !p0 ? '' : p0.state === 'delta' && p0.delta
+        ? '  [' + p0.delta.delta + ' of ' + p0.delta.of + ' ' + p0.delta.unit + 's new or edited since ' + p0.verdict + ', judged ' + isoDay(p0.judgedAt) + ']'
+        : '  [' + (p0.state === 'expired' ? 'expired' : 're-opened') + ': was ' + p0.verdict + ', judged ' + isoDay(p0.judgedAt) + ']';
       lines.push(f.id + '  ' + f.severity + '  ' + f.title + was);
     }
     lines.push('');
@@ -502,7 +523,12 @@ export async function dreamCommand(args: string[]): Promise<number> {
         artifact = displayDir(abs, cwd);
       }
       try {
-        current = markAgendaItem(current, parsed.agendaItem, parsed.agendaMark!, { now: Date.now(), ...(artifact ? { artifact } : {}), ...(parsed.note ? { note: parsed.note } : {}) });
+        const ledger = readFindingVerdicts(outDir);
+        if (ledger.error) throw new Error(ledger.error + '; the findings it hands out cannot be checked for verdicts');
+        current = markAgendaItem(current, parsed.agendaItem, parsed.agendaMark!, {
+          now: Date.now(), ...(artifact ? { artifact } : {}), ...(parsed.note ? { note: parsed.note } : {}),
+          judgedAt: (k) => ledger.verdicts[k]?.judgedAt, ...(parsed.leaveOpen ? { leaveOpen: true } : {}),
+        });
       } catch (e) { console.error(pc.red('dream agenda: ' + (e instanceof Error ? e.message : String(e)))); return 1; }
       writeAgenda(outDir, current);
       const c = agendaCoverage(current);
@@ -552,6 +578,23 @@ export async function dreamCommand(args: string[]): Promise<number> {
     const { docs, index } = gatherMemory(memoryDirFor());
     // Records are read through the withheld scrub, as for the agenda: a finding the wiki does not show can be neither listed nor judged.
     const latest = latestNonStub(gatherRecords(outDir, withheldIdsOf(docs, index)));
+    if (parsed.migrate) {
+      const led = readFindingVerdicts(outDir);
+      if (led.error) { console.error(pc.red('dream judge --migrate: ' + led.error + '; fix it by hand first (nothing was written)')); return 1; }
+      const records = gatherRecords(outDir, withheldIdsOf(docs, index));
+      const m = migrateVerdicts(led.verdicts, records);
+      if (m.migrated === 0 && m.superseded === 0) { console.log('Nothing to migrate: ' + m.current + ' verdict(s) already at identity v3, ' + m.unresolved + ' kept under their old key.'); return 0; }
+      const path = join(outDir, VERDICTS_FILE);
+      const backup = join(outDir, 'findings-decisions.pre-v3.json');
+      if (!existsSync(backup)) copyFileSync(path, backup);
+      const sorted: FindingVerdicts = {};
+      for (const k of Object.keys(m.verdicts).sort()) sorted[k] = m.verdicts[k]!;
+      const tmp = path + '.tmp-' + process.pid + '-' + Date.now();
+      try { writeFileSync(tmp, JSON.stringify(sorted, null, 2) + '\n', 'utf8'); renameSync(tmp, path); }
+      catch (e) { try { if (existsSync(tmp)) unlinkSync(tmp); } catch { /* best effort */ } throw e; }
+      console.log('Migrated ' + m.migrated + ' verdict(s) to identity v3 (' + m.current + ' already there, ' + m.unresolved + ' not found in their record and kept under their old key, ' + m.superseded + ' replaced by a later verdict on the same key). Backup: ' + displayDir(backup, cwd));
+      return 0;
+    }
     if (!parsed.findingId) {
       if (!latest) return noDreamYet(parsed.json, 'null');
       const ledger = readFindingVerdicts(outDir);
