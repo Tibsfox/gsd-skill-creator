@@ -115,10 +115,11 @@ Its validate gate checks the source: it **blocks** on structural threats
 (unsafe YAML, path traversal, schema violation, secret in
 frontmatter) and **sanitizes-and-warns** on in-body issues. A clean
 exit is required (`--mock`: no model call, no status recorded).
-`skill-creator validate <name>` without `--skills-dir` (which older CLI
-versions ignore on validate) reads `~/.claude/skills` (`.claude/skills`
-with `--project`), as `critique`, `skill ship` and `publish` do; that
-copy may be the scaffold, older or missing, so it does not count.
+`skill-creator validate <name>` without `--skills-dir` reads
+`~/.claude/skills` (`.claude/skills` with `--project`), as `critique`,
+`skill ship` and `publish` do without it; that copy may be the
+scaffold, older or missing, so it does not count, nor does validate on
+an older CLI, which ignores `--skills-dir` there.
 
 ### 4. Critique
 
