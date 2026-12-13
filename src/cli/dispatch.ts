@@ -420,9 +420,12 @@ export const REGISTRY: readonly CommandEntry[] = [
     if (reg) return validateRegistryCommand(reg.target, { json: reg.json });
     const scope = ctx.parseScope(ctx.args);
     const isAll = ctx.args.includes('--all') || ctx.args.includes('-a');
-    const skillArgs = ctx.args.slice(1).filter((a) => !a.startsWith('-'));
+    // The value after a bare --skills-dir is not a skill name.
+    const dirAt = ctx.args.indexOf('--skills-dir');
+    const valueAt = dirAt >= 0 ? dirAt + 1 : -1;
+    const skillArgs = ctx.args.filter((a, i) => i > 0 && i !== valueAt && !a.startsWith('-'));
     const skillName = skillArgs[0];
-    return validateCommand(isAll ? undefined : skillName, { all: isAll, skillsDir: getSkillsBasePath(scope), spec: ctx.args.includes('--spec') });
+    return validateCommand(isAll ? undefined : skillName, { all: isAll, skillsDir: ctx.parseSkillsDir(ctx.args, scope), spec: ctx.args.includes('--spec') });
   } },
   { aliases: ['detect-conflicts', 'conflicts', 'dc'], handler: async (ctx) => {
     if (ctx.args.includes('--help') || ctx.args.includes('-h')) {
