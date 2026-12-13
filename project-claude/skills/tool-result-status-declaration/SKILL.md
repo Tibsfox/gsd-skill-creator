@@ -46,12 +46,9 @@ unusable value. One appended sentence requiring `retrieval_status: OK` or
 `FAILED` before the answer reduces this to 0.87%; the flag is faithful in
 99.7-99.9% of declarations.
 
-In gsd-skill-creator the unsignalled case is common, mostly truncation: a read
-returns the start of a large file, a script's value is cut at a size limit, a
-search in the wrong directory returns nothing, a fetch returns HTTP 200 with a
-sign-in page, a subagent says "done" and names no file. One subagent's read of
-a 94 KB digest delivered its first 66,400 characters, 320 of 493 lines, with no
-error.
+In gsd-skill-creator the unsignalled case is common, mostly truncation: one
+subagent's read of a 94 KB digest delivered its first 66,400 characters, 320
+of 493 lines, with no error.
 
 Loss also happens before the model reads (arxiv 2610.36114, one kernel-trace
 agent): a third of tool results were cut by slicing their JSON at a fixed
@@ -74,8 +71,7 @@ miscalibration (arxiv 2601.07264, a pilot study). A checker can also be right
 while its display is wrong (arxiv 2612.02471, a Lean 4 proof assistant):
 fabricated errors reduced correct keeps of working proofs from 40/42 to 2/41
 (original Claude batch), fabricated successes reduced correct revisions of
-insufficient proofs of true statements from 18/26 to 5/26 (Opus and Haiku), and
-initial decisions did not always predict final correctness.
+insufficient proofs of true statements from 18/26 to 5/26 (Opus and Haiku).
 
 ## Data classes touched
 
@@ -120,7 +116,9 @@ prove the point.
    scope searched; a no-match exit code such as grep's 1 belongs to that row,
    not the exit row. Otherwise an empty result is `FAILED`. When rows
    disagree, `FAILED` wins over `PARTIAL` and `PARTIAL` over `OK`.
-4. **Act on the status.**
+4. **Act on the status.** Repeating an action (the binding row, steps 4, 6, 7) is *safe*
+   only when it is read-only, or idempotent and neither destructive nor
+   outward-facing; in doubt, it is not.
    - `OK`: proceed; it means the retrieval worked, not that the content is
      true: a claim resting only on an evidence tool (a web search, a fetched
      page) names its source; where a read-only check you choose (code, a
@@ -169,8 +167,9 @@ prove the point.
    no terminal attached it exits non-zero instead of taking a default in
    silence.
 6. **Read reports the same way.** A report with no status line for a claim
-   has an unknown status for that claim: check the disk or rerun before
-   building on it.
+   has an unknown status for that claim: check the disk, or rerun if repeating
+   it is safe, before building on it; otherwise ask, or report the claim as
+   unchecked.
 7. **Re-run a check before acting on its relayed result** (a summary, a status
    line, a wrapper's or a subagent's report). When that result would decide
    whether you keep, revise or discard work, or contradicts your evidence, run

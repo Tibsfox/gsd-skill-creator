@@ -36,8 +36,7 @@ instead of exposing all skills or scoring each candidate independently.
 
 ## Why
 
-A system with dozens of skills (this repository has dozens) cannot load all of
-them: context is finite and unrelated skills degrade activation precision.
+A system with dozens of skills cannot load all of them: context is finite and unrelated skills degrade activation precision.
 The naive fixes each fail:
 
 - **Expose everything** — burns budget and raises co-activation noise.
@@ -125,7 +124,8 @@ Procedure:
    pair is checked again in step 4; a candidate matched by its trigger words
    alone is not yet relevant. Rank the rest by **applicability**: how much of
    the task its line covers, with step-1 match strength breaking ties. Steps 3
-   to 5 and the Fallback use this ranking.
+   to 5 and the Fallback use this ranking. If this step drops every candidate,
+   stop: the Fallback says what loads, whatever the confidence.
    2a. **Write the line from the body.** Base each step-2 line on what the
    candidate's body says, not on its description alone: print only the lines
    that touch the task (`rg -n -i -F -- '<term>' <its SKILL.md>`) or read its
@@ -144,8 +144,8 @@ Procedure:
    skill, a destructive or shared-state action) counts as needed, and so does
    a producer that a kept candidate requires (step 4). When unsure
    whether a candidate is needed, keep it and count its line as uncertain in
-   step 6. If nothing is left, the result is `skills: []` with the reason in
-   `rationale` and `confidence` as your judgment that none is needed: an empty
+   step 6. If candidates reached this check and none is left, the result is
+   `skills: []` with the reason in `rationale` and `confidence` as your judgment that none is needed: an empty
    loadout is a valid answer, and the Fallback does not load a skill in its
    place. At ≤ 3 candidates (step 1), run this check on each candidate
    directly (it needs no step-2 line or step-6 score), keep any whose need you
@@ -168,7 +168,8 @@ Procedure:
    depends edges first, from the typed skill graph when one exists (the same
    edges step 5 orders by), and recheck here each step-2 condition that a kept
    producer was to satisfy. If nothing fits, load the highest-ranked candidate
-   that needs no producer, alone, and note the overrun in `rationale`.
+   that needs no producer, alone, or, if every candidate needs one, the
+   highest-ranked with its producers; note the overrun in `rationale`.
 5. **Order by data dependency.** Place a skill that produces an artifact
    (a typed graph, a plan, a classification) before the skill that consumes
    it, reading depends edges from the typed skill graph when one exists.
@@ -193,27 +194,25 @@ than demoting, a candidate with a vague or unsupported line, and ranking the
 rest by task coverage, are this skill's choices; the paper demotes such
 proposals within a ranked shortlist.
 
-Step 2b rests on SRA-Bench, which measured how often agents load skills
-against whether a gold skill was retrieved and whether the task needed
-external capabilities. Its abstract reports no test of a need check or an empty loadout;
-those, and the rule that a guard on an included action counts as needed, are
-this skill's procedure. Steps 1a and 2a rest on SkillRouter, which measured
-routing accuracy of dense and reranking baselines over approximately 80K
-overlapping skills. This repository has dozens, and an agent searching bodies
-with `rg` and writing lines from them is this skill's extension, so the size
-of the effect here is unknown.
+Step 2b rests on SRA-Bench, whose abstract reports no test of a need check or an
+empty loadout; those, and counting a guard on an included action as needed, are
+this skill's procedure. Steps 1a and 2a rest on SkillRouter (about 80K
+overlapping skills); searching bodies with `rg` in a library of dozens is this
+skill's extension, so the effect size here is unknown.
 
 ## Fallback
 
 If `confidence` < 0.6, load at most one skill plus the producers it requires:
 take the highest-ranked skill (step 2) whose required producers are available
-and fit the budget alongside it, and if you load more than one skill, say why
-in `rationale`. If step 2 dropped every candidate as "no concrete proposal",
-so that none reached step 2b, load nothing from this pass and use the ordinary
-trigger-based activation. If any candidate reached step 2b and it left none,
-the empty loadout stands: do not load the candidates dropped as "not needed"
-or as "no concrete proposal", except a pinned or guard skill (step 2b).
-Degrading to one correct skill beats loading a wrong set. This mirrors intent-router's `global` fallback.
+and fit the budget alongside it (if none fits, keep step 4's over-budget
+choice), and if you load more than one skill, say why in `rationale`. The two
+empty-set rules apply whatever the confidence. If step 2 dropped every candidate
+as "no concrete proposal", so that none reached step 2b, load nothing from this
+pass and use the ordinary trigger-based activation. If any candidate reached
+step 2b and it left none, the empty loadout stands: do not load the candidates
+dropped as "not needed" or as "no concrete proposal", except a pinned or guard
+skill (step 2b). Degrading to one correct skill beats loading a wrong set. This
+mirrors intent-router's `global` fallback.
 
 ## When to skip
 

@@ -39,11 +39,8 @@ check.
 ## Why
 
 PROBE (arxiv 2605.08717) notes that post-failure recovery for software
-engineering agents remains costly, manual and ad hoc: existing systems
-expose traces or generate follow-up feedback, but do not convert
-heterogeneous runtime evidence into grounded, bounded recovery guidance for
-a subsequent attempt. In PROBE, a Telemetry Layer preserves fine-grained
-runtime signals, a Diagnosis Layer fuses
+engineering agents remains costly, manual and ad hoc. In PROBE, a Telemetry
+Layer preserves fine-grained runtime signals, a Diagnosis Layer fuses
 cross-signal evidence into grounded diagnoses, and a Guidance Gate produces
 diagnosis-derived guidance only when it is evidence-grounded, actionable and
 within the scope of agent-side behavior.
@@ -90,9 +87,10 @@ hook, or to act on shared state the original brief did not grant.
    - It is in doubt whether the attempt failed at all (the report and the disk
      disagree): settle it against the disk and the check first
      (`completion-claim-ledger`).
-   Count the attempts already made on this check; if step 7's budget is
-   spent, go to step 8. Exit: a one-line failure statement and the count, a
-   hand-off to one of those skills, or step 8.
+   Count the retries already made on this check (attempts after its first
+   failure); if step 7's budget is spent, go to step 8. Exit: a one-line
+   failure statement and the count, a hand-off to one of those skills, or
+   step 8.
 2. **Gather the failed run's evidence.** Collect raw signals, not a summary of
    them, each with a path or command: the failure signal (full error text,
    exit code, failing assertion, the failed CI step's log); what the attempt
@@ -163,11 +161,12 @@ hook, or to act on shared state the original brief did not grant.
    your own fix, the block is your plan; write it before you edit. Then verify
    the check yourself, on disk or by running it, not from the report. Pass:
    report it through `completion-claim-ledger`. Fail: the result is new
-   evidence; return to step 2 once with it. Exit: at most two retries after
+   evidence; return to step 1 once with it, which re-routes it and re-checks
+   the budget (a spent budget goes to step 8). Exit: at most two retries after
    the first failure of the same check (the same test, CI step or acceptance
-   check), guided or not, counting attempts made before this skill ran (this
-   skill's default), then step 8. A failure of a different check, with a
-   different anchor, starts its own count.
+   check), guided or not, counting attempts made before this skill ran, then
+   step 8. Only a failure of a different check with a different anchor starts
+   its own count; any other failure continues this one.
 8. **Escalate instead of retrying blind.** Report to the operator, or to the
    parent that dispatched you, when it happens: what failed, the evidence list
    as paths, the diagnosis or "no grounded diagnosis", which gate test failed
@@ -219,7 +218,8 @@ attempt's scope.
   with `relay-sufficiency-gate`.
 - The error itself names the line and the fix (a syntax error, a missing
   import) and this is the first failure: make the fix and run the check; this
-  skill is not needed. If that check fails, this skill applies from step 2.
+  skill is not needed. If that check fails, this skill applies from step 1,
+  and that fix counts as the first retry.
 
 ## Integration
 

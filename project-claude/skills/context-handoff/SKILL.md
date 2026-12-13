@@ -2,7 +2,7 @@
 name: context-handoff
 description: >
   Use when ending or pausing work with tasks open and handing it to a later
-  session or another developer, or when reading or updating an existing
+  session or another developer on this machine, or when reading or updating an existing
   handoff. Write a small phase-structured summary (where the work is, why,
   what was done, how it was verified) that the receiver always reads first,
   keep the large raw record on disk and open it only at the first concrete
@@ -87,9 +87,9 @@ Capture everything needed to resume work with zero context loss.
 
 Reads git history, changed files, test and build output, and any plan or
 memory files the project keeps (here, `.planning/` plans and MEMORY.md topic
-files). Writes one handoff file and its raw-record file(s) at an absolute path
+files). Writes the handoff, raw-record and saved-output files at an absolute path
 the user or project names, in a git-ignored location (in this project,
-`.planning/`; step 1 checks it). Writes no settings, hooks or deployed
+`.planning/`; step 1 checks it). The receiver must work on this machine. Writes no settings, hooks or deployed
 `.claude/` files.
 
 ## How
@@ -108,7 +108,7 @@ the raw record.
    (`git log --oneline`), the current `git rev-parse HEAD` and
    `git status --short` (record both in the summary), test and build output, plan
    or memory files if the project keeps them. Save long output you will
-   cite to a file. Each source becomes an index item, not a paragraph.
+   cite to its own file, outside the raw record (step 5). Each source becomes an index item, not a paragraph.
 
    1a. **Extract the recurring details mechanically.** In this skill, recurring
    details are the exact strings the work keeps coming back to: paths, commit
@@ -128,8 +128,7 @@ the raw record.
    details fill the pointers of the index lines (step 3), the Key Files table
    and the exact commands. In Compact-Bench (arxiv 2610.31710) LLM summaries
    retained at most 16.0% of recurring details, against 79.1% for mechanical
-   extraction, and production summaries retained 15.7% at the first boundary
-   (the paper's terms, undefined in its abstract; see Confidence). A
+   extraction (the paper's terms; see Confidence). A
    value found in no source goes in as `MISSING` (Robustness rule).
 
 2. **Write the phase summary.** Four parts, in order:
@@ -138,20 +137,20 @@ the raw record.
    - **What was done**: the change made, by item, with commit hash or path.
    - **How it was verified**: the exact command that was run and its result,
      and what was not checked.
-   Keep it to a few hundred tokens. In REM (arxiv 2610.27377) the
-   phase-structured document averaged 270 tokens, "more than two orders of
-   magnitude smaller than the transcript", and the authors found the stored
-   form drove most of the gain.
+   Keep it to a few hundred tokens. If carried items (step 6) push it past
+   that, move older completed items and retire lines to the Completed section
+   below; step 6's superset counts the whole handoff. In REM (arxiv
+   2610.27377) the phase-structured document averaged 270 tokens, and its
+   stored form drove most of the gain.
 
 3. **Apply the index rule to every item.** Each item is one line: a summary,
    then a stable pointer (absolute path, path plus line, commit hash, test id),
    then how to open it (`git show <hash>`, `sed -n 40,80p <path>`, the test
    command). Pointers (paths, hashes, test ids), copy-pasteable commands and a short
    pass/fail result appear verbatim. Other exact values (error text, logs,
-   measured numbers) stay in the source or an archived file; the summary only
+   measured numbers) stay in the source or a step 1 saved file; the summary only
    describes them. This is the Memex pattern (arxiv 2603.04257): a compact indexed summary in context,
-   the full-fidelity records outside it under those indices, read back by
-   dereferencing the index instead of re-running tools.
+   full records outside it, read back by dereferencing the index.
 
 4. **Check every pointer resolves.** Each path exists, each hash is in
    `git log`, and each open command is read-only and resolves (for example
@@ -172,12 +171,12 @@ the raw record.
    rewriting the whole summary (this skill's own rule, not a
    Compact-Bench result). After adding, run the step 4 check on any new pointer
    and compare once more; if the actions still differ, record the gap in What
-   to Do Next as `MISSING: <item>`. In Compact-Bench, retaining relevant
-   information alone did not ensure successful continuation: with Kimi-K3 as
-   summarizer, the Kimi Code prompt preserved the most task continuations
-   (19/22), whereas Claude Code retained the most recurring details (15.0%).
+   to Do Next as `MISSING: <item>`. In Compact-Bench, retaining information did
+   not ensure continuation: with Kimi-K3 summarizing, the Kimi Code prompt
+   preserved the most continuations (19/22), Claude Code the most recurring
+   details (15.0%).
 
-5. **Hold the raw record back.** Put the bulk material (full diff, long test
+5. **Hold the raw record back.** Put the uncited bulk material (full diff, long test
    logs, transcript excerpts, long design discussion) in a separate file named
    in the summary as `Raw record (open on first failure): <absolute path>`.
    Do not paste it into the summary or the handoff file. Cap: 12,000
@@ -212,7 +211,8 @@ the raw record.
    commit) instead of re-running the tool that first produced it, unless the
    state has changed since: if the current `git rev-parse HEAD` differs from
    the recorded commit, or `git status --short` differs from the recorded
-   status, re-run the tool.
+   status, re-run the tool. A pointer into the raw record or its split files is
+   opened only under step 8.
 
 ## Why staged and indexed
 
@@ -225,10 +225,9 @@ the raw record.
 - The headline gain over no memory (27.6% against 24.9%; no memory and the
   pinned record both scored 24.9%) was "not significant (exact McNemar p =
   0.22)", and the strongest models lost resolution with memory (Opus 4.8 from
-  47.5% to 39.4%). Treat this procedure as harm avoidance, not as a proven
-  accuracy gain. Whether memory helps depends on the receiver: in REM the
-  strongest models lost resolution under every memory condition, so do not
-  assume more handoff context helps a strong receiver.
+  47.5% to 39.4%). Treat this procedure as harm avoidance, not a proven
+  accuracy gain, and do not assume more handoff context helps a strong
+  receiver (in REM the strongest models lost under every memory condition).
 - In Memex, on a modified ALFWorld built to force memory use, task success
   rose from 24.22% to 85.61% after RL training of the write and read
   operations, compared only with the same agent before training.
@@ -251,8 +250,8 @@ it had been checked.
   Memex measured RL-trained compress and read tools on one modified ALFWorld
   with one model. Neither tested a handoff between sessions or people.
 - Compact-Bench (35 SWE-bench repairs, 146 agentic sessions, 106 production
-  chains) pairs summary-only with full-history continuation of coding agents
-  from a shared repository state. Its abstract reports no test of a
+  chains) pairs summary-only with full-history continuation from a shared
+  repository state. Its abstract reports no test of a
   handoff file between sessions or people, a handoff backed by an on-disk raw
   record, or the commands of step 1a, and defines neither recurring details nor
   mechanical extraction.

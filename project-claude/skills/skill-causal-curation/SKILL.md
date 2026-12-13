@@ -39,16 +39,14 @@ rate.
 ASSAY's finding is *causal heterogeneity* — a
 skill helps some task types and hurts others, and the two can cancel so the
 aggregate looks neutral while the skill is actively wrong for a slice of work.
-The fix is to separate *generation* from *curation* and measure contribution
-causally, conditioned on task type.
+The fix: separate *generation* from *curation* and measure causally, per
+task type.
 
 In SWE-Skills-Bench (arxiv 2603.15401; setup under Confidence), 92 of 98
 public SWE skills had no statistically significant effect,
 and adding skills raised the average pass ratio only from 76.6% to 76.9%. The
-few helpful skills supplied procedures the agent would otherwise omit (gains
-of up to +17.7 points). Harmful skills anchored the agent on their own
-templates and overrode the task's explicit instructions (losses of up to -17.0
-points). So a keep needs a significant measured gain, and a loss
+few helpful skills supplied procedures the agent would otherwise omit. Harmful skills anchored the agent on their own
+templates and overrode the task's explicit instructions. So a keep needs a significant measured gain, and a loss
 has a mechanism to look for (step 3a).
 
 ## How (evidence model)
@@ -128,7 +126,7 @@ has a mechanism to look for (step 3a).
    skill stays `unassessed` (Fallback), not a retire.
    - Δ > 0 on at least one type and none negative → **keep**.
    - Δ > 0 on at least one type and < 0 on another → **repair** (narrow the
-     trigger to the helped types) — do not retire a skill that is net-positive
+     trigger to the helped types, on the operator's go like 3a's edit) — do not retire a skill that is net-positive
      where it fires.
    - Otherwise (no type with Δ > 0) → **retire**: propose it to the operator,
      and run `skill-creator skill retire <name>` only on their go (see
@@ -143,10 +141,11 @@ has a mechanism to look for (step 3a).
      the trigger leaves the same override wherever the skill still fires. Also
      propose, with the verdict, that the skill say the task's explicit
      instructions win over its template, or that the template be cut. Once
-     that edit is applied, run a fresh set of pairs over every task type the
+     that edit is applied (on the operator's go; if declined, report the
+     repair as proposed, not applied), run a fresh set of pairs over every task type the
      skill still claims and return to step 3
      once. If a type is still Harmful with the same override, step 3 decides
-     without another deference round: record that the repair did not hold;
+     without another edit-and-re-run cycle: record that the repair did not hold;
      further rounds are the operator's call. With no Golden type (retire, or
      `unassessed`), only record the mechanism in the verdict.
    - On a Golden type, name the step the with-skill run took that the
@@ -159,8 +158,8 @@ has a mechanism to look for (step 3a).
    the model configuration it was measured under: name it in the verdict; any
    other, such as a new executing model, is `unassessed` until the pairs are
    re-run under it. Decide per configuration
-   with step 3. While any configuration the skill runs under is unassessed,
-   report each verdict for its own configuration only and give none for the
+   with step 3. While any configuration the skill runs under is unassessed
+   (unmeasured, or its step 3 verdict is `unassessed`), report each verdict for its own configuration only and give none for the
    skill; once all are assessed, combine: a verdict all share stands (a repair,
    if its helped types match); keep when one has a Golden type and none a
    Harmful one; retire when none has a Golden type; take any other mix to the
@@ -173,8 +172,8 @@ has a mechanism to look for (step 3a).
 ### Prior and update
 
 Prior: a skill not yet measured (newly generated, untested in the library, or
-public) is unproven (Δ unknown, treat as 0 ± wide): assume no gain, require
-enough pairs per type that the sign of Δ is stable (never a single pair), and
+public) is unproven (Δ unknown, treat as 0 ± wide): assume no gain, fix the pair
+count per type before the run (step 2a; never a single pair), and
 recommend a keep or an install only on a Golden type, not on a
 plausible story.
 
@@ -216,13 +215,12 @@ over the paired deltas (Golden, Ineffective, Harmful).
 
 SkillGen (arxiv 2605.10999) compared outcomes on the same instances with and
 without a skill, counting repairs and regressions (step 2b). SkillFlow (arxiv
-2604.17308), under lifelong skill evolution: Claude Opus 4.6 rose from 62.65%
-to 71.08% task success, Kimi K2.5 gained only +0.60 points despite 66.87% skill
-usage, and Qwen-Coder-Next still regressed relative to the vanilla setting
-(step 3b).
+2604.17308), under lifelong skill evolution: Claude Opus 4.6 rose 62.65%
+to 71.08%, Kimi K2.5 gained only +0.60 points despite 66.87% skill
+usage, and Qwen-Coder-Next regressed (step 3b).
 EmbodiedSkillBench (arxiv 2610.16238), on 100 perturbed LIBERO-Pro robot tasks:
 skill-only execution dropped GPT-6-Astra from 92% under native control to 61%;
-keeping native control and calling skills selectively recovered it to 85% with
+native control with selective skill calls recovered 85% with
 14.1% fewer tokens and 11.9% less time (steps 1a, 3b). arxiv 2608.26606
 (within-subject designs in political science): see step 1b. SWE-Skills-Bench's
 and EmbodiedSkillBench's results may not hold for other kinds of skill, such as
@@ -232,7 +230,7 @@ This skill's own procedure, which none of the papers in this section tested,
 is every rule here not attributed to one, including the per-type split
 (ASSAY's; SWE-Skills-Bench labels per skill), the label-to-verdict mapping,
 the default test and pair count, what steps 1a, 2b, 3a and 3b and Before
-installation add to the findings they cite, the within-subject reading (an analogy)
+installation add to the findings they cite, the within-subject reading
 and the discordant-pair count standing in for 2608.26606's sensitivity
 analysis. The test is a judgment on a small sample: a non-significant result is
 no evidence of an effect, not proof of none.

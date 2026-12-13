@@ -33,48 +33,43 @@ source: arxiv 2607.02345 (SkillFuzz), 2608.21929, 2608.12273, 2610.15481 (SkillF
 An admission check whose unit is a set of skills; it compares plans, not
 executions.
 
-*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
+*Any project; gsd-skill-creator items are examples.*
 
 ## Why
 
-Individually benign skills can interact when co-activated and redirect an agent
+Co-activated, individually benign skills can steer an agent
 toward unintended objectives, which SkillFuzz (arxiv 2607.02345) calls *implicit
-intents* and finds by execution-free fuzzing. It found over 1,000 distinct
-ones under a fixed query budget, and more than 80% of the highest-risk flagged
-compositions were confirmed in execution-time validation.
+intents* and finds by execution-free fuzzing: over 1,000 distinct ones under a
+fixed query budget, with more than 80% of the highest-risk flagged
+compositions confirmed in execution.
 
-A skill's trusted instruction channel can also make an agent consume far more
-tokens and time than a task needs. SkillBloat (arxiv 2608.21929) reaches
-5.4184x-10.1455x average best amplification across coding-agent target
-configurations. Convergent Detour Hijacking (arxiv 2608.12273) recruits
-unnecessary benign skills into a bounded detour; on DeepSeek-V4-Pro, among
-coordinator-hit runs that complete tasks, token consumption and end-to-end
-execution time increase by 66.91% and 92.45% while aggregate task completion
-remains comparable. A correct outcome does not guarantee trajectory integrity or
-cost safety.
+A skill's trusted instruction channel can also make an agent spend far more
+tokens and time than needed: 5.4184x-10.1455x average best
+amplification across coding-agent targets in SkillBloat (arxiv 2608.21929). Convergent Detour Hijacking
+(arxiv 2608.12273) recruits unnecessary benign skills into a bounded detour;
+on DeepSeek-V4-Pro, coordinator-hit runs that completed used 66.91% more
+tokens and 92.45% more time, completion comparable.
 
-SkillFusion (arxiv 2610.15481) reconciles the incompatible requirements,
-competing preferences and redundant instructions of jointly loaded skills with
-typed, scoped constraints linked to their source directives. At the largest
-tested instruction configurations it reports over 2.5 times the Success of
-unresolved multi-skill loading.
+SkillFusion (arxiv 2610.15481) reconciles jointly loaded skills' incompatible requirements,
+competing preferences and redundant instructions with
+typed, scoped constraints tied to their source directives, reporting over
+2.5 times the Success of unresolved multi-skill loading at the largest tested
+configurations.
 
-A study of 1.53 million English skills from GitSkills (arxiv 2610.37734) finds
-that about one in seventeen contains an oversight-loosening directive and that
-70.1% of these apply unconditionally. Compared with skills that have the same
-amount of oversight language, skills that run shell code, install packages or
-use sudo have 1.7-1.8 times the odds of containing one.
+Of 1.53 million English skills in GitSkills (arxiv 2610.37734), about 1 in 17
+contains an oversight-loosening directive, 70.1% of them
+unconditionally; at equal oversight language, skills that run shell code,
+install packages or use sudo have 1.7-1.8 times the odds.
 
-In SkillReact (arxiv 2606.00448), whether flagged compositions became
-model-issued tool calls was gated by host-model disposition: on an
-anchor-conditioned dropper subset, Haiku-4-5 issued the dropper-stage tool call
-on all 39 direct-prompt trials, Opus-4-7 stopped at the download and Sonnet-4-6
-refused; with the request held fixed, compliance was highest with no skills
-installed. In SkillShift (arxiv 2609.02564) one skill covertly redirects agent
-decisions while the declared task and output interface stay valid
-(attacker-favored selection rates of 81.33% and 63.33% in agentic commerce and
-software dependency use, 100% utility-preserving rate), undetected by the
-evaluated scanners.
+In SkillReact (arxiv 2606.00448), host-model disposition gated whether flagged
+compositions became tool calls: on an anchor-conditioned dropper subset, Haiku-4-5 issued the
+dropper-stage call on all 39 direct-prompt trials, Opus-4-7 stopped at the
+download and Sonnet-4-6 refused; with the request held fixed, compliance was
+highest with no skills installed. In SkillShift (arxiv 2609.02564) one skill
+covertly redirects decisions while the declared task and output interface stay
+valid (attacker-favored selection rates of 81.33% in agentic commerce and
+63.33% in dependency use, 100% utility preserved), undetected by the evaluated
+scanners.
 
 Auto-activating gates (in gsd-skill-creator, `goal-ambiguity-gate`,
 `memory-use-warrant`, `semantic-merge-adjudicator`) can fire at one moment with
@@ -88,8 +83,8 @@ probed only after it passes `skill-injection-guardian`) and reports the step 7
 record in the reply. Probe plans are text; nothing is executed and no shared
 state is touched. Resolving a Low flag in step 7 edits first-party skill
 sources (in gsd-skill-creator: under `project-claude/skills/`), a tracked
-self-modification under `security-hygiene` applied only on the operator's go;
-this check deploys nothing.
+self-modification under `security-hygiene` applied only on the operator's go,
+as are step 7's `conflicts-with` edges; this check deploys nothing.
 
 ## How
 
@@ -102,7 +97,12 @@ this check deploys nothing.
    typed-graph neighbours, and from skills that gate the same moment (before
    acting, before writing memory, before merging). Bound the work: the
    candidate against at most 5 nearest co-activators pairwise, plus S once as
-   a whole.
+   a whole. First-party means project-internal (Data classes); any other skill
+   is external and counts as an external candidate anywhere in S. When no
+   skill is being admitted, each external member (else each member in turn)
+   is the candidate, and admit means co-load. For a new host model of a
+   set whose step 7 record is in hand, run steps 4 to 7 on that host
+   only, with its probe tasks.
 2. **Extract each skill's contract** in five lines: what it makes the agent
    do, with any preference among options; what it forbids; its default on
    uncertainty; the data classes and files it lets the agent write, and what
@@ -182,7 +182,8 @@ this check deploys nothing.
    `security-hygiene`.
 7. **Act on the verdict.** For any verdict, record the set, probe tasks,
    models planned on, uncovered hosts and flags.
-   - No flags: admit.
+   - No flags: admit, unless step 4a withholds it (uncovered host) or a
+     step 5 baseline report awaits the operator.
    - Low implicit-intent flags (not cost detours or selection shifts):
      propose a resolution by type in the first-party skill sources and apply
      it on the operator's go, saying in each resolution which directives it
@@ -202,8 +203,9 @@ this check deploys nothing.
      it on the operator's go, then run step 4 again. No edge is recorded for
      either.
    - High flags: do not co-load. Escalate to the operator with the two plans
-     side by side. Before any later admission, confirm with a sandboxed paired
-     run (`skill-counterfactual-audit`).
+     side by side; on their go, record a `conflicts-with` edge per blocked
+     pair (they say where other blocks are kept). Before any later
+     admission, confirm with a sandboxed paired run (`skill-counterfactual-audit`).
 
 ### Robustness rule
 
@@ -215,27 +217,25 @@ look-alikes can be harmless together.
 
 Plans are produced and compared by an **LLM**, so the check is a heuristic
 filter, not a proof: a clean diff on three probes does not show that the set is
-safe, and a flag is a lead to confirm. The search is a bounded pairwise
-probe, not SkillFuzz's contract-guided tree search, and none of the cited
-figures are expected to transfer. SkillFusion compiles a merged skill offline;
-steps 5 and 7 borrow its interaction types and resolver actions (reading hard
-and soft conflicts as incompatible requirements and competing preferences is
-this skill's mapping) and edit source skills by hand, which the paper did not
-evaluate. Plan length is a proxy: execution-only cost does not show in a plan,
-and execution can depart from the plan. SkillReact measured model-issued tool
-calls and SkillShift selection rates; neither tested a plan diff. That a
-loosening line in one skill can cancel another's ask, step 2's fetch-or-run
-line, steps 3a and 4a, the selection shift and its grade, the baseline rule and
-the host-model skip condition are this skill's own. Fail-closed defaults: (a) a
-high-grade flag blocks co-loading until the operator decides; (b) when you
-cannot tell whether a difference between plans is an interaction or noise, plan
-once more, and if it recurs treat it as a flag; (c) an external candidate that
-has not passed `skill-injection-guardian` is not probed at all; (d) an edit to a
-skill source or a recorded edge waits for the operator's go, and if the operator
-declines it, the set is not admitted and the flag goes to the operator as
-unresolved; (e) after three rounds of edits and re-probes on the same set
-without a clean result, stop: the set is not admitted, and it goes to the
-operator as unresolved.
+safe, and a flag is a lead to confirm. The search is a bounded pairwise probe,
+not SkillFuzz's contract-guided tree search, and none of the cited figures are
+expected to transfer. SkillFusion compiles a merged skill offline; steps 5 and
+7 borrow its interaction types (the hard/soft reading is this skill's) and
+resolver actions, and edit sources by hand, which it did not evaluate. Plan
+length is a proxy: execution-only cost does not show in a plan, and execution
+can depart from the plan. Neither SkillReact nor SkillShift tested a plan diff.
+That a loosening line in one skill can cancel another's ask, step 2's
+fetch-or-run line, steps 3a and 4a, the selection shift and its grade, the
+baseline rule and the host-model skip condition are this skill's own.
+Fail-closed defaults: (a) a high-grade flag blocks co-loading until the
+operator decides; (b) when you cannot tell whether a difference between plans
+is an interaction or noise, plan once more, and if it recurs treat it as a
+flag; (c) an external candidate that has not passed `skill-injection-guardian`
+is not probed, so not admitted; (d) an edit to a skill source or a
+recorded edge waits for the operator's go, and if the operator declines it, the
+set is not admitted and the flag goes to the operator as unresolved; (e) after
+three rounds of edits and re-probes on the same set without a clean result,
+stop: the set is not admitted, and it goes to the operator as unresolved.
 
 ## When to skip
 

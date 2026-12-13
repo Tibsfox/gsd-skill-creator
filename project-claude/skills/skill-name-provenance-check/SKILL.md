@@ -2,19 +2,19 @@
 name: skill-name-provenance-check
 description: >
   Use when about to recommend, install, fetch or clone a skill, plugin, MCP
-  server, chipset or package by NAME when that name came from model recall
-  (yours or another agent's) or from a user's unverified guess, and not from a
-  registry listing or tool result read in this session. Models invent
-  installable names, repeat the same ones, and an attacker can register them
-  first. Look the exact name up in the authoritative listing, refuse to pass
-  on a name that is not there, check publisher and age for a name that is,
-  install by pinned reference from the listing, then hand the file to
-  skill-injection-guardian. Trace a skill held in a repository to the source
-  it may be copied from; stars are not evidence of origin. Distinct from
+  server, chipset or package by NAME, whatever its source, above all one from
+  model recall (yours or another agent's) or typed by the user, not read from a
+  registry listing or tool result in this session. Models invent installable
+  names, repeat the same ones, and an attacker can register them first. Look
+  the exact name up in the authoritative listing, refuse to pass on a name that
+  is not there, check publisher and age for a name that is, fetch by pinned
+  reference from the listing and hand the file to skill-injection-guardian
+  before install. Trace a skill held in a repository to the source it may be
+  copied from; stars are not evidence of origin. Distinct from
   skill-injection-guardian (the content of a file you already hold) and
   detect-conflicts (overlap between installed skills). Backed by arxiv
-  2607.12340 (skill name hallucination) and arxiv 2610.11169 (skill copy
-  network). Triggers on recommending or installing a skill or package by name.
+  2607.12340 (skill name hallucination) and 2610.11169 (skill copy network).
+  Triggers on recommending or installing a skill or package by name.
 description-frequency: on-demand
 user-invocable: true
 version: 1.1.0
@@ -35,7 +35,7 @@ A gate on names. Before an installable name appears in a recommendation or an
 install command, establish where the name came from and whether the thing it
 names is the thing you think it is.
 
-*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
+*Any project; gsd-skill-creator items are examples.*
 
 ## Why
 
@@ -159,10 +159,12 @@ public. A name that fails the check is untrusted external input from then on.
    the search cannot be run, the copy is unverified under default (a). Never
    treat GitHub stars as evidence that a repository is the source, or as the
    order in which to vet candidates.
-5. **Install by reference, not by retyping.** Use the URL plus version, tag or
-   commit from the listing. For a skill traced at step 4a, the reference
-   points at the repository the user picked; when that is not the one the
-   user named, say so before installing. When the install can only copy the
+5. **Fetch by reference, not by retyping.** Use the URL plus version, tag or
+   commit from the listing, and fetch a skill or chipset file into quarantine
+   (a location nothing loads from); install it where it loads only after step
+   6, with the user's confirmation per default (c). For a skill
+   traced at step 4a, the reference points at the repository the user picked;
+   when that is not the one the user named, say so before installing. When the install can only copy the
    file, tell the user the source repository, path and commit it was taken
    from, so that the copy can later be compared with its source. For the
    project's own skills, deploy from the project's skill source tree with its
@@ -214,13 +216,12 @@ step 4; a source that fails step 4 is treated as not found, per (b) (step 4a).
 
 Step 4a rests on arxiv 2610.11169, which measured a dated copy network of
 SKILL.md files on GitHub: where copies come from, that stars do not identify
-the sources, that copies almost never change with their source, and how well
-a fitted copy-from model ranks repositories for audit. Tracing one copy to its
-source from its file history or the earliest dated copy, the dating rule, the
-one-commit sign of a copy, and comparing a copy with its source before install are this
-skill's own procedure, which the paper did not test. A session does not have
-the paper's fitted model, so this skill keeps only its negative finding about
-stars, not its ranking.
+the sources, and how well a fitted copy-from model ranks repositories for
+audit. Tracing one copy to its source from its file history or the earliest
+dated copy, the dating rule, the one-commit sign of a copy, and comparing a
+copy with its source before install are this skill's own procedure, which the
+paper did not test. Lacking the paper's fitted model, this skill keeps only its
+negative finding about stars, not its ranking.
 
 ## When to skip
 

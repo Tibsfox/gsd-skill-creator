@@ -116,10 +116,11 @@ safety-critical body escalate (below), they do not auto-apply.
    rule because no sampled task exercised it.
 
 4. **Rewrite may reflow prose, not anchors.** Collapse redundant narration,
-   merge examples, cut restatement — but each inventoried anchor must reappear
-   with equal force, and each out-of-prior item with its content; one that
-   step 3 factored reappears once, at a scope covering every step it was taken
-   from. If a rewrite would drop or soften one, that is a behaviour change,
+   merge prose examples, cut restatement — but each inventoried anchor must
+   reappear with equal force (merging never drops a fenced or backticked
+   invocation: it is a Code/API anchor), and each out-of-prior item with its
+   content; one that step 3 factored reappears once, at a scope covering
+   every step it was taken from. If a rewrite would drop or soften one, that is a behaviour change,
    not compression: restore it or go to escalation.
 
    4a. **A typed rewrite keeps the template beside the contract.** When a
@@ -129,19 +130,19 @@ safety-critical body escalate (below), they do not auto-apply.
    concrete invocation the original gave for that step: the exact command,
    call or example with its real arguments, copied from the original body,
    never written fresh, and placed in the same step as the contract. When
-   you merge examples under step 4, keep at least one concrete invocation
-   per contract, and keep every Code/API anchor character-exact as step 2
-   requires. A contract for a step the original had stands only with its template or,
+   you merge prose examples under step 4, keep at least one concrete
+   invocation per contract; that floor applies only to invocations that are
+   not Code/API anchors, and every Code/API anchor stays, character-exact,
+   as step 2 requires. A contract for a step the original had stands only with its template or,
    where the original gave no invocation for that step, with that step's prose
    (reflowed under step 4 if need be, its anchors kept). For a numbered state,
    the contract is its action and its done-evidence. A state the rewrite adds
    with no counterpart in the original is new content, outside this step: do
    not invent an invocation for it to meet this rule. If step 3 factored a
    repeated invocation into a shared procedure, it may stay there when each
-   contract names that procedure. In the paper's bundle-component ablation,
-   the typed contract alone fell below the prose baseline, and the gain was
-   attributed to pairing typed contracts with concrete action templates
-   (Skill-as-Pseudocode, arxiv 2605.27955). Then run the step 3 coverage
+   contract names that procedure. The gain was attributed to pairing typed
+   contracts with concrete templates; the contract alone fell below the prose
+   baseline (Skill-as-Pseudocode, arxiv 2605.27955). Then run the step 3 coverage
    tick-list on the typed body before you accept it.
 
 5. **Score by expected task cost.** Ask: would removing this fragment force
@@ -207,16 +208,15 @@ split (134 games, gpt-4o-mini, three seeds): it won 82/402 paired games versus
 47/402 for the Graph-of-Skills baseline (pooled McNemar p = 8.2 × 10^-5), at
 -22.8 ± 6.4% input tokens and -14.5 ± 4.1% LLM calls per game. Its ablation,
 for which the abstract names no setting, found the contract alone below the
-prose baseline. Its verifier runs four deterministic checks (coverage,
-binding, replacement, risk) on each extracted contract; the abstract names
-them without defining them, and step 3's tick-list is this skill's own check,
-not that verifier. Applying the pairing to a hand rewrite of one SKILL.md,
-keeping the template in the same step as its contract, copying it only from
-the original, keeping at least one concrete invocation per contract, pairing a
-contract with its step's prose where the original gave no invocation, letting
+prose baseline. Its verifier's four deterministic checks (coverage, binding,
+replacement, risk) are named, not defined, in the abstract; step 3's tick-list
+is this skill's own check, not that verifier. Applying the pairing to a hand
+rewrite of one SKILL.md, keeping the template in the same step as its contract
+and copied only from the original, the floor of one invocation per contract,
+pairing a contract with its step's prose where the original gave none, letting
 a factored invocation stay in a shared procedure the contract names, and
-counting numbered states as a typed form (a state's action and done-evidence
-as its contract) are this skill's own procedure, which the paper did not test.
+counting numbered states as a typed form are this skill's own procedure, which
+the paper did not test.
 
 ## When to skip
 

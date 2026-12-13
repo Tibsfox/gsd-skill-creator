@@ -33,40 +33,40 @@ source: arxiv 2610.04710, 2610.25899, 2611.16289, 2611.37742, 2611.27622, 2608.0
 A short table written at two moments: before you say "done", and before you
 build on someone else's "done". What is left over is said out loud.
 
-*Scope: this skill applies in any project. Items marked gsd-skill-creator are examples from the repository it was written in; elsewhere, use your project's equivalents.*
+*Scope: any project; items marked gsd-skill-creator are examples from its repository: use your project's equivalents.*
 
 ## Why
 
 In an assurance-ledger account (arxiv 2610.04710) each assessment method decides
 one fragment of the requirements and returns a typed claim (step 2); a ledger
-merges the evidence and classes every obligation (step 3). On 456 released
+merges the evidence and classes every obligation (step 3). On 456
 tau2-bench telecom trajectories the benchmark oracle flags 231 runs; adding a
 rule checker, a support stand-in and a prefix-monitor baseline raises the union
 to 391, 401 and 407, each adding flags the others miss. The 49 unflagged runs
 and the unmet or unaddressed obligations form the residual.
 
 The second moment is inheriting. SWE-Residual (arxiv 2610.25899) starts five
-frontier agents from 198 states, drawn from 111 tasks, that a predecessor
-submitted as complete although hidden tests still fail. Success drops by
-20.6-53.5 points on DeepSWE and 20.6-34.9 on Terminal-Bench relative to a clean
-start. Failed continuations show *acceptance bias*: agents treat the inherited
-work as the definition of what remains instead of checking it against the
-request. On DeepSWE, in 58.9-88.2% of failed runs they submit with exactly the
-same tests failing, although they pass most of these tests from a clean start.
+frontier agents from 198 states (111 tasks) that a predecessor submitted as
+complete with hidden tests still failing. Success drops by 20.6-53.5 points on
+DeepSWE and 20.6-34.9 on Terminal-Bench relative to a clean start. Failed
+continuations show *acceptance bias*: agents treat the inherited work as the
+definition of what remains instead of checking it against the request. On
+DeepSWE, in 58.9-88.2% of failed runs they submit with exactly the same tests
+failing, although they pass most of these tests from a clean start.
 
 A third source of residual is the agent's own choice: it considers an
 implementation that meets a requirement, then commits to one that does not, for
 a reason it finds acceptable (*specification satisficing*, arxiv 2611.16289).
-SatisFix guides a coding agent to report these choices and their reasons, then
-check each against the task description; with five LLM backbones and two agent
-frameworks it improves the base agent's pass@1 by an average of 5.09% on DeepSWE
-and 7.06% on the hard subset of SWE-bench Pro.
+SatisFix has a coding agent report these choices and their reasons, then check
+each against the task description; across five LLM backbones and two agent
+frameworks it raises pass@1 by an average of 5.09% on DeepSWE and 7.06% on
+SWE-bench Pro's hard subset.
 
 A check covers only its artifact: Lean 4 verifies that a proof inhabits its
 formal statement, not that the statement matches the claim intended, nor that an
 auxiliary proof advances the target (arxiv 2611.37742). In a 10-mission campaign
-ProofVMM found 5 missions marked `Proved` with zero open leaves, of which only 3
-establish full-scope claims and 2 verify fixed-constant special cases; a model
+ProofVMM found 5 missions marked `Proved` with zero open leaves, only 3 of them
+full-scope and 2 fixed-constant special cases; a model
 session on an open target produced 21 kernel-checked auxiliary theorems that
 left the target leaf untouched.
 
@@ -132,7 +132,9 @@ out of an output to prove the point.
    itself, as the request states it, was run and is current, whether or not
    work was done. A check of a different object (step 2), or one that supports
    only a descriptive claim (a reading, say), leaves it unaddressed, whether
-   or not the narrowing was chosen (step 7). A check whose latest run failed
+   or not the narrowing was chosen, unless the request clearly permits that
+   narrowing (step 7): then class it against the permitted object and name
+   the permission in its line. A check whose latest run failed
    leaves the obligation addressed but not established, whatever other checks
    passed: mark it failed, with the check and its outcome. "Failed" is a marker
    within that class, not a fourth class.
@@ -160,12 +162,12 @@ out of an output to prove the point.
    unflagged, not established. Checkers that share a model, a brief and the
    same evidence count once (`redundancy-independence-check`).
 7. **List the choices you traded away.** Beside the obligations, write each
-   place where you knowingly built something other than what a requirement
-   asks: a simpler approach, a narrower case, a stub, a skipped input, a
+   place where you knowingly built something that may differ from what a
+   requirement asks: a simpler approach, a narrower case, a stub, a skipped input, a
    default in place of an option. Give each the reason you had at the time.
    Then check each against the words of the request, not against the reason,
    which made the choice feel acceptable; a re-read of your own work leans the
-   same way. If the request clearly permits the choice, note it. If it does
+   same way. If the request clearly permits the choice, note it as permitted (step 3). If it does
    not, or does not say, the obligation is unaddressed (step 3), whatever
    passes on what was built instead. Do it when the remaining budget allows
    and it needs no change outside what the request covers; otherwise report it
@@ -188,34 +190,33 @@ skill. The four claim types and the three classes are the paper's (arxiv
 2610.04710); its two-tier logic and information fragments are not reproduced.
 SWE-Residual measures acceptance bias and its abstract reports no remedy: steps
 5, 4 (wording) and 6 (merging) are this skill's design. Step 7 adapts SatisFix's
-two steps to a self-check at reporting time, which the abstract does not report
-testing; a choice you no longer remember making is not on the list. The
-narrower-object rule of steps 2 and 3 generalizes ProofVMM's separation of
-verification status from audited faithfulness (arxiv 2611.37742) from Lean
-proofs to any check; its tiers and gates are not reproduced. Step 2a carries to
-an agent's own checks a benchmark-grader result (arxiv 2611.27622): grading
-committed patches in a fresh container cut confirmed runtime bypasses from 14.7%
-(shared containers) to 2.7%. Anchoring a claim to the content that established
-it, past aliases, and the unprovable outcome follow EA-Graph (arxiv 2608.04278):
-on generated repositories it outscored prose notes and no persistent memory with
-Haiku on provability judgments of prior claims in all seven worlds (each exact
-paired Wilcoxon p = 0.0156); control ceilings left the Sonnet contrasts
-non-significant. The commit and environment fields, the re-run-or-descriptive
-rule and the hand-kept ledger are this skill's. Step 2b applies three of the
-five parts (task, denominator and comparator, not boundary or convention) that
-arxiv 2608.21436 finds quantum performance claims to be properties of, and its
-best-alternative, matched-conditions test; the before-state baseline and "give
-both" are this skill's. Fail-closed defaults: (a) an obligation with no named
-check is unaddressed; (b) an inherited "complete" is descriptive until its check
-is re-run in this session (step 5); (c) when the original request cannot be
-recovered, say so and ask, instead of taking the inherited work as the request;
-(d) "done" with a residual is written as done except for the named residual; (e)
-a requirement you chose not to meet is reported as a deviation with its reason
-(step 7).
+two steps to a self-check at reporting time, untested in the abstract; a choice
+you no longer remember making is not on the list. Steps 2 and 3's
+narrower-object rule generalizes ProofVMM's split of verification status from
+audited faithfulness (arxiv 2611.37742) beyond Lean; its tiers and gates are not
+reproduced. Step 2a carries to an agent's own checks a benchmark-grader result
+(arxiv 2611.27622): grading committed patches in a fresh container cut confirmed
+runtime bypasses from 14.7% (shared containers) to 2.7%. Anchoring a claim to
+its content past aliases, and the unprovable outcome, follow EA-Graph (arxiv
+2608.04278): with Haiku it beat prose notes and no memory on provability
+judgments in all seven generated-repository worlds (each exact paired Wilcoxon p
+= 0.0156); Sonnet contrasts were non-significant at control ceilings. The commit
+and environment fields, the re-run-or-descriptive rule and the hand-kept ledger
+are this skill's. Step 2b applies three of the five parts arxiv 2608.21436 finds
+quantum performance claims depend on (task, denominator, comparator; not
+boundary or convention) and its best-alternative, matched-conditions test; the
+before-state baseline and "give both" are this skill's. Fail-closed defaults:
+(a) an obligation with no named check is unaddressed; (b) an inherited
+"complete" is descriptive until its check is re-run in this session (step 5);
+(c) when the original request cannot be recovered, say so and ask, instead of
+taking the inherited work as the request; (d) "done" with a residual is written
+as done except for the named residual; (e) a requirement you chose not to meet
+is reported as a deviation with its reason (step 7).
 
 ## When to skip
 
-- The outcome is a deterministic gate whose exit code is the whole answer:
+- The request's only obligation is one deterministic gate passing, run by
+  you in this session on the current state of work not inherited (step 5):
   report the command and the code.
 - A one-step change whose result is visible in the reply and on which nothing
   will be built.

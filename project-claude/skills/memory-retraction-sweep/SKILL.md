@@ -35,9 +35,8 @@ state.
 ## Why
 
 For a deterministic runtime, execution-state unlearning (arxiv 2609.04875)
-proves the prefix before the target needs no recomputation, the whole suffix
-is tainted without token-level attribution, and exact unlearning needs at
-least T-τ+1 recomputed transitions (τ = injection step). In its audits memory deletion
+proves the prefix before the target needs no recomputation and the whole suffix
+is tainted without token-level attribution. In its audits memory deletion
 left leakage unchanged, instruction-based forgetting collapsed under
 elicitation, and source redaction still acted on a
 revoked preference in 80% of episodes.
@@ -147,8 +146,9 @@ retraction must not restate a sensitive target;
    would act on it; if it would, the retraction is not finished.
    7a. **Check residue per tier.** Treat each searchable row of the step 3 table as a tier and
    search it with the step 2a list (a tier you may not search goes to the operator). Text search
-   misses a vector index without stored text: query it with the target embedded by the same model (a
-   cosine threshold holds only for its own embedder), or list it for a rebuild. Report hits per
+   misses a vector index without stored text: query it with the step 2a list embedded by the same model (a
+   cosine threshold holds only for its own embedder; for a sensitive target, only forms boundary
+   rule (1) allows), or list it for the operator to rebuild. Report hits per
    tier. A hit that is not one of these means the retraction is not finished: a labelled history
    entry or correction that step 1a or step 6 allows and step 7b passes, an in-scope carrier under
    Isolate, or a log, trace, transcript, derived carrier, index or ambiguous span that step 4 or 4a

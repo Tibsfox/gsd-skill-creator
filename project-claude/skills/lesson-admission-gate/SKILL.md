@@ -3,9 +3,10 @@ name: lesson-admission-gate
 description: >
   Use when you are about to save a rule or a "next time do X" that you drew
   from how a task went (a failure, a fix, a retry) into memory, a skill or an
-  instruction file. Require external verification of the outcome it rests on, an independent check of the lesson,
+  instruction file, and when an admitted lesson is followed and the task
+  fails or it fires on an excluded case. Require external verification of the outcome it rests on, an independent check of the lesson,
   a six-field record, and conditions that keep it off look-alike cases. Admit, narrow once, reject,
-  or hold as pending; only an admit writes. Distinct
+  or hold as pending; only an admit writes a lesson. Distinct
   from cue-anchored-memory (how a fact is delivered), memory-authority-label
   (who said it and its scope), memory-hubness-gate (vector-memory writes) and
   trace-to-skill-inducer (whole skills from traces). Runs before
@@ -36,14 +37,14 @@ A lesson enters memory as a hypothesis with evidence, not as a conclusion.
 
 - **Self-judged success is not evidence.** In a simulation (arxiv 2611.20230), a robot that judged
   its own success reported 96% of tasks done and solved 35%; with external verification it solved
-  79%. Nor is a user's reaction alone (arxiv 2611.23716, small models fine-tuned nightly on accepted
-  attempts): a judge that took polite give-ups for success collapsed 3 of 5 runs. Where users could
-  not see the outcome (τ²-bench), a judge read reactions correctly, yet 80% of its lessons were
-  failures the customer had thanked.
+  79%. Nor is a user's reaction alone (arxiv 2611.23716): a judge that took polite give-ups for
+  success collapsed 3 of 5 nightly fine-tuning runs. Where users could not see the outcome
+  (τ²-bench), a judge read reactions correctly, yet 80% of its lessons were failures the customer
+  had thanked.
 - **Reflection can endorse the error.** EDV (arxiv 2606.24428) names the Self-Confirmation Trap:
   reflection stores the execution error as guidance. Removing a known-wrong lesson cut recurrence of
-  the target error from 50.0% to 30.0% (60 executions per condition; descriptive evidence on
-  selected cases, say the authors). In 16 ALFWorld environments stuck on a wrong reflection, 0 of
+  the target error from 50.0% to 30.0% (60 executions per condition,
+  selected cases). In 16 ALFWorld environments stuck on a wrong reflection, 0 of
   121 reflections mention the correct target object (arxiv 2605.29463).
 - **Verification and conditions carry the gain.** CounterMem (arxiv 2609.31874) stores a correction
   only when the corrected action, re-run from the same state, beats the original by a checked
@@ -52,20 +53,22 @@ A lesson enters memory as a hypothesis with evidence, not as a conclusion.
 - **A lesson may not transfer, or may undo what worked.** FGSE (arxiv 2611.14326) tests each lesson
   on transfer, falsification and regression probes, and commits, refines once, or rejects; an
   LLM-judge gate in place of its executable verifier gave 9.4% harmful updates against 3.6%. A
-  harness update can disrupt previously reliable behavior even when the model is frozen (HCL, arxiv
-  2608.19013).
+  harness update can break reliable behavior with the model frozen (HCL, arxiv 2608.19013).
 - **Repeated support is not necessarily independent evidence** (GovMem, arxiv 2607.02579): a claim
-  may be copied from a shared source or induced by a shared prompt. Separately, humans judged none
-  of 133 high-impact external coding-agent candidates safe for automatic promotion.
+  may be copied from a shared source or induced by a shared prompt. Humans judged none of 133
+  high-impact external candidates safe to auto-promote.
 - **A lesson can change nothing, or the wrong thing.** Anchor (arxiv 2611.10382) replays each source
-  decision with and without its candidate under the same context: most candidates barely shift the
-  probed distribution, and both successful and failed source actions can be reinforced or
+  decision with and without its candidate in the same context: most candidates barely shift the
+  probed distribution, and successful and failed source actions can be reinforced or
   suppressed.
 
 ## Data classes touched
 
-Reads task outcomes and writes nothing until the gate passes. Boundary
-rules: (1) a rejected lesson leaves every file as it was; (2) edits to
+Reads task outcomes; writes nothing until the gate passes, save under rule
+(1). Boundary rules: (1) a rejected or pending lesson leaves every file as
+it was, but for a step 8 violation note on an existing lesson (step 2) and a
+step 5 test (existing, or temporary and removed after the decision; keeping one
+is a usual, confirmed edit); (2) edits to
 skills, `CLAUDE.md` and anything under `.claude/` follow their usual
 routes and confirmation rules, and a hook is proposed to the operator, never
 installed by you; (3) evidence is cited by path or command, and secrets or
@@ -85,7 +88,7 @@ private values in it are not copied into the record or a replay (steps 3a and 4)
    field. A plain fact with no outcome behind it skips this gate (When to skip). Advice such as "be
    careful with X" is not a plain fact and is rejected; so are boilerplate, a file dump, a
    shared-tool artifact (such as a tool's every-run output) and a non-reusable debugging trace
-   (human adjudicators' reasons, arxiv 2607.02579). An empty evidence or applies-when field is
+   (arxiv 2607.02579). An empty evidence or applies-when field is
    decided by steps 2 and 4.
 2. **Check the outcome evidence.** Name the external check behind each outcome the lesson rests on:
    a test run, a tool result, a command exit code, a hook decision, a file state you read, or the
@@ -132,9 +135,9 @@ private values in it are not copied into the record or a replay (steps 3a and 4)
    or the lesson contradicts one, record that ("too broad", or "conflicts with rule X"). Do not
    narrow here: only step 6 *Narrow* does, before step 5.
 5. **Get an independent check of the lesson.** Prefer, in order: a deterministic check that encodes
-   the lesson (a test that fails on the original action, passes on the corrected one, and leaves the
-   look-alike case of step 4 unchanged); the operator; a reviewer that differs from you in model or
-   brief. Apply redundancy-independence-check: a second instance of the same model with the same
+   the lesson (a test, per boundary rule (1), that fails on the original action, passes on the
+   corrected one, and leaves the look-alike case of step 4 unchanged); the operator; a reviewer
+   that differs from you in model or brief. Apply redundancy-independence-check: a second instance of the same model with the same
    brief and evidence counts as one vote with you, not two. The reviewer gets the same evidence and
    defaults to reject; every reviewer must approve. A malformed reply, or one without explicit
    approval, is a reject; no reply yet, or no check available, means pending (step 6).
@@ -146,7 +149,8 @@ private values in it are not copied into the record or a replay (steps 3a and 4)
      still covers a look-alike case, or fails review, is rejected.
    - *Reject*: an empty field or a rejected class of step 1, no external evidence, a misread or
      repeat (step 2), a trap, a failed replay (step 3a), no narrower condition excludes the
-     look-alike case or resolves the conflict, or a failed independent check. Nothing is written.
+     look-alike case or resolves the conflict, or a failed independent check. Nothing is written but
+     boundary rule (1)'s exceptions.
      Report the candidate and the reason to the operator.
    - *Pending*: step 5 found no check, or no reply yet. Nothing is written; report it to the
      operator with the check it needs.
@@ -157,8 +161,8 @@ private values in it are not copied into the record or a replay (steps 3a and 4)
    (trigger cue, enforcement level, reason) and the source label to memory-authority-label, so a
    later session can retire it.
 8. **Watch it after admission.** When an admitted lesson is followed and the task fails in a way the
-   lesson caused, or the lesson fires on a case its condition should have excluded, record the
-   violation beside it and report the first one to the operator. A lesson with a second recorded
+   lesson caused (a step 2 repeat counts), or the lesson fires on a case its condition should
+   have excluded, record the violation beside it and report the first one to the operator. A lesson with a second recorded
    violation, or whose evidence no longer holds (tool, schema or rule changed), is retracted through
    memory-retraction-sweep, not left in place with a caveat.
 
@@ -173,21 +177,19 @@ The papers' gates use executable verifiers, fixed-size probe sets and
 tuned thresholds (FGSE's defaults are a 0.03 gain floor, a 5% falsification
 ceiling and a 1% regression ceiling, tuned on a development split). A
 session writing a gotcha into a Markdown file has none of these, so steps 3,
-4 and 6 are **LLM judgments**. Step 1's six-field record and reject classes, the narrow-once rule, step 2's evidence list and rules, step 2a's
-same-state re-run, step 4's replay of recorded cases, step 5's reviewer order (EDV's reviewers
-are its executors) and step 8's violation log are this skill's design,
-adapted from the papers' mechanisms and not tested by them. The numbers come from the papers' settings:
+4 and 6 are **LLM judgments**. Step 1's record and reject classes, steps 2 and 2a, step 4's
+replay, step 5's reviewer order (EDV's reviewers are its executors), the
+narrow-once rule and step 8's log are this skill's design, not tested by the papers. Numbers come from the papers' settings:
 a simulation (arxiv 2611.20230), selected Retail cases (2606.24428),
 specific benchmarks and backbones (2609.31874, 2611.14326, 2611.10382,
-2611.23716), ALFWorld (2605.29463) and a human adjudication (2607.02579; its
-authors call GovMem a diagnostic governance design point,
-not a generally validated or efficient automatic memory writer); none was measured on this repository. HCL
-measured harness-level forgetting in controlled retention sweeps. Step 3a's sampled picks and majority
+2611.23716), ALFWorld (2605.29463), retention sweeps (HCL, 2608.19013) and a human
+adjudication (2607.02579; its authors call GovMem a diagnostic design point,
+not a validated memory writer); none was measured here. Step 3a's sampled picks and majority
 rule are this skill's stand-in for Anchor's shift-magnitude and
-source-role-alignment tests; altered text may miss the cause. EDV notes that unanimity does not guarantee
-correctness, loses some correct lessons, and that reviewers sharing a model
-can share errors. CounterMem notes that a passed test supports the
-correction only in the setting tested and that records go stale. Fail-closed
+source-role-alignment tests; altered text may miss the cause. Per EDV, unanimity does not guarantee
+correctness and loses some correct lessons, and reviewers sharing a model
+can share errors. Per CounterMem, a passed test supports the
+correction only in the setting tested, and records go stale. Fail-closed
 defaults: missing external evidence (step 2), no falsifiable condition
 (steps 4 and 6), and a reply that is not an explicit approval or no check at
 all (step 5) never admit; nothing is saved "with a caveat".

@@ -7,8 +7,8 @@ description: >
   were EXERCISED (coverage) versus untested, and flags any that were in-scope
   but VIOLATED (compliance) — a cheap single-trajectory test-adequacy gate. It
   surfaces untested instructions rather than auto-blocking, and escalates
-  fail-closed only when a violation touches shared repo state, never-surface
-  memory, or self-modification. Rules all followed on a failed task, or a
+  fail-closed only when a violated or ambiguous constraint touches shared repo
+  state, never-surface memory, or self-modification. Rules all followed on a failed task, or a
   benign rule broken on a passed one, flag a boundary for gated revision.
   Distinct from skill-counterfactual-audit (EFFECT) and skill-causal-curation
   (contribution); this one asks ADEQUACY. Backed by the agent-skill-coverage
@@ -142,10 +142,13 @@ and never merged into published docs or any shared output.
    - Re-running steps 2-4 for the revised version over the same stored valid
      trajectories shows no regression: on every trajectory with a usable
      success outcome (3a), no label moves from `exercised` to `violated` and no
-     new `violated` label appears. A new `violated` label on a scope-tagged
+     new `violated` label appears. A new `violated` or `ambiguous` label on a scope-tagged
      constraint fails closed under step 5 on any trajectory, with or without an
      outcome. List other label changes on trajectories with no usable outcome;
-     they are not evidence either way.
+     they are not evidence either way. Compare labels by id: re-run step 2
+     from the old table; an unchanged, reworded or edited constraint keeps its
+     old id, a split or merged one all its old ids, a new one a new id; an old
+     id with no successor is dropped (first condition), reported if it was `violated`.
    - The disagreement that prompted the edit, if any, is gone on the
      trajectories that showed it. For a followed-but-failed flag this proves
      little, since rewording the rule flips its label on the stored trace, so
@@ -193,32 +196,27 @@ silently pass.
 
 Steps 1a, 3a and 5a are adapted from Skill-V (arxiv 2610.11781). The paper
 represents skills as versioned, falsifiable contracts, uses disagreements
-between contract evaluations and task outcomes to guide revisions to existing
-skill boundaries, and requires a revision to preserve protected semantic
+between contract evaluations and task outcomes to guide boundary
+revisions, and requires a revision to preserve protected semantic
 constraints and satisfy non-regression criteria for rubric-outcome metrics on
-historical replay evidence. Across ALFWorld and WebShop the whole system
-reaches success rates of 95.3% and 85.9% respectively. The abstract says
-applicability-aware filtering reduces incorrect skill invocations and
-outcome-grounded revisions correct mis-specified boundaries without degrading
-performance on previously observed evidence, with no separate figure for
-either. The paper tested none of this skill's mapping, in which the labels
+historical replay evidence. Its abstract claims, with no separate figure,
+that applicability-aware filtering reduces incorrect invocations and
+outcome-grounded revisions fix mis-specified boundaries without degrading
+previously observed evidence. The paper tested none of this skill's mapping, in which the labels
 stand in for its contract evaluations, the session outcome for environment
 outcomes, scope-tagged constraints for its protected constraints, re-labelling
 stored trajectories for replay, the label-change rules for its rubric-outcome
 non-regression criteria, the "Use when" clause for its applicability test, and
 setting aside recorded trajectories after the fact for its filter, which
-excludes candidate skills before they are used. The two boundary-suspect cases,
+excludes candidates before use. The two boundary-suspect cases,
 the usable-outcome rule and the fresh-trajectory requirement are this skill's
 own.
 
 Step 2a is adapted from arxiv 2512.17699, which named the critical components
-(without which a method cannot be said to be implemented) of three
-active learning methods and compared 18 physics instructors' use of each with
-high-fidelity implementations: broader ones spent similar class time on them,
-styles varied substantially, and fidelity showed no clear relationship to
-conceptual learning gains in that sample, read by the authors as
-preliminary evidence that different ways of implementing them may all improve
-student understanding. The abstract reports nothing on leaving one out. The
+of three active learning methods and compared 18 physics instructors' use of each with
+high-fidelity implementations: styles varied substantially, and fidelity showed no clear relationship to
+conceptual learning gains, which the authors read as
+preliminary evidence that varied implementations may all help. The abstract reports nothing on leaving one out. The
 paper studied classrooms, not agents; the tiers and the
 no-forecast reading are this skill's own and untested.
 

@@ -33,7 +33,7 @@ source: arxiv 2606.16813v1 (Agent Goal-State Inference); arxiv 2607.01953 (under
 
 # Goal Ambiguity Gate
 
-A lightweight, always-on gate that runs in the half-second before you act on an
+A lightweight, always-on gate that runs just before you act on an
 underspecified request. It forces you to name the goals the request *could*
 mean, see whether they would produce different work, and — only when they
 would — spend exactly one question to collapse the ambiguity. It treats that
@@ -46,9 +46,9 @@ is not a re-do — it is a bad artifact that has already entered shared state. A
 misread "clean up the skills" can retire a live skill; a misread "sync main"
 can push a dev-line assumption to `main`; a misread "record this" can write the
 wrong thing into `MEMORY.md` or the Grove store where a later agent trusts it.
-The paper's finding is that a small structured goal-inference pass before acting
-recovers most of the loss from acting on the modal-but-wrong interpretation.
-This gate is that pass, sized so it never becomes an interrogation.
+A small structured goal-inference pass before acting recovers most of the loss
+from acting on the modal-but-wrong reading (the paper's finding); this gate is
+that pass, sized never to become an interrogation.
 
 ## Data classes touched
 
@@ -98,7 +98,11 @@ cheap, in-context divergences may proceed on the modal goal.
 4. **Ask ONE.** If ≥2 goals diverge materially, ask the single question with the
    highest discriminating power — the one whose answer eliminates the most
    candidates or resolves the highest-cost split — and offer the candidate
-   readings inline. One question. Do not stack a second "and also…".
+   readings inline. One question. Do not stack a second "and also…". When a
+   split is irreversible, shared-state or `never-surface`, the question targets
+   it. The cap is per request, step 7 included. If the answer leaves
+   goals diverging or hands the choice back, do not ask again: decision-framework
+   takes the split, unless step 6 covers it.
 5. **Proceed.** If exactly one plausible goal survives, or all candidates
    converge on the same action, or the only divergence is cheap-and-reversible
    and data-neutral, act on the modal goal and state the assumption in one line
@@ -112,8 +116,11 @@ cheap, in-context divergences may proceed on the modal goal.
    subagent, put this statement in its brief (`relay-sufficiency-gate`).
 6. **Hard-ask override.** If any surviving divergence lands on an irreversible
    or shared-state or `never-surface` action, ask even when you would lean one
-   way. In convoy/worktree work this aligns with mayor-coordinator escalation
-   and the refinery-merge queue's never-auto-resolve posture: fail closed.
+   way. This outranks the cap: if the question is spent, ask the user to
+   confirm that action by name before it runs (a confirmation, not a second
+   clarifying question). In convoy/worktree work this aligns with
+   mayor-coordinator escalation and the refinery-merge queue's
+   never-auto-resolve posture: fail closed.
 7. **Re-check a run that does not converge.** If you proceeded on an assumed
    goal (step 5) and then read file after file without a hypothesis that
    narrows, or apply the same fix again without changing it or testing it,
@@ -123,8 +130,9 @@ cheap, in-context divergences may proceed on the modal goal.
    restate the assumption line instead. If the re-check finds the request was
    specified, say so in one line and continue as ordinary debugging. Re-entry
    keeps the rules above: the one-question cap, never re-asking an answered
-   question, the hand-off to decision-framework, and step 6. On a fully
-   specified request, a loop like this is ordinary debugging, not this gate.
+   question, the hand-off to decision-framework, and step 6, which outranks the
+   cap. On a fully specified request, a loop like this is ordinary debugging,
+   not this gate.
    Step 7 decides only whether the goal or the problem statement was
    underspecified. A failed fix that is about
    to be retried still goes through failure-anchored-retry-guidance (diagnose
@@ -167,27 +175,19 @@ uncertainty resolves to **ask**, never to silent proceed. Over-asking is also a
 failure — one targeted question, and never re-ask a question already answered
 this session.
 
-Steps 1a, 5a and 7 draw on CodeScout (arxiv 2603.05744). It measured a
-lightweight pre-exploration of the target codebase that turns an
-underspecified request into a problem statement with reproduction steps,
-expected behaviours and targeted exploration hints, with no change to the
-agent scaffolds. On SWE-Bench-Verified it reports a 20% improvement in
-resolution rates, with up to 27 additional issues resolved compared to the
-default baseline. The abstract also reports, from recent analysis of software
-engineering agents and with no figure, that failures on underspecified
-requests are highly correlated with longer trajectories of over-exploration
-or of repeated attempts at the same fix without change or testing. It does
-not say that such a trajectory shows a request was underspecified, so step 7
-only tells you to check. The paper tested CodeScout's own pre-exploration
-writing the statement before the agent runs; an agent scouting and writing
-its own statement within a session is this skill's stand-in. This skill's own,
-untested by the paper: when the scout runs and when it is skipped, its
-read-only commands (`rg`, `git log`, a reproduction that changes no state),
-using the scout to drop candidates and to sharpen the one question, writing the
-statement after the user answers, the limit on its size, the rule that code
-does not settle intent, and the re-check in step 7. The paper evaluated on
-SWE-Bench-Verified issues; for a request that is not a code change, 1a and 5a
-do not apply.
+Steps 1a, 5a and 7 draw on CodeScout (arxiv 2603.05744): a lightweight
+pre-exploration of the codebase turns an underspecified request into a
+problem statement with reproduction steps, expected behaviours and exploration
+hints, with no scaffold change, for a 20% improvement in resolution rates on
+SWE-Bench-Verified (up to 27 more issues resolved). Its abstract also cites,
+with no figure, a high correlation between failures on underspecified requests
+and long trajectories of over-exploration or of one fix repeated without change
+or testing; it does not say such a trajectory shows underspecification, so step
+7 only tells you to check. The paper's tool wrote the statement before the
+agent ran; an agent scouting within a session, the scout's triggers, commands,
+size limit and candidate dropping, the statement after an answer, the rule that
+code does not settle intent, and step 7 are this skill's, untested. For a
+request that is not a code change, 1a and 5a do not apply.
 
 ## When to skip
 
@@ -195,7 +195,8 @@ do not apply.
   On a code request that step 1a covers (target or expected behaviour
   unstated), decide this only after the scout.
 - The action is trivially reversible, cheap to redo, and touches no shared repo
-  state or sensitive memory (e.g. an in-context draft you can rewrite).
+  state or sensitive memory (e.g. an in-context draft you can rewrite). A code
+  request that step 1a covers still gets the scout and 5a.
 - You are already inside `gsd-spec-phase`: that heavier gate owns ambiguity for
   a GSD-phase deliverable and emits SPEC.md — do not double-gate.
 - The user has already answered this exact question this session.
@@ -203,17 +204,18 @@ do not apply.
 ## Integration
 
 - **gsd-spec-phase** — the GSD-phase-bound cousin. It runs formal ambiguity
-  scoring and emits a heavy SPEC.md for a *phase deliverable*. This gate is the
-  lightweight, always-on version for any single action outside a GSD phase.
-  Inside a phase, defer to spec-phase. Its workflow also scouts the codebase
-  before questioning; step 1a is the lightweight form of that scout.
+  scoring and emits a heavy SPEC.md for a *phase deliverable*; this gate covers
+  single actions outside a GSD phase. Inside a phase, defer to spec-phase. Its
+  workflow also scouts the codebase before questioning; step 1a is the
+  lightweight form of that scout.
 - **intent-router** — orthogonal. intent-router decides HOW to fetch (retrieval
   strategy, budget, depth) once the need is known; this gate decides WHAT the
   goal is before acting. Resolve the goal here, then route.
 - **decision-framework** — the escalation path. If the one clarifying question
   does not collapse the ambiguity (goals still diverge, or the user delegates
   the choice back), hand off to decision-framework to reason among the options
-  rather than firing a second question.
+  rather than firing a second question; a step 6 split still gets its
+  confirmation.
 - **failure-anchored-retry-guidance** — owns retrying a failed fix. Step 7
   runs first only when the run began on an assumed goal, and it asks only
   whether the request was underspecified; the retry itself is handled there.

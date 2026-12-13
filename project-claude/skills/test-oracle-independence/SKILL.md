@@ -41,7 +41,7 @@ accepts only answers that do not pass through the implementation under test.
 
 Two 2026 studies measured tests a model writes with the implementation in
 context. In arxiv 2607.05139, tests generated after faulty code reached 14% fault-detection
-effectiveness, against 25% for tests generated independently of that code. In
+effectiveness, against 25% for tests generated independently. In
 arxiv 2607.22883, buggy code in the prompt increased the tests that assert the
 incorrect behaviour and suppressed the bug-finding ones; a specification
 docstring in place of the code reduced the misguided tests and increased the
@@ -76,8 +76,7 @@ weakened or re-derived from current behaviour without the user's say.
    owner rules, though other clauses' tests may go ahead. Disagreement with
    the code never makes a clause doubtful (it is a step 7 finding), nor does
    having no source to check it against (say so and continue). A clause
-   formalizing a defensible reading unlike yours is not wrong for that alone
-   (in that audit, isomorphism-based scoring broke down on such differences);
+   formalizing a defensible reading unlike yours is not wrong for that alone;
    settle it with goal-ambiguity-gate.
 3. **If there is none, write one before any test.** State the input domain,
    output contract, error cases and invariants as a docstring-level
@@ -90,9 +89,9 @@ weakened or re-derived from current behaviour without the user's say.
    resting on an unconfirmed specification; approval at the route's step
    confirms it, agreement on examples (step 3a) does not.
    3a. **Check a specification you wrote against trusted examples.** A
-   model-written specification can be wrong: in a study of formal
-   specifications on HumanEval, specification generation remained a
-   formidable challenge for LLMs (arxiv 2608.13077). Before you derive tests
+   model-written specification can be wrong: formal specification
+   generation on HumanEval remained a formidable challenge for LLMs
+   (arxiv 2608.13077). Before you derive tests
    from a step 3 specification, take each example whose input and expected
    output come from the requirement, the issue, the user or a published
    source, never from the body or a run of the code, and check that the
@@ -132,12 +131,13 @@ weakened or re-derived from current behaviour without the user's say.
    a bug. Run it against a stub, against the pre-fix commit, or against a
    one-line mutant. When mutating, copy the file to a scratch directory first
    and restore from that copy; never `git checkout` a file that has
-   uncommitted work.
+   uncommitted work. Run the pre-fix commit in a separate worktree or clone,
+   never by checking out, stashing or resetting a tree with uncommitted work.
    6a. **A test must assert.** A test that only prints runtime values has no
    expected value, so a wrong result cannot turn it red: it is a probe, not a
-   check. In agent runs on SWE-bench Verified, agent-written test files held substantially
-   more statements that print runtime values than assertions that check
-   conditions (arxiv 2602.07900). Before you count a test as a check, find
+   check. On SWE-bench Verified, agent-written test files held substantially
+   more print statements of runtime values than assertions on conditions
+   (arxiv 2602.07900). Before you count a test as a check, find
    at least one assertion on a condition taken from the specification.
    Label a print-only file as a probe and keep it out of any claim that the
    work is verified. A printed value copied into an assertion is a
@@ -156,9 +156,12 @@ weakened or re-derived from current behaviour without the user's say.
 7. **On disagreement, do not edit the test toward the code.** A
    specification-derived test that fails is a finding: the code is wrong, the
    specification is, or the test overreached the specification (step 4). Take
-   it to whoever owns the specification; for one you wrote in step 3, that is
-   the user. Code and tests agreeing after you changed the test is not a
-   resolution.
+   it to whoever owns the specification, always through the user: the owner
+   is the user for one you wrote in step 3, and for any other unless the
+   project names another owner (published standards and domain invariants
+   included). Until the owner rules,
+   the finding stays open; an owner you cannot reach does not close it. Code
+   and tests agreeing after you changed the test is not a resolution.
 
 ### Robustness rule
 
@@ -183,29 +186,25 @@ the fixer saw is search feedback, never proof of the fix (step 6b).
 
 Step 3a draws on arxiv 2608.13077 (Coins), a Rocq based framework that checks
 specifications through proof obligations on trusted test cases, on HumanEval
-with human-written Rocq specifications: successful proofs provide reliable
-evidence, proof failures are inherently ambiguous, and verification complexity
-can obscure genuine differences in specification quality. Its abstract reports
-no figures and no test of informal specifications or checks by hand; carrying
-the asymmetry over to them, allowing that a trusted example may be at fault,
-and the route to the user are this skill's own.
+with human-written Rocq specifications: successful proofs are reliable evidence, failures are inherently ambiguous, and verification
+complexity can obscure real differences in specification quality. Its
+abstract reports no figures and no test of informal specifications or hand
+checks; carrying the asymmetry over, allowing a trusted example to be at
+fault, and the route to the user are this skill's own.
 
-Step 6a draws on arxiv 2602.07900: 5,000 recorded runs by six LLMs on
-SWE-bench Verified (mini-SWE-agent scaffold). For four models, against
-baseline prompts, prompts that encourage or discourage new test files made
-agents start or stop writing them as requested on 36.8%-93.2% of tasks;
-resolved-task totals differed by 0-13 out of 500 per model, with no
-statistically significant difference. Its abstract reports no test of
-requiring an assertion or labelling probes; that rule, and reading this as
-"a count of test files is not evidence", are this skill's own.
+Step 6a draws on arxiv 2602.07900: 5,000 runs by six LLMs on SWE-bench
+Verified (mini-SWE-agent). For four models, prompts encouraging or
+discouraging new test files changed whether agents wrote them on 36.8%-93.2%
+of tasks, yet resolved-task totals moved by only 0-13 of 500 per model, not
+significantly. Its abstract does not test requiring an assertion or labelling
+probes; that rule, and reading this as "a count of test files is not
+evidence", are this skill's own.
 
 Step 2a draws on arxiv 2605.23772; step 6b and the step 4 valid-results rule
-draw on arxiv 2611.10837, which codes 33 primary contributions; its central
-distinction separates checks visible during repair search from evidence
-reserved for final assessment, and its repository-level audits separate issue
-reproduction from candidate-patch discrimination. Neither abstract tests steps
-2a, 6b or the step 4 rule; their procedure, 2a on informal specifications
-included, is this skill's own.
+draw on arxiv 2611.10837, which separates checks
+visible during repair search from evidence reserved for final assessment, and
+issue reproduction from candidate-patch discrimination. Neither abstract
+tests steps 2a, 6b or the step 4 rule; their procedure is this skill's own.
 
 ## When to skip
 

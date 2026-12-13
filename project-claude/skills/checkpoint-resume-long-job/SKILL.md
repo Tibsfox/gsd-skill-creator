@@ -29,9 +29,9 @@ Activate when a job:
 
 ## Shape
 
-The simplest checkpoint is a file listing completed item IDs. On job start:
-read the file; on each item completion: append its ID; on job restart: skip
-any ID in the file.
+The simplest checkpoint is a file of recorded item IDs. On job start: read
+the file; after an item's output is written: append its ID; on job restart:
+skip any ID in the file.
 Skipping is a decision, not a default: make the Resume Decision below
 before a restart skips anything.
 
@@ -42,7 +42,7 @@ import { processBatches } from './tools/checkpoint-resume/resumable.mjs';
 
 // first run: write a job-record line (no `key` field) before calling
 // processBatches (Resume Decision check 1)
-await processBatches({
+const { errors } = await processBatches({
   items: [...1713 lessons...],
   keyFn: l => l.id,
   checkpointFile: '.planning/sessions/tiebreaker-checkpoint.jsonl',
@@ -57,18 +57,19 @@ await processBatches({
     console.error(`${completed + skipped}/${total} (${skipped} resumed)`);
   },
 });
+if (errors > 0) { /* run incomplete: report it, not done */ }
 ```
 
 On first run, processes all items and appends IDs to the checkpoint file.
-On resume, reads the file and skips already-processed items.
+On resume, reads the file and skips recorded keys.
 
 Know what a line in that file means. `processBatches` appends lines only
 after `handler` returns for the whole batch, so every item of an interrupted
 batch runs again on the next run (a kill or a throw inside the recording
 loop that follows can leave part of a batch recorded). A batch whose handler
 throws records nothing: it is counted in `errors`, the run moves on, and its
-items stay pending until a later run, so a run that returns `errors > 0` is
-not complete. It
+items stay pending until a later run, so a run whose return value
+(`{ completed, skipped, errors, total }`) has `errors > 0` is not complete. It
 writes a line for every key of a batch that returned, even when no result
 came back for that key. `loadCheckpoint` drops malformed lines without a
 warning, such as a line cut short by a crash. The `result` stored in a line
@@ -170,16 +171,24 @@ path.
 
 | Format | When |
 |--------|------|
-| Append-only JSONL | Most jobs. One line = one completed item. Easy to read, easy to resume. |
+| Append-only JSONL | Most jobs. One line = one recorded key (its batch returned; check 2 verifies the output). Easy to read, easy to resume. |
 | Database column | When items already live in a DB — add `processed_at TIMESTAMP` and `WHERE processed_at IS NULL` at start. |
 | Snapshot file | When checkpoint state is a complex structure (progress trees, partial outputs). Write a whole-state JSON every N items. |
 
-Prefer append-only JSONL. Crash-safe by design.
+Prefer append-only JSONL: a process crash cuts at most the last line, which
+`loadCheckpoint` drops, so its items re-run; plain appends are not fsynced,
+so fsync each if lines must be durable.
+
+The Resume Decision assumes a JSONL checkpoint, where `processed_at`
+is output state. In the database column format `processed_at` is the
+checkpoint itself, and a snapshot file is overwritten whole: there check 2
+reads the output, never the checkpoint, and if a starting point would reset
+or overwrite the old checkpoint, or a check cannot be run, withhold (check 4).
 
 ## The Trade-off
 
-Checkpointing adds file I/O per item. Usually negligible compared to the work
-itself. The cost of NOT checkpointing, however, is:
+Checkpointing adds file I/O per item, usually negligible beside the work. Not
+checkpointing costs:
 
 - Wasted LLM calls (money)
 - Wasted API quota
@@ -190,7 +199,8 @@ itself. The cost of NOT checkpointing, however, is:
 
 - **Checkpointing to in-memory arrays only.** If the process dies, so does
   the checkpoint.
-- **Non-atomic writes.** Use append-only (fsync-safe) or write-temp-then-rename.
+- **Non-atomic writes.** Use append-only (fsync each append for durability) or
+  write-temp-then-rename.
 - **Checkpoint file in `/tmp`.** It WILL get cleaned up. Put it under
   `.planning/sessions/` or a project-local cache dir.
 - **Not logging the checkpoint file path at start.** If the user needs to
@@ -215,42 +225,33 @@ not, meet the Replay Preconditions before relying on resume.
 
 ## Example — LLM Tiebreaker (v1.49 release-history work)
 
-Situation: 681 lessons to classify via `claude -p`, 5 per batch, ~30 sec per
-batch. Total: ~70 minutes. No checkpointing was in place.
-
-Worst-case loss: 136 wasted LLM calls at batch 137 if context broke.
-Actual loss: 0 — but only because the run happened to complete first time.
+Situation: 681 lessons classified via `claude -p`, 5 per batch, ~70 minutes,
+no checkpoint. A break at batch 137 would have wasted 136 LLM calls; nothing
+was lost only because it finished first time.
 
 Fix: write each classification to a file keyed by lesson ID, then wrap the
 batch loop in `processBatches()` from `resumable.mjs`. On resume, make the
-Resume Decision first; then only unprocessed lessons get classified.
+Resume Decision first; then only lessons it does not skip get classified.
 
 ## Confidence / failure model
 
-Accompanist (arxiv 2603.20942) is a runtime for the Choral choreographic
-programming language that replays computation to mask faults in
-decentralised saga transactions. Its key assumptions are that choreographic
-programs are deterministic, transactions within a saga are idempotent, and
-messages are written to a durable message queue; on them it builds a formal
-model and proves its target code correct-by-construction. The proof covers
-that model, not `resumable.mjs` or an LLM batch job. Reading its
-assumptions as checks on a batch handler, with a recorded answer standing in
-for a durable message, is this skill's mapping.
+Accompanist (arxiv 2603.20942) masks faults in saga transactions by replay,
+assuming deterministic programs, idempotent transactions and a durable message
+queue; its proof covers that model, not `resumable.mjs`. Reading those
+assumptions as handler checks (a recorded answer for a durable message) is
+this skill's mapping.
 
-arxiv 2609.13672 holds that a saved state is not necessarily a suitable place
-to resume, and makes reuse an explicit decision: a supported starting point
-and a permitted recovery action, or no automatic continuation, bound to
-supporting evidence and independent checks. Four deterministic and 20 paired
-file challenges show that accurate restoration and successful completion can
-conceal disallowed starting points, and event-time tests show that permission
-must also constrain the action. Its contribution is stated within supplied
-policies and a declared trust model. The starting points, the checks, the
-version record and the evidence kept outside the checkpoint are this skill's
-procedure; the abstract reports no test of them in this form.
+arxiv 2609.13672 makes reuse of a saved state an explicit decision (a
+supported starting point and a permitted action, or no automatic
+continuation) bound to evidence and independent checks; its tests show that
+accurate restoration and completion can conceal disallowed starting points and
+that permission must also constrain the action, within supplied policies and a
+trust model. The starting points, checks, version record and outside evidence
+are this skill's procedure, untested in this form.
 
-The checks are the agent's own reads and judgment, a weaker control, in this
-skill's judgment, than the reference architecture of arxiv 2609.13672, which
-connects persistence, validation and control. Fail-closed: when you cannot
+The checks are the agent's own reads and judgment, a weaker control than the
+paper's architecture connecting persistence, validation and control.
+Fail-closed: when you cannot
 tell whether a check that your starting point needs has passed, treat the
 starting point as unsupported and withhold (Resume Decision check 4).
 
