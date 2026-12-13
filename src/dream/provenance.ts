@@ -36,7 +36,9 @@ export interface ProvenanceConfig {
    * Read, Write and Edit. A memory written earlier in the same session is a
    * premise too (write chains, e.g. one release memory after its predecessor);
    * against [[links]] this raised precision from 20.1% to 28.2% and recall
-   * from 7.1% to 12.4% over Read only. Bash stays out (commands in traces are cut).
+   * from 7.1% to 12.4% over Read only, on that day's record. By 2026-12-13 two
+   * bulk write passes had pulled precision over all sessions to 19.1%; the
+   * headline now leaves them out (sweeps.ts). Bash stays out (commands in traces are cut).
    */
   premiseTools: TraceTool[];
   /** Candidates need at least this many supporting sessions. */
