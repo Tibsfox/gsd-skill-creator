@@ -43,7 +43,7 @@ gh api repos/Tibsfox/gsd-skill-creator/issues/<N> --jq '{title, labels: [.labels
 Verify:
 - Issue exists and is open (or was open when PR was created)
 - Extract **acceptance criteria** from the issue body — these are the spec
-- If no linked issue, note as **INFO** — not all PRs need issues
+- No linked issue: note as **INFO** (not all PRs need one)
 
 ### 1.3 Approved scope
 From the issue body or PR description, extract:
@@ -61,11 +61,9 @@ If multiple PRs target the same issue, flag the competition.
 
 ### 1.5 Full diff
 ```bash
-gh pr diff <N> -R Tibsfox/gsd-skill-creator
-```
-Or for branch mode:
-```bash
-git diff main...HEAD
+gh pr diff <N> -R Tibsfox/gsd-skill-creator   # --pr
+git diff main...<name>   # --branch <name>
+git diff main...HEAD     # no args
 ```
 
 ### 1.6 Check out the PR
@@ -312,7 +310,7 @@ For each PR, produce a structured review:
 
 ## CONFIDENCE / FAILURE MODEL
 
-This review is an LLM judgment and misses what it does not look for. 5.6's shares are of 170 failures in 1,030 traces (SecurityEval, CVEfixes), not a rate for this repository's PRs; the paper did not test this skill. 5.6 beyond its three categories and the verdict rule are this skill's own, applied to any PR. An APPROVE on a security fix states which controls stayed unverified. When unsure whether a control is required, list it and check it.
+This review is an LLM judgment and misses what it does not look for. 5.6's shares are of 170 failures in 1,030 traces, not a rate for this repository's PRs; the paper did not test this skill. 5.6 beyond its three categories and the verdict rule are this skill's own, applied to any PR. An APPROVE on a security fix states which controls stayed unverified. When unsure whether a control is required, list it and check it.
 
 ## RELATIONSHIP TO OTHER SKILLS
 
