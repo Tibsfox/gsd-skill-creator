@@ -54,6 +54,13 @@ create → fill → validate → critique → trial (4a) → ship → publish
 
 Every step except 4a is idempotent.
 
+For an agent the loop is create → fill → trial (4a) → step 5's
+`agents validate`: steps 3, 4 and 6 and step 2's
+`triggering.test.md` apply to skills only. `agents validate` reads
+only the deployed `.claude/agents/`, so deploy the source first
+(`node project-claude/install.cjs --only .claude/agents/<name>.md --force`,
+on the user's go) or report that the gate did not check the source.
+
 ### 1. Create
 
 ```
@@ -132,9 +139,7 @@ give the probe subagent that file's body as its brief, run it on the
 tier its `model:` line names with only the tools its `tools` line
 lists (say so if you cannot restrict them), and
 report that the probe did not load the deployed agent. At sub-step 7
-its gate is `skill-creator agents validate` (forge step 5) in place of
-the ship command; it reads only the deployed `.claude/agents/`, so
-report that it did not gate the kept source file.
+its gate is `agents validate` (The Forge Loop, step 5).
 
 1. **Write the probes first.** Pick 2-3 tasks the skill exists for.
    For each, write a pass check before any run: an observable outcome
@@ -208,7 +213,8 @@ report that it did not gate the kept source file.
    or extra ones the user grants, with it as an ordinary probe (report
    no held-out check).
 7. Go to forge steps 5 (Ship) and 6 (Publish), both with
-   `--skills-dir project-claude/skills` (step 3); publish reads the
+   `--skills-dir project-claude/skills` (step 3; an agent: step 5's
+   `agents validate` only); publish reads the
    status files ship writes there (`.critique-status.json`,
    `.triggering-status.json`; not source; never commit them).
 
@@ -259,7 +265,7 @@ Only run after `skill ship` is green.
    gitignored and self-mod-guarded; the tracked source is
    `project-claude/skills/`. Author there and let
    `node project-claude/install.cjs` deploy it.
-2. **Never skip `skill ship`.** It is the publish gate.
+2. **Never skip `skill ship`** (an agent: `agents validate`). It is the publish gate.
 3. **A correction is not a new skill.** Route "the skill got X
    wrong" to `skill-creator refine`, not a fresh `create`.
 4. **Keep triggers distinct from the description**, and both from
@@ -281,7 +287,8 @@ After the loop, report to the user:
 
 - Final `name`, artifact kind (skill / agent), and source path.
 - Frontmatter shape: `version` / `format` / `status`.
-- `validate / critique / ship` verdicts (each shown green).
+- `validate / critique / ship` verdicts, each shown green (an agent:
+  `agents validate`).
 - Whether it was deployed (`install.cjs`) and published.
 - That runtime invocation was not tested (ship's triggering test asks
   a router once).
@@ -314,16 +321,9 @@ silent-bypass mode (a skill that appears valid in content but is never
 invoked at runtime). SkillEvolver's 56.8% accuracy on 83
 SkillsBench tasks (curated human skills 43.6%) does not isolate the audit.
 
-No paper tested this skill's own procedure. Against SkillRevise: 2-3
-hand-written probes, checks fixed before the run, scoring by probes
-passed in place of its empirical-utility measure, editing only the text
-a trace implicates, plan-only probes, a default budget of 3 rounds, a
-subagent as executor, the tie rule, and a short list of known repairs
-in place of its repair memory. Against the other two: a held-out probe
-the author has seen, a fresh runner in place of a fresh-agent auditor,
-a bypass read from the report of a runner handed the file (runtime
-invocation goes untested), a leakage rule (sub-step 4) in place of an
-audit, and inheriting edits on prose skills (Skill-RSI's are frozen
-manipulation code). Two or three
-probes are a small sample: a one-probe gap between versions is weak evidence. When unsure
+No paper tested this skill's own procedure: the probes, fixed checks,
+scoring by probes passed, plan-only probes, budget, tie rule, held-out
+probe, bypass and leakage rules are its choices, and runtime invocation
+goes untested. Two or three probes are a small sample: when the kept
+version beats another by one probe, say so in the report. When unsure
 whether a check is observable, treat the trial as not run and say so.
