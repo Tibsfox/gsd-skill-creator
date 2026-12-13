@@ -92,6 +92,7 @@ import { indexPromotion } from './index-promotion.js';
 import { thresholdSensitivity } from './threshold-sensitivity.js';
 import { bodyHashOf } from './verdicts.js';
 import { phaseRuntimePasses } from './runtime-passes.js';
+import { bulkPassLine, sweepCensus, type SweepCensus } from './sweeps.js';
 
 /** Stem of the live session's trace: no stream, and a dream run in it reads every memory file. */
 const LIVE_SESSION = 'current';
@@ -663,7 +664,7 @@ export function perishabilityFor(d: Pick<MemoryDoc, 'type' | 'name' | 'descripti
   return classifyPerishability(d.name + '. ' + d.description);
 }
 
-/** A stale memory linked from this many other memories is listed as load-bearing (chosen; 2609.32049 uses degree >= 3 for its protected hubs). */
+/** A stale memory linked from this many other memories is listed as load-bearing (chosen; EngramRAG (2609.32049) Eq. 4 also uses 3, as total degree and only together with a PageRank cut. Not measured there). */
 export const LOAD_BEARING_IN_LINKS = 3;
 
 /**
@@ -763,9 +764,9 @@ function phasePerishability(input: DreamSessionInput, docs: MemoryDoc[], cfg: Dr
     summary: 'Decays each memory by how perishable its kind of content is, and flags the ones whose utility has fallen so far that they should be re-checked before use.',
     papers: [
       { arxiv: '2608.04746', use: 'ScrubJay: type-conditioned decay U = V exp(-pi dt / tau); memory type picks the class, the keyword fallback covers project memories.' },
-      { arxiv: '2605.06527', use: 'STALE: agents rarely notice that a stored belief is outdated; detection has to be explicit.' },
+      { arxiv: '2605.06527', use: 'STALE (implicit conflict in dialogue): the best model recognized an implicit update when asked (92% / 69% by type) but rejected a stale premise in 30% / 14% and applied the update unasked in 71% / 55%; explicit write-time adjudication (CUPMem) raised GPT-4o-mini from 8.7% to 68.0%. Motivation only: STALE needs a later observation implying the change and excludes drift with no trigger, while this phase flags by elapsed time alone.' },
       { arxiv: '2604.12034', use: 'Memory as Metabolism (a design paper, no experiments): structural load is scored apart from recency, so an old entry that others depend on is not treated like an old leaf.' },
-      { arxiv: '2609.32049', use: 'EngramRAG: retention by load-bearing weight; its protected hubs need degree >= 3, the cut used here for load-bearing.' },
+      { arxiv: '2609.32049', use: 'EngramRAG: retention scaled by structural load (Eq. 5-7: a node of degree 2 or more is never evicted). Its hub test (Eq. 4) needs PageRank >= mean + 1.2σ AND total degree >= 3; this phase borrows only the number 3, applied to in-links, as its own chosen cut. Never ablated in the paper.' },
     ],
     findings,
     stats: {
@@ -1010,9 +1011,11 @@ function phaseThresholds(input: DreamSessionInput, docs: MemoryDoc[], cfg: Dream
   };
 }
 
-function phaseIndexPromotion(input: DreamSessionInput, withheldIds: ReadonlySet<string>): DreamPhase {
+function phaseIndexPromotion(input: DreamSessionInput, withheldIds: ReadonlySet<string>, census: SweepCensus | null): DreamPhase {
+  // Bulk passes are maintenance, not task use: the census's write bursts and read sweeps are left out too.
+  const bulk = census ? [...census.writeBursts, ...census.mappedReadSweeps] : [];
   const r = indexPromotion(input.index, input.indexRaw ?? '', input.docs, memoryTouchEvents(input) ?? [], {
-    nowMs: input.now, ignoreSessions: new Set([LIVE_SESSION]),
+    nowMs: input.now, ignoreSessions: new Set([LIVE_SESSION, ...bulk]),
     ...(input.tracedDays ? { tracedDays: input.tracedDays } : {}),
   }, withheldIds);
   return {
@@ -1020,11 +1023,17 @@ function phaseIndexPromotion(input: DreamSessionInput, withheldIds: ReadonlySet<
     summary: 'Proposes indexing memories that several sessions opened although no index line points at them, and fading index lines nobody read or changed for 90 days, when the tool traces cover enough of that window. Current-head and hot sections never fade.',
     papers: [],
     findings: r.findings,
-    stats: r.stats,
+    stats: { ...r.stats, 'bulk-pass sessions (census)': new Set(bulk).size },
   };
 }
 
 // ─── Session ─────────────────────────────────────────────────────────────────
+
+/** Bulk-pass candidates the provenance phase reported apart, when it ran. */
+function bulkCandidatesOf(phases: readonly DreamPhase[]): number | undefined {
+  const v = phases.find((p) => p.id === 'provenance')?.stats['bulk-pass candidates'];
+  return typeof v === 'number' ? v : undefined;
+}
 
 /** Run one dream session. Pure; the caller persists and renders the record. */
 export function runDreamSession(input: DreamSessionInput, config?: Partial<DreamSessionConfig>): DreamSessionRecord {
@@ -1052,6 +1061,22 @@ export function runDreamSession(input: DreamSessionInput, config?: Partial<Dream
 
   const edges = memoryEdges(input.docs, withheldIds);
   const load = structuralLoad(edges);
+  // One sweep census per dream, read by provenance, index promotion and the deviations (sweeps.ts).
+  const touches = memoryTouchEvents(input);
+  const census = touches ? sweepCensus({
+    events: touches, traceEvents: input.traceEvents, transcriptEvents: input.transcriptEvents,
+    ignoreSessions: new Set([LIVE_SESSION]), nowMs: input.now, memoryIds: docs.map((d) => d.id),
+  }) : null;
+  if (touches && census && census.writeBursts.length > 0) {
+    const bursts = new Set(census.writeBursts);
+    const lastWrite = new Map<string, TraceEvent>();
+    for (const e of touches) {
+      if ((e.tool !== 'Write' && e.tool !== 'Edit') || e.sessionId === LIVE_SESSION || e.t > input.now) continue;
+      const prev = lastWrite.get(e.memoryFile);
+      if (!prev || e.t >= prev.t) lastWrite.set(e.memoryFile, e);
+    }
+    for (const [id, e] of lastWrite) { const n = notes.get(id); if (n && bursts.has(e.sessionId)) n.bulkEdit = true; }
+  }
   const phases: DreamPhase[] = [
     phaseIndexAudit(input, docs, cfg),
     phaseAuthority(docs, withheldIds),
@@ -1061,7 +1086,7 @@ export function runDreamSession(input: DreamSessionInput, config?: Partial<Dream
     phaseReplay(input, docs, cfg, withheldIds),
     phaseEcho(docs, cfg),
     // Full input.docs, so the gold link set matches memoryEdges below.
-    ...(memoryTouchEvents(input) ? [phaseProvenance({ docs: input.docs, withheldIds, events: memoryTouchEvents(input)!.filter((e) => e.sessionId !== LIVE_SESSION) })] : []),
+    ...(touches ? [phaseProvenance({ docs: input.docs, withheldIds, events: touches.filter((e) => e.sessionId !== LIVE_SESSION), bulkSessions: new Set(census?.writeBursts ?? []) })] : []),
     phasePerishability(input, docs, cfg, notes, load),
     phaseRem(input, docs, cfg),
     phaseSessionReplay(input, docs, cfg, withheldIds),
@@ -1077,7 +1102,7 @@ export function runDreamSession(input: DreamSessionInput, config?: Partial<Dream
     }));
   }
   if (memoryTouchEvents(input) && input.indexRaw !== undefined) {
-    phases.push(phaseIndexPromotion(input, indexWithheld));
+    phases.push(phaseIndexPromotion(input, indexWithheld, census));
   }
   // The runtime memory's own passes (src/memory/read-write-reflect.ts), when it has logged any.
   if (input.runtimePasses?.length) {
@@ -1137,6 +1162,7 @@ export function runDreamSession(input: DreamSessionInput, config?: Partial<Dream
       'The authority audit is lexical (approval words, label lines, Why/How-to-apply headings); authority is judged by source, so each flag is a prompt to recover the source, not a verdict (chosen).',
       'Follow-up resolution is checked against repository facts (tracked files, branch sync, skill deploy parity) and shown as advice; it never closes an idea (chosen).',
       'Every output is advisory. The dream writes no memory file, index line or store record.',
+      ...(census ? [bulkPassLine(census, bulkCandidatesOf(phases))].filter((l): l is string => l !== null) : []),
     ],
   };
 }

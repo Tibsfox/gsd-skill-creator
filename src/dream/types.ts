@@ -193,6 +193,12 @@ export interface MemoryNote {
    * digest, never text; absent in records written before 2026-12-10.10.
    */
   bodyHash?: string;
+  /**
+   * The memory's latest traced write at or before the dream was made inside
+   * a bulk write pass (sweeps.ts). Lets a re-opened verdict say that the edit
+   * came from a maintenance pass. Absent before engine 2026-12-13.2.
+   */
+  bulkEdit?: true;
 }
 
 /**

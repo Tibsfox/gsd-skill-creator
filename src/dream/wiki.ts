@@ -219,14 +219,15 @@ export type VerdictLookup = (dreamId: string, findingId: string) => CarriedVerdi
  * happened since when it no longer stands. The date is re-formatted from the
  * parsed time, so no raw ledger text reaches the page through it.
  */
-export function verdictText(c: Pick<CarriedVerdict, 'verdict' | 'judgedAt' | 'state' | 'delta'>): string {
+export function verdictText(c: Pick<CarriedVerdict, 'verdict' | 'judgedAt' | 'state' | 'delta' | 'bulkEdit'>): string {
   const t = Date.parse(c.judgedAt);
   const base = 'judged ' + c.verdict + ' ' + (Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : 'on an unknown date');
+  const bulk = c.bulkEdit ? ' (last edited in a bulk pass)' : '';
   if (c.state === 'delta') {
     const d = c.delta;
-    return base + (d ? ', ' + d.delta + ' of ' + d.of + ' ' + d.unit + 's new or edited since: review ' + (d.unit === 'member' ? 'those' : 'the group again') : ', members changed since: review again');
+    return base + (d ? ', ' + d.delta + ' of ' + d.of + ' ' + d.unit + 's new or edited since' + bulk + ': review ' + (d.unit === 'member' ? 'those' : 'the group again') : ', members changed since' + bulk + ': review again');
   }
-  return c.state === 'reopened' ? base + ', evidence changed since: review again' : c.state === 'expired' ? base + ', verdict expired' : base;
+  return c.state === 'reopened' ? base + ', evidence changed since' + bulk + ': review again' : c.state === 'expired' ? base + ', verdict expired' : base;
 }
 
 /** The reviewer's note as one line of plain text (free text: every caller escapes it). */

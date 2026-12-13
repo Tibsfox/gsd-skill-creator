@@ -39,6 +39,13 @@ export interface MemoryTouch {
   tool: TraceTool;
   /** Basename of the memory file. */
   memoryFile: string;
+  /**
+   * Position among the session's memory touches, in store order (the order
+   * of a turn's tool uses; inside a script, the order paths are first named).
+   * Every touch of one turn shares the turn's timestamp, so this is what
+   * orders a same-turn read after a write it followed.
+   */
+  seq?: number;
 }
 
 /** A user prompt that starts like a correction. Never carries the prompt text. */
@@ -130,6 +137,7 @@ export function factsOfTurns(
   let toolCalls = 0;
   let promptTurns = 0;
   let unknownOriginTurns = 0;
+  let seq = 0;
   for (const turn of turns) {
     const t = turn.timestamp instanceof Date ? turn.timestamp.getTime() : new Date(turn.timestamp as unknown as string).getTime();
     if (turn.role === 'assistant') {
@@ -139,7 +147,7 @@ export function factsOfTurns(
         const name = memoryBasename(use.path, opts.projectSlug);
         if (!name || opts.withheldIds?.has(name)) continue;
         const tool = traceToolOf(use.name, use.via, use.op);
-        (tool === 'Write' || tool === 'Edit' ? writes : reads).push({ t, tool, memoryFile: name });
+        (tool === 'Write' || tool === 'Edit' ? writes : reads).push({ t, tool, memoryFile: name, seq: seq++ });
       }
     } else if (turn.role === 'human') {
       if (turn.origin === undefined) { unknownOriginTurns++; continue; }
@@ -187,13 +195,21 @@ export async function extractSessionFacts(store: ConversationStore | string, opt
   return out;
 }
 
-/** Memory touches as TraceEvents for the provenance and ledger phases (session id = transcript UUID). */
+/**
+ * Memory touches as TraceEvents for the provenance and ledger phases (session
+ * id = transcript UUID), by session, time, then store order. Until 2026-12-13
+ * a session's reads came before its writes at equal times, so a read made
+ * after a write in the same turn looked like its premise and the edge pointed
+ * the wrong way (provenance-9 in dream session s7: 85 of 806 candidates).
+ */
 export function factsToTraceEvents(facts: readonly SessionFacts[]): TraceEvent[] {
-  const out: TraceEvent[] = [];
+  const out: { e: TraceEvent; seq: number }[] = [];
   for (const f of facts) {
-    for (const m of [...f.memoryReads, ...f.memoryWrites]) out.push({ sessionId: f.sessionId, t: m.t, tool: m.tool, memoryFile: m.memoryFile });
+    const touches = [...f.memoryReads, ...f.memoryWrites];
+    touches.forEach((m, i) => out.push({ e: { sessionId: f.sessionId, t: m.t, tool: m.tool, memoryFile: m.memoryFile }, seq: m.seq ?? i }));
   }
-  return out.sort((a, b) => (a.sessionId < b.sessionId ? -1 : a.sessionId > b.sessionId ? 1 : a.t - b.t));
+  out.sort((a, b) => (a.e.sessionId < b.e.sessionId ? -1 : a.e.sessionId > b.e.sessionId ? 1 : a.e.t - b.e.t || a.seq - b.seq));
+  return out.map((x) => x.e);
 }
 
 /** Candidate corrections as SessionSignals (kind 'correction', no file locator). */

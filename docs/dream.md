@@ -148,6 +148,34 @@ provenance and index promotion, and they count as traced days. The ledger
 stays on the observe traces. Run the ingest regularly; a dream without the
 store falls back to traces.
 
+### Bulk passes
+
+A maintenance or consolidation session that reads or rewrites much of the
+store looks, to a phase that counts sessions, like a great deal of task use.
+One sweep census per dream (`src/dream/sweeps.ts`) marks two kinds of
+session:
+
+- a **write burst**: at least 10 distinct memories written within 5 minutes,
+  the constants clock.ts uses for re-stamp sweeps (MEMORY.md does not count);
+- a **read sweep**: more than 50 distinct memory files read, on the merged
+  events and on the hook traces as recorded. A hook-trace sweep marks each
+  transcript session whose memory events overlap it in time, because a read
+  made inside a script or by a subagent is not a Read in the main transcript.
+  Time overlap is coarse: a session running alongside the sweep is marked too.
+
+Provenance computes its headline without the write bursts and lists the
+candidates only they support in one info finding; the stats give the
+all-session precision and F1 beside the headline. Index promotion leaves out
+both kinds. The record names the passes by start time in one deviations line,
+and a re-opened verdict whose member was last written inside a write burst
+says so on its badge (it is handed out again all the same). On the
+2026-12-13 record two write bursts supplied 623 of the 806 provenance
+candidates; without them precision rose from 19.1% to 51.9% and recall fell
+from 16.5% to 10.7%, so F1 did not move. Those constants were borrowed, not
+tuned, but the decision to look at bulk sessions was made after seeing that
+record; a check registered in advance on later sessions decides whether the
+gain holds.
+
 ### What the ledger counts as delivered, and as work
 
 The ledger phase borrows its four levels (stored state, delivered context,
@@ -259,13 +287,13 @@ report list the phases a given dream actually ran.
 | 4 | `verifier-census` | Hypnagogia | Classifies each feedback memory by the verifier it cites (hook, test, tool, commit or none), checks the verifier still exists, lists rules a live hook enforces that no memory names | verifier facts were gathered from the repository |
 | 5 | `replay` | NREM | Replays the region since the last dream: clustered failure memories become one pending rule candidate, predictable records become redundancy candidates. A merge is refused when its text would drop or change a number, date, path, version, sha, identifier or negation of a source, or state a value no source holds (`src/memory/fact-tokens.ts`; tokens are compared as written, so a Unicode look-alike is a missing fact). A per-memory probe refuses any plan that loses a name-term probe answer. Both checks judge presence, not meaning. The stats count the probes that guard their memory (unanswerable once that memory is removed) and those no memory answers at all; for the rest a probe distortion of 0 says little | always |
 | 6 | `echo` | NREM | Near-duplicates grouped into provenance families, so one claim does not count several times; a merge is proposed only under keep-every-fact. Families are lexical: on this store every echo pair was a linked ancestor pair, but echo found only about 2% of linked pairs (templated restatements, not rephrased ones). A family whose members a later memory already supersedes (a series rollup) is shown as info, not review | always |
-| 7 | `provenance` | NREM | Candidate derives-from edges from tool traces (a memory written shortly after other memories were read, written or edited in the same session), scored against explicit `[[links]]`. Write chains joined the premises on 2026-12-10 (precision 20% to 28%, recall 7% to 12% against links); still below the wiring band, so candidates stay suggestions | tool traces exist |
+| 7 | `provenance` | NREM | Candidate derives-from edges from tool traces (a memory written shortly after other memories were read, written or edited in the same session), scored against explicit `[[links]]`. Write chains joined the premises on 2026-12-10 (precision 20% to 28%, recall 7% to 12% against links). Since 2026-12-13 the headline leaves out bulk write passes, whose candidates are reported apart (see Bulk passes), and a read made after a write in the same turn is no longer that write's premise; still below the wiring band, so candidates stay suggestions | tool traces exist |
 | 8 | `perishability` | Synaptic homeostasis | Decays each memory by the perishability of its kind and flags low-utility ones for re-verification, never deletion. A memory's date ignores bulk re-stamps (10 or more existing memories re-dated within 5 minutes, seen across saved records), so a metadata sweep does not make old memories look new. A memory whose body changed inside the sweep's window keeps its new date (records hold a body digest per memory since engine 2026-12-10.10; against an older record every swept date is carried back). A decayed memory that a later one already declares superseded needs no re-verification and goes to one info finding; each review finding names its load-bearing members (linked from three or more memories: re-verify first) and its leaves (linked from none: the cheap ones to mark superseded) | always |
 | 9 | `rem` | REM | Cross-domain bridges between memories that share rare terms, shown beside a shuffled partner for scale only (the ratio exceeds 1 by construction) | always |
 | 10 | `session-replay` | REM | Recurring corrections and gaps from the session streams checked against the store; an uncovered theme is a lesson candidate for lesson-admission-gate; recurring friction listed with evidence pointers | always |
 | 11 | `thresholds` | NREM | Echo and cluster thresholds one step either side of their defaults; a default where one step moves a count by more than 30% is flagged as a cliff | always |
 | 12 | `ledger` | REM | Per session: memory stored, delivered (by channel), management work (memory tool calls), task work (all tool calls) and outcome, with hygiene labels | session signals or tool traces exist |
-| 13 | `index-promotion` | Synaptic homeostasis | Memories several sessions opened with no index line (propose indexing); index lines nobody read or changed for 90 days (propose fading), only when traces cover that window. Current-head and hot sections never fade | tool traces and the raw index exist |
+| 13 | `index-promotion` | Synaptic homeostasis | Memories several sessions opened with no index line (propose indexing); index lines nobody read or changed for 90 days (propose fading), only when traces cover that window. Current-head and hot sections never fade. Bulk passes are not counted as sessions opening a memory | tool traces and the raw index exist |
 | 14 | `runtime-passes` | NREM | Adds up the runtime memory's own dream passes since the last dream from its audit log (counts and reasons only) and flags a pass that refused its plan or refused a merge for a lost fact | the runtime memory has logged dream passes |
 | 15 | `survey` | Dream walk | Walks tracked areas of the repository (src modules, College departments, other top-level folders); unwired modules and unwritten concepts become idea seeds | the dream surveys the repository (`runDream` does by default) |
 | 16 | `lucid` | Lucid dreaming | Open questions, deferred papers, follow-ups and memory gaps grouped into ranked ideas, aged, checked against what src already names, paired with papers | always |

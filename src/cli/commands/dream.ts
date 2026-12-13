@@ -404,7 +404,7 @@ export interface JudgeListing {
       severity: DreamFinding['severity'];
       title: string;
       /** The earlier verdict, when it no longer stands. */
-      previous?: { verdict: FindingVerdict; judgedAt: string; state: 'reopened' | 'expired' | 'delta'; delta?: UnitDelta };
+      previous?: { verdict: FindingVerdict; judgedAt: string; state: 'reopened' | 'expired' | 'delta'; delta?: UnitDelta; bulkEdit?: true };
     }[];
   }[];
   /** Findings listed across the phases. */
@@ -433,7 +433,7 @@ export function judgeListing(record: Pick<DreamSessionRecord, 'phases' | 'memori
         const prev = need.get(f);
         return {
           id: f.id, severity: f.severity, title: titleLine(f.title),
-          ...(prev && prev.state !== 'carried' ? { previous: { verdict: prev.verdict, judgedAt: prev.judgedAt, state: prev.state, ...(prev.delta ? { delta: prev.delta } : {}) } } : {}),
+          ...(prev && prev.state !== 'carried' ? { previous: { verdict: prev.verdict, judgedAt: prev.judgedAt, state: prev.state, ...(prev.delta ? { delta: prev.delta } : {}), ...(prev.bulkEdit ? { bulkEdit: true as const } : {}) } } : {}),
         };
       }),
     });
@@ -465,9 +465,10 @@ export function formatJudgeListing(l: JudgeListing): string {
     lines.push(p.phase + ': ' + p.title + ' (' + p.findings.length + ' of ' + p.flagged + ' flagged)');
     for (const f of p.findings) {
       const p0 = f.previous;
+      const bulk = p0?.bulkEdit ? '; last edited in a bulk pass' : '';
       const was = !p0 ? '' : p0.state === 'delta' && p0.delta
-        ? '  [' + p0.delta.delta + ' of ' + p0.delta.of + ' ' + p0.delta.unit + 's new or edited since ' + p0.verdict + ', judged ' + isoDay(p0.judgedAt) + ']'
-        : '  [' + (p0.state === 'expired' ? 'expired' : 're-opened') + ': was ' + p0.verdict + ', judged ' + isoDay(p0.judgedAt) + ']';
+        ? '  [' + p0.delta.delta + ' of ' + p0.delta.of + ' ' + p0.delta.unit + 's new or edited since ' + p0.verdict + ', judged ' + isoDay(p0.judgedAt) + bulk + ']'
+        : '  [' + (p0.state === 'expired' ? 'expired' : 're-opened') + ': was ' + p0.verdict + ', judged ' + isoDay(p0.judgedAt) + bulk + ']';
       lines.push(f.id + '  ' + f.severity + '  ' + f.title + was);
     }
     lines.push('');

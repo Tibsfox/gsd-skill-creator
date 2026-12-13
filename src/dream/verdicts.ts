@@ -110,6 +110,12 @@ export interface CarriedVerdict {
   delta?: UnitDelta;
   /** How the verdict was found: the identity key, the finding/v2 key of an entry recorded before identity v3, or a Jaccard match of a relation's members. */
   via?: 'key' | 'legacy' | 'jaccard';
+  /**
+   * state reopened or delta, and a member of the finding was last written
+   * inside a bulk write pass (MemoryNote.bulkEdit): the change may be
+   * maintenance. A label only: the verdict is handed out again all the same.
+   */
+  bulkEdit?: true;
 }
 
 /** Per-rule tallies for the eval page. */
@@ -234,6 +240,7 @@ export function carryVerdicts(record: RecordView, verdicts: FindingVerdicts, now
   const keys = identityKeys(record);
   const ownKeys = new Set(keys.values());
   const relationEntries = Object.entries(verdicts).filter(([k, e]) => e.identity === 3 && e.unit === 'relation' && e.units && !ownKeys.has(k));
+  const bulkEdited = new Set(record.memories.filter((m) => m.bulkEdit).map((m) => m.id));
   for (const p of record.phases) {
     for (const f of p.findings) {
       const key = keys.get(f) ?? legacyFindingKey(p.id, f);
@@ -268,9 +275,11 @@ export function carryVerdicts(record: RecordView, verdicts: FindingVerdicts, now
       if (!hit) continue;
       const e = hit.entry;
       const expired = e.expires !== undefined && Date.parse(e.expires) <= nowMs;
+      const bulk = !expired && hit.cmp.state !== 'carried' && f.memoryIds.some((id) => bulkEdited.has(id));
       out.set(f.id, {
         key: hit.key, verdict: e.verdict, judgedAt: e.judgedAt, via: hit.via,
         ...(expired ? { state: 'expired' as const } : hit.cmp),
+        ...(bulk ? { bulkEdit: true as const } : {}),
         ...(e.note ? { note: e.note } : {}),
       });
     }

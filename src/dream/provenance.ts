@@ -232,6 +232,13 @@ export interface ProvenancePhaseInput {
   /** Gold edges; computed with memoryEdges(docs, withheldIds) when absent. */
   gold?: readonly MemoryEdge[];
   config?: Partial<ProvenanceConfig>;
+  /**
+   * Bulk write passes (sweeps.ts writeBursts). The headline candidates and
+   * scores leave these sessions out; the candidates only they support are
+   * reported apart, not dropped (a consolidation pass that writes a rule
+   * beside its sources is a real derives-from edge).
+   */
+  bulkSessions?: ReadonlySet<string>;
 }
 
 function pct(x: number): string {
@@ -241,9 +248,16 @@ function pct(x: number): string {
 /** Everything the phase computes, for reports and the integrator. */
 export interface ProvenanceAnalysis {
   visibleIds: string[];
+  /** Headline candidates: every session but the bulk passes. */
   candidates: ProvenanceCandidate[];
+  /** Candidates (from, to) that only bulk passes support, with their all-session support. */
+  bulkOnly: ProvenanceCandidate[];
+  /** Bulk-pass sessions that have events here. Sorted. */
+  bulkSessions: string[];
   /** Against gold pairs with an endpoint written in some trace (headline). */
   traced: EdgeScore;
+  /** The same score with the bulk passes' candidates included (every session). */
+  tracedAll: EdgeScore;
   /** Against every gold pair between visible memories. */
   all: EdgeScore;
   writtenInTraces: string[];
@@ -262,7 +276,13 @@ export function analyzeProvenance(input: ProvenancePhaseInput): ProvenanceAnalys
   const visibleIds = visible.map((d) => d.id).sort(cmp);
   const ids = new Set(visibleIds);
   const events = input.events.filter((e) => ids.has(e.memoryFile));
-  const candidates = recoverEdgesFromTraces(events, ids, input.config);
+  const present = new Set(events.map((e) => e.sessionId));
+  const bulk = new Set([...(input.bulkSessions ?? [])].filter((s) => present.has(s)));
+  const everySession = recoverEdgesFromTraces(events, ids, input.config);
+  // Sessions are independent in recoverEdgesFromTraces, so the headline is a subset of everySession.
+  const candidates = bulk.size > 0 ? recoverEdgesFromTraces(events.filter((e) => !bulk.has(e.sessionId)), ids, input.config) : everySession;
+  const headline = new Set(candidates.map((c) => c.from + '\u0000' + c.to));
+  const bulkOnly = bulk.size > 0 ? everySession.filter((c) => !headline.has(c.from + '\u0000' + c.to)) : [];
   const gold = input.gold ?? memoryEdges(input.docs, withheldIds);
   const written = new Set(events.filter((e) => WRITE_TOOLS.has(e.tool)).map((e) => e.memoryFile));
   const cfg = { ...DEFAULT_PROVENANCE_CONFIG, ...(input.config ?? {}) };
@@ -272,7 +292,10 @@ export function analyzeProvenance(input: ProvenancePhaseInput): ProvenanceAnalys
   return {
     visibleIds,
     candidates,
+    bulkOnly,
+    bulkSessions: [...bulk].sort(cmp),
     traced: scoreAgainstLinks(candidates, gold, { memoryIds: ids, restrictTo: written }),
+    tracedAll: bulk.size > 0 ? scoreAgainstLinks(everySession, gold, { memoryIds: ids, restrictTo: written }) : scoreAgainstLinks(candidates, gold, { memoryIds: ids, restrictTo: written }),
     all: scoreAgainstLinks(candidates, gold, { memoryIds: ids }),
     writtenInTraces: [...written].sort(cmp),
     neverRead: visibleIds.filter((id) => !read.has(id)),
@@ -321,6 +344,15 @@ export function phaseProvenance(input: ProvenancePhaseInput): DreamPhase {
       action: 'Review when the listed suggestions are settled.',
     });
   }
+  if (a.bulkOnly.length > 0) {
+    findings.push({
+      id: nextId(), severity: 'info',
+      title: a.bulkOnly.length + ' candidate edge' + (a.bulkOnly.length === 1 ? '' : 's') + ' only bulk passes support',
+      detail: a.bulkSessions.length + ' session' + (a.bulkSessions.length === 1 ? '' : 's') + ' wrote at least 10 memories within 5 minutes (a maintenance or consolidation pass; sweeps.ts). In such a pass every write has every earlier write as a premise, so these candidates are left out of the precision, recall and F1 above and reported here. Some may be real: a consolidation pass that writes a rule beside its sources is the plainest derives-from edge.',
+      memoryIds: [...new Set(a.bulkOnly.flatMap((c) => [c.from, c.to]))].sort(cmp), evidence: [],
+      action: 'Treat them as suggestions from a bulk pass; review them after the listed ones.',
+    });
+  }
   if (a.neverRead.length > 0 && input.events.length > 0) {
     findings.push({
       id: nextId(), severity: 'info',
@@ -335,12 +367,13 @@ export function phaseProvenance(input: ProvenancePhaseInput): DreamPhase {
   return {
     id: 'provenance', title: 'Provenance from tool traces', stage: 'NREM',
     summary: 'Recovers candidate derives-from edges from the session tool traces (a memory written shortly after other memories were read in the same session) and scores them against the explicit [[links]]: precision ' + pct(a.traced.precision) +
-      ', recall ' + pct(a.traced.recall) + ', F1 ' + pct(a.traced.f1) + ' over link pairs with a traced write. ' +
+      ', recall ' + pct(a.traced.recall) + ', F1 ' + pct(a.traced.f1) + ' over link pairs with a traced write' +
+      (a.bulkSessions.length > 0 ? ', leaving out ' + a.bulkSessions.length + ' bulk write pass' + (a.bulkSessions.length === 1 ? '' : 'es') + ' (with them: precision ' + pct(a.tracedAll.precision) + ', F1 ' + pct(a.tracedAll.f1) + '; their ' + a.bulkOnly.length + ' own candidates are reported apart)' : '') + '. ' +
       (band ? 'That meets the band set in the provenance note (F1 at or above DUNE\'s 37.38% with precision above 0.5), so low-confidence trace edges are worth proposing.'
         : 'That is outside the band set in the provenance note (F1 at or above DUNE\'s 37.38% with precision above 0.5), so explicit recording stays the source of edges and the candidates are shown as suggestions only.') +
       ' Advisory: nothing is written to any store.',
     papers: [
-      { arxiv: '2612.03740', use: 'DUNE: derived memories need dependency edges; its constructed evidence graphs score 37.38% edge F1 (mean of two manual annotation rounds on 50 instances, Table 2), the band this phase is compared with.' },
+      { arxiv: '2612.03740', use: "DUNE: derived memories need dependency edges. Its derived edges come from a 'therefore'-style connector rule or from proposition IDs recorded with each written-back answer (checked against the nodes visible to that answer; §4.1, App. E), a per-write read trace far narrower than this phase's 30-minute file window. Table 2's 37.38% ('All edges', mean of 31.51% and 43.24% on 50 instances, no per-type F1) is kept as the band for continuity; it does not measure trace inference, and the band cannot be met while precision is under 0.5." },
       { arxiv: '2611.02912', use: 'StateGraph: a dependent loses support only through its premise edges (that cascade lives in src/memory/derived-memory-graph.ts, not in this phase). Its 62.5% candidate recall comes from an LLM step on dialogue cases and is not comparable to the trace recall reported here.' },
     ],
     findings,
@@ -357,6 +390,10 @@ export function phaseProvenance(input: ProvenancePhaseInput): DreamPhase {
       'recall (all links)': pct(a.all.recall),
       'never read': a.neverRead.length,
       'sweep sessions (skipped)': a.sweeps.length,
+      'bulk-pass sessions': a.bulkSessions.length,
+      'bulk-pass candidates': a.bulkOnly.length,
+      'precision (all sessions)': pct(a.tracedAll.precision),
+      'F1 (all sessions)': pct(a.tracedAll.f1),
     },
   };
 }
