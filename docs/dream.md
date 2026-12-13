@@ -169,9 +169,10 @@ all-session precision and F1 beside the headline. Index promotion leaves out
 both kinds. The record names the passes by start time in one deviations line,
 and a re-opened verdict whose member was last written inside a write burst
 says so on its badge (it is handed out again all the same). On the
-2026-12-13 record two write bursts supplied 623 of the 806 provenance
-candidates; without them precision rose from 19.1% to 51.9% and recall fell
-from 16.5% to 10.7%, so F1 did not move. Those constants were borrowed, not
+2026-12-13 record, with store order applied, two write bursts supplied 544
+of the 721 provenance candidates; without them precision rose from 19.1% to
+52.7% and recall fell from 16.5% to 10.7%, so F1 barely moved (17.7% to
+17.8%). Those constants were borrowed, not
 tuned, but the decision to look at bulk sessions was made after seeing that
 record; a check registered in advance on later sessions decides whether the
 gain holds.
