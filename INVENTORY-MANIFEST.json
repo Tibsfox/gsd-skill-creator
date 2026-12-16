@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T08:41:56Z",
+  "generated_at": "2026-12-16T17:31:03Z",
   "generator_version": "1.0.0",
   "milestone": "v1.49.576",
   "counts": {
@@ -7,7 +7,7 @@
     "agents_total": 48,
     "agents_gsd_prefix": 34,
     "hooks": 29,
-    "src_subsystems": 155
+    "src_subsystems": 156
   },
   "commands": [
     {
@@ -539,6 +539,7 @@
     "scan-arxiv",
     "scribe",
     "security",
+    "self-improvement",
     "semantic-channel",
     "sensoria",
     "settings",
