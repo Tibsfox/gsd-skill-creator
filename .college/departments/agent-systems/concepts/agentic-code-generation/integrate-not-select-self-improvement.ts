@@ -41,6 +41,16 @@ export const integrateNotSelectSelfImprovement: RosettaConcept = {
       targetId: "agent-prior-pull-skill-erosion",
       description: "Prior-pull erosion reports that rewriting a skill without feedback drifts toward the model's prior; integration also evolves without task feedback, so the two should be read together as a tension.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-metaproductivity-performance-mismatch",
+      description: "Integrate-not-select reaches 85.6% on SWE-bench Pro with zero candidate task evaluations, short of the Huxley-Godel Machine's 88.3%; the metaproductivity-performance mismatch is the gap that machine targets, steering search by an estimate aggregating the benchmark performances of an agent's descendants.",
+    },
+    {
+      type: "cross-reference",
+      targetId: "agent-stepping-stone-archives",
+      description: "Integrate-not-select is compared with the Darwin Godel Machine, cutting observed wall-clock evolution time by 8.8x; stepping-stone archives describe that baseline's archive of coding agents, which reached 50.0% on SWE-bench where keeping only the latest agent reached 23.0%.",
+    },
   ],
   complexPlanePosition: {
     real,

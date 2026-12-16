@@ -36,6 +36,11 @@ export const improvementDynamicsForecasting: RosettaConcept = {
       targetId: "agent-persistent-decision-history",
       description: "The improvement dynamics model needs past modifications paired with their observed outcomes, the kind of evidence a persistent decision history keeps instead of only the final artifact.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-rsi-tax",
+      description: "Improvement dynamics forecasting shows its gains over HyperAgents persist under matched token budgets; the RSI Tax applies such accounting to the whole improvement process, reporting net gain per total token against a cheap note baseline and a compute-matched control.",
+    },
   ],
   complexPlanePosition: {
     real,

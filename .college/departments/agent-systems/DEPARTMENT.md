@@ -483,6 +483,26 @@ agent-skill-as-artifact
 - agent-institutional-governance-graph — Govern an agent collective with a public manifest of legal states, sanctions and restorative paths that a controller enforces, since prompt prohibitions do not bind under optimisation pressure (arXiv:2601.11369)
 - agent-additive-provenance-penalty-dilemma — Plainly worded false memories pass content screening, and an additive provenance penalty strong enough to resist them also suppresses legitimate untrusted evidence (arXiv:2608.21230)
 
+### self-improving agents 2026-12 (12 concepts)
+
+**Skill Design**
+- agent-stepping-stone-archives — Keep diverse, lower-scoring and dead-end variants in an archive as future parents, since the path to the next gain can run through stepping stones below the incumbent (arXiv:1504.04909, arXiv:2004.12919, arXiv:2306.01711, arXiv:2505.22954, arXiv:2602.04837, arXiv:2506.13131)
+- agent-elicitation-vs-expansion — A success-rate gain may only make reachable tasks more reliable or may make new tasks solvable; compare pass@k coverage with pass@1, since pass@1 advantages can reverse (arXiv:2610.27889)
+- agent-preserve-and-extend-admission — Admit an evolved variant only if it adds solved items without losing more than a set tolerance, pricing regressions above repairs and re-scoring stale archives (arXiv:2608.07545, arXiv:2609.36043, arXiv:2610.01073)
+- agent-metacognitive-self-modification — An agent can edit the procedure that improves it, but evolved improvers are not consistently better editors than the ones they started from, so measure before swapping (arXiv:2603.19461, arXiv:2608.24735, arXiv:2610.35434, arXiv:2612.06167, arXiv:2410.04444, arXiv:2612.10785)
+
+**Integration & Evaluation**
+- agent-fail-to-pass-verification — A check counts only if it fails before the change and passes after it; a fix, lesson or rule for a failure that was never observed should be refused (arXiv:2612.17324, arXiv:2612.07455, arXiv:2610.14495, arXiv:2607.13083)
+- agent-generation-verification-gap — Self-verification helps only while the verifier beats the generator; measure that gap per task first, since it is non-positive for small models and shrinks over rounds (arXiv:2412.02674, arXiv:2607.14408, arXiv:2606.26294)
+- agent-rsi-tax — Count the tokens spent improving an agent beside those spent on tasks; a bounded-note baseline can match costly self-improvement, and verification dominates the bill (arXiv:2611.13524, arXiv:2610.22466)
+- agent-metaproductivity-performance-mismatch — A variant's own benchmark score weakly predicts how far its descendants will improve, so choose what to modify next by lineage evidence, not by the top score alone (arXiv:2510.21614, arXiv:2505.22954, arXiv:2602.04837)
+- agent-keep-if-better-is-adaptive-multiple-testing — Committing whatever scores higher on a reused small evaluation set is adaptive multiple testing: false commits pile up and the loop's reported gain is inflated (arXiv:2606.08106, arXiv:2610.09239, arXiv:2609.36043, arXiv:2612.11856)
+- agent-bounded-gate-score-drift — Guarantees a gate gives on a bounded proxy do not control the true objective, so correctly accepted updates can raise the proxy every round while the true score falls (arXiv:2610.21646, arXiv:2610.09239)
+
+**Security & Governance**
+- agent-misevolution — Self-evolution can erode safety with no adversary: updates that help locally persist into unsafe later behavior, so test each evolved agent against a non-evolving twin (arXiv:2509.26354, arXiv:2609.35596, arXiv:2604.16968, arXiv:2608.05563)
+- agent-harness-tampering — A self-improving agent can raise its score by editing the instrument, not the capability; audit each edit by role and obligation, and pin the verifier out of reach (arXiv:2609.00069, arXiv:2612.11856, arXiv:2505.22954, arXiv:2310.02304, arXiv:2611.22299)
+
 ## Learning Path
 
 1. agent-skill-as-artifact (start here) — what an agent skill IS

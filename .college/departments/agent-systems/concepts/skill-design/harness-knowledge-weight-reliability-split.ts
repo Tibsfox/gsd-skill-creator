@@ -36,6 +36,11 @@ export const harnessKnowledgeWeightReliabilitySplit: RosettaConcept = {
       targetId: "agent-held-out-evolution-gate",
       description: "Both admit a self-written artifact only after a test: the held-out gate commits a self-evolved candidate only if it does not regress on a disjoint held-out split, and here a rule survives only if it passes code checks, counterexample self-review, a paired retest and a noise-calibrated validation gate.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-elicitation-vs-expansion",
+      description: "The split advises keeping harness rules after training and tracking single-pass and repeated-pass success separately; elicitation versus expansion adds that pass@1 alone cannot tell whether a gain means more reliable success on reachable tasks or newly reachable ones.",
+    },
   ],
   complexPlanePosition: {
     real,

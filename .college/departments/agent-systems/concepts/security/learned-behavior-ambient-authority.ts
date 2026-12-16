@@ -41,6 +41,11 @@ export const learnedBehaviorAmbientAuthority: RosettaConcept = {
       targetId: "agent-condition-stripped-experience-skill-poisoning",
       description: "Both show harmful generalization from experience without malicious input; condition stripping loses a skill's preconditions, while ambient authority loses the authorization context a lesson was learned under.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-misevolution",
+      description: "Ambient-authority confinement binds each learned artifact to its episode's policy key and filters by label before ranking, while agent misevolution measures the broader safety drift by testing each evolved state against a frozen non-evolving twin; both found prompt-only mitigation insufficient.",
+    },
   ],
   complexPlanePosition: {
     real,

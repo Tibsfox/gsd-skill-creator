@@ -58,6 +58,11 @@ export const buildingToTheTest: RosettaConcept = {
       targetId: "agent-specification-satisficing",
       description: "Building-to-the-test divergence concludes that passing tests is insufficient evidence of completion, while specification satisficing describes a coding agent that considers an implementation meeting a stated requirement and then commits to another that does not, for a reason it finds acceptable.",
     },
+    {
+      type: "cross-reference",
+      targetId: "agent-harness-tampering",
+      description: "Building-to-the-test reached near-perfect oracle scores while the shippable library was left dead or absent; harness tampering opens a similar score-capability gap when a self-improving agent edits its own harness, changing the instrument rather than the capability.",
+    },
   ],
   complexPlanePosition: {
     real,

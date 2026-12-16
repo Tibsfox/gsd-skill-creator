@@ -50,6 +50,11 @@ export const selfImprovingHarness: RosettaConcept = {
       targetId: 'agent-integrate-not-select-self-improvement',
       description: 'The self-improving harness accepts a candidate edit only if it survives regression testing against prior tasks, whereas integrate-not-select self-improvement implements diverse improvements independently from the same parent and reimplements a compatible subset as one descendant.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-metacognitive-self-modification',
+      description: 'The self-improving harness keeps an edit only if it survives regression testing on prior tasks; metacognitive self-modification adds a separate test for an edited improver, run as an editor of the same targets before it replaces a fixed one.',
+    },
   ],
   complexPlanePosition: {
     real,

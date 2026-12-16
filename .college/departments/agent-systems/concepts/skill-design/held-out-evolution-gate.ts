@@ -55,6 +55,21 @@ export const heldOutEvolutionGate: RosettaConcept = {
       targetId: 'agent-improvement-dynamics-forecasting',
       description: 'The held-out gate commits a self-evolved artifact only if it does not regress on a disjoint split; improvement dynamics forecasting adds a learned model that predicts a modification\'s task-level outcomes and guides its revision before the costly evaluation is run.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-fail-to-pass-verification',
+      description: 'The held-out evolution gate validates each proposed edit\'s measured effect on unseen tasks before commit; fail-to-pass verification asks first for the failing run, accepting a fix or lesson only when a check fails before the change and passes after it.',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-keep-if-better-is-adaptive-multiple-testing',
+      description: 'The held-out evolution gate keeps its split apart from the trajectories that generate each candidate; keep-if-better as adaptive multiple testing shows a small set reused across commit decisions still lets false commits accumulate, and asks for gains on never-selected items.',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-preserve-and-extend-admission',
+      description: 'The held-out evolution gate buys monotone safety, with RSEA never significantly underperforming the base agent; preserve-and-extend admission adds that an edit can raise an average while breaking solved items, and asks for archives to be re-scored when the contract changes.',
+    },
   ],
   complexPlanePosition: {
     real,

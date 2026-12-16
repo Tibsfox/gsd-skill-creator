@@ -347,3 +347,17 @@ export { teamSizeBandwidthExpressivityBounds } from './multi-agent-orchestration
 export { kantianEquilibriumUniversalization } from './multi-agent-orchestration/kantian-equilibrium-universalization.js';
 export { institutionalGovernanceGraph } from './security/institutional-governance-graph.js';
 export { additiveProvenancePenaltyDilemma } from './security/additive-provenance-penalty-dilemma.js';
+
+// self-improving agents 2026-12 (12 concepts)
+export { steppingStoneArchives } from './skill-design/stepping-stone-archives.js';
+export { failToPassVerification } from './integration-evaluation/fail-to-pass-verification.js';
+export { misevolution } from './security/misevolution.js';
+export { elicitationVsExpansion } from './skill-design/elicitation-vs-expansion.js';
+export { generationVerificationGap } from './integration-evaluation/generation-verification-gap.js';
+export { harnessTampering } from './security/harness-tampering.js';
+export { rsiTax } from './integration-evaluation/rsi-tax.js';
+export { preserveAndExtendAdmission } from './skill-design/preserve-and-extend-admission.js';
+export { metaproductivityPerformanceMismatch } from './integration-evaluation/metaproductivity-performance-mismatch.js';
+export { keepIfBetterIsAdaptiveMultipleTesting } from './integration-evaluation/keep-if-better-is-adaptive-multiple-testing.js';
+export { boundedGateScoreDrift } from './integration-evaluation/bounded-gate-score-drift.js';
+export { metacognitiveSelfModification } from './skill-design/metacognitive-self-modification.js';

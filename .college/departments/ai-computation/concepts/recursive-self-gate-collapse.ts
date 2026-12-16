@@ -50,6 +50,16 @@ export const recursiveSelfGateCollapse: RosettaConcept = {
       targetId: 'ai-computation-consistency-training-misalignment-asymmetry',
       description: 'Recursive self-gate collapse holds that a verifier coupled to the generator carries no independent information, so recursive training needs exogenous verification; consistency training misalignment asymmetry concerns methods that bootstrap their own labels, where labeling-induced distribution shifts may drive behaviour-dependent alignment effects.',
     },
+    {
+      type: 'analogy',
+      targetId: 'agent-bounded-gate-score-drift',
+      description: 'Self-gate collapse calls for exogenous verification and an alarm when accept-rate climbs as an independent correctness probe declines; bounded gate score drift is the analogous divergence without self-reference, met by periodically re-scoring accepted changes on fresh held-out items.',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'agent-generation-verification-gap',
+      description: 'Self-gate collapse holds that a verifier coupled to its generator carries no independent information; the generation-verification gap measures a verifier\'s edge over its generator and finds iteration drives it nearly to zero within two or three rounds.',
+    },
   ],
   complexPlanePosition: {
     real,
