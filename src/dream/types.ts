@@ -20,6 +20,8 @@ import type { LedgerSignal, CueInjection } from './ledger.js';
 import type { IndexDriftFacts } from './index-drift.js';
 import type { VerifierFacts } from './verifier-census.js';
 import type { DreamPassLogRecord } from '../memory/dream-pass-log.js';
+import type { FindingVerdicts } from './verdicts.js';
+import type { AttemptRecord } from '../self-improvement/types.js';
 
 /** One memory file, parsed. Bodies are analysed but never rendered. */
 export interface MemoryDoc {
@@ -138,6 +140,27 @@ export interface DreamSessionInput {
   tracedDays?: readonly string[];
   /** Audit lines of the runtime memory's own dream pass (counts and reasons only; runtime-passes phase). */
   runtimePasses?: readonly DreamPassLogRecord[];
+  /**
+   * Inputs of the verdict-integrity phase (verdict-integrity.ts): the text of
+   * <outDir>/findings-verdict-log.jsonl ('' when there is none), the finding
+   * verdict ledger, the engine version of each stored dream record by
+   * dreamId, and the running engine (ENGINE_VERSION). Absent: the phase does
+   * not run. Never persisted; the phase reads no reviewer note.
+   */
+  verdictIntegrity?: {
+    logText: string;
+    ledger: FindingVerdicts;
+    engineByDream: ReadonlyMap<string, string>;
+    currentEngine: string;
+  };
+  /**
+   * Records of the self-improvement attempt ledger
+   * (.planning/self-improvement/attempts.jsonl), for the improvement phase.
+   * Carried unchanged; runDreamSession does not read them yet.
+   */
+  improvementAttempts?: readonly AttemptRecord[];
+  /** Lines of the attempt ledger that did not parse (counted, not fatal). */
+  improvementParseErrors?: number;
 }
 
 /** A citation of a paper idea used by a phase. */

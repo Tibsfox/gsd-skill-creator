@@ -39,7 +39,7 @@
  *                       friction hotspots are listed with evidence pointers
  *                       (arXiv 2610.24453, 2608.05784, 2611.14326, 2606.24428).
  *
- *   Emission order of the 16 phases (the about page's ABOUT_STAGES in wiki.ts
+ *   Emission order of the 18 phases (the about page's ABOUT_STAGES in wiki.ts
  *   is the operator-facing copy): index-audit, authority (origin and authority
  *   labels, 2608.01679, 2610.20927, 2605.28009), index-drift (only when index
  *   drift facts and the raw index are given, 2609.05510), verifier-census
@@ -49,10 +49,24 @@
  *   ledger (four-column ledger, only when signals or traces exist,
  *   2608.31057), index-promotion (only when tool traces and the raw index
  *   exist), runtime-passes (only when the runtime memory has logged dream
- *   passes, 2609.33013), survey (project areas), lucid (exploration ideas). The four
- *   newest phases rest on the dream-wiki experiment notes named in
- *   ABOUT_STAGES (local notes, not in the repository). The numbered list
+ *   passes, 2609.33013), verdict-integrity (only when verdict inputs are
+ *   given, verdict-integrity.ts: 2612.23467, 2505.22954, 2611.38501),
+ *   memory-worth (only when tool traces and recorded session outcomes exist,
+ *   src/memory/worth-report.ts: 2604.12007, 2610.26453, 2609.29144,
+ *   2509.26354), survey (project areas), lucid (exploration ideas, with the
+ *   idea-archive summary of idea-archive.ts merged into its stats and
+ *   findings: 2505.22954, 2612.12732, 2607.22375, 2604.24372). The four
+ *   phases before verdict-integrity rest on the dream-wiki experiment notes
+ *   named in ABOUT_STAGES (local notes, not in the repository); ABOUT_STAGES
+ *   does not list verdict-integrity, memory-worth or improvement yet. The numbered list
  *   above is the original narrative order, not the emission order.
+ *
+ *   Kill switches (DreamSessionConfig, all false by default, set by run.ts
+ *   from feature flags): disableVerdictIntegrity, disableMemoryWorth and
+ *   disableIdeaArchive each drop their output; disableImprovement drops the
+ *   improvement phase (improvement-phase.ts: 2612.12732, 2505.22954,
+ *   2503.13657), emitted after memory-worth whenever run.ts gathered
+ *   attempts or bad lines from the self-improvement ledger.
  *
  * Advisory only: nothing here writes to a store. Pure and deterministic: no
  * IO, no clock, randomness only from a PRNG seeded by the dream id.
@@ -83,7 +97,7 @@ import { surveyProject } from './survey.js';
 import { phaseAuthority, memoryEdges } from './authority.js';
 import { detectResolution } from './resolution.js';
 import { brainstormIdeas } from './brainstorm-bridge.js';
-import { phaseProvenance } from './provenance.js';
+import { phaseProvenance, sweepSessions, DEFAULT_PROVENANCE_CONFIG } from './provenance.js';
 import { phaseLedger, isAutomatic } from './ledger.js';
 import type { TraceEvent } from './trace-events.js';
 import { phaseIndexDrift } from './index-drift.js';
@@ -92,7 +106,13 @@ import { indexPromotion } from './index-promotion.js';
 import { thresholdSensitivity } from './threshold-sensitivity.js';
 import { bodyHashOf } from './verdicts.js';
 import { phaseRuntimePasses } from './runtime-passes.js';
-import { bulkPassLine, sweepCensus, type SweepCensus } from './sweeps.js';
+import { bulkPassLine, sweepCensus, writeBursts, type SweepCensus } from './sweeps.js';
+import { verdictIntegrityPhase } from './verdict-integrity.js';
+import { ideaArchiveSummary } from './idea-archive.js';
+import { improvementPhase } from './improvement-phase.js';
+// worth-report imports retrievedIdsFrom from this module: the cycle is safe
+// because neither module uses the other's exports at load time.
+import { worthCounters, worthReport } from '../memory/worth-report.js';
 
 /** Stem of the live session's trace: no stream, and a dream run in it reads every memory file. */
 const LIVE_SESSION = 'current';
@@ -116,6 +136,7 @@ import type {
   DreamSessionRecord,
   MemoryDoc,
   MemoryNote,
+  PaperRef,
   SessionSignal,
 } from './types.js';
 
@@ -158,6 +179,18 @@ export interface DreamSessionConfig {
   maxHotspots: number;
   maxProposals: number;
   maxListed: number;
+  /** Kill switch (flag dream_verdict_integrity_disabled): no verdict-integrity phase. */
+  disableVerdictIntegrity: boolean;
+  /** Kill switch (flag dream_memory_worth_disabled): no memory-worth phase. */
+  disableMemoryWorth: boolean;
+  /** Kill switch (flag dream_idea_archive_disabled): no idea-archive stats or findings in the lucid phase. */
+  disableIdeaArchive: boolean;
+  /**
+   * Kill switch (flag dream_improvement_phase_disabled) for the improvement
+   * phase. run.ts gathers no attempts when it is set; this module emits no
+   * improvement phase yet, so here it has no effect.
+   */
+  disableImprovement: boolean;
 }
 
 export const DEFAULT_SESSION_CONFIG: Readonly<DreamSessionConfig> = Object.freeze({
@@ -174,6 +207,10 @@ export const DEFAULT_SESSION_CONFIG: Readonly<DreamSessionConfig> = Object.freez
   maxHotspots: 5,
   maxProposals: 12,
   maxListed: 25,
+  disableVerdictIntegrity: false,
+  disableMemoryWorth: false,
+  disableIdeaArchive: false,
+  disableImprovement: false,
 });
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -1027,6 +1064,52 @@ function phaseIndexPromotion(input: DreamSessionInput, withheldIds: ReadonlySet<
   };
 }
 
+// ─── Memory worth ────────────────────────────────────────────────────────────
+
+/** Papers of the memory-worth phase; the rules themselves are in src/memory/worth-report.ts. */
+const MEMORY_WORTH_PAPERS: readonly PaperRef[] = Object.freeze([
+  { arxiv: '2604.12007', use: 'Memory Worth: success credit over all credit per memory, 1/k credit to each of the k memories a session read, and an evidence gate before a memory is classed (lifecycle-policy).' },
+  { arxiv: '2610.26453', use: 'Which memories are worth reusing has to be learned from task outcomes: memories read mostly by sessions that failed are put up for review.' },
+  { arxiv: '2509.26354', use: 'Accumulated memory can reward heuristics that conflict with the task in front of the agent, so a low-worth memory is proposed for review rather than kept by default; nothing is deleted.' },
+  { arxiv: '2609.29144', use: 'A memory can help one task family and hurt another; worth is compared per family when sessions carry a family label.' },
+]) as readonly PaperRef[];
+
+/**
+ * Memory worth from the sessions that read each memory and the outcome each
+ * session recorded (worth-report.ts). Fed the observe-stream trace events,
+ * whose session ids are the stream stems recordedOutcomes is keyed by;
+ * transcript events carry the store's session ids and would match no
+ * outcome. Events after the dream's time are left out, as the sweep census
+ * does. The live session and the census's bulk passes (write bursts and
+ * mapped read sweeps, as in index promotion) are never credited, nor are
+ * read sweeps (more than sweepReadLimit = 50 distinct memory reads), which
+ * index promotion drops itself with sweepSessions. The census reads the
+ * touch stream, which holds store session ids where transcripts cover the
+ * window, so write bursts and read sweeps are found on the trace events
+ * credited here (writeBursts and sweepSessions, the census's own rules).
+ * Only visible doc ids are credited, and a finding keeps only visible ids.
+ */
+function phaseMemoryWorth(input: DreamSessionInput, docs: readonly MemoryDoc[], withheldIds: ReadonlySet<string>, census: SweepCensus | null, outcomes: NonNullable<DreamSessionInput['recordedOutcomes']>): DreamPhase {
+  const visible = new Set(docs.map((d) => d.id));
+  const events = (input.traceEvents ?? []).filter((e) => e.t <= input.now && e.sessionId !== LIVE_SESSION);
+  const bulk = new Set([
+    ...(census?.writeBursts ?? []), ...(census?.mappedReadSweeps ?? []),
+    ...writeBursts(events, { memoryIds: visible }).keys(), ...sweepSessions(events, DEFAULT_PROVENANCE_CONFIG.sweepReadLimit),
+  ]);
+  const counters = worthCounters(events, outcomes, [...visible], { excludeSessions: new Set([LIVE_SESSION, ...bulk]), withheldIds });
+  const report = worthReport(counters);
+  const findings = report.findings
+    .map((f) => ({ ...f, memoryIds: f.memoryIds.filter((id) => visible.has(id) && !withheldIds.has(id)) }))
+    .filter((f) => f.memoryIds.length > 0);
+  return {
+    id: 'memory-worth', title: 'Memory worth', stage: 'Synaptic homeostasis',
+    summary: 'Credits each memory with the recorded outcomes of the past sessions that read it (1/k credit over the k memories a session read; the live session and bulk passes are left out), and lists memories read mostly by sessions that failed, for review. Report only: no memory is retired or deleted.',
+    papers: MEMORY_WORTH_PAPERS.map((p) => ({ ...p })),
+    findings,
+    stats: { ...report.stats, 'bulk-pass sessions left out': bulk.size },
+  };
+}
+
 // ─── Session ─────────────────────────────────────────────────────────────────
 
 /** Bulk-pass candidates the provenance phase reported apart, when it ran. */
@@ -1108,9 +1191,26 @@ export function runDreamSession(input: DreamSessionInput, config?: Partial<Dream
   if (input.runtimePasses?.length) {
     phases.push(phaseRuntimePasses([...input.runtimePasses], { lastDreamTs: input.lastDreamTs, full: input.full === true }));
   }
+  // Verdict history audit (verdict-integrity.ts), when run.ts gathered the log and the ledger.
+  if (input.verdictIntegrity && !cfg.disableVerdictIntegrity) {
+    phases.push(verdictIntegrityPhase({ ...input.verdictIntegrity, nowMs: input.now }));
+  }
+  // Memory worth (src/memory/worth-report.ts), when sessions touched memories and recorded outcomes.
+  const worthRan = touches !== undefined && input.recordedOutcomes !== undefined && !cfg.disableMemoryWorth;
+  if (worthRan) phases.push(phaseMemoryWorth(input, docs, indexWithheld, census, input.recordedOutcomes!));
+  // Self-improvement ledger (improvement-phase.ts), when run.ts gathered attempts or bad ledger lines.
+  if (input.improvementAttempts !== undefined && !cfg.disableImprovement) {
+    phases.push(improvementPhase({ attempts: input.improvementAttempts, nowMs: input.now, ...(input.improvementParseErrors ? { parseErrors: input.improvementParseErrors } : {}) }));
+  }
   const survey = input.project ? surveyProject(input.project, input.now) : null;
   if (survey) phases.push(survey.phase);
   const lucid = phaseLucid(input, docs, phases, survey?.seeds ?? []);
+  // Idea-archive views over the lucid ideas (idea-archive.ts): stats merged, findings appended as archive-<n>.
+  if (!cfg.disableIdeaArchive) {
+    const archive = ideaArchiveSummary(lucid.ideas);
+    Object.assign(lucid.phase.stats, archive.stats);
+    lucid.phase.findings.push(...archive.findings);
+  }
   phases.push(lucid.phase);
   if (input.repoFacts) {
     const facts = input.repoFacts;
@@ -1162,6 +1262,7 @@ export function runDreamSession(input: DreamSessionInput, config?: Partial<Dream
       'The authority audit is lexical (approval words, label lines, Why/How-to-apply headings); authority is judged by source, so each flag is a prompt to recover the source, not a verdict (chosen).',
       'Follow-up resolution is checked against repository facts (tracked files, branch sync, skill deploy parity) and shown as advice; it never closes an idea (chosen).',
       'Every output is advisory. The dream writes no memory file, index line or store record.',
+      ...(worthRan ? ['Memory worth credits only the observe-stream tool traces, whose session ids match the recorded outcomes; reads seen only in native transcripts are not credited, and write bursts and read sweeps are found on those traces as well as in the sweep census. No task-family labels are gathered, so the per-family comparison of worth-report.ts never fires here.'] : []),
       ...(census ? [bulkPassLine(census, bulkCandidatesOf(phases))].filter((l): l is string => l !== null) : []),
     ],
   };

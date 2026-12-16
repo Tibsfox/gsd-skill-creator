@@ -3,6 +3,15 @@
  * persist the record and regenerate the wiki. The only writes go under the
  * wiki output directory; no memory file or store is touched.
  *
+ * Self-improvement inputs (read-only, each behind a kill switch read from
+ * feature_flags; a missing key reads false, so each runs by default): the
+ * verdict history and ledger for the verdict-integrity phase
+ * (verdict-integrity.ts, arXiv 2612.23467, 2505.22954), the memory-worth
+ * phase (src/memory/worth-report.ts, arXiv 2604.12007, 2610.26453), the
+ * idea-archive summary (idea-archive.ts, arXiv 2607.22375) and the attempt
+ * ledger (src/self-improvement/attempt-io.ts, arXiv 2612.12732) carried for
+ * the improvement phase.
+ *
  * @module dream/run
  */
 
@@ -31,6 +40,9 @@ import { bodyHashOf } from './verdicts.js';
 import { readRuntimePasses } from './runtime-passes-file.js';
 import { DREAM_PASS_LOG_FILE } from '../memory/dream-pass-log.js';
 import { inputsFingerprint, memoryFingerprint, repoHeadOf, sameFingerprint, sessionsFingerprint, type DreamFingerprint } from './fingerprint.js';
+import { readBooleanFlag } from '../settings/read-settings.js';
+import { DEFAULT_ATTEMPTS_PATH, readAttempts } from '../self-improvement/attempt-io.js';
+import type { AttemptRecord } from '../self-improvement/types.js';
 
 /**
  * Version of the dream engine, written into every record. Bump it by hand
@@ -38,7 +50,64 @@ import { inputsFingerprint, memoryFingerprint, repoHeadOf, sameFingerprint, sess
  * dream records, so a dream over unchanged inputs is not saved as a stub of
  * a record the old engine wrote.
  */
-export const ENGINE_VERSION = '2026-12-13.2';
+export const ENGINE_VERSION = '2026-12-16.1';
+
+/**
+ * Kill switches of the self-improvement wiring and the feature flag behind
+ * each (feature_flags.<name>; a missing key reads false, so the behaviour
+ * runs). A switch set to true in RunDreamOptions.config also turns it off.
+ */
+export const DREAM_SI_FLAGS = Object.freeze({
+  disableVerdictIntegrity: 'dream_verdict_integrity_disabled',
+  disableMemoryWorth: 'dream_memory_worth_disabled',
+  disableIdeaArchive: 'dream_idea_archive_disabled',
+  disableImprovement: 'dream_improvement_phase_disabled',
+} as const);
+
+/** The self-improvement kill switches of DreamSessionConfig. */
+export type DreamSiSwitches = Pick<DreamSessionConfig, keyof typeof DREAM_SI_FLAGS>;
+
+/** File name of the verdict history under the wiki directory, written by `dream judge` (VERDICT_LOG_FILE in cli/commands/dream.ts). */
+const VERDICT_LOG = 'findings-verdict-log.jsonl';
+
+/** The switches from the feature flags, or from config when it sets one to true. */
+export function readSiSwitches(config?: Partial<DreamSessionConfig>): DreamSiSwitches {
+  const out = {} as DreamSiSwitches;
+  for (const k of Object.keys(DREAM_SI_FLAGS) as (keyof DreamSiSwitches)[]) {
+    out[k] = config?.[k] === true || readBooleanFlag(['feature_flags', DREAM_SI_FLAGS[k]]);
+  }
+  return out;
+}
+
+/** Self-improvement parts of the inputs fingerprint; each is folded in only when present. */
+export interface SiFingerprintParts {
+  /** Non-blank lines of findings-verdict-log.jsonl. */
+  verdictLogLines?: number;
+  /** Ids of the attempt ledger's records (content hashes), in file order. */
+  attemptIds?: readonly string[];
+  /** Attempt ledger lines that did not parse. */
+  attemptParseErrors?: number;
+  /** Flags of the switches that are turned off, so turning one off is not stubbed against a record that ran it. */
+  disabled?: readonly string[];
+}
+
+/**
+ * The inputs hash with the self-improvement parts folded in. A part that is
+ * absent, 0 or empty is left out, and with nothing left the base hash comes
+ * back unchanged, so a dream without a verdict log, attempts or a switch
+ * turned off keeps the hash it had before this wiring. inputsFingerprint
+ * takes a fixed set of parts, so the base hash and the extra parts go
+ * through it once more as one tagged value rather than through a second
+ * hash helper. Only counts, content-hash ids and flag names go in, and only
+ * a digest comes out.
+ */
+export function inputsWithSelfImprovement(baseInputs: string, parts: SiFingerprintParts): string {
+  const present = Object.entries(parts)
+    .filter(([, v]) => v !== undefined && v !== 0 && !(Array.isArray(v) && v.length === 0))
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  if (present.length === 0) return baseInputs;
+  return inputsFingerprint({ seeds: ['self-improvement/v1', baseInputs, Object.fromEntries(present)] });
+}
 
 export { withheldIdsOf };
 
@@ -317,13 +386,46 @@ export function runDream(opts: RunDreamOptions): RunDreamResult {
   // The runtime memory's own dream passes, if it has logged any (counts and reasons only, so no scrub is needed).
   const runtimePasses = opts.repoRoot ? readRuntimePasses(join(opts.repoRoot, '.planning', 'memory', DREAM_PASS_LOG_FILE)) : [];
   const srcTerms = opts.repoRoot ? gatherSrcTerms(opts.repoRoot) : new Set<string>();
+  // Self-improvement inputs, each behind its kill switch (DREAM_SI_FLAGS). Read here, never written:
+  // only `dream judge` writes the verdict ledger and log, and only the improvement tools append attempts.
+  const si = readSiSwitches(opts.config);
+  let verdictLogText = '';
+  if (!si.disableVerdictIntegrity) {
+    try { verdictLogText = readFileSync(join(opts.outDir, VERDICT_LOG), 'utf8'); } catch { /* no history yet */ }
+  }
+  const verdictIntegrity = si.disableVerdictIntegrity ? undefined : {
+    logText: verdictLogText,
+    ledger: gatherVerdicts(opts.outDir),
+    engineByDream: new Map(previous.filter((r) => typeof r.engineVersion === 'string').map((r) => [r.dreamId, r.engineVersion as string] as const)),
+    currentEngine: ENGINE_VERSION,
+  };
+  let attempts: AttemptRecord[] = [];
+  let attemptErrors = 0;
+  if (opts.repoRoot && !si.disableImprovement) {
+    try {
+      const read = readAttempts(join(opts.repoRoot, DEFAULT_ATTEMPTS_PATH));
+      attempts = read.records;
+      attemptErrors = read.errors.length;
+    } catch {
+      warnings.push('attempt ledger ' + DEFAULT_ATTEMPTS_PATH + ' could not be read: the dream carries no attempts');
+    }
+  }
   // Hashes only (fingerprint.ts): no memory id, path or text reaches the record.
   const fingerprint: DreamFingerprint = {
     memory: memoryFingerprint(docs, indexRaw),
     sessions: sessionsFingerprint(opts.sessionsDir),
     ...(opts.repoRoot ? (() => { const h = repoHeadOf(opts.repoRoot as string); return h ? { repoHead: h } : {}; })() : {}),
     // rawSeeds, not seeds: git ages are relative to now, so they change every dream.
-    inputs: inputsFingerprint({ decisions, seeds: rawSeeds, srcTerms, full: opts.full, config: opts.config ?? null, ...(opts.sessionFacts?.length ? { transcripts: opts.sessionFacts.map((f) => [f.sessionId, f.turnsRead, f.memoryReads.length, f.memoryWrites.length, f.corrections.length]) } : {}), ...(runtimePasses.length ? { runtimePasses: runtimePasses.map((p) => [p.now, p.fired, p.committed, p.counts.merged, p.facts.refused]) } : {}) }),
+    inputs: inputsWithSelfImprovement(
+      inputsFingerprint({ decisions, seeds: rawSeeds, srcTerms, full: opts.full, config: opts.config ?? null, ...(opts.sessionFacts?.length ? { transcripts: opts.sessionFacts.map((f) => [f.sessionId, f.turnsRead, f.memoryReads.length, f.memoryWrites.length, f.corrections.length]) } : {}), ...(runtimePasses.length ? { runtimePasses: runtimePasses.map((p) => [p.now, p.fired, p.committed, p.counts.merged, p.facts.refused]) } : {}) }),
+      // A new verdict (one more log line) or a new attempt changes the hash; absent parts leave it as it was.
+      {
+        verdictLogLines: verdictLogText.split('\n').filter((l) => l.trim() !== '').length,
+        attemptIds: attempts.map((a) => a.id),
+        attemptParseErrors: attemptErrors,
+        disabled: (Object.keys(DREAM_SI_FLAGS) as (keyof DreamSiSwitches)[]).filter((k) => si[k]).map((k) => DREAM_SI_FLAGS[k]),
+      },
+    ),
   };
   // Sweep-aware dates (clock.ts): a bulk re-stamp of many memories at once does not make them new.
   // Body digests let it keep the date of a memory whose content really changed inside a sweep.
@@ -359,7 +461,9 @@ export function runDream(opts: RunDreamOptions): RunDreamResult {
     ...(verifierFacts ? { verifierFacts } : {}),
     tracedDays: [...new Set([...gatherTraceDays(opts.sessionsDir), ...transcriptDays(opts.sessionFacts ?? [])])].sort(),
     ...(runtimePasses.length ? { runtimePasses } : {}),
-  }, opts.config);
+    ...(verdictIntegrity ? { verdictIntegrity } : {}),
+    ...(attempts.length > 0 || attemptErrors > 0 ? { improvementAttempts: attempts, improvementParseErrors: attemptErrors } : {}),
+  }, { ...(opts.config ?? {}), ...si });
   if (clock.sweeps.length) {
     rawRecord.deviations.push('Memory dates: ' + clock.sweeps.map((s) => s.size + ' memories re-stamped together at ' + new Date(s.at).toISOString().slice(0, 16) + 'Z').join('; ') +
       ' (bulk metadata passes, clock.ts). ' + clock.adjusted.size + ' memories are dated by their last date before the sweep, so the timeline, perishability and momentum do not count them as new writes.' +
