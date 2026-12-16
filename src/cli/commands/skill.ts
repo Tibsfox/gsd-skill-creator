@@ -47,10 +47,25 @@ export async function skillCommand(
 
       p.log.message(pc.bold(`Shipping ${skillName}: validate -> critique -> test-triggering`));
       let failed = 0;
-      const gate = async (label: string, run: () => Promise<number>): Promise<boolean> => {
-        const ok = (await run()) === 0;
+      // Each gate that ran, for the improvement ledger. A gate whose run function
+      // throws counts as failed (threw: true); the error is reported, not rethrown.
+      // A gate skipped by the short-circuit is absent.
+      const gates: import('../../self-improvement/ship-recorder.js').ShipGateResult[] = [];
+      const gate = async (
+        label: import('../../self-improvement/ship-recorder.js').ShipGateName,
+        run: () => Promise<number>,
+      ): Promise<boolean> => {
+        let ok = false;
+        let threw = false;
+        try {
+          ok = (await run()) === 0;
+        } catch (err) {
+          threw = true;
+          p.log.error(`${label} threw: ${err instanceof Error ? err.message : String(err)}`);
+        }
         p.log.message(`  ${ok ? pc.green('PASS') : pc.red('FAIL')}  ${label}`);
         if (!ok) failed++;
+        gates.push(threw ? { name: label, ok: false, threw: true } : { name: label, ok });
         return ok;
       };
 
@@ -59,6 +74,43 @@ export async function skillCommand(
         const okCritique = await gate('critique', () => critiqueCommand(skillName, { skillsDir, mock, reviewerTimeout }));
         if (okCritique || continueOnFail) {
           await gate('test-triggering', () => testTriggeringCommand(skillName, { skillsDir, mock, reviewerTimeout }));
+        }
+      }
+
+      // Record the real run in the improvement ledger (ASGM Evolution Memory,
+      // arXiv 2612.12732). A --mock run measures nothing and is not recorded.
+      // Kill switch: feature_flags.improvement_ledger_disabled. Recording never
+      // changes the exit code.
+      const SKIP_LEDGER = Symbol('ledger disabled');
+      if (!mock) {
+        try {
+          const { readBooleanFlag } = await import('../../settings/read-settings.js');
+          if (readBooleanFlag(['feature_flags', 'improvement_ledger_disabled'])) throw SKIP_LEDGER;
+          const [{ recordShipAttempt }, { UNCHANGED_REASON_PREFIX, OUTSIDE_REPO_REASON_PREFIX }, { DEFAULT_ATTEMPTS_PATH }] = await Promise.all([
+            import('../../self-improvement/ship-record-io.js'),
+            import('../../self-improvement/ship-recorder.js'),
+            import('../../self-improvement/attempt-io.js'),
+          ]);
+          const res = recordShipAttempt({
+            repoRoot: process.cwd(),
+            skillsDir,
+            skillName,
+            gates,
+            now: new Date().toISOString(),
+          });
+          if (res.recorded) {
+            const labels = res.labels.length > 0 ? ` — labels: ${res.labels.join(', ')}` : '';
+            p.log.message(`Recorded attempt ${res.id} (${res.outcome}) in ${DEFAULT_ATTEMPTS_PATH}${labels}`);
+          } else if (res.reason.startsWith(UNCHANGED_REASON_PREFIX) || res.reason.startsWith(OUTSIDE_REPO_REASON_PREFIX)) {
+            // A skip, not a failure: shown only with --verbose.
+            if (subArgs.includes('--verbose') || subArgs.includes('-v')) {
+              p.log.message(pc.dim(`Attempt not recorded: ${res.reason}`));
+            }
+          } else {
+            p.log.warn(`Attempt not recorded: ${res.reason}`);
+          }
+        } catch (err) {
+          if (err !== SKIP_LEDGER) p.log.warn(`Attempt not recorded: ${err instanceof Error ? err.message : String(err)}`);
         }
       }
 

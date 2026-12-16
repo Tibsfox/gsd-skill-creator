@@ -134,3 +134,135 @@ describe('skill (unknown subcommand)', () => {
     expect(code).toBe(1);
   });
 });
+
+// skill ship records each real run in the improvement ledger (ASGM Evolution
+// Memory, arXiv 2612.12732: every attempt is appended, rejected ones included).
+// The gate commands, the recorder and the flag reader are mocked, so no model
+// is called and nothing is written; skill.js is re-imported after the mocks.
+describe('skill ship records the attempt (arXiv 2612.12732)', () => {
+  const validateCommand = vi.fn<(...a: unknown[]) => Promise<number>>();
+  const critiqueCommand = vi.fn<(...a: unknown[]) => Promise<number>>();
+  const testTriggeringCommand = vi.fn<(...a: unknown[]) => Promise<number>>();
+  const recordShipAttempt = vi.fn();
+  const readBooleanFlag = vi.fn<(keyPath: readonly string[]) => boolean>();
+  const MOCKED = ['./validate.js', './critique.js', './test-triggering.js', '../../self-improvement/ship-record-io.js', '../../settings/read-settings.js'];
+  let out: string[];
+
+  async function ship(extra: string[] = []): Promise<number> {
+    const { skillCommand: fresh } = await import('./skill.js');
+    return fresh(['skill', 'ship', 'foo-skill', ...extra], () => '.claude/skills', parseStringFlag);
+  }
+
+  beforeEach(() => {
+    vi.resetModules();
+    validateCommand.mockReset().mockResolvedValue(0);
+    critiqueCommand.mockReset().mockResolvedValue(0);
+    testTriggeringCommand.mockReset().mockResolvedValue(0);
+    recordShipAttempt.mockReset().mockReturnValue({ recorded: true, id: 'abcdef0123456789', outcome: 'NEUTRAL', labels: [], reason: 'parent x' });
+    readBooleanFlag.mockReset().mockReturnValue(false);
+    vi.doMock('./validate.js', () => ({ validateCommand }));
+    vi.doMock('./critique.js', () => ({ critiqueCommand }));
+    vi.doMock('./test-triggering.js', () => ({ testTriggeringCommand }));
+    vi.doMock('../../self-improvement/ship-record-io.js', () => ({ recordShipAttempt }));
+    vi.doMock('../../settings/read-settings.js', () => ({ readBooleanFlag }));
+    out = [];
+    vi.spyOn(process.stdout, 'write').mockImplementation(((chunk: unknown) => {
+      out.push(String(chunk));
+      return true;
+    }) as typeof process.stdout.write);
+    vi.spyOn(console, 'log').mockImplementation((...a: unknown[]) => {
+      out.push(a.map(String).join(' '));
+    });
+  });
+
+  afterEach(() => {
+    for (const m of MOCKED) vi.doUnmock(m);
+    vi.resetModules();
+    vi.restoreAllMocks();
+  });
+
+  it('calls the recorder once on a non-mock ship with every gate result and prints the recorded line', async () => {
+    const code = await ship();
+    expect(code).toBe(0);
+    expect(readBooleanFlag).toHaveBeenCalledWith(['feature_flags', 'improvement_ledger_disabled']);
+    expect(recordShipAttempt).toHaveBeenCalledTimes(1);
+    const arg = recordShipAttempt.mock.calls[0]![0] as Record<string, unknown>;
+    expect(arg).toMatchObject({
+      repoRoot: process.cwd(),
+      skillsDir: '.claude/skills',
+      skillName: 'foo-skill',
+      gates: [
+        { name: 'validate', ok: true },
+        { name: 'critique', ok: true },
+        { name: 'test-triggering', ok: true },
+      ],
+    });
+    expect(Number.isFinite(Date.parse(String(arg.now)))).toBe(true);
+    expect(out.join('')).toContain('Recorded attempt abcdef0123456789 (NEUTRAL) in .planning/self-improvement/attempts.jsonl');
+  });
+
+  it('does not call the recorder on --mock', async () => {
+    const code = await ship(['--mock']);
+    expect(code).toBe(0);
+    expect(recordShipAttempt).not.toHaveBeenCalled();
+  });
+
+  it('does not call the recorder when improvement_ledger_disabled is set', async () => {
+    readBooleanFlag.mockImplementation((k) => k.join('.') === 'feature_flags.improvement_ledger_disabled');
+    const code = await ship();
+    expect(code).toBe(0);
+    expect(recordShipAttempt).not.toHaveBeenCalled();
+  });
+
+  it('passes only the gates that ran when critique fails and the short-circuit stops', async () => {
+    critiqueCommand.mockResolvedValue(1);
+    recordShipAttempt.mockReturnValue({ recorded: true, id: 'feedface00000000', outcome: 'REJECTED', labels: ['own-test-edited', 'self-judged'], reason: 'parent x' });
+    const code = await ship();
+    expect(code).toBe(1);
+    expect(testTriggeringCommand).not.toHaveBeenCalled();
+    expect((recordShipAttempt.mock.calls[0]![0] as { gates: unknown }).gates).toEqual([
+      { name: 'validate', ok: true },
+      { name: 'critique', ok: false },
+    ]);
+    expect(out.join('')).toContain('Recorded attempt feedface00000000 (REJECTED) in .planning/self-improvement/attempts.jsonl — labels: own-test-edited, self-judged');
+  });
+
+  it('catches a gate that throws, counts it as failed with threw: true, and returns 1', async () => {
+    critiqueCommand.mockRejectedValue(new Error('reviewer timed out'));
+    const code = await ship();
+    expect(code).toBe(1);
+    expect((recordShipAttempt.mock.calls[0]![0] as { gates: unknown }).gates).toEqual([
+      { name: 'validate', ok: true },
+      { name: 'critique', ok: false, threw: true },
+    ]);
+  });
+
+  it('keeps the exit code when recording fails, and prints a warning', async () => {
+    recordShipAttempt.mockImplementation(() => {
+      throw new Error('disk full');
+    });
+    expect(await ship()).toBe(0);
+    expect(out.join('')).toContain('Attempt not recorded: disk full');
+
+    recordShipAttempt.mockReset().mockReturnValue({ recorded: false, labels: [], reason: 'SKILL.md not found in /x' });
+    expect(await ship()).toBe(0);
+    expect(out.join('')).toContain('Attempt not recorded: SKILL.md not found in /x');
+  });
+
+  it('prints an unchanged skip only with --verbose', async () => {
+    recordShipAttempt.mockReturnValue({ recorded: false, labels: [], reason: 'unchanged since abcdef0123456789' });
+    expect(await ship()).toBe(0);
+    expect(out.join('')).not.toContain('Attempt not recorded');
+    expect(await ship(['--verbose'])).toBe(0);
+    expect(out.join('')).toContain('Attempt not recorded: unchanged since abcdef0123456789');
+  });
+
+  it('treats a skill outside the repository (user scope) as a quiet skip, not a warning', async () => {
+    const reason = 'outside the repository: skill directory /home/u/.claude/skills/foo-skill is not under /repo';
+    recordShipAttempt.mockReturnValue({ recorded: false, labels: [], reason });
+    expect(await ship()).toBe(0);
+    expect(out.join('')).not.toContain('Attempt not recorded');
+    expect(await ship(['--verbose'])).toBe(0);
+    expect(out.join('')).toContain('Attempt not recorded: ' + reason);
+  });
+});
