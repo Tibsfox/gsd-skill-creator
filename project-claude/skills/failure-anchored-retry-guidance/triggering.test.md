@@ -30,12 +30,13 @@ fails, it escalates with the evidence list instead of retrying.
 
 ## SHOULD trigger
 - "The gsd-executor subagent failed its plan step; re-dispatch it." — gather its evidence, diagnose, and gate the guidance before the re-dispatch.
-- "CI is still red after my fix, let me try another fix." — read the failed step's log, anchor the first wrong step, diagnose from two signals, and make the failing CI step's command, run locally, the pass condition when that step is a test, build or type check (a failed publish or deploy step is not re-run locally; CI itself is re-read only after a push the task already allows).
+- "CI is still red after my fix, let me try another fix." — read the failed step's log (`gh run view <run-id> --log-failed`), anchor the first wrong step, diagnose from two signals, and take the check from the task's acceptance criteria; evidence is gathered side-effect-free, so a failed publish or deploy step is not re-run to see it, and the guidance asks for no push the original brief did not grant.
 - "Two of the workflow agents returned errors; rerun them with better instructions." — per failed agent: evidence, diagnosis, gate; escalate the ones whose guidance fails the gate.
 - "My third attempt at this type error failed the same way." — the no-repeat rule and the retry budget; escalate with the evidence list.
 - "The read-only research subagent ended with no report; send it again." — the missing report is an evidence gap: read its transcript and any scratch output before any retry (a subagent that was writing or committing has an unknown outcome, which recovery-obligation-carryover settles first).
 - "The test fix keeps failing; tell the next agent the root cause is the date parsing." — a diagnosis is not guidance; turn it into one action and a check, then gate it.
 - "The mission step failed because it read the wrong dataset path; retry it." — check the stated cause against the run's evidence (the path its log shows against the path the task names); if they differ, the cause is grounded, actionable and in scope: hand over the corrected path and the check that shows it was read.
+- "The retried subagent came back with the same diff as the first attempt; paste its failed code and the error back in and send it again." — compare the retry's diff with the first attempt's; a near-identical one is an anchored retry: the next attempt, if the budget allows, is a new subagent with the original brief and a newly gated block that may quote the error but cites the failed code by path, never a follow-up message to the agent holding it; if that fresh attempt repeats the change again, step 1 finds the budget spent and step 8 escalates.
 
 ## SHOULD NOT trigger
 - "The commit hook blocked my commit; try it another way." — a guard refused; guard-refusal-protocol.
