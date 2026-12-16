@@ -246,7 +246,13 @@
       "model_affinity_force_haiku": false,
       "model_affinity_force_opus": false,
       "experimental_quintessence_report": false,
-      "experimental_dual_impl_promotion": false
+      "experimental_dual_impl_promotion": false,
+      "improvement_ledger_disabled": false,
+      "acceptance_gate_disabled": false,
+      "dream_improvement_phase_disabled": false,
+      "dream_verdict_integrity_disabled": false,
+      "dream_memory_worth_disabled": false,
+      "dream_idea_archive_disabled": false
     }
   }
 }
