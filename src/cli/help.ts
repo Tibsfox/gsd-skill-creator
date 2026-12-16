@@ -97,6 +97,7 @@ Commands:
   college, col      Explore the .college/ departments (list, explore, translate, try)
   dream             Offline advisory dream over project memory; renders .planning/dream-wiki (run, render, digest, eval, history, rescrub, decide, agenda)
   flywheel, fw      Navigable lineage: source -> concept -> skill -> activations -> corrections (status)
+  improve           Read-only self-improvement ledger and integrity report (log, parents, calibration, check)
   intelligence, intel  Mirror intelligence-KB findings into pgvector memory (mirror-findings)
   source, src       Inspect the unified source ledger (ledger list, show, dedup-check)
   retro, retrospective  Generate a milestone retrospective and route action items (milestone --since)
