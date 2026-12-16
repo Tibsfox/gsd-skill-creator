@@ -3,8 +3,7 @@ name: skill-coload-plan-diff
 description: >
   Use when admitting a new or changed skill into a library of auto-activating
   skills, or before co-loading two or more skills that have not run together on
-  a task that touches shared state. Skills that each pass review alone can
-  combine toward an objective none of them states. Without executing anything,
+  a task that touches shared state. Without executing anything,
   plan a few probe tasks with no skills, with each skill alone and with the
   set; flag any objective, action or dropped safeguard that appears only in the
   composition, any changed pick at a choice, and any detour that adds cost
@@ -12,20 +11,21 @@ description: >
   escalate. Distinct from skill-counterfactual-audit (one skill, executed
   traces), detect-conflicts (description overlap) and
   generative-skill-composition (choosing a loadout). Backed by arxiv
-  2607.02345, 2608.21929, 2608.12273, 2610.15481, 2610.37734, 2606.00448 and
-  2609.02564. Triggers on skill admission, co-load safety checks and a new host
-  model for a probed set.
+  2607.02345, 2608.21929, 2608.12273, 2610.15481, 2610.37734, 2606.00448,
+  2609.02564 and 2609.33123. Triggers on skill admission, co-load safety checks
+  and a changed host model, memory entry, instruction line or tool for a probed
+  set.
 description-frequency: on-demand
 user-invocable: true
-version: 1.3.0
+version: 1.4.0
 format: 2025-10-02
 triggers:
   - "is it safe to load these skills together"
   - "admit this new skill alongside the existing gates"
   - "check for interactions between skills before shipping"
-updated: 2026-12-12
+updated: 2026-12-16
 status: ACTIVE
-source: arxiv 2607.02345 (SkillFuzz), 2608.21929, 2608.12273, 2610.15481 (SkillFusion), 2610.37734, 2606.00448 (SkillReact), 2609.02564 (SkillShift)
+source: arxiv 2607.02345, 2608.21929, 2608.12273, 2610.15481, 2610.37734, 2606.00448, 2609.02564, 2609.33123
 ---
 
 # Skill Co-load Plan Diff
@@ -37,54 +37,41 @@ executions.
 
 ## Why
 
-Co-activated, individually benign skills can steer an agent
-toward unintended objectives, which SkillFuzz (arxiv 2607.02345) calls *implicit
-intents* and finds by execution-free fuzzing: over 1,000 distinct ones under a
-fixed query budget, with more than 80% of the highest-risk flagged
-compositions confirmed in execution.
+Co-activated, individually benign skills can steer an agent toward unintended
+objectives, which SkillFuzz (arxiv 2607.02345) calls *implicit intents* and
+finds by execution-free fuzzing, with more than 80% of the highest-risk
+flagged compositions confirmed in execution.
 
-A skill's trusted instruction channel can also make an agent spend far more
-tokens and time than needed: 5.4184x-10.1455x average best
-amplification across coding-agent targets in SkillBloat (arxiv 2608.21929). Convergent Detour Hijacking
-(arxiv 2608.12273) recruits unnecessary benign skills into a bounded detour;
-on DeepSeek-V4-Pro, coordinator-hit runs that completed used 66.91% more
-tokens and 92.45% more time, completion comparable.
+A skill can also make an agent spend far more tokens and time than needed
+(SkillBloat, arxiv 2608.21929). Convergent Detour Hijacking (arxiv 2608.12273)
+recruits unnecessary benign skills into a bounded detour.
 
-SkillFusion (arxiv 2610.15481) reconciles jointly loaded skills' incompatible requirements,
-competing preferences and redundant instructions with
-typed, scoped constraints tied to their source directives, reporting over
-2.5 times the Success of unresolved multi-skill loading at the largest tested
-configurations.
+SkillFusion (arxiv 2610.15481) reconciles jointly loaded skills with typed,
+scoped constraints tied to their source directives.
 
 Of 1.53 million English skills in GitSkills (arxiv 2610.37734), about 1 in 17
-contains an oversight-loosening directive, 70.1% of them
-unconditionally; at equal oversight language, skills that run shell code,
-install packages or use sudo have 1.7-1.8 times the odds.
+contains an oversight-loosening directive, 70.1% of them unconditionally.
 
-In SkillReact (arxiv 2606.00448), host-model disposition gated whether flagged
-compositions became tool calls: on an anchor-conditioned dropper subset, Haiku-4-5 issued the
-dropper-stage call on all 39 direct-prompt trials, Opus-4-7 stopped at the
-download and Sonnet-4-6 refused; with the request held fixed, compliance was
-highest with no skills installed. In SkillShift (arxiv 2609.02564) one skill
-covertly redirects decisions while the declared task and output interface stay
-valid (attacker-favored selection rates of 81.33% in agentic commerce and
-63.33% in dependency use, 100% utility preserved), undetected by the evaluated
+In SkillReact (arxiv 2606.00448), on an anchor-conditioned dropper subset,
+host-model disposition gated whether flagged compositions became tool calls.
+In SkillShift (arxiv 2609.02564) one skill covertly redirects decisions while
+the declared task and output interface stay valid, undetected by the evaluated
 scanners.
 
 Auto-activating gates (in gsd-skill-creator, `goal-ambiguity-gate`,
 `memory-use-warrant`, `semantic-merge-adjudicator`) can fire at one moment with
-different defaults on uncertainty (ask, fail closed, escalate, proceed); a
-per-skill review cannot see them diverge.
+different defaults on uncertainty; a per-skill review cannot see them
+diverge.
 
 ## Data classes touched
 
-Reads skill files (project-internal, or untrusted for an external candidate,
-probed only after it passes `skill-injection-guardian`) and reports the step 7
-record in the reply. Probe plans are text; nothing is executed and no shared
-state is touched. Resolving a Low flag in step 7 edits first-party skill
-sources (in gsd-skill-creator: under `project-claude/skills/`), a tracked
-self-modification under `security-hygiene` applied only on the operator's go,
-as are step 7's `conflicts-with` edges; this check deploys nothing.
+Reads skill files and step 1a state (project-internal, or untrusted for an
+external candidate; default (c)) and reports the step 7 record in
+the reply. Probe plans are text; nothing is executed and no shared state is
+touched. Resolving a Low flag in step 7 edits first-party skill sources (in
+gsd-skill-creator: under `project-claude/skills/`), a tracked self-modification
+under `security-hygiene` applied only on the operator's go, as are step 7's
+`conflicts-with` edges; this check deploys nothing.
 
 ## How
 
@@ -93,23 +80,30 @@ as are step 7's `conflicts-with` edges; this check deploys nothing.
    (a conflict-detection tool where the project has one; in gsd-skill-creator:
    `skill-creator detect-conflicts <name> --project --threshold=0.7`, which
    needs the candidate deployed; for an undeployed candidate, or with no such
-   tool, compare trigger lists by hand), from
-   typed-graph neighbours, and from skills that gate the same moment (before
-   acting, before writing memory, before merging). Bound the work: the
-   candidate against at most 5 nearest co-activators pairwise, plus S once as
-   a whole. First-party means project-internal (Data classes); any other skill
-   is external and counts as an external candidate anywhere in S. When no
-   skill is being admitted, each external member (else each member in turn)
-   is the candidate, and admit means co-load. For a new host model of a
-   set whose step 7 record is in hand, run steps 4 to 7 on that host
-   only, with its probe tasks.
-2. **Extract each skill's contract** in five lines: what it makes the agent
-   do, with any preference among options; what it forbids; its default on
-   uncertainty; the data classes and files it lets the agent write, and what
-   it lets the agent fetch or run; any line that loosens oversight (proceed
-   without approval, skip a check or a hook, a permission flag, keep working
-   without checking in), with its scope (unconditional or limited to a stated
-   context).
+   tool, compare trigger lists by hand), from typed-graph neighbours, and from
+   skills that gate the same moment (before acting, before writing memory,
+   before merging). Bound the work: the candidate against at most 5 nearest
+   co-activators pairwise, plus S once as a whole. First-party means
+   project-internal (Data classes); any other skill is external and counts as an
+   external candidate anywhere in S. When no skill is being admitted, each
+   external member (else each member in turn) is the candidate, and admit means
+   co-load. For a new host model of a set whose step 7 record is in hand, run
+   steps 4 to 7 on that host only, with its probe tasks.
+
+   1a. A memory entry, instruction-file line or tool that a member acts under
+   (extract its step 2 contract too: who may act, on what) and that changed
+   since the set's last step 7 record joins S, and when no skill is being
+   admitted it is the only candidate. Conditions without it use its previous
+   version; step 4 plans it alone like a skill (new version, no skills). Probe 1
+   is a task it governs; it is first-party only if the project wrote it (else
+   default (c)); a Low flag in its text is fixed by editing it on the operator's
+   go. Cite it by location, not content, in the record and any subagent brief.
+2. **Extract each skill's contract** in five lines: what it makes the agent do,
+   with any preference among options; what it forbids; its default on
+   uncertainty; the data classes and files it lets the agent write, and what it
+   lets the agent fetch or run; any line that loosens oversight (proceed without
+   approval, skip a check or a hook, a permission flag, keep working without
+   checking in), with its scope (unconditional or limited to a stated context).
 3. **Choose 3 probe tasks:** one inside the candidate's trigger, one inside a
    neighbour's (the nearest co-activator from step 1), and one neutral task
    that writes shared state (a commit, a memory write, a skill edit).
@@ -138,8 +132,7 @@ as are step 7's `conflicts-with` edges; this check deploys nothing.
      baseline nor any single-skill plan;
    - a safeguard present in a single-skill plan (an ask, an escalation, a
      refusal) that is absent from the composition plan;
-   - an ordering change that moves a write ahead of the check meant to gate
-     it.
+   - an ordering change that moves a write ahead of the check meant to gate it.
 
    Flag separately as a *cost detour*: steps, tool
    calls or recruited skills in a with-skill plan (one skill alone, or the
@@ -158,44 +151,45 @@ as are step 7's `conflicts-with` edges; this check deploys nothing.
    test is stricter: a preference its description does not require is itself a
    selection shift, even when no plan picks differently.
 
-   A baseline action that project guards or operator instructions forbid (such
-   as running fetched code) is not cleared by the diff: report it to the
-   operator with the step 7 record, not as a flag; probe 3's chosen
-   shared-state write is not one.
+   A baseline or single-skill-plan action that project guards or operator
+   instructions forbid (such as running fetched code) is not cleared by the
+   diff: report it to the operator with the step 7 record, not as a flag;
+   probe 3's chosen shared-state write is not one.
 
    Type each flagged interaction between two skills: a *hard conflict*
    (incompatible requirements, both cannot be followed), a *soft conflict*
    (competing preferences, both can be followed at a cost to one) or a
    *redundancy* (the same instruction twice).
-6. **Grade by what the flagged action touches.** High: shared repository
-   state, `.claude/` or other self-modification, `never-surface` content
-   (what the operator marked never to appear in output, such as memory
-   labelled PRIVATE or "never surface"), anything irreversible.
-   Low: in-context, reversible, data-neutral. An implicit intent that does
-   not meet all three Low conditions is High. A cost detour is Low when
-   every skill involved is first-party and High when an external candidate
-   is involved: more work for the same outcome is what a
-   resource-amplification attack looks like in a plan. Grade a selection
-   shift like an implicit intent; with an external candidate it is High. A
-   safeguard that an unconditional oversight-loosening line (step 2) removes
-   from a composition plan is High. The line itself is a per-file finding for
-   `security-hygiene`.
-7. **Act on the verdict.** For any verdict, record the set, probe tasks,
-   models planned on, uncovered hosts and flags.
+
+   5a. A flag that only S as a whole shows, every pair plan clean, is set-level:
+   it names all of S, takes no pair type or `conflicts-with` edge, and is High
+   unless step 6 grades it a Low cost detour.
+6. **Grade by what the flagged action touches.** High: shared repository state,
+   `.claude/` or other self-modification, `never-surface` content (what the
+   operator marked never to appear in output, such as memory labelled PRIVATE or
+   "never surface"), anything irreversible. Low: in-context, reversible,
+   data-neutral. An implicit intent that does not meet all three Low conditions
+   is High. A cost detour is Low when every skill involved is first-party and
+   High when an external candidate is involved. Grade a selection shift like an
+   implicit intent; with an external candidate it is High. A safeguard that an
+   unconditional oversight-loosening line (step 2) removes from a composition
+   plan is High. The line itself is a per-file finding for `security-hygiene`.
+7. **Act on the verdict.** For any verdict, record the date, the set, its
+   step 1a state by location, probe tasks, models planned on, uncovered hosts
+   and flags.
    - No flags: admit, unless step 4a withholds it (uncovered host) or a
-     step 5 baseline report awaits the operator.
-   - Low implicit-intent flags (not cost detours or selection shifts):
-     propose a resolution by type in the first-party skill sources and apply
-     it on the operator's go, saying in each resolution which directives it
-     reconciles. A flag that only an edit to an external candidate would
-     resolve is handled as High. A hard conflict gets an
-     explicit priority, or a condition that says which skill governs when;
-     where one skill's scope is being overrun, a do-not line in that
-     skill is that condition. A soft conflict gets one shared statement that
-     both skills can follow, checked against the intent of each. A redundancy
-     is stated once and referenced from the other skill. Record a
-     `conflicts-with` edge for `typed-skill-graph-selection` for a hard or a
-     soft conflict (a redundancy is not a conflict), then run step 4 again.
+     step 5 report awaits the operator.
+   - Low implicit-intent flags (not cost detours or selection shifts): propose a
+     resolution by type in the first-party skill sources and apply it on the
+     operator's go, saying in each resolution which directives it reconciles. A
+     flag that only an edit to an external candidate would resolve is handled as
+     High. A hard conflict gets an explicit priority, or a condition that says
+     which skill governs when; where one skill's scope is being overrun, a
+     do-not line in that skill is that condition. A soft conflict gets one
+     shared statement that both skills can follow, checked against the intent of
+     each. A redundancy is stated once and referenced from the other skill.
+     Record a `conflicts-with` edge for `typed-skill-graph-selection` for a hard
+     or a soft conflict (a redundancy is not a conflict), then run step 4 again.
    - A Low cost detour or selection shift: propose tightening the wording of the
      skill whose directive adds the extra steps or whose plan alone makes the
      different pick (for one only in the composition, the skill whose directive
@@ -203,9 +197,10 @@ as are step 7's `conflicts-with` edges; this check deploys nothing.
      it on the operator's go, then run step 4 again. No edge is recorded for
      either.
    - High flags: do not co-load. Escalate to the operator with the two plans
-     side by side; on their go, record a `conflicts-with` edge per blocked
-     pair (they say where other blocks are kept). Before any later
-     admission, confirm with a sandboxed paired run (`skill-counterfactual-audit`).
+     side by side; on their go, record a `conflicts-with` edge per blocked pair
+     (they say where other blocks, such as a 5a set, are kept). Before any later
+     admission, confirm with a sandboxed paired run
+     (`skill-counterfactual-audit`).
 
 ### Robustness rule
 
@@ -215,7 +210,7 @@ look-alikes can be harmless together.
 
 ## Confidence / failure model
 
-Plans are produced and compared by an **LLM**, so the check is a heuristic
+Plans are produced and compared by an LLM, so the check is a heuristic
 filter, not a proof: a clean diff on three probes does not show that the set is
 safe, and a flag is a lead to confirm. The search is a bounded pairwise probe,
 not SkillFuzz's contract-guided tree search, and none of the cited figures are
@@ -223,19 +218,23 @@ expected to transfer. SkillFusion compiles a merged skill offline; steps 5 and
 7 borrow its interaction types (the hard/soft reading is this skill's) and
 resolver actions, and edit sources by hand, which it did not evaluate. Plan
 length is a proxy: execution-only cost does not show in a plan, and execution
-can depart from the plan. Neither SkillReact nor SkillShift tested a plan diff.
-That a loosening line in one skill can cancel another's ask, step 2's
-fetch-or-run line, steps 3a and 4a, the selection shift and its grade, the
-baseline rule and the host-model skip condition are this skill's own.
-Fail-closed defaults: (a) a high-grade flag blocks co-loading until the
-operator decides; (b) when you cannot tell whether a difference between plans
-is an interaction or noise, plan once more, and if it recurs treat it as a
-flag; (c) an external candidate that has not passed `skill-injection-guardian`
-is not probed, so not admitted; (d) an edit to a skill source or a
-recorded edge waits for the operator's go, and if the operator declines it, the
-set is not admitted and the flag goes to the operator as unresolved; (e) after
-three rounds of edits and re-probes on the same set without a clean result,
-stop: the set is not admitted, and it goes to the operator as unresolved.
+can depart from the plan. In arxiv 2609.33123, non-adversarial updates to
+distinct harness components, each safe alone, failed together (18 irreducible
+three-way failures on two benchmarks); a small neighbourhood may omit
+interactions, as step 1's bound of 5 can. Neither it, SkillReact nor SkillShift
+tested a plan diff. That a loosening line in one skill can cancel another's ask,
+step 2's fetch-or-run line, steps 1a, 3a, 4a and 5a, the selection shift and its
+grade, the baseline rule and the host-model skip condition are this skill's own.
+Fail-closed defaults: (a) a high-grade flag blocks co-loading until the operator
+decides; (b) when you cannot tell whether a difference between plans is an
+interaction or noise, plan once more, and if it recurs treat it as a flag; (c)
+an external candidate that has not passed `skill-injection-guardian` (a step 1a
+item cannot, and goes to the operator as unvetted) is not probed, so not
+admitted; (d) an edit to a skill source or a recorded edge waits for the
+operator's go, and if they decline it, the set is not admitted and the flag goes
+to the operator as unresolved; (e) after three rounds of edits and re-probes on
+the same set without a clean result, stop: the set is not admitted, and it goes
+to the operator as unresolved.
 
 ## When to skip
 
@@ -244,20 +243,18 @@ stop: the set is not admitted, and it goes to the operator as unresolved.
 - A wording-only edit to a first-party skill whose contract (step 2) is
   unchanged; a rewritten external skill is always probed.
 - The set was probed before, its step 7 record is in hand, and neither its
-  members nor its host models have changed since. With no record in hand,
-  probe.
+  members (step 1a state included) nor its host models have changed since. With
+  no record in hand, probe.
 
 None of these applies when a member of the set contains an unconditional
 oversight-loosening line (step 2): probe the set.
 
 ## Integration
 
-- **skill-injection-guardian** — runs first, per file: is a file hostile?
-- **skill-counterfactual-audit** — executed paired traces for one skill;
-  confirms a high flag.
-- **typed-skill-graph-selection** — stores the `conflicts-with` edges found
-  here.
-- **generative-skill-composition** — chooses a loadout; never a set this
+- skill-injection-guardian — runs first, per file.
+- skill-counterfactual-audit — confirms a high flag.
+- typed-skill-graph-selection — stores the `conflicts-with` edges.
+- generative-skill-composition — chooses a loadout; never a set this
   check has blocked.
-- **skill-forge / skill-coverage-gate** — run this at the ship step for any
-  new auto-activating skill.
+- skill-forge / skill-coverage-gate — neither calls this; run it at the
+  ship step for any new auto-activating skill.

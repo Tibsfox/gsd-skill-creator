@@ -24,14 +24,18 @@ authoring tier, and repairs at the first divergence.
 | "Adapting it for the weak model will hurt the strong one" | The adapted skill also improved the strong agent |
 | "More steps can't hurt a weak runner" | Inserting additional task-relevant phases in the early stage can degrade performance, particularly when they do not align with the model's internal problem-solving strategy (arxiv 2604.12147, across four LLMs, not compared by tier); put each step inside the state it belongs to and test a new early phase with and without it |
 | "It failed on the cheap tier, but some skill beats none" | A weak model given a skill validated on a strong one sometimes does worse than with no skill at all (arxiv 2611.18624), and a subpar plan hurts performance even more than no plan at all (arxiv 2604.12147, across plan variations, not tiers); record the text as not validated there and measure with and without on that tier |
+| "Let the cheaper model rewrite the skill for itself" | Weak executors rewriting their own skills one-shot ended below the original, and given evidence alone weak rewriters drift (arxiv 2610.33024); label the first divergence from the transcript and write the repair yourself (this skill's choice) |
+| "The cheap run passed, though a subagent it dispatched ran on a stronger model" | Gains can come from calling a more powerful model (arxiv 2410.04444); check that every model call ran on the tier, rerun with each dispatch's model set to it, and if the real task needs the stronger call, treat the tier as not run |
 | "The weak run followed the step exactly, so make the step stricter" | When the authoring-tier run departed from that step and completed the task while the weak run failed, the step may be wrong; correct it before enforcing it (never remove or weaken a check, guard, boundary step, threshold or completeness rule on this ground), since a subpar plan hurts performance even more than no plan at all (arxiv 2604.12147) |
 
 ## SHOULD trigger
 - Editing an agent definition whose frontmatter pins a cheaper model — the body is run on that tier; validate there.
 - A skill that behaves in the main session and skips its verification step inside a subagent — compare the two transcripts and repair at the divergence.
 - Shortening a brief before fanning it out to thirty workers on a smaller model — the implicit steps are the ones about to be cut.
+- Repairing a skill after its cheaper-tier run failed the task — label the first failure (execution, context, instruction, verification), repair by that label from the transcript, and discard a repair that writes in the task's answer.
+- A validation run on the cheap tier passed after handing part of the task to a subagent on a stronger model — not a run on that tier; rerun with each dispatch's model set to that tier, or treat the tier as not run if the real task needs the stronger call.
 
 ## SHOULD NOT trigger
 - "Should I delegate this at all?" — whether the brief can carry the context; relay-sufficiency-gate.
 - "Is this skill helping or hurting?" — effect with and without the skill; skill-counterfactual-audit.
-- "Which model should run this task?" — choosing the tier; trajectory-escalation-router.
+- "Which tier should I pick for this task?" — choosing the tier, with no text yet written for it to run; trajectory-escalation-router.
