@@ -58,6 +58,7 @@ export default defineConfig({
       'tools/__tests__/perf-assertion-audit-additive.test.mjs',
       'tools/__tests__/check-version-sequence.test.mjs',
       'tools/__tests__/check-discipline-coverage.test.mjs',
+      'tools/__tests__/skill-frontmatter-doctor.test.mjs',
       // Layer-2 drift-guard for this very include list (v1.49.913). Backed by
       // tools/check-tools-test-coverage.mjs; fails if a tools/ or scripts/ vitest
       // file is missing here (the rot that hid 15 red tests for ~2 weeks).

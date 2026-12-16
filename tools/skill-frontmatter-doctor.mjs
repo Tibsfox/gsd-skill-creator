@@ -53,12 +53,33 @@ function frontmatter(text) {
   return lines.slice(1, end);
 }
 
-// Pull a scalar `key: value` (single line). Returns undefined if absent.
+// Pull a scalar `key: value`. Reads a single-line value, a block scalar
+// (`key: >` or `key: |`, with optional chomping or indent indicator) and a
+// plain or quoted value continued on more-indented lines, so a description
+// written across lines is measured whole. Returns undefined if absent.
 function scalar(fm, key) {
-  const re = new RegExp('^' + key + ':\\s*(.*)$');
-  for (const l of fm) {
-    const m = l.match(re);
-    if (m) return m[1].trim().replace(/^["']|["']$/g, '');
+  const re = new RegExp('^' + key + ':(?:\\s+(.*))?$');
+  for (let i = 0; i < fm.length; i++) {
+    const m = fm[i].match(re);
+    if (!m) continue;
+    const head = (m[1] || '').trim();
+    const cont = [];
+    for (let j = i + 1; j < fm.length; j++) {
+      const l = fm[j];
+      if (l.trim() === '') { cont.push(''); continue; }
+      if (!/^\s/.test(l)) break; // a line at column 0 starts the next key
+      cont.push(l.trim());
+    }
+    while (cont.length && cont[cont.length - 1] === '') cont.pop();
+    const block = /^([>|])(?:[+-]?\d?|\d[+-]?)$/.exec(head);
+    if (block) {
+      if (block[1] === '|') return cont.join('\n');
+      // Folded: lines join with a space, and a blank line becomes a newline.
+      return cont.reduce((acc, l) => (l === '' ? acc + '\n' : acc === '' || acc.endsWith('\n') ? acc + l : acc + ' ' + l), '');
+    }
+    const quotedWhole = /^(["']).*\1$/.test(head);
+    const parts = quotedWhole ? [head] : [head, ...cont.filter((l) => l !== '')].filter((l) => l !== '');
+    return parts.join(' ').replace(/^["']|["']$/g, '');
   }
   return undefined;
 }
