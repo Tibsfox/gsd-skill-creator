@@ -155,8 +155,10 @@ export interface DreamSessionInput {
   };
   /**
    * Records of the self-improvement attempt ledger
-   * (.planning/self-improvement/attempts.jsonl), for the improvement phase.
-   * Carried unchanged; runDreamSession does not read them yet.
+   * (.planning/self-improvement/attempts.jsonl). runDreamSession reads them
+   * into the improvement phase (improvement-phase.ts), unless
+   * disableImprovement is set, and never changes them. Absent: no
+   * improvement phase.
    */
   improvementAttempts?: readonly AttemptRecord[];
   /** Lines of the attempt ledger that did not parse (counted, not fatal). */

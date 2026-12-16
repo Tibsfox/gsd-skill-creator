@@ -39,7 +39,7 @@
  *                       friction hotspots are listed with evidence pointers
  *                       (arXiv 2610.24453, 2608.05784, 2611.14326, 2606.24428).
  *
- *   Emission order of the 18 phases (the about page's ABOUT_STAGES in wiki.ts
+ *   Emission order of the 19 phases (the about page's ABOUT_STAGES in wiki.ts
  *   is the operator-facing copy): index-audit, authority (origin and authority
  *   labels, 2608.01679, 2610.20927, 2605.28009), index-drift (only when index
  *   drift facts and the raw index are given, 2609.05510), verifier-census
@@ -53,9 +53,13 @@
  *   given, verdict-integrity.ts: 2612.23467, 2505.22954, 2611.38501),
  *   memory-worth (only when tool traces and recorded session outcomes exist,
  *   src/memory/worth-report.ts: 2604.12007, 2610.26453, 2609.29144,
- *   2509.26354), survey (project areas), lucid (exploration ideas, with the
- *   idea-archive summary of idea-archive.ts merged into its stats and
- *   findings: 2505.22954, 2612.12732, 2607.22375, 2604.24372). The four
+ *   2509.26354), improvement (only when run.ts gathered attempts or bad lines
+ *   from the self-improvement ledger, improvement-phase.ts: 2612.12732,
+ *   2505.22954, 2503.13657), survey (project areas), lucid (exploration
+ *   ideas, with the idea-archive summary of idea-archive.ts merged into its
+ *   stats and findings, computed over the ideas the record's scrub keeps:
+ *   2505.22954, 2612.12732, 2607.22375, 2604.24372; those four papers are
+ *   not in the lucid phase's paper list, see IDEA_ARCHIVE_PAPERS). The four
  *   phases before verdict-integrity rest on the dream-wiki experiment notes
  *   named in ABOUT_STAGES (local notes, not in the repository); ABOUT_STAGES
  *   does not list verdict-integrity, memory-worth or improvement yet. The numbered list
@@ -92,6 +96,7 @@ import {
   type PerishabilityLabel,
 } from '../memory/lifecycle-policy.js';
 import { isWithheldText, withheldIdsOf } from './memory-docs.js';
+import { scrubDreamRecord, withheldMatcher } from './privacy.js';
 import { runIdeation, type IdeaEntry, type IdeaSeed } from './ideation.js';
 import { surveyProject } from './survey.js';
 import { phaseAuthority, memoryEdges } from './authority.js';
@@ -186,9 +191,9 @@ export interface DreamSessionConfig {
   /** Kill switch (flag dream_idea_archive_disabled): no idea-archive stats or findings in the lucid phase. */
   disableIdeaArchive: boolean;
   /**
-   * Kill switch (flag dream_improvement_phase_disabled) for the improvement
-   * phase. run.ts gathers no attempts when it is set; this module emits no
-   * improvement phase yet, so here it has no effect.
+   * Kill switch (flag dream_improvement_phase_disabled): no improvement phase,
+   * even when improvementAttempts are given. run.ts also gathers no attempts
+   * when it is set.
    */
   disableImprovement: boolean;
 }
@@ -1112,6 +1117,22 @@ function phaseMemoryWorth(input: DreamSessionInput, docs: readonly MemoryDoc[], 
 
 // ─── Session ─────────────────────────────────────────────────────────────────
 
+/**
+ * The ideas the record's scrub keeps: privacy.ts scrubDreamRecord, run over a
+ * record that holds only these ideas and the session's memory notes, so the
+ * rule is the scrub's own (title, id, bridge, seed text, source, linked files
+ * and MEMORY.md lines, and the names of memories the scrub drops). With the
+ * session's withheld set, a superset of the one run.ts scrubs the record with,
+ * no idea the published record drops is kept.
+ */
+function ideasTheScrubKeeps(ideas: IdeaEntry[], memories: MemoryNote[], withheld: ReadonlySet<string>): IdeaEntry[] {
+  const skeleton: DreamSessionRecord = {
+    schema: 1, dreamId: '', now: 0, lastDreamTs: 0, full: false, sourceLabel: '', gate: { fire: false, reason: '' },
+    counts: { docs: 0, withheld: 0, signals: 0, sessionsSinceLast: 0 }, phases: [], memories, deviations: [], ideas,
+  };
+  return scrubDreamRecord(skeleton, withheld).ideas ?? [];
+}
+
 /** Bulk-pass candidates the provenance phase reported apart, when it ran. */
 function bulkCandidatesOf(phases: readonly DreamPhase[]): number | undefined {
   const v = phases.find((p) => p.id === 'provenance')?.stats['bulk-pass candidates'];
@@ -1206,8 +1227,11 @@ export function runDreamSession(input: DreamSessionInput, config?: Partial<Dream
   if (survey) phases.push(survey.phase);
   const lucid = phaseLucid(input, docs, phases, survey?.seeds ?? []);
   // Idea-archive views over the lucid ideas (idea-archive.ts): stats merged, findings appended as archive-<n>.
+  // Stats are never scrubbed later, so the archive sees only the ideas the record's scrub keeps, and a
+  // cluster title is checked against the session's withheld names too.
   if (!cfg.disableIdeaArchive) {
-    const archive = ideaArchiveSummary(lucid.ideas);
+    const visibleIdeas = ideasTheScrubKeeps(lucid.ideas, [...notes.values()], indexWithheld);
+    const archive = ideaArchiveSummary(visibleIdeas, { hiddenText: withheldMatcher(indexWithheld, withheldNames).hiddenText });
     Object.assign(lucid.phase.stats, archive.stats);
     lucid.phase.findings.push(...archive.findings);
   }

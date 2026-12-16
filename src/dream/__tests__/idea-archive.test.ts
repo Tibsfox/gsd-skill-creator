@@ -410,3 +410,25 @@ describe('ideaArchiveSummary', () => {
     expect(ideaArchiveSummary([])).toEqual({ stats: { 'QD yield': 0, 'strategy clusters': 0, 'saturated clusters': 0, 'extend next': 'none' }, findings: [] });
   });
 });
+
+describe('ideaArchiveSummary: a cluster title never spells a withheld phrase', () => {
+  // harbor, kelp, seal in all 4 members: the top three tokens, joined as 'harbor, kelp, seal'.
+  const fam = () => [
+    idea('w1', 'harbor kelp seal pupping', { timesSeen: 2 }), idea('w2', 'harbor kelp seal survey'),
+    idea('w3', 'harbor kelp seal tides'), idea('w4', 'harbor kelp seal otter'),
+  ];
+
+  it('falls back to a count when the top tokens, in any order and joined by spaces, form a hidden phrase', () => {
+    // A withheld name "seal harbor" is matched as a whole phrase: neither 'harbor, kelp, seal' nor
+    // 'harbor kelp seal' contains it, but the same tokens in another order do.
+    const hiddenText = (s: string) => /\bseal harbor\b/i.test(s);
+    expect(ideaArchiveSummary(fam(), { hiddenText }).findings[0]!.title).toBe('Saturated idea cluster: 4 ideas');
+    // Adjacent in the shown order once the comma is dropped: 'kelp seal'.
+    expect(ideaArchiveSummary(fam(), { hiddenText: (s) => /\bkelp seal\b/i.test(s) }).findings[0]!.title).toBe('Saturated idea cluster: 4 ideas');
+  });
+
+  it('keeps the tokens when no ordering is hidden, and without a hiddenText check', () => {
+    expect(ideaArchiveSummary(fam(), { hiddenText: (s) => /\bglacier moraine\b/i.test(s) }).findings[0]!.title).toBe('Saturated idea cluster: harbor, kelp, seal');
+    expect(ideaArchiveSummary(fam()).findings[0]!.title).toBe('Saturated idea cluster: harbor, kelp, seal');
+  });
+});

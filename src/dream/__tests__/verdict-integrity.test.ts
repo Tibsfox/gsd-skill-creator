@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  bulkBursts, flipFlops, instrumentChanged, parseVerdictLog, precisionWithAndWithout, reopened, unknownDreamLines,
+  bulkBursts, flipFlops, instrumentChanged, ledgerAsOf, parseVerdictLog, precisionWithAndWithout, reopened, unknownDreamLines,
   verdictIntegrityPhase, type VerdictLogLine,
 } from '../verdict-integrity.js';
 import { verdictLogLine, type FindingVerdict, type FindingVerdicts, type VerdictEntry } from '../verdicts.js';
@@ -407,5 +407,108 @@ describe('verdictIntegrityPhase', () => {
     expect(before[0]!.detail).toContain(key(2));
     expect(after.find((f) => f.id === 'flip-1')!.detail).toContain(key(2));
     expect(after.find((f) => f.id === 'flip-2')!.detail).toContain(key(1));
+  });
+});
+
+describe('verdictIntegrityPhase: the evidence cutoff reads the ledger as it stood at nowMs (arXiv 2612.23467)', () => {
+  // Rule echo/r. R0..R4 real, one hour apart from T0 (outside any burst). B0..B9 false-positive at
+  // T0 + 1 day + i min: one burst of 10 (default window 15 min, minimum 10). nowMs = T0 + 10 days.
+  // Precision at nowMs, by rulePrecision ((real + stale) / (real + stale + false positive)):
+  //   all verdicts 5 / (5 + 10) = 33.3% (n=15); without the 10 burst verdicts 5 / 5 = 100.0% (n=5): +66.7 points.
+  // After nowMs the 10 burst keys are re-judged real, one per hour. The ledger keeps only the latest
+  // verdict, so a re-run at the same nowMs has to rebuild the state at nowMs to give the same answer.
+  const NOW = T0 + 10 * DAY;
+  const R_ = { phase: 'echo', rule: 'r' };
+  const Rk = (i: number) => key(0xa00 + i);
+  const Bk = (i: number) => key(0xb00 + i);
+  const rReal = (i: number) => entry('real', T0 + i * HOUR, R_);
+  const bFp = (i: number) => entry('false-positive', T0 + DAY + i * MIN, R_);
+  const bLate = (i: number) => entry('real', NOW + (i + 1) * HOUR, R_);
+  const run = (rows: readonly Row[], ledger: FindingVerdicts) =>
+    verdictIntegrityPhase({ logText: rows.length ? logText(rows) : '', ledger, engineByDream: new Map(), currentEngine: 'E2', nowMs: NOW });
+  const ledgerOf = (b: (i: number) => VerdictEntry): FindingVerdicts => {
+    const led: FindingVerdicts = {};
+    for (let i = 0; i < 5; i++) led[Rk(i)] = rReal(i);
+    for (let i = 0; i < 10; i++) led[Bk(i)] = b(i);
+    return led;
+  };
+  const rRows: Row[] = Array.from({ length: 5 }, (_, i) => [Rk(i), rReal(i)] as Row);
+  const bRows: Row[] = Array.from({ length: 10 }, (_, i) => [Bk(i), bFp(i)] as Row);
+  const lateRows = (withPrevious: boolean): Row[] => Array.from({ length: 10 }, (_, i) => (withPrevious ? [Bk(i), bLate(i), bFp(i)] : [Bk(i), bLate(i)]) as Row);
+  const expectMove = (p: ReturnType<typeof run>) => {
+    const f = p.findings.find((x) => x.id === 'precision-r');
+    expect(f, 'precision-r').toBeDefined();
+    expect(f!.title).toContain('+66.7');
+    expect(f!.detail).toContain('33.3% (n=15)');
+    expect(f!.detail).toContain('100.0% (n=5)');
+  };
+  const withoutCutoffStat = (p: ReturnType<typeof run>) => { const { 'after cutoff': _a, ...rest } = p.stats; return rest; };
+
+  it('a re-judgment logged after nowMs leaves the answer at nowMs unchanged', () => {
+    const before = run([...rRows, ...bRows], ledgerOf(bFp));
+    expectMove(before);
+    expect(before.stats).toMatchObject({ verdicts: 15, bursts: 1, 'burst verdicts': 10, 'after cutoff': 0 });
+    // The log grows by 10 lines after nowMs, each recording the false-positive it replaced; the ledger holds the new verdicts.
+    const after = run([...rRows, ...bRows, ...lateRows(true)], ledgerOf(bLate));
+    expectMove(after);
+    expect(after.findings).toEqual(before.findings);
+    expect(after.stats).toMatchObject({ verdicts: 15, bursts: 1, 'burst verdicts': 10, 'after cutoff': 10 });
+    expect(withoutCutoffStat(after)).toEqual(withoutCutoffStat(before));
+  });
+
+  it('without a previous field on the later lines, the key\'s latest line at or before nowMs gives its state', () => {
+    const before = run([...rRows, ...bRows], ledgerOf(bFp));
+    const after = run([...rRows, ...bRows, ...lateRows(false)], ledgerOf(bLate));
+    expectMove(after);
+    expect(after.findings).toEqual(before.findings);
+  });
+
+  it('burst verdicts known only to the ledger at nowMs are recovered from the previous field of the first later line', () => {
+    // First run: the log holds R0..R4 only; B0..B9 are ledger-only verdicts (recorded before the log existed).
+    const before = run(rRows, ledgerOf(bFp));
+    expectMove(before);
+    expect(before.stats).toMatchObject({ verdicts: 15, bursts: 1, 'burst verdicts': 10, 'ledger-only verdicts': 10, 'after cutoff': 0 });
+    // Re-judged after nowMs: each new line's previous is the ledger-only false-positive it replaced.
+    const after = run([...rRows, ...lateRows(true)], ledgerOf(bLate));
+    expectMove(after);
+    expect(after.findings).toEqual(before.findings);
+    expect(after.stats).toMatchObject({ verdicts: 15, bursts: 1, 'burst verdicts': 10, 'ledger-only verdicts': 10, 'after cutoff': 10 });
+    expect(withoutCutoffStat(after)).toEqual(withoutCutoffStat(before));
+  });
+
+  it('a key first judged after nowMs, with no earlier verdict, is not in the ledger at nowMs', () => {
+    // R0..R4 real and B0..B9 first judged after nowMs (no previous): at nowMs only R0..R4 exist, 5/5 = 100%, no burst.
+    const p = run([...rRows, ...lateRows(false)], ledgerOf(bLate));
+    expect(p.stats).toMatchObject({ verdicts: 5, bursts: 0, 'after cutoff': 10, 'ledger-only verdicts': 0 });
+    expect(p.findings).toEqual([]);
+  });
+});
+
+describe('ledgerAsOf: each ledger key\'s verdict as it stood at nowMs', () => {
+  const NOW = T0 + 10 * DAY;
+  const pick = (e: VerdictEntry | undefined) => e && { verdict: e.verdict, judgedAt: e.judgedAt, phase: e.phase, rule: e.rule, dreamId: e.dreamId };
+
+  it('keeps an entry judged at or before nowMs as it is', () => {
+    const e = entry('real', NOW, { dreamId: 'dream-a' });
+    expect(ledgerAsOf({ [key(1)]: e }, [], NOW)).toEqual({ [key(1)]: e });
+  });
+
+  it('prefers the replaced verdict of the first later line when it is newer than the latest earlier line', () => {
+    // Logged fp at T0; an unlogged real at T0 + 1 day (the ledger then); after nowMs a line replaced that real.
+    const l = linesOf([[key(1), entry('false-positive', T0, { dreamId: 'dream-a' })], [key(1), entry('stale', NOW + HOUR), entry('real', T0 + DAY)]]);
+    const out = ledgerAsOf({ [key(1)]: entry('stale', NOW + HOUR) }, l, NOW);
+    expect(pick(out[key(1)])).toEqual({ verdict: 'real', judgedAt: iso(T0 + DAY), phase: 'echo', rule: 'echo', dreamId: undefined });
+  });
+
+  it('falls back to the latest line at or before nowMs when the replaced verdict was judged after nowMs or is absent', () => {
+    // The first later line replaced a verdict from NOW + 1 min (after nowMs): the state at nowMs is the fp line at T0.
+    const l = linesOf([[key(1), entry('false-positive', T0, { dreamId: 'dream-a' })], [key(1), entry('stale', NOW + HOUR), entry('real', NOW + MIN)]]);
+    const out = ledgerAsOf({ [key(1)]: entry('stale', NOW + HOUR) }, l, NOW);
+    expect(pick(out[key(1)])).toEqual({ verdict: 'false-positive', judgedAt: iso(T0), phase: 'echo', rule: 'echo', dreamId: 'dream-a' });
+  });
+
+  it('leaves out a key with no verdict at nowMs, and never adds a key only the log holds', () => {
+    const l = linesOf([[key(1), entry('real', NOW + HOUR)], [key(2), entry('real', T0)]]);
+    expect(ledgerAsOf({ [key(1)]: entry('real', NOW + HOUR) }, l, NOW)).toEqual({});
   });
 });

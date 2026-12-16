@@ -43,9 +43,21 @@
  *   (arXiv 2612.23467): a conclusion that rests on less of the record than
  *   it appears to.
  * - Evidence cutoff (arXiv 2612.23467, evidence only from records available
- *   at the cutoff): the phase uses only verdicts judged at or before nowMs,
- *   so re-running it for a past dream gives the same answer while the log
- *   stays append-only. Later verdicts are counted, never used.
+ *   at the cutoff): the phase uses only verdicts judged at or before nowMs.
+ *   Later verdicts are counted in 'after cutoff', never used. The log is
+ *   append-only, but the ledger keeps only each key's latest verdict, so a
+ *   key re-judged after nowMs has lost its verdict at nowMs from the ledger.
+ *   ledgerAsOf rebuilds it: the previous field of the key's first log line
+ *   after nowMs (the ledger entry that line replaced) when that verdict was
+ *   judged at or before nowMs and is newer than the key's latest line at or
+ *   before nowMs, else that latest line; with neither, the key had no
+ *   verdict at nowMs. The timeline and the precision checks both read this
+ *   as-of ledger, so re-running the phase for a past dream gives the same
+ *   findings and every stat but 'after cutoff' again, provided every verdict
+ *   given since the log began was logged. One difference remains: a verdict
+ *   known only from a previous field carries no dreamId, so the engine check
+ *   counts it under 'unknown-dream lines', where the ledger entry it
+ *   reconstructs may have named its dream.
  * - Parsing (arXiv 2611.38501, a gate must give the same verdict on CRLF
  *   line ends and surrounding whitespace): CRLF, blank lines and surrounding
  *   whitespace do not change what parseVerdictLog returns; a line that is not
@@ -350,6 +362,50 @@ export function burstVerdictKeys(ledger: FindingVerdicts, bursts: readonly Pick<
   return out;
 }
 
+/**
+ * The ledger as it stood at nowMs. An entry judged at or before nowMs is kept
+ * as it is (the ledger holds each key's latest verdict, so it was already the
+ * verdict then). For an entry judged after nowMs, the key's verdict at nowMs
+ * is the previous field of its first log line after nowMs (the ledger entry
+ * that line replaced) when that verdict was judged at or before nowMs and is
+ * newer than the key's latest log line at or before nowMs; otherwise that
+ * latest line; with neither, the key is left out (no verdict at nowMs). A
+ * rebuilt entry takes verdict and judgedAt from that source and phase and
+ * rule from the log line, keeps the current entry's digest and member count
+ * (this module reads neither) and carries a dreamId only when it comes from a
+ * log line. Keys only the log holds are not added: precision is over the
+ * ledger. Pure; the input is not mutated.
+ */
+export function ledgerAsOf(ledger: FindingVerdicts, lines: readonly VerdictLogLine[], nowMs: number): FindingVerdicts {
+  const byKey = new Map<string, Timed[]>();
+  for (const x of chronological(lines)) {
+    const own = byKey.get(x.line.key);
+    if (own) own.push(x); else byKey.set(x.line.key, [x]);
+  }
+  const out: FindingVerdicts = {};
+  for (const k of Object.keys(ledger).sort()) {
+    const e = ledger[k]!;
+    const t = Date.parse(e.judgedAt);
+    if (!Number.isFinite(t)) continue;
+    if (t <= nowMs) { out[k] = e; continue; }
+    let before: Timed | undefined;
+    let first: Timed | undefined;
+    for (const x of byKey.get(k) ?? []) {
+      if (x.t <= nowMs) before = x;
+      else if (!first) first = x;
+    }
+    const prev = first?.line.previous;
+    const prevT = prev ? Date.parse(prev.judgedAt) : Number.NaN;
+    if (first && prev && prevT <= nowMs && (!before || prevT > before.t)) {
+      out[k] = { verdict: prev.verdict, judgedAt: prev.judgedAt, digest: e.digest, phase: first.line.phase, rule: first.line.rule, members: e.members };
+    } else if (before) {
+      const l = before.line;
+      out[k] = { verdict: l.verdict, judgedAt: l.judgedAt, digest: e.digest, phase: l.phase, rule: l.rule, members: e.members, ...(l.dreamId !== undefined ? { dreamId: l.dreamId } : {}) };
+    }
+  }
+  return out;
+}
+
 /** Ledger entries with no log line of the same key and time, as lines without previous (verdicts the log does not hold). Sorted by key. */
 export function ledgerOnlyLines(ledger: FindingVerdicts, lines: readonly VerdictLogLine[]): VerdictLogLine[] {
   const logged = new Set(lines.map((l) => l.key + '\u0000' + Date.parse(l.judgedAt)));
@@ -410,12 +466,14 @@ function plural(n: number, one: string, many: string): string {
 export function verdictIntegrityPhase(input: VerdictIntegrityInput): DreamPhase {
   const parsed = parseVerdictLog(input.logText);
   const inCut = (s: string) => { const t = Date.parse(s); return Number.isFinite(t) && t <= input.nowMs; };
-  const extra = ledgerOnlyLines(input.ledger, parsed.lines);
-  const timeline = [...parsed.lines, ...extra].filter((l) => inCut(l.judgedAt));
-  const afterCutoff = parsed.lines.length + extra.length - timeline.length;
-  const ledgerOnly = extra.filter((l) => inCut(l.judgedAt)).length;
-  const ledger: FindingVerdicts = {};
-  for (const [k, e] of Object.entries(input.ledger)) if (inCut(e.judgedAt)) ledger[k] = e;
+  // The ledger as it stood at nowMs: a key re-judged after the cutoff is read with its verdict then.
+  const ledger = ledgerAsOf(input.ledger, parsed.lines, input.nowMs);
+  // Every as-of entry is judged at or before nowMs, so its ledger-only lines all fall inside the cutoff.
+  const extra = ledgerOnlyLines(ledger, parsed.lines);
+  const timeline = [...parsed.lines.filter((l) => inCut(l.judgedAt)), ...extra];
+  const afterCutoff = parsed.lines.filter((l) => !inCut(l.judgedAt)).length
+    + ledgerOnlyLines(input.ledger, parsed.lines).filter((l) => !inCut(l.judgedAt)).length;
+  const ledgerOnly = extra.length;
 
   const flips = flipFlops(timeline);
   const bursts = bulkBursts(timeline);

@@ -81,9 +81,17 @@
  *   returned as clusters.
  *
  * Privacy: an idea whose title or id matches the withheld pattern is dropped
- * before anything is computed, as lineage.ts does. Ideas are de-duplicated
- * by id (the first entry wins). A finding title that would spell a withheld
- * phrase falls back to a count.
+ * before anything is computed, as lineage.ts does. That pattern is the only
+ * withheld check here: this module does not know the store's withheld
+ * memories, so a caller that has them passes only the ideas the record's
+ * scrub keeps (runDreamSession passes the ideas privacy.ts scrubDreamRecord
+ * keeps under the session's withheld set, since stats are never scrubbed
+ * later). Ideas are de-duplicated by id (the first entry wins). A finding
+ * title that would spell a withheld phrase falls back to a count: the title
+ * is checked as shown and with its top tokens joined by spaces in every
+ * order, against the pattern and against the caller's hiddenText when given,
+ * so a name matched only as a whole phrase cannot pass as comma-separated
+ * tokens.
  *
  * Pure: no file system, network, clock or randomness. Inputs are not
  * mutated.
@@ -131,7 +139,13 @@ export const EXTRA_STOP_WORDS: ReadonlySet<string> = new Set([
   'when', 'where', 'which', 'while', 'will', 'with', 'would', 'your',
 ]);
 
-/** Papers whose rules this module implements, for the lucid phase's paper list. */
+/**
+ * Papers whose rules this module implements, cited in this header and in the
+ * session header. Not merged into the lucid phase's papers: the about page's
+ * ABOUT_STAGES (wiki.ts) must list exactly the papers each emitted phase
+ * cites (completeness.test.ts), and its lucid entry does not list these yet.
+ * Merge them there and here together.
+ */
 export const IDEA_ARCHIVE_PAPERS: readonly PaperRef[] = Object.freeze([
   { arxiv: '2505.22954', use: 'DGM parent selection: sigmoid(10(a-0.5))/(1+children), normalised; every eligible idea keeps a weight above 0.' },
   { arxiv: '2612.12732', use: 'ASGM: the selection weight times (1 + lambda * novelty).' },
@@ -390,14 +404,33 @@ export function strategyClusters(ideas: readonly IdeaEntry[], opts?: StrategyClu
 
 // ─── Summary for the lucid phase ─────────────────────────────────────────────
 
+export interface IdeaArchiveSummaryOptions {
+  /**
+   * Withheld-text check of the caller (privacy.ts withheldMatcher hiddenText),
+   * applied with the withheld pattern to each saturated cluster's title.
+   */
+  hiddenText?: (s: string) => boolean;
+}
+
+/** Every ordering of a short list (at most IDEA_ARCHIVE_DEFAULTS.clusterTokens items; the summary passes 3). */
+function orderings(xs: readonly string[]): string[][] {
+  if (xs.length <= 1) return [[...xs]];
+  const out: string[][] = [];
+  xs.forEach((x, k) => { for (const rest of orderings([...xs.slice(0, k), ...xs.slice(k + 1)])) out.push([x, ...rest]); });
+  return out;
+}
+
 /**
  * Stats and findings for the lucid phase: 'QD yield', 'strategy clusters',
  * 'saturated clusters' and 'extend next' (the top three ids, joined with
  * ', ', or 'none'), and one info finding per saturated cluster (ids
  * 'archive-<n>'). Pairwise similarity is computed once for all views, with
- * the defaults.
+ * the defaults. A cluster title names its top three tokens unless the title,
+ * or those tokens joined by spaces in any order, is withheld text (pattern
+ * or opts.hiddenText); then it gives the member count.
  */
-export function ideaArchiveSummary(ideas: readonly IdeaEntry[]): { stats: Record<string, number | string>; findings: DreamFinding[] } {
+export function ideaArchiveSummary(ideas: readonly IdeaEntry[], opts: IdeaArchiveSummaryOptions = {}): { stats: Record<string, number | string>; findings: DreamFinding[] } {
+  const hidden = (s: string) => isWithheldText(s) || (opts.hiddenText?.(s) ?? false);
   const v = buildView(ideas);
   const qd = qdYieldOf(v);
   const clusters = clustersOf(v);
@@ -405,9 +438,11 @@ export function ideaArchiveSummary(ideas: readonly IdeaEntry[]): { stats: Record
   const next = extendNextOf(v).slice(0, IDEA_ARCHIVE_DEFAULTS.extendNextShown).map((w) => w.id);
   const byId = new Map(v.ideas.map((i) => [i.id, i]));
   const findings: DreamFinding[] = saturated.map((c, k) => {
-    const top = c.tokens.slice(0, 3).join(', ');
+    const topTokens = c.tokens.slice(0, 3);
+    const top = topTokens.join(', ');
     const named = 'Saturated idea cluster: ' + top;
-    const title = top.length > 0 && !isWithheldText(named) ? named : 'Saturated idea cluster: ' + c.members.length + ' ideas';
+    const spelled = hidden(named) || orderings(topTokens).some((o) => hidden(o.join(' ')));
+    const title = top.length > 0 && !spelled ? named : 'Saturated idea cluster: ' + c.members.length + ' ideas';
     const oldest = c.members.reduce((m, id) => Math.max(m, Number(byId.get(id)?.timesSeen) || 0), 0);
     return {
       id: 'archive-' + k,

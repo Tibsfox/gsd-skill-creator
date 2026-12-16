@@ -19,6 +19,8 @@ import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runDreamSession } from '../session.js';
+import { scrubDreamRecord } from '../privacy.js';
+import { withheldIdsOf } from '../memory-docs.js';
 import { runDream, ENGINE_VERSION, DREAM_SI_FLAGS, ideaHistory } from '../run.js';
 import { verdictLogLine, type VerdictEntry, type FindingVerdicts } from '../verdicts.js';
 import { appendAttempt, DEFAULT_ATTEMPTS_PATH } from '../../self-improvement/attempt-io.js';
@@ -310,10 +312,73 @@ describe('runDreamSession wiring: kill switches', () => {
     expect(ids(r)).toEqual(expect.arrayContaining(['verdict-integrity', 'memory-worth']));
   });
 
-  it('disableImprovement changes nothing in the session output (the improvement phase is not emitted here)', () => {
-    const a = runDreamSession(fullInput());
-    const b = runDreamSession(fullInput(), { disableImprovement: true });
-    expect(ids(b)).toEqual(ids(a));
+  it('disableImprovement drops only the improvement phase', () => {
+    const att: AttemptRecord[] = [attempt('aaaaaaaaaaaaaaaa')];
+    const a = runDreamSession(fullInput({ seeds: PAPER_SEEDS, ideaHistory: history(), improvementAttempts: att }));
+    const b = runDreamSession(fullInput({ seeds: PAPER_SEEDS, ideaHistory: history(), improvementAttempts: att }), { disableImprovement: true });
+    expect(ids(a)).toContain('improvement');
+    expect(ids(b)).toEqual(ids(a).filter((id) => id !== 'improvement'));
+    expect(ids(b)).toEqual(expect.arrayContaining(['verdict-integrity', 'memory-worth']));
+    expect(archiveOf(b).stats['saturated clusters']).toBe(1);
+  });
+});
+
+// ─── Session: the idea archive sees only the ideas the record keeps ──────────
+
+describe('runDreamSession wiring: idea archive and the record scrub', () => {
+  // A memory withheld by its own flag, named "bluebird harbor". The scrub run.ts applies
+  // (scrubDreamRecord with withheldIdsOf(docs, index)) drops every idea whose seed text names it.
+  const BLUEBIRD = 'project_bluebird_harbor.md';
+  const docsB: MemoryDoc[] = [...DOCS, doc(BLUEBIRD, { name: 'bluebird harbor', withheld: true })];
+  const withheld = withheldIdsOf(docsB, INDEX);
+  /** Paper seeds stay single ideas. Tokens {revisit, bluebird, harbor, rollout, gem}: any two share 4 of 6 (0.67). */
+  const hiddenSeeds: IdeaSeed[] = ['quartz', 'topaz', 'garnet', 'beryl'].map((w, i) => ({
+    kind: 'paper', source: 'docs/research/picks.md', line: 10 + i, text: 'Revisit bluebird harbor rollout ' + w, ts: NOW - DAY,
+  }));
+  /** Tokens {revisit, rollout, quartz, sapphire}: shares 3 of 6 (0.5) with the quartz idea above, so one family of 5. */
+  const visibleSeed: IdeaSeed = { kind: 'paper', source: 'docs/research/picks.md', line: 20, text: 'Revisit rollout quartz sapphire', ts: NOW - DAY };
+  const dreamTwice = (seeds: IdeaSeed[]) => {
+    const first = runDreamSession(fullInput({ docs: docsB, seeds }));
+    const raw = runDreamSession(fullInput({ docs: docsB, seeds, dreamId: 'dream-wiring-2', ideaHistory: ideaHistory([first]) }));
+    return { raw, scrubbed: scrubDreamRecord(raw, withheld) };
+  };
+
+  it('stats and findings are computed over the ideas the scrub keeps: one visible idea, no family, nothing named', () => {
+    const { raw, scrubbed } = dreamTwice([...hiddenSeeds, visibleSeed]);
+    // The scrub keeps the visible idea only; the four that name the withheld memory are dropped.
+    expect(raw.ideas).toHaveLength(5);
+    expect(scrubbed.ideas).toHaveLength(1);
+    const kept = scrubbed.ideas![0]!.id;
+    const lucid = phase(scrubbed, 'lucid')!;
+    // One open idea: its own score is the largest, a = 1 >= 0.6, so the yield is 1. A single idea is not a cluster.
+    expect(lucid.stats).toMatchObject({ 'QD yield': 1, 'strategy clusters': 0, 'saturated clusters': 0, 'extend next': kept });
+    expect(lucid.findings.some((f) => f.id.startsWith('lucid/archive-'))).toBe(false);
+    // Nothing of a dropped idea reaches the phase: no word of the withheld name, no dropped idea id.
+    const text = JSON.stringify(lucid);
+    expect(text).not.toMatch(/bluebird|harbor/i);
+    for (const i of raw.ideas!) if (i.id !== kept) expect(text).not.toContain(i.id);
+  });
+
+  it('a cluster title of visible ideas whose top tokens can be ordered into the withheld name gives a count', () => {
+    // Visible seeds that hold both words of the name apart: the scrub keeps all four. Tokens
+    // {bluebird, nesting, harbor, census, gem}: any two share 4 of 6 (0.67), one family of 4, listed
+    // in 2 dreams after the second run: saturated. Top three by member count, then alphabetically:
+    // bluebird, census, harbor; ordered 'bluebird harbor census' they spell the withheld name.
+    const apart: IdeaSeed[] = ['quartz', 'topaz', 'garnet', 'beryl'].map((w, i) => ({
+      kind: 'paper', source: 'docs/research/picks.md', line: 30 + i, text: 'Bluebird nesting harbor census ' + w, ts: NOW - DAY,
+    }));
+    const { scrubbed } = dreamTwice(apart);
+    expect(scrubbed.ideas).toHaveLength(4);
+    const lucid = phase(scrubbed, 'lucid')!;
+    expect(lucid.stats['saturated clusters']).toBe(1);
+    const archive = lucid.findings.filter((f) => f.id.startsWith('lucid/archive-'));
+    expect(archive.map((f) => f.title)).toEqual(['Saturated idea cluster: 4 ideas']);
+  });
+
+  it('with no visible idea the archive is the empty one: yield 0, no clusters, nothing to extend', () => {
+    const { scrubbed } = dreamTwice(hiddenSeeds);
+    expect(scrubbed.ideas).toHaveLength(0);
+    expect(phase(scrubbed, 'lucid')!.stats).toMatchObject({ 'QD yield': 0, 'strategy clusters': 0, 'saturated clusters': 0, 'extend next': 'none' });
   });
 });
 
