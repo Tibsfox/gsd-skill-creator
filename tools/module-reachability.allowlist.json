@@ -29,6 +29,7 @@
     "keystore",
     "langevin",
     "launcher",
+    "learnable-k_h",
     "lyapunov",
     "mathematical-foundations",
     "mcp-defense",

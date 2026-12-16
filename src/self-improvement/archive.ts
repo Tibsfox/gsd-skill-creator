@@ -6,8 +6,9 @@
  * New module beside attempt-ledger.ts: the ledger stores attempts, this
  * module ranks them as parents. Nothing in the repository selected parents
  * from an archive before. It reuses jaccard() from
- * src/dream/finding-identity.ts and sigmoid() from src/learnable-k_h/head.ts
- * rather than defining them again.
+ * src/dream/finding-identity.ts rather than defining it again. sigmoid() is
+ * local: src/learnable-k_h is the parked control-theory island and must stay
+ * unreachable from production (tests/integration/learning-substrate-parked).
  *
  * Rules and their sources:
  * - dgmParentWeights: Darwin Godel Machine parent selection
@@ -45,9 +46,23 @@
  */
 
 import { jaccard } from '../dream/finding-identity.js';
-import { sigmoid } from '../learnable-k_h/head.js';
 import { childrenCount, sameTarget } from './attempt-ledger.js';
 import type { AttemptRecord, ImprovementTarget } from './types.js';
+
+/**
+ * Numerically stable logistic function: 1 / (1 + exp(-z)) for z >= 0 and
+ * exp(z) / (1 + exp(z)) for z < 0. +Infinity gives 1, -Infinity 0, NaN 0.5.
+ */
+function sigmoid(z: number): number {
+  if (!Number.isFinite(z)) {
+    if (z === Infinity) return 1;
+    if (z === -Infinity) return 0;
+    return 0.5;
+  }
+  if (z >= 0) return 1 / (1 + Math.exp(-z));
+  const ez = Math.exp(z);
+  return ez / (1 + ez);
+}
 
 /** DGM sigmoid sharpness (arXiv 2505.22954). */
 export const DGM_LAMBDA = 10;
