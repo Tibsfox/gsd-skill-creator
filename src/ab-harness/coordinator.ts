@@ -28,6 +28,27 @@
  * IID caveat (E-4 open question): sessions are treated as independent; the
  * coordinator records this assumption in the verdict warnings.
  *
+ * Advisory acceptance gate (extends this coordinator; the gate itself lives in
+ * src/self-improvement/acceptance-gate.ts and is reused, not re-implemented):
+ * after the sign-test verdict is computed and before commit/abort, the same
+ * per-session outcomes are paired by session (toItemScores) and passed to
+ * decideAcceptance, which runs SAGE (arXiv 2609.36043: paired wins w and
+ * regressions l, delta_lambda = w - lambda*l, regression fraction rho, exact
+ * one-sided binomial p_lambda; commit iff delta_lambda > 0, p_lambda < alpha
+ * and rho <= tau) and PACE (arXiv 2606.08106: ties skipped, betting wealth
+ * E <- E*(1 + bet*(2w - 1)) on discordant pairs, commit when E >= 1/alpha).
+ * The result is recorded as verdict.acceptance. When the sign test says
+ * commit-B and the gate does not say commit, a warning is added; the commit
+ * decision itself is unchanged (changing what commits is the operator's
+ * decision). Any error in the gate becomes a warning and never fails the
+ * experiment. The gate reads the same sessions the sign test selected on, so
+ * it is not a held-out check: arXiv 2610.09239 shows nominal error rates do
+ * not hold under selection on reused items, and a held-out paired gain is
+ * still needed to report an improvement.
+ * Kill switch: feature_flags.acceptance_gate_disabled (read with
+ * readBooleanFlag; a missing key reads false, so the gate runs). The
+ * RunABOptions.acceptanceGate option overrides the flag either way.
+ *
  * Phase 671, Wave R8 (ME-3).
  *
  * @module ab-harness/coordinator
@@ -43,6 +64,13 @@ import { runSignificanceTest, type ABDecision, type SignificanceResult } from '.
 import { requiredSampleSize } from './sample-size.js';
 import { isABHarnessEnabled, type ABHarnessSettings } from './settings.js';
 import { observeKAxes, DEFAULT_LOG_PATH as DEFAULT_KAXIS_LOG_PATH } from './k-axis-telemetry.js';
+import { readBooleanFlag } from '../settings/read-settings.js';
+import {
+  decideAcceptance,
+  toItemScores,
+  SAGE_DEFAULTS,
+} from '../self-improvement/acceptance-gate.js';
+import type { GateDecision, ItemScore } from '../self-improvement/types.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -73,10 +101,57 @@ export type ABVerdict = {
   /**
    * Advisory warnings.  Always includes the IID caveat (E-4) unless PE
    * certificate is available (future MB-4 integration).  May include the
-   * E-5 classification-audit warning when a coin-flip skill commits.
+   * E-5 classification-audit warning when a coin-flip skill commits, the
+   * acceptance-gate disagreement warning ('Acceptance gate: <decision>
+   * (SAGE/PACE): <first reason>') when the sign test commits and the gate
+   * does not, and 'Acceptance gate error: ...' when the gate throws.
    */
   warnings: string[];
+  /**
+   * Advisory SAGE/PACE acceptance verdict on the same paired sessions
+   * (arXiv 2609.36043, 2606.08106). Present when the gate ran (the default);
+   * absent when feature_flags.acceptance_gate_disabled is true, when
+   * RunABOptions.acceptanceGate is false, or when the gate threw. It never
+   * changes `decision` or what commits.
+   */
+  acceptance?: ABAcceptance;
 };
+
+/**
+ * Advisory acceptance verdict recorded beside the sign test.
+ *
+ * Harness scores are open-range, while SAGE scores a binary verifier
+ * (arXiv 2609.36043 names this as a limitation). Binary scores (every paired
+ * score 0 or 1) go to SAGE unchanged. Open-range scores are read by the sign
+ * of each paired difference, SAGE's discordant-pair reading: B above A is a
+ * win (0 -> 1), B below A a regression (1 -> 0), and a tie counts as solved by
+ * both (1 -> 1), so it adds to n_S and dilutes rho. Magnitude is ignored, as
+ * in SAGE's own sign test. PACE compares the raw scores.
+ */
+export interface ABAcceptance {
+  /** decideAcceptance's decision: 'commit', 'reject' or 'hold'. */
+  decision: GateDecision;
+  /** decideAcceptance's reasons, in its order (SAGE line first, PACE next, decision last). */
+  reasons: string[];
+  sage: {
+    /** Items B solves and A does not. */
+    w: number;
+    /** Items A solves and B does not. */
+    l: number;
+    /** w - lambda*l. */
+    deltaLambda: number;
+    /** l / (items A solves), 0 when A solves none. */
+    rho: number;
+    /** Pr[Bin(w + l, lambda/(1+lambda)) >= w]; 1 when w + l = 0. */
+    pLambda: number;
+  };
+  pace: {
+    /** Betting wealth at the stopping time (first crossing of 1/alpha, or the end of the items). */
+    wealth: number;
+    /** Discordant (non-tied) sessions consumed up to the stopping time. */
+    discordant: number;
+  };
+}
 
 /** Result returned by `runAB`. */
 export type ABRunOutcome =
@@ -97,6 +172,27 @@ const BASE_NOISE_FLOOR = 2.0;
 
 function computeNoiseFloor(tractability: TractabilityClass, base = BASE_NOISE_FLOOR): number {
   return base * TRACTABILITY_SCALE[tractability];
+}
+
+// ─── Advisory acceptance gate helpers ────────────────────────────────────────
+
+/** Kill switch for the advisory acceptance gate; a missing key reads false (gate on). */
+const ACCEPTANCE_GATE_DISABLED_FLAG = ['feature_flags', 'acceptance_gate_disabled'] as const;
+
+/**
+ * Items for SAGE (see ABAcceptance): binary scores pass through; open-range
+ * scores become binary pairs by the sign of the paired difference.
+ */
+export function sageItems(items: readonly ItemScore[]): ItemScore[] {
+  const binary = items.every(
+    (it) => (it.before === 0 || it.before === 1) && (it.after === 0 || it.after === 1),
+  );
+  if (binary) return items.map((it) => ({ ...it }));
+  return items.map((it) => {
+    if (it.after > it.before) return { itemId: it.itemId, before: 0, after: 1 };
+    if (it.after < it.before) return { itemId: it.itemId, before: 1, after: 0 };
+    return { itemId: it.itemId, before: 1, after: 1 };
+  });
 }
 
 // ─── Coordinator options ─────────────────────────────────────────────────────
@@ -167,6 +263,13 @@ export interface RunABOptions {
 
   /** Override fork timestamp for tests. */
   ts?: number;
+
+  /**
+   * Override for the advisory acceptance gate (SAGE/PACE). true runs it and
+   * false skips it regardless of the kill switch; when omitted the gate runs
+   * unless feature_flags.acceptance_gate_disabled is true.
+   */
+  acceptanceGate?: boolean;
 
   /**
    * JP-010a — opt-in K-axis telemetry. When supplied, the coordinator records
@@ -329,6 +432,41 @@ export async function runAB(opts: RunABOptions): Promise<ABRunOutcome> {
       tractability,
       warnings,
     };
+
+    // ── 4.25. Advisory acceptance gate (arXiv 2609.36043, 2606.08106) ─────────
+    // Same paired sessions as the sign test. Advisory: the commit/abort below
+    // still follows verdict.decision. A gate failure is a warning, never an
+    // experiment failure.
+    try {
+      const gateOn = opts.acceptanceGate ?? !readBooleanFlag(ACCEPTANCE_GATE_DISABLED_FLAG);
+      if (gateOn) {
+        const items = toItemScores(outcomes);
+        const acc = decideAcceptance(items, { sageItems: sageItems(items) });
+        verdict.acceptance = {
+          decision: acc.decision,
+          reasons: acc.reasons,
+          sage: {
+            w: acc.sage.w,
+            l: acc.sage.l,
+            deltaLambda: acc.sage.deltaLambda,
+            rho: acc.sage.rho,
+            pLambda: acc.sage.pLambda,
+          },
+          pace: { wealth: acc.pace.wealth, discordant: acc.pace.discordant },
+        };
+        if (verdict.decision === 'commit-B' && acc.decision !== 'commit') {
+          warnings.push(
+            `Acceptance gate: ${acc.decision} (SAGE/PACE): ${acc.reasons[0] ?? 'no reason given'}`,
+          );
+        }
+      }
+    } catch (gateErr) {
+      warnings.push(
+        'Acceptance gate error: ' +
+          (gateErr instanceof Error ? gateErr.message : String(gateErr)) +
+          ' (advisory; the sign-test verdict is unaffected).',
+      );
+    }
 
     // ── 4.5. Recover any prior wedged commit round (v1.49.960) ──────────────────
     // A previous round may have crashed in the commit() flip->rename window,
