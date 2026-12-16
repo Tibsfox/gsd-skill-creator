@@ -275,7 +275,7 @@ first dream, or with `--full`, session replay looks back 30 days.
 
 ## The phases
 
-A dream evaluates a cadence gate and then runs up to 16 phases in this order.
+A dream evaluates a cadence gate and then runs up to 19 phases in this order.
 Nine always run; seven run only when their input exists. The run output and the
 report list the phases a given dream actually ran.
 
@@ -296,8 +296,11 @@ report list the phases a given dream actually ran.
 | 12 | `ledger` | REM | Per session: memory stored, delivered (by channel), management work (memory tool calls), task work (all tool calls) and outcome, with hygiene labels | session signals or tool traces exist |
 | 13 | `index-promotion` | Synaptic homeostasis | Memories several sessions opened with no index line (propose indexing); index lines nobody read or changed for 90 days (propose fading), only when traces cover that window. Current-head and hot sections never fade. Bulk passes are not counted as sessions opening a memory | tool traces and the raw index exist |
 | 14 | `runtime-passes` | NREM | Adds up the runtime memory's own dream passes since the last dream from its audit log (counts and reasons only) and flags a pass that refused its plan or refused a merge for a lost fact | the runtime memory has logged dream passes |
-| 15 | `survey` | Dream walk | Walks tracked areas of the repository (src modules, College departments, other top-level folders); unwired modules and unwritten concepts become idea seeds | the dream surveys the repository (`runDream` does by default) |
-| 16 | `lucid` | Lucid dreaming | Open questions, deferred papers, follow-ups and memory gaps grouped into ranked ideas, aged, checked against what src already names, paired with papers | always |
+| 15 | `verdict-integrity` | Hypnagogia | Audits the verdict history: verdicts that changed two or more times, verdicts replaced inside bulk review bursts, reopened verdicts, verdicts on findings from another engine version, and rules whose precision rests on burst verdicts | the verdict log and ledger were gathered; off with flag `dream_verdict_integrity_disabled` |
+| 16 | `memory-worth` | Synaptic homeostasis | Credits each memory with the recorded outcomes of the past sessions that read it (1/k credit over the k memories a session read; the live session and bulk passes left out) and lists memories read mostly by sessions that failed, for review. Report only: nothing is retired | sessions touched memories and recorded outcomes; off with flag `dream_memory_worth_disabled` |
+| 17 | `improvement` | NREM | Replays the self-improvement attempt ledger (`.planning/self-improvement/attempts.jsonl`): repeated failed attempts, integrity labels, long-held attempts, open issues under the MAST failure vocabulary, prediction calibration and stepping stones | the attempt ledger was read; off with flag `dream_improvement_phase_disabled` |
+| 18 | `survey` | Dream walk | Walks tracked areas of the repository (src modules, College departments, other top-level folders); unwired modules and unwritten concepts become idea seeds | the dream surveys the repository (`runDream` does by default) |
+| 19 | `lucid` | Lucid dreaming | Open questions, deferred papers, follow-ups and memory gaps grouped into ranked ideas, aged, checked against what src already names, paired with papers. The idea archive adds its stats and `archive-<n>` findings (off with flag `dream_idea_archive_disabled`) | always |
 
 The papers each phase cites, and the experiment notes the newer phases rest on
 (`notes/experiment-*.md`), are on the wiki's About page (`about.html`),
