@@ -1,6 +1,6 @@
 # Self-improving agents: a study (December 2026)
 
-This study accompanies a campaign that read 79 papers on agent systems that improve themselves and changed gsd-skill-creator, its memory and its dream function on the strength of them. The operator named three papers to start from: Gödel Agent ([arXiv 2410.04444](https://arxiv.org/abs/2410.04444)), the Darwin Gödel Machine ([arXiv 2505.22954](https://arxiv.org/abs/2505.22954)) and ASGM: Agent System Gödel Machine ([arXiv 2612.12732](https://arxiv.org/abs/2612.12732)). During the campaign they added a fourth, PhysHow: Grounding Procedural Knowledge into Physical Experience ([arXiv 2612.17324](https://arxiv.org/abs/2612.17324)). The other 75 papers were found from those four.
+This study accompanies a campaign that read 79 papers on agent systems that improve themselves and changed gsd-skill-creator, its memory and its dream function on the strength of them. The operator named three papers to start from: Gödel Agent ([arXiv 2410.04444](https://arxiv.org/abs/2410.04444)), the Darwin Gödel Machine ([arXiv 2505.22954](https://arxiv.org/abs/2505.22954)) and ASGM: Agent System Gödel Machine ([arXiv 2612.12732](https://arxiv.org/abs/2612.12732)). During the campaign they added a fourth, PhysHow: Grounding Procedural Knowledge into Physical Experience ([arXiv 2612.17324](https://arxiv.org/abs/2612.17324)). The other 75 were found by keyword search over eight areas and from the citation graph of Gödel Agent, the Darwin Gödel Machine, ASGM and ADAS; PhysHow was added to the triage pool directly.
 
 Chapters 01 to 07 describe the papers by idea. Chapter 08 lists what was built in gsd-skill-creator and what was left for later, with the papers behind each change.
 
@@ -17,7 +17,7 @@ Chapters 01 to 07 describe the papers by idea. Chapter 08 lists what was built i
 
 ## How the papers were chosen
 
-- **Seeds.** The four papers above. ADAS, Automated Design of Agentic Systems ([arXiv 2408.08435](https://arxiv.org/abs/2408.08435)), was also used as a citation-graph seed.
+- **Seeds.** Gödel Agent, the Darwin Gödel Machine and ASGM, with ADAS, Automated Design of Agentic Systems ([arXiv 2408.08435](https://arxiv.org/abs/2408.08435)), as a fourth citation-graph seed. PhysHow was not used as a seed; it entered the triage pool directly.
 - **Keyword search.** 38 arXiv queries over eight areas: Gödel machines and recursive self-improvement; automated design of agents and workflows; self-organizing multi-agent systems; open-ended evolution and archives; self-evolving skills, prompts and harnesses; experience sharing and improvement memory; evaluation and selection of changes; safety, tampering and misevolution. They returned 6,666 hits.
 - **Citation graph.** Semantic Scholar's citations and references for DGM, Gödel Agent, ASGM and ADAS returned 1,705 records. ASGM appeared on 8 December 2026, so only its references exist. Only 29 papers citing Gödel Agent came back, so its citation neighbourhood is under-sampled.
 - **Candidates.** 5,120 distinct arXiv papers: 4,492 from the keyword search and 1,137 linked to a seed in the graph (509 from both).
@@ -27,7 +27,7 @@ Chapters 01 to 07 describe the papers by idea. Chapter 08 lists what was built i
 
 ## How the papers were read
 
-Every paper was read in full text. One agent per paper extracted mechanisms, numbers, invariants, worked examples, the agent procedure, ablations, safety points, limitations and related work, each item with a verbatim quote. The four required papers were read in depth by the session model, the other 75 by Sonnet. A script checked every quote against the paper's text and dropped the 91 that did not match, leaving 6,552 items. Twenty-four papers were longer than one reading window (68,000 characters); their tails were read in 31 more windows and merged.
+Every paper was read in full text. One agent per paper extracted mechanisms, numbers, invariants, worked examples, the agent procedure, ablations, safety points, limitations, each with a verbatim quote, and related-work pointers, which carry no quote. The four required papers were read in depth by the session model, the other 75 by Sonnet. A script checked every quote against the paper's text and dropped the 91 that did not match, leaving 5,396 quote-checked items beside 1,156 related-work pointers. Twenty-four papers were longer than one reading window (68,000 characters); their tails were read in 31 more windows and merged.
 
 The chapters were written from the abstracts and the verified quotes only, then checked claim by claim against the same evidence by a second agent. The skills, College concepts and code were built from the same evidence.
 

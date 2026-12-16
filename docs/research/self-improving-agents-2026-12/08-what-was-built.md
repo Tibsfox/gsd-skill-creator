@@ -41,7 +41,7 @@ The dream records verdicts on its own findings, and its rule precision moved wit
 
 - Built: [src/dream/verdict-integrity.ts](../../../src/dream/verdict-integrity.ts) and a `verdict-integrity` dream phase. It flags flip-flops (a finding whose verdict changed two or more times), bulk bursts (many verdicts written together), reopened verdicts and verdicts on findings another engine version produced, and it reports rule precision with and without the bursts. It rebuilds the ledger as of the dream's own time from the append-only log, so a re-run for a past dream gives the same findings, provided every verdict since the log began was logged. Kill switch: `dream_verdict_integrity_disabled`.
 - Not built: replay-based checks, which need a sandboxed re-execution path the dream does not have.
-- Papers: arXiv 2612.23467, 2505.22954, 2410.04444, 2612.17324, 2605.20086, 2608.04003, 2610.14662.
+- Papers cited in the code: arXiv 2612.23467, 2505.22954. Also read for this section, not cited in the code: arXiv 2410.04444, 2612.17324, 2605.20086, 2608.04003, 2610.14662.
 
 ### 5. An improvement phase in the dream (dreaming)
 
@@ -55,14 +55,14 @@ ASGM's Meta Agent diagnoses before anything is changed, and MAST gives a closed 
 The lifecycle policy already had a Memory Worth score and credit rule, but nothing fed it. TokenWorth learns each entry's worth from outcomes after delivery, and task-family scoping limits interference (chapters 06 and 07).
 
 - Built: [src/memory/worth-report.ts](../../../src/memory/worth-report.ts) and a `memory-worth` dream phase. It credits each memory once per session from session reads and outcomes, excludes live and bulk sessions, computes worth per memory and per task family, and reports memories whose worth differs sharply between families. Retention stays a proposal. Kill switch: `dream_memory_worth_disabled`.
-- Papers: arXiv 2610.26453, 2609.29144, 2611.01747, 2509.26354.
+- Papers cited in the code: arXiv 2610.26453, 2609.29144, 2509.26354. Also read for this section, not cited in the code: arXiv 2611.01747.
 
 ### 7. An idea archive in the dream's lucid phase (dreaming)
 
 DGM and ASGM weight parents by novelty as well as score, and quality-diversity work measures how many distinct good ideas a search finds (chapters 01 and 03). The dream's idea generation had no memory of which strategies it kept proposing.
 
 - Built: [src/dream/idea-archive.ts](../../../src/dream/idea-archive.ts), merged into the lucid phase: novelty-boosted weights for extending an idea next, a quality-diversity Yield, and findings for saturated strategy clusters. It skips ideas the record scrub would hide, so no withheld idea reaches a cluster title or a statistic. Kill switch: `dream_idea_archive_disabled`.
-- Papers: arXiv 2505.22954, 2612.12732, 2612.00733, 2604.24372, 2607.22375, 2610.02361, 2306.01711.
+- Papers cited in the code: arXiv 2505.22954, 2612.12732, 2604.24372, 2607.22375. Also read for this section, not cited in the code: arXiv 2612.00733, 2610.02361, 2306.01711.
 
 ### 8. Parent selection over skill variants (skill-creator)
 
@@ -70,7 +70,7 @@ HGM found that the selection rules of earlier methods, which rest on a variant's
 
 - Built: [src/self-improvement/archive.ts](../../../src/self-improvement/archive.ts): DGM parent weights, ASGM anchor weights with structural novelty, HGM clade metaproductivity, and stepping stones. By default the DGM weights never pick a perfect-score variant as a parent. `skill-creator improve parents <name>` lists the stepping stones for a skill.
 - Not built: storage in Grove, DarwinX's preserve-and-extend admission, and refreshing scores after a dependency changes.
-- Papers: arXiv 2505.22954, 2612.12732, 2510.21614, 2608.07545, 2602.04837, 2610.01073.
+- Papers cited in the code: arXiv 2505.22954, 2612.12732, 2510.21614, 2608.07545. Also read for this section, not cited in the code: arXiv 2602.04837, 2610.01073.
 
 ### 9. Skills: three new, eight refined
 
