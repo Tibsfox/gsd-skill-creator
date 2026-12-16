@@ -5,7 +5,9 @@
  * unless feature_flags.acceptance_gate_disabled is true (or the
  * acceptanceGate option overrides it), runAB pairs the outcomes by session,
  * calls decideAcceptance (open-range scores reach SAGE as the sign of each
- * paired difference, binary scores unchanged), records verdict.acceptance, and warns
+ * paired difference with rho taken over all paired sessions, rhoBase 'all';
+ * binary scores unchanged with the paper's rho = l/n_S, rhoBase 'solved'),
+ * records verdict.acceptance, and warns
  * 'Acceptance gate: <decision> (SAGE/PACE): <first reason>' when the sign test
  * says commit-B and the gate does not commit. The commit decision is
  * unchanged. A gate error becomes a warning and never fails the experiment.
@@ -182,7 +184,7 @@ describe('sign test commits but the gate holds: advisory warning (arXiv 2609.360
   it('constant trunk 40 vs 50 over 15 sessions: each paired difference is a win, SAGE and PACE commit, no warning', async () => {
     // Scores are not binary, so SAGE reads the sign of each paired difference:
     // 50 > 40 on all 15 sessions gives 15 wins (before 0, after 1).
-    // SAGE: w = 15, l = 0, m = 15, n_S = 0 so rho = 0, delta_lambda = 15,
+    // SAGE: w = 15, l = 0, m = 15, rho = l/n = 0/15 = 0 (rhoBase 'all'), delta_lambda = 15,
     //   p_lambda = Pr[Bin(15, 1/2) >= 15] = 1/32768 < 0.05: commit.
     // PACE: every session is a discordant win (50 > 40); wealth 1.5^k first
     //   reaches 20 at k = 8 (1.5^7 = 17.09, 1.5^8 = 25.62890625), so PACE
@@ -200,6 +202,7 @@ describe('sign test commits but the gate holds: advisory warning (arXiv 2609.360
     expect(result.status).toBe('completed');
     if (result.status !== 'completed') return;
     expect(state.gateCalls[0]!.opts?.sageItems?.every((it) => it.before === 0 && it.after === 1)).toBe(true);
+    expect(state.gateCalls[0]!.opts?.sage?.rhoBase).toBe('all');
 
     const acc = result.verdict.acceptance!;
     expect(acc.decision).toBe('commit');
@@ -248,6 +251,9 @@ describe('sign test commits but the gate holds: advisory warning (arXiv 2609.360
     expect(acc.sage.l).toBe(2);
     expect(acc.sage.deltaLambda).toBe(8);
     expect(acc.sage.rho).toBe(1);
+    // Binary scores keep the paper's denominator n_S (items A solves).
+    expect(acc.sage.rhoBase).toBe('solved');
+    expect(state.gateCalls[0]!.opts?.sage?.rhoBase).toBe('solved');
     expect(acc.sage.pLambda).toBeCloseTo(79 / 4096, 10);
     expect(acc.pace.discordant).toBe(12);
     expect(acc.pace.wealth).toBeCloseTo(14.416259765625, 10);
@@ -300,7 +306,7 @@ describe('gate commits alongside the sign test: no acceptance warning (arXiv 260
   it('graded scores reach SAGE as the sign of each paired difference: trunk 40/60 alternating, B = 70', async () => {
     // 16 sessions: odd sessions A = 40, even sessions A = 60; B = 70 always.
     // Not binary: B > A on every session, so 16 wins (before 0, after 1).
-    // SAGE: w = 16, l = 0, n_S = 0 so rho = 0, delta_lambda = 16,
+    // SAGE: w = 16, l = 0, rho = l/n = 0/16 = 0 (rhoBase 'all'), delta_lambda = 16,
     //   p_lambda = Pr[Bin(16, 1/2) >= 16] = 1/65536 < 0.05: commit.
     // PACE: every session is a discordant win (70 > 40, 70 > 60); commit at
     //   the 8th, wealth 1.5^8 = 25.62890625.
@@ -331,7 +337,7 @@ describe('gate commits alongside the sign test: no acceptance warning (arXiv 260
   it('sign test keeps A and the gate rejects: acceptance recorded, no warning (the warning is only for commit-B)', async () => {
     // A = 55, B = 45 over 15 sessions: B < A on every session, so 15
     // regressions (before 1, after 0).
-    // SAGE: n_S = 15, w = 0, l = 15,
+    // SAGE (open-range scores, so rhoBase 'all': rho over all n = 15 paired sessions): w = 0, l = 15,
     //   delta_lambda = 0 - 15 = -15, rho = 15/15 = 1, p_lambda = Pr[Bin(15, 1/2) >= 0] = 1.
     //   Abstain; l > lambda*w (15 > 0) and rho > tau: reject.
     // PACE: 15 discordant losses, wealth 0.5^15 = 3.0517578125e-5, continue.
@@ -345,7 +351,7 @@ describe('gate commits alongside the sign test: no acceptance warning (arXiv 260
     if (result.status !== 'completed') return;
     const acc = result.verdict.acceptance!;
     expect(acc.decision).toBe('reject');
-    expect(acc.sage).toEqual({ w: 0, l: 15, deltaLambda: -15, rho: 1, pLambda: 1 });
+    expect(acc.sage).toEqual({ w: 0, l: 15, deltaLambda: -15, rho: 1, rhoBase: 'all', pLambda: 1 });
     expect(acc.pace.discordant).toBe(15);
     expect(acc.pace.wealth).toBeCloseTo(Math.pow(0.5, 15), 15);
     expect(result.verdict.decision).toBe('keep-A');
@@ -440,5 +446,72 @@ describe('an exception in the gate leaves the experiment and verdict intact', ()
     expect(gateWarnings(result.verdict.warnings)).toEqual([]);
     expect(result.verdict.warnings.some((w) => w.includes('E-4'))).toBe(true);
     expect(result.verdict.warnings.some((w) => w.startsWith('Small sample'))).toBe(true);
+  });
+});
+
+
+// ─── Graded scores with a few regressions: rho over all paired sessions ──────
+
+describe("graded scores: SAGE's rho is taken over all paired sessions, not over sessions where A >= B (rhoBase 'all')", () => {
+  // Under the sign coding, "solved by A" would be A >= B, which depends on B: n_S = l + ties, so with no ties
+  // rho = l/l = 1 for any regression and the tau cap would demand zero regressions. Over all n paired sessions,
+  // rho = l/n: B may do worse than A on at most tau = 5% of the sessions.
+
+  it('40 sessions, A = 50, B = 55 except sessions 1-2 where B = 45: rho = 2/40 = 0.05 <= tau, gate commits with the sign test', async () => {
+    // SAGE: w = 38, l = 2, delta_lambda = 38 - 2 = 36, rho = 2/40 = 0.05 <= 0.05 (inclusive),
+    //   p_lambda = Pr[Bin(40, 1/2) >= 38] = (C(40,38) + C(40,39) + 1) / 2^40 = (780 + 40 + 1) / 2^40 = 821 / 2^40: commit.
+    //   (With rho = l/n_S it would be 2/2 = 1 > tau and SAGE would abstain.)
+    // PACE: two losses then wins, wealth 0.5^2 * 1.5^k; 0.25 * 1.5^10 = 14.42 < 20, 0.25 * 1.5^11
+    //   = 0.25 * 86.49755859375 = 21.6243896484375 >= 20, so it commits after 2 + 11 = 13 discordant sessions.
+    // Gate: commit. Sign test: meanA = 50, meanB = (38*55 + 2*45)/40 = 54.5, delta 4.5 > floor 2;
+    //   38 of 40 wins, p = 2 * 821/2^40 < 0.10: commit-B. They agree: no gate warning.
+    const seen = new Set<number>();
+    const { result } = await run({
+      samplesPerVariant: 40,
+      runSkill: tableScorer((s, v) => (v === 'A' ? 50 : s <= 2 ? 45 : 55), seen),
+    });
+    expect([...seen].sort((a, b) => a - b)).toEqual(range(40));
+    expect(result.status).toBe('completed');
+    if (result.status !== 'completed') return;
+    expect(state.gateCalls[0]!.opts?.sage?.rhoBase).toBe('all');
+
+    const acc = result.verdict.acceptance!;
+    expect(acc.sage).toMatchObject({ w: 38, l: 2, deltaLambda: 36, rhoBase: 'all' });
+    expect(acc.sage.rho).toBeCloseTo(0.05, 12);
+    expect(acc.sage.pLambda).toBeCloseTo(821 / 2 ** 40, 20);
+    expect(acc.pace.discordant).toBe(13);
+    expect(acc.pace.wealth).toBeCloseTo(21.6243896484375, 10);
+    expect(acc.decision).toBe('commit');
+
+    expect(result.verdict.decision).toBe('commit-B');
+    expect(result.verdict.meanDelta).toBeCloseTo(4.5, 10);
+    expect(gateWarnings(result.verdict.warnings)).toEqual([]);
+  });
+
+  it('20 sessions with the same 2 regressions: rho = 2/20 = 0.1 > tau, SAGE abstains, the gate holds and warns beside commit-B', async () => {
+    // SAGE: w = 18, l = 2, delta_lambda = 16, p_lambda = (C(20,18) + C(20,19) + 1) / 2^20 = (190 + 20 + 1) / 2^20
+    //   = 211/1048576 < 0.05, but rho = 2/20 = 0.1 > 0.05: abstain. Reject needs l > lambda*w (2 > 18): no.
+    // PACE: as above, commits after 13 discordant sessions at wealth 21.6243896484375.
+    // Gate: SAGE abstains, so hold. Sign test: meanB = (18*55 + 2*45)/20 = 54, delta 4 > 2;
+    //   18 of 20 wins, p = 2 * 211/2^20 = 4.0e-4 < 0.10: commit-B. So the hold is reported as a warning.
+    const seen = new Set<number>();
+    const { result } = await run({
+      samplesPerVariant: 20,
+      runSkill: tableScorer((s, v) => (v === 'A' ? 50 : s <= 2 ? 45 : 55), seen),
+    });
+    expect(result.status).toBe('completed');
+    if (result.status !== 'completed') return;
+
+    const acc = result.verdict.acceptance!;
+    expect(acc.sage).toMatchObject({ w: 18, l: 2, deltaLambda: 16, rhoBase: 'all' });
+    expect(acc.sage.rho).toBeCloseTo(0.1, 12);
+    expect(acc.sage.pLambda).toBeCloseTo(211 / 1048576, 15);
+    expect(acc.pace.discordant).toBe(13);
+    expect(acc.decision).toBe('hold');
+    expect(acc.reasons[0]).toContain('rho = 2/20 = 0.1');
+
+    expect(result.verdict.decision).toBe('commit-B');
+    expect(result.committed).toBe(true);
+    expect(gateWarnings(result.verdict.warnings)).toEqual(['Acceptance gate: hold (SAGE/PACE): ' + acc.reasons[0]]);
   });
 });

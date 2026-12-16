@@ -353,3 +353,110 @@ describe('low-value memories are surfaced for review (2610.26453 TokenWorth, 250
     expect(rep.stats['sessions with outcome']).toBe(10);
   });
 });
+
+
+describe('class bounds hold for the exact credit, not its floating-point sum (2604.12007 rule: evidence at least vMin, inclusive theta bounds)', () => {
+  // Credit is summed from 1/k shares in binary floating point, which is inexact for most k
+  // (1/5 and 1/10 have no finite binary expansion). The rule is stated on the exact credit, so
+  // the expected class below is worked out from the exact sums by hand.
+
+  /** n sessions named prefix-i, each reading every file in files, with the given outcome. */
+  function sharedSessions(prefix: string, n: number, files: readonly string[], outcome: SessionOutcome, events: WorthEvent[], outcomes: Map<string, SessionOutcome>, family?: { map: Map<string, string>; label: string }) {
+    for (let i = 0; i < n; i++) {
+      const sid = prefix + '-' + String(i).padStart(3, '0');
+      for (const f of files) events.push(ev(sid, 'Read', f));
+      outcomes.set(sid, outcome);
+      if (family) family.map.set(sid, family.label);
+    }
+  }
+  const mems = (k: number) => Array.from({ length: k }, (_, i) => 'm' + i + '.md');
+
+  function report(groups: [prefix: string, n: number, outcome: SessionOutcome][], k: number) {
+    const events: WorthEvent[] = [];
+    const outcomes = new Map<string, SessionOutcome>();
+    for (const [prefix, n, outcome] of groups) sharedSessions(prefix, n, mems(k), outcome, events, outcomes);
+    return worthReport(worthCounters(events, outcomes, mems(k)));
+  }
+
+  it('100 failure sessions reading the same 10 memories: evidence 100 x 1/10 = 10 meets vMin, worth 0 -> all 10 low-value, one worth-low finding', () => {
+    const rep = report([['fail', 100, 'failure']], 10);
+    expect(rep.rows).toHaveLength(10);
+    for (const r of rep.rows) {
+      expect(r.evidence).toBeCloseTo(10, 9);
+      expect(r.worth).toBe(0);
+      expect(r.cls).toBe('low-value');
+    }
+    expect(rep.findings.map((f) => f.id)).toEqual(['worth-low']);
+    expect(rep.findings[0]!.memoryIds).toHaveLength(10);
+    expect(rep.stats['low-value']).toBe(10);
+  });
+
+  it('50 failure sessions reading the same 5 memories: evidence 50 x 1/5 = 10 -> all 5 low-value', () => {
+    const rep = report([['fail', 50, 'failure']], 5);
+    expect(rep.rows.map((r) => r.cls)).toEqual(Array(5).fill('low-value'));
+    expect(rep.findings.find((f) => f.id === 'worth-low')!.memoryIds).toHaveLength(5);
+  });
+
+  it('49 failure sessions reading the same 5 memories: evidence 49 x 1/5 = 9.8 < 10 -> uncertain, no finding', () => {
+    const rep = report([['fail', 49, 'failure']], 5);
+    expect(rep.rows.map((r) => r.cls)).toEqual(Array(5).fill('uncertain'));
+    expect(rep.findings).toEqual([]);
+  });
+
+  it('20 success and 30 failure sessions over 5 memories: worth 4 / (4 + 6) = 0.4, on the inclusive bound -> mixed, no worth-low finding', () => {
+    const rep = report([['ok', 20, 'success'], ['bad', 30, 'failure']], 5);
+    for (const r of rep.rows) {
+      expect(r.worth).toBeCloseTo(0.4, 9);
+      expect(r.cls).toBe('mixed');
+    }
+    expect(rep.findings).toEqual([]);
+  });
+
+  it('30 success and 20 failure sessions over 5 memories: worth 6 / 10 = 0.6, on the inclusive bound -> mixed, not high-value', () => {
+    const rep = report([['ok', 30, 'success'], ['bad', 20, 'failure']], 5);
+    expect(rep.rows.map((r) => r.cls)).toEqual(Array(5).fill('mixed'));
+    expect(rep.stats['high-value']).toBe(0);
+  });
+
+  it('k = 10: 40 success + 60 failure gives evidence 10 and worth 0.4, 60 success + 40 failure gives worth 0.6 -> mixed both ways', () => {
+    const low = report([['ok', 40, 'success'], ['bad', 60, 'failure']], 10);
+    for (const r of low.rows) {
+      expect(r.evidence).toBeCloseTo(10, 9);
+      expect(r.cls).toBe('mixed');
+    }
+    expect(low.findings).toEqual([]);
+    const high = report([['ok', 60, 'success'], ['bad', 40, 'failure']], 10);
+    expect(high.rows.map((r) => r.cls)).toEqual(Array(10).fill('mixed'));
+  });
+
+  it('k = 3: 40 success + 60 failure gives worth (40/3) / (100/3) = 0.4 -> mixed (1/3 does not terminate in decimal either)', () => {
+    const rep = report([['ok', 40, 'success'], ['bad', 60, 'failure']], 3);
+    expect(rep.rows.map((r) => r.cls)).toEqual(Array(3).fill('mixed'));
+    expect(rep.findings).toEqual([]);
+  });
+
+  it('just past the bounds at k = 5: 19 success + 31 failure is 3.8 / 10 = 0.38 -> low-value; 31 + 19 is 0.62 -> high-value', () => {
+    const low = report([['ok', 19, 'success'], ['bad', 31, 'failure']], 5);
+    expect(low.rows.map((r) => r.cls)).toEqual(Array(5).fill('low-value'));
+    expect(low.findings.find((f) => f.id === 'worth-low')!.memoryIds).toHaveLength(5);
+    const high = report([['ok', 31, 'success'], ['bad', 19, 'failure']], 5);
+    expect(high.rows.map((r) => r.cls)).toEqual(Array(5).fill('high-value'));
+  });
+
+  it('per family: 100 sessions per family over the same 10 memories give each family evidence 10, so both pass the gate (gap 1 - 0 = 1)', () => {
+    // Family A: 100 failure sessions -> worth 0. Family B: 100 success sessions -> worth 1.
+    // Overall evidence 20, worth 10 / 20 = 0.5 -> mixed. Gap 1 >= 0.3 -> every memory in one worth-family finding.
+    const events: WorthEvent[] = [];
+    const outcomes = new Map<string, SessionOutcome>();
+    const family = new Map<string, string>();
+    sharedSessions('a', 100, mems(10), 'failure', events, outcomes, { map: family, label: 'A' });
+    sharedSessions('b', 100, mems(10), 'success', events, outcomes, { map: family, label: 'B' });
+    const rep = worthReport(worthCounters(events, outcomes, mems(10), { family }));
+    for (const r of rep.rows) {
+      expect(r.cls).toBe('mixed');
+      expect(r.families).toEqual({ A: 0, B: 1 });
+    }
+    expect(rep.findings.map((f) => f.id)).toEqual(['worth-family']);
+    expect(rep.findings[0]!.memoryIds).toHaveLength(10);
+  });
+});

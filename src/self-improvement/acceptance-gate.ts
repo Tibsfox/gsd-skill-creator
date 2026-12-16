@@ -26,6 +26,18 @@
  *   (lambda, alpha and tau are hand-tuned on held-out data); the defaults here
  *   are lambda = 1 (the paper's symmetric case), alpha = 0.05 (the value its
  *   worked example uses) and tau = 0.05 (chosen here, not from the paper).
+ * - sageGate's rhoBase option (chosen here, not from the paper): 'solved'
+ *   (the default) is the paper's rho = l/n_S. 'all' divides l by every
+ *   paired item, rho = l/n. In SAGE, n_S counts the items the incumbent
+ *   solves, which does not depend on the candidate. A caller with
+ *   open-range scores that codes each pair by the sign of its difference
+ *   (B above A a win, B below A a regression, equal a tie) has no such
+ *   count: "solved by the incumbent" becomes "A >= B", so n_S = l + ties and
+ *   rho = 1 whenever there is a regression and no tie, and the tau check
+ *   turns into "zero regressions". The number of paired items is the only
+ *   count left that the candidate does not move, so 'all' reads tau as the
+ *   largest fraction of paired items the candidate may do worse on. Since
+ *   n >= n_S, 'all' never abstains where 'solved' commits.
  * - paceTest: PACE (arXiv 2606.08106). Paired items, ties (equal scores)
  *   skipped, each discordant item updates wealth E <- E * (1 + bet*(2w - 1))
  *   from E0 = 1, commit at the first time E >= 1/alpha. bet must lie in
@@ -35,6 +47,14 @@
  *   e^2 = v/n, e_eta^2 = vcc/n, sigma_w^2 = s^2 + e_eta^2,
  *   h2_w = s^2/sigma_w^2, expected overstatement (1 - h2_w)*sigma_w*kappa_K,
  *   and the winner's advantage over the generation mean shrunk by h2_w.
+ * - Item validation (sageGate, paceTest, decideAcceptance): an item id listed
+ *   more than once is not independent evidence, and a non-finite score was
+ *   read one way by SAGE (NaN >= 1 is false: unsolved) and the other by PACE
+ *   (1 > NaN is false: a loss). Every row of a repeated id and every row with
+ *   a non-finite before or after is dropped rather than guessed, and the
+ *   number of dropped item ids is reported in invalid, as toItemScores does
+ *   for sessions. decideAcceptance drops an id that is bad in either items or
+ *   sageItems from both, so SAGE and PACE read the same items.
  * - decideAcceptance: failToPass first, then SAGE and PACE together; a gate
  *   that cannot settle the question holds. arXiv 2610.21646 proves that no
  *   total computable gate is both sound and complete, so 'hold' is a normal
@@ -211,6 +231,13 @@ export interface SageOptions {
   tau?: number;
   /** An item is solved when score >= passThreshold. Default 1 (binary scores). */
   passThreshold?: number;
+  /**
+   * Denominator of rho. 'solved' (default): n_S, the items the incumbent
+   * solves (arXiv 2609.36043). 'all': every paired item, for callers whose
+   * "solved by the incumbent" depends on the candidate (open-range scores
+   * coded by the sign of the paired difference; see the module header).
+   */
+  rhoBase?: 'solved' | 'all';
 }
 
 export interface SageResult {
@@ -223,19 +250,33 @@ export interface SageResult {
   m: number;
   /** Items the incumbent solves (n_S). */
   nSolved: number;
+  /** Items scored, after invalid ones were dropped. */
+  n: number;
   deltaLambda: number;
+  /** l / nSolved ('solved') or l / n ('all'); 0 when that denominator is 0. */
   rho: number;
+  /** Which denominator rho used. */
+  rhoBase: 'solved' | 'all';
   pLambda: number;
   qLambda: number;
+  /** Item ids dropped before scoring: listed more than once, or with a non-finite score. */
+  invalid: number;
 }
 
-export const SAGE_DEFAULTS = Object.freeze({ lambda: 1, alpha: 0.05, tau: 0.05, passThreshold: 1 });
+export const SAGE_DEFAULTS = Object.freeze({
+  lambda: 1,
+  alpha: 0.05,
+  tau: 0.05,
+  passThreshold: 1,
+  rhoBase: 'solved' as 'solved' | 'all',
+});
 
 function resolveSage(opts: SageOptions = {}): Required<SageOptions> {
   const lambda = opts.lambda ?? SAGE_DEFAULTS.lambda;
   const alpha = opts.alpha ?? SAGE_DEFAULTS.alpha;
   const tau = opts.tau ?? SAGE_DEFAULTS.tau;
   const passThreshold = opts.passThreshold ?? SAGE_DEFAULTS.passThreshold;
+  const rhoBase = opts.rhoBase ?? SAGE_DEFAULTS.rhoBase;
   if (!Number.isFinite(lambda) || lambda < 1) {
     throw new RangeError('sageGate: lambda must be finite and >= 1 (arXiv 2609.36043), got ' + lambda);
   }
@@ -248,7 +289,29 @@ function resolveSage(opts: SageOptions = {}): Required<SageOptions> {
   if (!Number.isFinite(passThreshold)) {
     throw new RangeError('sageGate: passThreshold must be finite, got ' + passThreshold);
   }
-  return { lambda, alpha, tau, passThreshold };
+  if (rhoBase !== 'solved' && rhoBase !== 'all') {
+    throw new RangeError("sageGate: rhoBase must be 'solved' or 'all', got " + String(rhoBase));
+  }
+  return { lambda, alpha, tau, passThreshold, rhoBase };
+}
+
+// ─── Item validation ─────────────────────────────────────────────────────────
+
+/** Ids listed more than once or with a non-finite before or after. */
+function badItemIds(items: readonly ItemScore[]): Set<string> {
+  const seen = new Set<string>();
+  const bad = new Set<string>();
+  for (const it of items) {
+    if (seen.has(it.itemId)) bad.add(it.itemId);
+    else seen.add(it.itemId);
+    if (!Number.isFinite(it.before) || !Number.isFinite(it.after)) bad.add(it.itemId);
+  }
+  return bad;
+}
+
+/** The items whose id is not in bad, in their order. */
+function withoutIds(items: readonly ItemScore[], bad: ReadonlySet<string>): ItemScore[] {
+  return bad.size === 0 ? [...items] : items.filter((it) => !bad.has(it.itemId));
 }
 
 /** Upper binomial tail Pr[Bin(m, q) >= w], summed term by term so small tails keep their precision. */
@@ -263,13 +326,17 @@ function binomialUpperTail(w: number, m: number, q: number): number {
 /**
  * SAGE's statistical acceptance gate (arXiv 2609.36043), binary per item.
  * Commit iff delta_lambda > 0, p_lambda < alpha and rho <= tau; else abstain.
+ * Rows of a repeated item id and rows with a non-finite score are dropped
+ * first and their ids counted in invalid.
  */
 export function sageGate(items: readonly ItemScore[], opts: SageOptions = {}): SageResult {
-  const { lambda, alpha, tau, passThreshold } = resolveSage(opts);
+  const { lambda, alpha, tau, passThreshold, rhoBase } = resolveSage(opts);
+  const bad = badItemIds(items);
+  const valid = withoutIds(items, bad);
   let w = 0;
   let l = 0;
   let nSolved = 0;
-  for (const it of items) {
+  for (const it of valid) {
     const solvedBefore = it.before >= passThreshold;
     const solvedAfter = it.after >= passThreshold;
     if (solvedBefore) nSolved += 1;
@@ -277,12 +344,14 @@ export function sageGate(items: readonly ItemScore[], opts: SageOptions = {}): S
     if (solvedBefore && !solvedAfter) l += 1;
   }
   const m = w + l;
+  const n = valid.length;
   const deltaLambda = w - lambda * l;
-  const rho = nSolved > 0 ? l / nSolved : 0;
+  const rhoDen = rhoBase === 'all' ? n : nSolved;
+  const rho = rhoDen > 0 ? l / rhoDen : 0;
   const qLambda = lambda / (1 + lambda);
   const pLambda = m === 0 ? 1 : binomialUpperTail(w, m, qLambda);
   const decision = deltaLambda > 0 && pLambda < alpha && rho <= tau ? 'commit' : 'abstain';
-  return { decision, w, l, m, nSolved, deltaLambda, rho, pLambda, qLambda };
+  return { decision, w, l, m, nSolved, n, deltaLambda, rho, rhoBase, pLambda, qLambda, invalid: bad.size };
 }
 
 // ─── PACE (arXiv 2606.08106) ─────────────────────────────────────────────────
@@ -302,8 +371,10 @@ export interface PaceResult {
   discordant: number;
   /** 1/alpha. */
   threshold: number;
-  /** Items consumed up to the stopping time, ties included. */
+  /** Items consumed up to the stopping time, ties included (invalid items are not counted). */
   itemsUsed: number;
+  /** Item ids dropped before betting: listed more than once, or with a non-finite score. */
+  invalid: number;
 }
 
 export const PACE_DEFAULTS = Object.freeze({ alpha: 0.05, bet: 0.5 });
@@ -327,25 +398,29 @@ function resolvePace(opts: PaceOptions = {}): Required<PaceOptions> {
  * correctness, or a pairwise preference for graded scores), and wealth
  * becomes E * (1 + bet*(2w - 1)). The test commits at the first item where
  * E >= 1/alpha and stops there (optional stopping keeps the alpha bound);
- * if the items run out first it returns 'continue'.
+ * if the items run out first it returns 'continue'. Rows of a repeated item
+ * id and rows with a non-finite score are dropped first (the rest keep their
+ * order) and their ids counted in invalid.
  */
 export function paceTest(items: readonly ItemScore[], opts: PaceOptions = {}): PaceResult {
   const { alpha, bet } = resolvePace(opts);
+  const bad = badItemIds(items);
+  const invalid = bad.size;
   const threshold = 1 / alpha;
   let wealth = 1;
   let discordant = 0;
   let itemsUsed = 0;
-  for (const it of items) {
+  for (const it of withoutIds(items, bad)) {
     itemsUsed += 1;
     if (it.after === it.before) continue;
     const win = it.after > it.before ? 1 : 0;
     wealth *= 1 + bet * (2 * win - 1);
     discordant += 1;
     if (wealth >= threshold) {
-      return { decision: 'commit', wealth, discordant, threshold, itemsUsed };
+      return { decision: 'commit', wealth, discordant, threshold, itemsUsed, invalid };
     }
   }
-  return { decision: 'continue', wealth, discordant, threshold, itemsUsed };
+  return { decision: 'continue', wealth, discordant, threshold, itemsUsed, invalid };
 }
 
 // ─── Winner's curse (arXiv 2610.09239) ───────────────────────────────────────
@@ -492,7 +567,9 @@ export interface AcceptanceOptions {
    * Items SAGE scores instead of items (PACE still reads items). For a caller
    * whose scores are open-range and that has already turned each pair into a
    * binary win, regression or tie (SAGE needs a binary verifier, 2609.36043).
-   * Must hold the same item ids as items.
+   * Must hold the same item ids as items. Such a caller should also set
+   * sage.rhoBase to 'all' (see the module header): under that coding the
+   * incumbent "solves" exactly the items where the candidate does not win.
    */
   sageItems?: readonly ItemScore[];
 }
@@ -505,6 +582,12 @@ export interface AcceptanceResult {
   failToPass?: FailToPassResult;
   /** The alphas actually used, after the multiplicity correction. */
   alpha: { sage: number; pace: number };
+  /**
+   * Item ids dropped from both SAGE and PACE: listed more than once, or with
+   * a non-finite score, in items or in sageItems. sage.invalid and
+   * pace.invalid carry the same count.
+   */
+  invalid: number;
 }
 
 function fmt(x: number): string {
@@ -516,7 +599,10 @@ function fmt(x: number): string {
  * Decide on one change from its paired item scores.
  * Order: a failed failToPass (when probes are given) rejects; SAGE commit and
  * PACE commit commit; SAGE abstain with l > lambda*w and rho > tau rejects;
- * anything else holds.
+ * anything else holds. First, an item id that is listed more than once or
+ * has a non-finite score in items or in sageItems is dropped from both
+ * lists (counted in invalid, with a reason line when there are any), so
+ * that SAGE and PACE read the same items.
  */
 export function decideAcceptance(
   items: readonly ItemScore[],
@@ -537,8 +623,13 @@ export function decideAcceptance(
     ftp = failToPass(probes, ftpOpts);
   }
 
-  const sage = sageGate(opts.sageItems ?? items, { ...sageOpts, alpha: alpha.sage });
-  const pace = paceTest(items, { ...paceOpts, alpha: alpha.pace });
+  const bad = badItemIds(items);
+  if (opts.sageItems) for (const id of badItemIds(opts.sageItems)) bad.add(id);
+  const invalid = bad.size;
+  const paceItems = withoutIds(items, bad);
+  const sageInput = opts.sageItems ? withoutIds(opts.sageItems, bad) : paceItems;
+  const sage: SageResult = { ...sageGate(sageInput, { ...sageOpts, alpha: alpha.sage }), invalid };
+  const pace: PaceResult = { ...paceTest(paceItems, { ...paceOpts, alpha: alpha.pace }), invalid };
 
   if (candidates > 1) {
     reasons.push(
@@ -546,14 +637,22 @@ export function decideAcceptance(
         candidates + ' (SAGE ' + fmt(alpha.sage) + ', PACE ' + fmt(alpha.pace) + ').',
     );
   }
+  if (invalid > 0) {
+    reasons.push(
+      (invalid === 1 ? '1 item was' : invalid + ' items were') + ' left out: an item id listed more than once ' +
+        'or a non-finite score (in items or sageItems). A repeated item is not independent evidence.',
+    );
+  }
   if (ftp) {
     for (const r of ftp.reasons) reasons.push('Fail-to-pass: ' + r);
   }
+  const rhoDen = sage.rhoBase === 'all' ? sage.n : sage.nSolved;
   reasons.push(
     'SAGE: ' + sage.w + ' wins and ' + sage.l + ' regressions over ' + sage.m + ' discordant items; ' +
       'delta_lambda = ' + sage.w + ' - ' + fmt(sageOpts.lambda) + '*' + sage.l + ' = ' + fmt(sage.deltaLambda) +
       '; p_lambda = ' + fmt(sage.pLambda) + ' against alpha ' + fmt(alpha.sage) +
-      '; rho = ' + sage.l + '/' + sage.nSolved + ' = ' + fmt(sage.rho) + ' against tau ' + fmt(sageOpts.tau) +
+      '; rho = ' + sage.l + '/' + rhoDen + ' = ' + fmt(sage.rho) +
+      (sage.rhoBase === 'all' ? ' (regressions over all paired items)' : '') + ' against tau ' + fmt(sageOpts.tau) +
       '; SAGE says ' + sage.decision + '.',
   );
   reasons.push(
@@ -583,7 +682,7 @@ export function decideAcceptance(
     reasons.push('Held: the evidence does not settle the change either way.');
   }
 
-  const result: AcceptanceResult = { decision, reasons, sage, pace, alpha };
+  const result: AcceptanceResult = { decision, reasons, sage, pace, alpha, invalid };
   if (ftp) result.failToPass = ftp;
   return result;
 }

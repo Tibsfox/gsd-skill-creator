@@ -43,6 +43,17 @@
  *   familyGap (default 0.3, CHOSEN) between two families that each pass the
  *   evidence gate gets one 'info' finding proposing to scope it.
  *
+ * Floating-point tolerance: credit is summed from 1/k shares in binary
+ * floating point, which is inexact for most k, while the evidence gate
+ * (evidence at least vMin) and the inclusive theta bounds are stated on the
+ * exact credit. 100 failure sessions over the same 10 memories sum to
+ * 9.99999999999998, not 10, and 20 success and 30 failure sessions over the
+ * same 5 memories give worth 0.39999999999999997, not 0.4. Both
+ * classifications (overall and per family) therefore widen each gate by a
+ * tolerance (CLASS_EPS, relative for vMin), as GAP_EPS does for the family
+ * gap. The counters themselves are not rounded: rounding 1/3 shares to a
+ * fixed decimal would move worth off the bound in its own way.
+ *
  * Session ids are matched exactly between events, outcomes and the family
  * map. Feed the observe-stream trace events (input.traceEvents), whose
  * session ids are the stream stems that recordedOutcomes is keyed by.
@@ -178,6 +189,17 @@ export const DEFAULT_FAMILY_GAP = 0.3;
 /** Tolerance on the family gap, so that e.g. 0.7 - 0.4 counts as a gap of 0.3. */
 const GAP_EPS = 1e-9;
 
+/**
+ * Tolerance on the class bounds of classifyWorth: evidence is compared with
+ * vMin - CLASS_EPS * max(1, vMin), worth with thetaLow - CLASS_EPS and
+ * thetaHigh + CLASS_EPS. The error of a sum of
+ * n shares of at most 1 is about n * 1.1e-16 relative, so this covers sums
+ * over millions of sessions and is far below one share of credit. Without it
+ * a memory whose exact evidence is vMin, or whose exact worth sits on an
+ * inclusive bound, takes the class of its rounding error.
+ */
+const CLASS_EPS = 1e-9;
+
 export const WORTH_LOW_ACTION = 'Check whether these memories mislead; retire or rewrite them, or scope them to the task family where they help';
 export const WORTH_FAMILY_ACTION = 'Scope these memories to the task family where they help instead of serving them to every session';
 
@@ -212,9 +234,10 @@ export interface WorthReport {
 const fx = (n: number) => n.toFixed(2);
 
 /**
- * Classify each memory with classifyWorth (WORTH_DEFAULTS unless overridden)
- * and propose reviews. Findings: 'worth-low' (severity review) lists the
- * low-value memories, lowest posterior mean first; 'worth-family' (severity
+ * Classify each memory with classifyWorth (WORTH_DEFAULTS unless overridden,
+ * each bound widened by CLASS_EPS so that a memory exactly on a bound gets
+ * the class its exact credit gives it) and propose reviews. Findings:
+ * 'worth-low' (severity review) lists the low-value memories, lowest posterior mean first; 'worth-family' (severity
  * info) lists memories whose worth differs by at least familyGap between two
  * families that each pass the evidence gate, largest gap first. A finding is
  * emitted only when its list is non-empty. Memory ids appear only in
@@ -235,7 +258,8 @@ export function worthReport(counters: ReadonlyMap<string, MemoryWorthEntry>, opt
   if (!unit(thetaLow) || !unit(thetaHigh) || thetaLow > thetaHigh) throw new RangeError('need 0 <= thetaLow <= thetaHigh <= 1');
   if (!(vMin >= 0) || !Number.isFinite(vMin)) throw new RangeError('vMin must be finite and >= 0');
   if (!unit(familyGap)) throw new RangeError('familyGap must be in [0, 1]');
-  const cfg = { vMin, thetaLow, thetaHigh };
+  // The stated rule on the exact credit, widened by CLASS_EPS for the floating-point sums (see the module header).
+  const cfg = { vMin: vMin - CLASS_EPS * Math.max(1, vMin), thetaLow: thetaLow - CLASS_EPS, thetaHigh: thetaHigh + CLASS_EPS };
 
   const rows: WorthRow[] = [];
   const classCount: Record<WorthValueClass, number> = { 'high-value': 0, 'low-value': 0, mixed: 0, uncertain: 0 };

@@ -37,6 +37,11 @@
  * one-sided binomial p_lambda; commit iff delta_lambda > 0, p_lambda < alpha
  * and rho <= tau) and PACE (arXiv 2606.08106: ties skipped, betting wealth
  * E <- E*(1 + bet*(2w - 1)) on discordant pairs, commit when E >= 1/alpha).
+ * For open-range scores SAGE reads the sign of each paired difference and
+ * rho is taken over all paired sessions (rhoBase 'all'), because under that
+ * coding the paper's n_S (sessions A solves) would be the sessions where B
+ * does not beat A, and rho would be 1 for any regression without a tie;
+ * binary scores keep the paper's rho = l/n_S (see ABAcceptance).
  * The result is recorded as verdict.acceptance. When the sign test says
  * commit-B and the gate does not say commit, a warning is added; the commit
  * decision itself is unchanged (changing what commits is the operator's
@@ -122,11 +127,20 @@ export type ABVerdict = {
  *
  * Harness scores are open-range, while SAGE scores a binary verifier
  * (arXiv 2609.36043 names this as a limitation). Binary scores (every paired
- * score 0 or 1) go to SAGE unchanged. Open-range scores are read by the sign
- * of each paired difference, SAGE's discordant-pair reading: B above A is a
- * win (0 -> 1), B below A a regression (1 -> 0), and a tie counts as solved by
- * both (1 -> 1), so it adds to n_S and dilutes rho. Magnitude is ignored, as
- * in SAGE's own sign test. PACE compares the raw scores.
+ * score 0 or 1) go to SAGE unchanged, with the paper's rho = l/n_S
+ * (rhoBase 'solved'). Open-range scores are read by the sign of each paired
+ * difference, SAGE's discordant-pair reading: B above A is a win (0 -> 1),
+ * B below A a regression (1 -> 0), and a tie counts as solved by both
+ * (1 -> 1). Magnitude is ignored, as in SAGE's own sign test. PACE compares
+ * the raw scores.
+ *
+ * Under that coding, "solved by A" means "B does not beat A", so n_S would be
+ * l + ties: it would depend on B, and rho = l/n_S would be 1 whenever there
+ * is a regression and no tie, so the tau check (default 0.05) would accept
+ * only a B with zero regressions or 19 exact ties per regression. In SAGE,
+ * n_S does not depend on the candidate. For open-range scores rho is
+ * therefore taken over all paired sessions (rhoBase 'all', rho = l/n): B may
+ * do worse than A on at most a tau fraction of the sessions.
  */
 export interface ABAcceptance {
   /** decideAcceptance's decision: 'commit', 'reject' or 'hold'. */
@@ -140,8 +154,14 @@ export interface ABAcceptance {
     l: number;
     /** w - lambda*l. */
     deltaLambda: number;
-    /** l / (items A solves), 0 when A solves none. */
+    /**
+     * Regression fraction: l / (sessions A solves) for binary scores
+     * (rhoBase 'solved'), l / (paired sessions) for open-range scores
+     * (rhoBase 'all'); 0 when the denominator is 0.
+     */
     rho: number;
+    /** Which denominator rho used. */
+    rhoBase: 'solved' | 'all';
     /** Pr[Bin(w + l, lambda/(1+lambda)) >= w]; 1 when w + l = 0. */
     pLambda: number;
   };
@@ -179,20 +199,33 @@ function computeNoiseFloor(tractability: TractabilityClass, base = BASE_NOISE_FL
 /** Kill switch for the advisory acceptance gate; a missing key reads false (gate on). */
 const ACCEPTANCE_GATE_DISABLED_FLAG = ['feature_flags', 'acceptance_gate_disabled'] as const;
 
-/**
- * Items for SAGE (see ABAcceptance): binary scores pass through; open-range
- * scores become binary pairs by the sign of the paired difference.
- */
-export function sageItems(items: readonly ItemScore[]): ItemScore[] {
-  const binary = items.every(
+/** True when every paired score is 0 or 1 (SAGE's binary verifier). */
+export function binaryScores(items: readonly ItemScore[]): boolean {
+  return items.every(
     (it) => (it.before === 0 || it.before === 1) && (it.after === 0 || it.after === 1),
   );
-  if (binary) return items.map((it) => ({ ...it }));
+}
+
+/**
+ * Items for SAGE (see ABAcceptance): binary scores pass through; open-range
+ * scores become binary pairs by the sign of the paired difference. Pass them
+ * with rhoBase 'all' when the scores are not binary (sageRhoBase).
+ */
+export function sageItems(items: readonly ItemScore[]): ItemScore[] {
+  if (binaryScores(items)) return items.map((it) => ({ ...it }));
   return items.map((it) => {
     if (it.after > it.before) return { itemId: it.itemId, before: 0, after: 1 };
     if (it.after < it.before) return { itemId: it.itemId, before: 1, after: 0 };
     return { itemId: it.itemId, before: 1, after: 1 };
   });
+}
+
+/**
+ * Denominator of SAGE's rho for these items (see ABAcceptance): the paper's
+ * n_S for binary scores, all paired sessions for open-range scores.
+ */
+export function sageRhoBase(items: readonly ItemScore[]): 'solved' | 'all' {
+  return binaryScores(items) ? 'solved' : 'all';
 }
 
 // ─── Coordinator options ─────────────────────────────────────────────────────
@@ -441,7 +474,10 @@ export async function runAB(opts: RunABOptions): Promise<ABRunOutcome> {
       const gateOn = opts.acceptanceGate ?? !readBooleanFlag(ACCEPTANCE_GATE_DISABLED_FLAG);
       if (gateOn) {
         const items = toItemScores(outcomes);
-        const acc = decideAcceptance(items, { sageItems: sageItems(items) });
+        const acc = decideAcceptance(items, {
+          sageItems: sageItems(items),
+          sage: { rhoBase: sageRhoBase(items) },
+        });
         verdict.acceptance = {
           decision: acc.decision,
           reasons: acc.reasons,
@@ -450,6 +486,7 @@ export async function runAB(opts: RunABOptions): Promise<ABRunOutcome> {
             l: acc.sage.l,
             deltaLambda: acc.sage.deltaLambda,
             rho: acc.sage.rho,
+            rhoBase: acc.sage.rhoBase,
             pLambda: acc.sage.pLambda,
           },
           pace: { wealth: acc.pace.wealth, discordant: acc.pace.discordant },

@@ -445,3 +445,182 @@ describe('decideAcceptance', () => {
     expect(decideAcceptance(items).decision).toBe('commit');
   });
 });
+
+
+describe('sageGate rhoBase: the denominator of the regression fraction rho', () => {
+  // SAGE (arXiv 2609.36043) defines rho = l / n_S with n_S the items the incumbent solves ('solved', the default).
+  // rhoBase 'all' divides l by every paired item instead, for callers whose "solved by the incumbent" would
+  // otherwise depend on the candidate (open-range scores coded by the sign of the paired difference).
+
+  it("default 'solved' keeps the paper's n_S: 38 wins and 2 regressions alone give rho = 2/2 = 1 > tau, abstain", () => {
+    // p = Pr[Bin(40, 1/2) >= 38] = (C(40,38) + C(40,39) + C(40,40)) / 2^40 = (780 + 40 + 1) / 2^40 = 821 / 2^40
+    const r = sageGate([...wins(38), ...regs(2)]);
+    expect(r.nSolved).toBe(2);
+    expect(r.rho).toBe(1);
+    expect(r.rhoBase).toBe('solved');
+    expect(r.pLambda).toBeCloseTo(821 / 2 ** 40, 20);
+    expect(r.decision).toBe('abstain');
+  });
+
+  it("'all' divides l by every paired item: the same 40 items give rho = 2/40 = 0.05 <= tau 0.05 (inclusive), commit", () => {
+    const r = sageGate([...wins(38), ...regs(2)], { rhoBase: 'all' });
+    expect(r.n).toBe(40);
+    expect(r.nSolved).toBe(2);
+    expect(r.rho).toBeCloseTo(0.05, 12);
+    expect(r.rhoBase).toBe('all');
+    expect(r.deltaLambda).toBe(36);
+    expect(r.decision).toBe('commit');
+  });
+
+  it("'all' counts ties and items both fail in the denominator: w 12, l 1, 3 both solved, 4 both failed -> rho = 1/20", () => {
+    // solved: n_S = 1 + 3 = 4, rho = 1/4 = 0.25 > 0.05, abstain. all: n = 20, rho = 0.05 <= 0.05;
+    // p = Pr[Bin(13, 1/2) >= 12] = 14/8192 < 0.05, delta 11 > 0: commit.
+    const items = [...wins(12), ...regs(1), ...bothSolved(3), ...bothFailed(4)];
+    const solved = sageGate(items);
+    expect(solved.rho).toBeCloseTo(0.25, 12);
+    expect(solved.decision).toBe('abstain');
+    const all = sageGate(items, { rhoBase: 'all' });
+    expect(all.n).toBe(20);
+    expect(all.rho).toBeCloseTo(0.05, 12);
+    expect(all.decision).toBe('commit');
+  });
+
+  it("'all' still caps regressions: w 36, l 4 over 40 items gives rho = 4/40 = 0.1 > 0.05, abstain", () => {
+    const r = sageGate([...wins(36), ...regs(4)], { rhoBase: 'all' });
+    expect(r.rho).toBeCloseTo(0.1, 12);
+    expect(r.decision).toBe('abstain');
+  });
+
+  it("'all' with no items gives rho = 0 without dividing by zero", () => {
+    const r = sageGate([], { rhoBase: 'all' });
+    expect(r.n).toBe(0);
+    expect(r.rho).toBe(0);
+    expect(r.decision).toBe('abstain');
+  });
+
+  it("'all' is never stricter than 'solved' (n >= n_S, so l/n <= l/n_S) and never commits outside g0", () => {
+    for (let w = 0; w <= 10; w++) {
+      for (let l = 0; l <= 6; l++) {
+        for (const solvedExtra of [0, 4]) {
+          const items = [...wins(w), ...regs(l), ...bothSolved(solvedExtra), ...bothFailed(3)];
+          const s = sageGate(items, { tau: 0.2 });
+          const a = sageGate(items, { tau: 0.2, rhoBase: 'all' });
+          expect(a.rho).toBeLessThanOrEqual(s.rho);
+          if (s.decision === 'commit') expect(a.decision).toBe('commit');
+          if (a.decision === 'commit') expect(w).toBeGreaterThan(l);
+        }
+      }
+    }
+  });
+
+  it('refuses an unknown rhoBase', () => {
+    expect(() => sageGate([], { rhoBase: 'some' as never })).toThrow(RangeError);
+    expect(() => decideAcceptance([], { sage: { rhoBase: 'nS' as never } })).toThrow(RangeError);
+  });
+
+  it("decideAcceptance passes rhoBase to SAGE and prints the denominator it used", () => {
+    // Wins first, so PACE crosses on the 8th win (1.5^8 = 25.63 >= 20) before it reads the two regressions.
+    const items = [...wins(38), ...regs(2)];
+    const all = decideAcceptance(items, { sage: { rhoBase: 'all' } });
+    expect(all.sage.decision).toBe('commit');
+    expect(all.pace.decision).toBe('commit');
+    expect(all.decision).toBe('commit');
+    expect(all.reasons.join(' ')).toContain('rho = 2/40 = 0.05');
+    // Default: rho = 2/2 = 1 > tau, SAGE abstains; l = 2 is not > 1*38, so hold, not reject.
+    const solved = decideAcceptance(items);
+    expect(solved.decision).toBe('hold');
+    expect(solved.reasons.join(' ')).toContain('rho = 2/2 = 1');
+  });
+});
+
+describe('items with a repeated id or a non-finite score are dropped and counted, as toItemScores does', () => {
+  // Rule: an item id listed more than once is not independent evidence and which listing is right cannot be
+  // told, so every row of that id is dropped (not keep-first); a row with a non-finite before or after is
+  // dropped too. The count of dropped item ids is reported in invalid. The rest keep their order.
+  const it_ = (itemId: string, before: number, after: number): ItemScore => ({ itemId, before, after });
+  const doubled = ['d0', 'd1', 'd2', 'd3'].flatMap((id) => [it_(id, 0, 1), it_(id, 0, 1)]);
+
+  it('sageGate: four ids each listed twice are four invalid ids and no evidence (not w = 8, p = 1/256)', () => {
+    const r = sageGate(doubled);
+    expect(r.invalid).toBe(4);
+    expect(r.w).toBe(0);
+    expect(r.m).toBe(0);
+    expect(r.n).toBe(0);
+    expect(r.pLambda).toBe(1);
+    expect(r.decision).toBe('abstain');
+  });
+
+  it('paceTest: the same input bets nothing (not 8 discordant wins, wealth 25.6)', () => {
+    const r = paceTest(doubled);
+    expect(r.invalid).toBe(4);
+    expect(r.wealth).toBe(1);
+    expect(r.discordant).toBe(0);
+    expect(r.itemsUsed).toBe(0);
+    expect(r.decision).toBe('continue');
+  });
+
+  it('decideAcceptance: the doubled input holds (it would commit if each row counted) and says what it left out', () => {
+    const r = decideAcceptance(doubled);
+    expect(r.invalid).toBe(4);
+    expect(r.decision).toBe('hold');
+    expect(r.reasons.join(' ')).toContain('4 items were left out');
+  });
+
+  it('a NaN or infinite score is dropped by SAGE and PACE alike (NaN before was a SAGE win and a PACE loss)', () => {
+    const bad = [it_('nan-before', NaN, 1), it_('inf-after', 0, Infinity), it_('neg-inf', -Infinity, 0), it_('nan-after', 1, NaN)];
+    const s = sageGate(bad);
+    expect(s.invalid).toBe(4);
+    expect(s.w).toBe(0);
+    expect(s.l).toBe(0);
+    expect(s.nSolved).toBe(0);
+    const p = paceTest(bad);
+    expect(p.invalid).toBe(4);
+    expect(p.discordant).toBe(0);
+    expect(p.wealth).toBe(1);
+  });
+
+  it('keeps the valid items in order: win a, loss b, win c around a doubled id gives wealth 1.5 * 0.5 * 1.5 = 1.125', () => {
+    const r = paceTest([it_('a', 0, 1), it_('dup', 1, 0), it_('b', 1, 0), it_('dup', 1, 0), it_('c', 0, 1)]);
+    expect(r.invalid).toBe(1);
+    expect(r.discordant).toBe(3);
+    expect(r.itemsUsed).toBe(3);
+    expect(r.wealth).toBeCloseTo(1.125, 12);
+    const s = sageGate([it_('a', 0, 1), it_('dup', 1, 0), it_('b', 1, 0), it_('dup', 1, 0), it_('c', 0, 1)]);
+    expect(s).toMatchObject({ invalid: 1, w: 2, l: 1, nSolved: 1, n: 3 });
+  });
+
+  it('valid items still decide: 8 distinct wins plus one doubled id commits with invalid 1', () => {
+    const r = decideAcceptance([...wins(8), ...bothSolved(10), it_('dup', 1, 0), it_('dup', 1, 0)]);
+    expect(r.invalid).toBe(1);
+    expect(r.sage.w).toBe(8);
+    expect(r.sage.l).toBe(0);
+    expect(r.decision).toBe('commit');
+  });
+
+  it('decideAcceptance drops an id that is bad in items from sageItems too, and the reverse, so SAGE and PACE read the same items', () => {
+    // items: w0..w7 wins plus 'bad' with a NaN before. sageItems: the same ids, 'bad' coded as a valid win.
+    const ids = Array.from({ length: 8 }, (_, i) => 'w' + i);
+    const items = [...ids.map((id) => it_(id, 0, 1)), it_('bad', NaN, 1)];
+    const sage = [...ids.map((id) => it_(id, 0, 1)), it_('bad', 0, 1)];
+    const r = decideAcceptance(items, { sageItems: sage });
+    expect(r.invalid).toBe(1);
+    expect(r.sage.w).toBe(8); // not 9
+    expect(r.sage.n).toBe(8);
+    expect(r.pace.discordant).toBe(8);
+    // Reverse: 'w0' repeated in sageItems only is dropped from PACE as well (7 wins: 1.5^7 = 17.09 < 20).
+    const r2 = decideAcceptance(ids.map((id) => it_(id, 0, 1)), { sageItems: [...sage.slice(0, 8), it_('w0', 1, 0)] });
+    expect(r2.invalid).toBe(1);
+    expect(r2.sage.w).toBe(7);
+    expect(r2.pace.discordant).toBe(7);
+    expect(r2.pace.wealth).toBeCloseTo(17.0859375, 12);
+    expect(r2.decision).toBe('hold');
+  });
+
+  it('reports invalid 0 and adds no reason line for clean input', () => {
+    const r = decideAcceptance([...wins(8), ...bothSolved(10)]);
+    expect(r.invalid).toBe(0);
+    expect(r.sage.invalid).toBe(0);
+    expect(r.pace.invalid).toBe(0);
+    expect(r.reasons[0]).toMatch(/^SAGE: /);
+  });
+});
