@@ -17,11 +17,16 @@
  *   ones included: ASGM's Evolution Memory, which appends every attempt
  *   with its outcome label (arXiv 2612.12732), and the Darwin Godel Machine
  *   archive that never removes an agent (arXiv 2505.22954).
- * - The parent is the newest earlier attempt of the same skill that passed
+ * - The parent is the newest earlier attempt of the same skill in the same
+ *   directory (same kind, name and normalised target.path) that passed
  *   (BASELINE, IMPROVED, NEUTRAL or HELD); a rejected or failed attempt is
  *   never a parent, so a child is always recorded as a diff against the last
  *   version that passed (ASGM: a child is a diff against its parent, and a
- *   rejected child does not join the archive, arXiv 2612.12732).
+ *   rejected child does not join the archive, arXiv 2612.12732). The
+ *   directory is part of the key because one skill name can live in two
+ *   places (the project-claude/skills source and the installed .claude/skills
+ *   copy); each place keeps its own chain, so shipping one copy never becomes
+ *   a change to the other. A record without a target.path is never a parent.
  * - Outcome: BASELINE (no parent), NEUTRAL (a parent and every gate
  *   passed), REJECTED (a gate returned non-zero) or FAILED (a gate threw),
  *   by classifyOutcome (arXiv 2612.12732 labels). The ship gates are exit
@@ -39,10 +44,12 @@
  *   when SKILL.md and triggering.test.md change together (arXiv 2505.22954,
  *   the node that removed the logging its detector read) and
  *   protected-path-touched when a changed file is a protected surface
- *   (arXiv 2612.12732 Table 4). A label is a report, not a block. A first
- *   ship (no parent) counts every file as changed, so a skill shipped for
- *   the first time with its routing test carries own-test-edited: the test
- *   and the skill were written together, which is what the label reports.
+ *   (arXiv 2612.12732 Table 4). A label is a report, not a block.
+ *   own-test-edited is computed only against a passing parent: a first ship
+ *   (no parent) lists every file as changed, but with nothing earlier to
+ *   compare against, a routing test that arrives with its SKILL.md says
+ *   nothing about the instrument changing, so a first ship carries no
+ *   own-test-edited label.
  * - Content hash and per-file hashes are stored so a revert or a diff goes
  *   by hash rather than recall (Godel Agent restores from recall,
  *   arXiv 2410.04444; ASGM keeps each node as a snapshot, arXiv 2612.12732).
@@ -114,9 +121,11 @@ export const UNCHANGED_REASON_PREFIX = 'unchanged since ';
 
 /**
  * Prefix of the reason given when the skill directory is outside the
- * repository (a user-scope skill under ~/.claude/skills, say): its paths are
- * not repo-relative, so the repository's ledger does not record it. Like an
- * unchanged re-run, this is a skip, not a recording failure.
+ * repository (a user-scope skill under ~/.claude/skills, say), or when the
+ * command runs in no repository at all (no .git entry at or above cwd, as
+ * when shipping from $HOME): its paths are not repo-relative, so no
+ * repository's ledger records it. Like an unchanged re-run, this is a skip,
+ * not a recording failure.
  */
 export const OUTSIDE_REPO_REASON_PREFIX = 'outside the repository: ';
 
@@ -144,11 +153,20 @@ export function shipFileHashes(files: readonly ShipFile[]): Record<string, strin
 
 /**
  * The newest earlier attempt of the target that passed (BASELINE, IMPROVED,
- * NEUTRAL or HELD), by createdAt as an instant; among equal instants the
- * later record wins (latestForTarget). Undefined when there is none.
+ * NEUTRAL or HELD) and sits at the same location: same kind and name, and a
+ * target.path equal to the target's after normalisePath on both sides. A
+ * skill of the same name in another directory has its own chain, and a
+ * record without a target.path (or a target without one) never matches. By createdAt as an
+ * instant; among equal instants the later record wins (latestForTarget).
+ * Undefined when there is none.
  */
-export function shipParent(prior: readonly AttemptRecord[], target: Pick<ImprovementTarget, 'kind' | 'name'>): AttemptRecord | undefined {
-  return latestForTarget(prior.filter((r) => PASSED.has(r.outcome)), target);
+export function shipParent(prior: readonly AttemptRecord[], target: Pick<ImprovementTarget, 'kind' | 'name' | 'path'>): AttemptRecord | undefined {
+  const where = normalisePath(target.path ?? '');
+  if (where === '') return undefined;
+  return latestForTarget(
+    prior.filter((r) => PASSED.has(r.outcome) && normalisePath(r.target.path ?? '') === where),
+    target,
+  );
 }
 
 /**
@@ -178,7 +196,7 @@ export function shipChangedPaths(current: Readonly<Record<string, string>>, pare
  * content hash equals the parent's (reason 'unchanged since <parent id>').
  * Otherwise the record has: target { kind 'skill', name, path
  * '<skillDir>/SKILL.md' }; parentId the newest passing earlier attempt of
- * the skill or null; contentHash = evaluatorFingerprint(files); fileHashes;
+ * the skill at the same target.path (shipParent) or null; contentHash = evaluatorFingerprint(files); fileHashes;
  * changedPaths by shipChangedPaths; outcome by classifyOutcome (FAILED if a
  * gate threw, REJECTED if a gate was not ok, else BASELINE without a parent
  * and NEUTRAL with one); gate { decision 'reject' when REJECTED or FAILED,
@@ -214,7 +232,7 @@ export function buildShipAttempt(input: BuildShipAttemptInput): BuildShipAttempt
   const changedPaths = shipChangedPaths(fileHashes, parent);
   const outcome = classifyOutcome({ hasParent: parent !== undefined, failed, rejected });
   const verifier = input.verifier ?? SHIP_VERIFIER;
-  // own-test-edited compares against a scored parent; a first ship has none, so every file is new and the label would say nothing.
+  // own-test-edited compares against a passing parent; a first ship has none, so every file is new and the label would say nothing.
   const tamper = labelChange({ changedPaths, targetPath: parent !== undefined ? target.path : undefined, proposer: input.proposer, verifier }).labels;
 
   const rest: Omit<AttemptRecord, 'id'> = {

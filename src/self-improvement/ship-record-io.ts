@@ -18,7 +18,7 @@
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { appendAttempt, DEFAULT_ATTEMPTS_PATH, readAttempts } from './attempt-io.js';
 import { buildShipAttempt, OUTSIDE_REPO_REASON_PREFIX } from './ship-recorder.js';
 import type { ShipFile, ShipGateResult } from './ship-recorder.js';
@@ -27,6 +27,25 @@ import type { OutcomeLabel, TamperLabel } from './types.js';
 
 /** Proposer written when the caller names none: the ship CLI does not know who edited the skill. */
 export const DEFAULT_SHIP_PROPOSER = 'unknown';
+
+/**
+ * The repository root for a start directory: the nearest directory, start
+ * itself included, that holds a .git entry (a directory, or a file as in a
+ * git worktree or submodule), the directory `git rev-parse --show-toplevel`
+ * reports for an ordinary work tree. Null when no directory up to the
+ * file-system root has one. The start is resolved to an absolute path first.
+ * Done with the file system rather than by running git, so the ship CLI
+ * starts no process to find where its ledger goes.
+ */
+export function findRepoRoot(start: string): string | null {
+  let dir = resolve(start);
+  for (;;) {
+    if (existsSync(join(dir, '.git'))) return dir;
+    const up = dirname(dir);
+    if (up === dir) return null;
+    dir = up;
+  }
+}
 
 /** A path relative to repoRoot with forward slashes. */
 function repoRelative(repoRoot: string, abs: string): string {
@@ -77,6 +96,7 @@ export function collectSkillFiles(skillDirAbs: string, repoRoot: string): ShipFi
 }
 
 export interface RecordShipAttemptOptions {
+  /** The repository root, taken as given (find it with findRepoRoot); the ledger and every recorded path are relative to it. */
   repoRoot: string;
   /** Skills directory, absolute or relative to repoRoot (e.g. '.claude/skills'). */
   skillsDir: string;

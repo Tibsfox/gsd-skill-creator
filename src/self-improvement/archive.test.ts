@@ -69,10 +69,26 @@ describe('dgmParentWeights (DGM parent selection, arXiv 2505.22954)', () => {
     expect(ws.under).toBeCloseTo(SIG_M5 / (2 * SIG_M5), 12);
   });
 
-  it('all-zero weights fall back to uniform; an empty archive gives no weights', () => {
+  it('an all-perfect archive has an empty eligible set (alpha_i < 1): every weight is 0; an empty archive gives no weights', () => {
     const ws = dgmParentWeights([{ id: 'p', score: 1, children: 0 }, { id: 'q', score: 1, children: 2 }]);
-    expect(ws).toEqual([{ id: 'p', weight: 0.5 }, { id: 'q', weight: 0.5 }]);
+    expect(ws).toEqual([{ id: 'p', weight: 0 }, { id: 'q', weight: 0 }]);
+    // A score above the 0-1 scale clamps to 1, so it is perfect too.
+    expect(dgmParentWeights([{ id: 'ten', score: 10, children: 0 }])).toEqual([{ id: 'ten', weight: 0 }]);
+    // With the exclusion off both are eligible: sigma(5) / (1 + c) -> raw sigma(5) and sigma(5)/3 -> 3/4 and 1/4.
+    const off = byId(dgmParentWeights([{ id: 'p', score: 1, children: 0 }, { id: 'q', score: 1, children: 2 }], { excludePerfect: false }));
+    expect(off.p).toBeCloseTo(3 / 4, 12);
+    expect(off.q).toBeCloseTo(1 / 4, 12);
     expect(dgmParentWeights([])).toEqual([]);
+  });
+
+  it('when every eligible raw weight underflows to 0, the eligible nodes share uniformly and a perfect node stays at 0', () => {
+    // lambda = 1e6: sigma(1e6 * (0 - 0.5)) underflows to 0 for both score-0 nodes.
+    const ws = dgmParentWeights([
+      { id: 'a', score: 0, children: 0 },
+      { id: 'p', score: 1, children: 0 },
+      { id: 'b', score: 0, children: 0 },
+    ], { lambda: 1e6 });
+    expect(ws).toEqual([{ id: 'a', weight: 0.5 }, { id: 'p', weight: 0 }, { id: 'b', weight: 0.5 }]);
   });
 
   it('honours lambda and alpha0 options', () => {
@@ -287,6 +303,19 @@ describe('steppingStones (DGM weights over a target\'s archived attempts, arXiv 
     // R has children H and P (both functioning); P is perfect, weight 0, so only R remains.
     const out = steppingStones(rs, T, 5);
     expect(out).toEqual([{ id: 'R', weight: 1, score: 0.5, children: 2 }]);
+  });
+
+  it('returns no stones for an archive whose scored variants are all perfect (DGM eligible set alpha_i < 1)', () => {
+    // R (BASELINE, 1) and its child A (IMPROVED, 1): nothing is eligible as a parent.
+    const rs = [mk('R', null, 'BASELINE', 1), mk('A', 'R', 'IMPROVED', 1)];
+    expect(steppingStones(rs, T, 5)).toEqual([]);
+    // On a 0-10 scale every score clamps to 1, so the same holds.
+    expect(steppingStones([mk('R', null, 'BASELINE', 7), mk('A', 'R', 'IMPROVED', 9)], T, 5)).toEqual([]);
+    // With the exclusion off both come back: R = sigma(5)/2 (one child), A = sigma(5) -> 1/3 and 2/3.
+    const off = steppingStones(rs, T, 5, { excludePerfect: false });
+    expect(off.map((s) => s.id)).toEqual(['A', 'R']);
+    expect(off[0]!.weight).toBeCloseTo(2 / 3, 12);
+    expect(off[1]!.weight).toBeCloseTo(1 / 3, 12);
   });
 
   it('returns nothing for k = 0 or a target with no scored attempts', () => {

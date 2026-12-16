@@ -3,12 +3,12 @@
  * collection, append-only recording (ASGM Evolution Memory, arXiv 2612.12732;
  * DGM archive, arXiv 2505.22954) and the never-throws contract.
  */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, parse } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readAttempts } from './attempt-io.js';
-import { collectSkillFiles, DEFAULT_SHIP_PROPOSER, recordShipAttempt } from './ship-record-io.js';
+import { collectSkillFiles, DEFAULT_SHIP_PROPOSER, findRepoRoot, recordShipAttempt } from './ship-record-io.js';
 import { OUTSIDE_REPO_REASON_PREFIX, type ShipGateResult } from './ship-recorder.js';
 
 const NAME = 'commit-style';
@@ -89,8 +89,7 @@ describe('recordShipAttempt (append-only, arXiv 2612.12732)', () => {
     const first = run(PASS, '2026-12-16T10:00:00.000Z');
     expect(first.recorded).toBe(true);
     expect(first.outcome).toBe('BASELINE');
-    // First ship: SKILL.md and its routing test are both new, so they changed together.
-    // A first ship has no scored parent, so own-test-edited does not apply.
+    // A first ship has no passing parent, so own-test-edited does not apply.
     expect(first.labels).toEqual([]);
     expect(ledgerLines()).toHaveLength(1);
     const { records, errors } = readAttempts(join(repo, LEDGER));
@@ -170,5 +169,60 @@ describe('recordShipAttempt (append-only, arXiv 2612.12732)', () => {
     expect(badTime.recorded).toBe(false);
     expect(badTime.reason).toMatch(/createdAt/);
     expect(ledgerLines()).toHaveLength(0);
+  });
+
+  it('keeps one chain per directory when a skill name lives in project-claude/skills and .claude/skills', () => {
+    // Source: SKILL.md + routing test (skill-forge's --skills-dir project-claude/skills);
+    // installed copy: SKILL.md only (--project). Same name, same SKILL.md bytes.
+    const SRC_DIR = 'project-claude/skills/' + NAME;
+    put(SRC_DIR + '/SKILL.md', 'v1');
+    put(SRC_DIR + '/triggering.test.md', 'routing v1');
+    rmSync(join(repo, DIR, 'triggering.test.md'));
+
+    const src = run(PASS, '2026-12-16T10:00:00.000Z', { skillsDir: 'project-claude/skills' });
+    expect(src).toMatchObject({ recorded: true, outcome: 'BASELINE', labels: [] });
+    const inst = run(PASS, '2026-12-16T11:00:00.000Z', { skillsDir: '.claude/skills' });
+    expect(inst).toMatchObject({ recorded: true, outcome: 'BASELINE', labels: [] });
+    // The unchanged source again: nothing new, and its parent is still its own BASELINE.
+    const again = run(PASS, '2026-12-16T12:00:00.000Z', { skillsDir: 'project-claude/skills' });
+    expect(again.recorded).toBe(false);
+    expect(again.reason).toBe('unchanged since ' + src.id);
+
+    const { records } = readAttempts(join(repo, LEDGER));
+    expect(records.map((r) => r.id)).toEqual([src.id, inst.id]);
+    expect(records[1]!.parentId).toBeNull();
+    expect(records[1]!.changedPaths).toEqual([DIR + '/SKILL.md']);
+  });
+});
+
+describe('findRepoRoot (the directory git rev-parse --show-toplevel reports)', () => {
+  it('returns the nearest directory at or above the start that holds a .git entry', () => {
+    const root = realpathSync(repo);
+    mkdirSync(join(root, '.git'));
+    mkdirSync(join(root, 'a', 'b'), { recursive: true });
+    expect(findRepoRoot(join(root, 'a', 'b'))).toBe(root);
+    expect(findRepoRoot(root)).toBe(root);
+    // A nested repository is its own root.
+    mkdirSync(join(root, 'a', '.git'));
+    expect(findRepoRoot(join(root, 'a', 'b'))).toBe(join(root, 'a'));
+  });
+
+  it('accepts a .git file, as in a git worktree', () => {
+    const root = realpathSync(repo);
+    writeFileSync(join(root, '.git'), 'gitdir: /elsewhere/.git/worktrees/x\n');
+    mkdirSync(join(root, 'sub'));
+    expect(findRepoRoot(join(root, 'sub'))).toBe(root);
+  });
+
+  it('returns null when no directory up to the file-system root has a .git entry', (ctx) => {
+    // Precondition of the scenario, not the rule under test: the temp directory must not sit inside a repository.
+    let dir = realpathSync(repo);
+    for (;;) {
+      if (existsSync(join(dir, '.git'))) ctx.skip();
+      if (dir === parse(dir).root) break;
+      dir = dirname(dir);
+    }
+    mkdirSync(join(repo, 'x', 'y'), { recursive: true });
+    expect(findRepoRoot(join(repo, 'x', 'y'))).toBeNull();
   });
 });

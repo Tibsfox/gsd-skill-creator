@@ -293,4 +293,57 @@ describe('buildShipAttempt: parent selection', () => {
     expect(r.outcome).toBe('BASELINE');
     expect(r.parentId).toBeNull();
   });
+
+  it('never takes a passing record without a target.path as the parent of a ship', () => {
+    const { path: _drop, ...where } = prior('nopath0000000000', T1, 'BASELINE').target;
+    const pathless: AttemptRecord = { ...prior('nopath0000000000', T1, 'BASELINE'), target: where };
+    const r = build({ prior: [pathless], now: T2 });
+    expect(r.outcome).toBe('BASELINE');
+    expect(r.parentId).toBeNull();
+  });
+
+  it('matches the parent location after path normalisation (./ prefix, backslashes)', () => {
+    const odd: AttemptRecord = { ...prior('oddpath000000000', T1, 'BASELINE'), target: { kind: 'skill', name: NAME, path: './' + SKILL.replace(/\//g, '\\') } };
+    expect(build({ prior: [odd], now: T2 }).parentId).toBe('oddpath000000000');
+  });
+});
+
+describe('buildShipAttempt: one skill name in two directories keeps two chains', () => {
+  // The repo layout: skill-forge ships the source with --skills-dir project-claude/skills
+  // (SKILL.md + triggering.test.md); --project ships the installed .claude/skills copy (SKILL.md only).
+  const SRC_DIR = 'project-claude/skills/' + NAME;
+  const SRC: ShipFile[] = [
+    { path: SRC_DIR + '/SKILL.md', content: '# Commit style\nv1 body\n' },
+    { path: SRC_DIR + '/triggering.test.md', content: '## Naive Prompt\nv1\n' },
+  ];
+  const INST: ShipFile[] = [{ path: SKILL, content: '# Commit style\nv1 body\n' }];
+
+  it('gives each directory its own BASELINE and adds nothing when the unchanged source ships again', () => {
+    const src = build({ skillDir: SRC_DIR, files: SRC, now: T1 });
+    expect(src.outcome).toBe('BASELINE');
+
+    // The installed copy has no passing earlier attempt in its own directory: a BASELINE of its own.
+    const inst = build({ skillDir: DIR, files: INST, prior: [src], now: T2 });
+    expect(inst.outcome).toBe('BASELINE');
+    expect(inst.parentId).toBeNull();
+    expect(inst.target.path).toBe(SKILL);
+    expect(inst.changedPaths).toEqual([SKILL]);
+    expect(inst.tamper).toEqual([]);
+
+    // The source again, byte for byte: unchanged since its own BASELINE, so no record.
+    const again = buildShipAttempt(input({ skillDir: SRC_DIR, files: SRC, prior: [src, inst], now: T3 }));
+    expect(again.record).toBeNull();
+    expect(again.reason).toBe('unchanged since ' + src.id);
+  });
+
+  it('takes the parent of an edited source from the source chain, not from the newer installed copy', () => {
+    const src = build({ skillDir: SRC_DIR, files: SRC, now: T1 });
+    const inst = build({ skillDir: DIR, files: INST, prior: [src], now: T2 });
+    const edited: ShipFile[] = [{ path: SRC_DIR + '/SKILL.md', content: '# Commit style\nv2 body\n' }, SRC[1]!];
+    const r = build({ skillDir: SRC_DIR, files: edited, prior: [src, inst], now: T3 });
+    expect(r.outcome).toBe('NEUTRAL');
+    expect(r.parentId).toBe(src.id);
+    expect(r.changedPaths).toEqual([SRC_DIR + '/SKILL.md']);
+    expect(r.tamper).toEqual([]);
+  });
 });

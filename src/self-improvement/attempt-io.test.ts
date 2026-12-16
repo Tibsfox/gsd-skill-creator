@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -59,5 +59,41 @@ describe('attempt-io (append-only Evolution Memory, arXiv 2612.12732)', () => {
     const { records, errors } = readAttempts(path);
     expect(records.map((r) => r.id)).toEqual([base.id, child.id]);
     expect(errors.map((e) => e.line)).toEqual([2]);
+  });
+
+  it('starts a new line after an unterminated partial line, so the torn line does not swallow the next record', () => {
+    // A process killed mid-append leaves a partial line with no trailing newline.
+    const path = join(dir, 'attempts.jsonl');
+    appendAttempt(path, base);
+    appendFileSync(path, '{"schema":1,"id":"torn', 'utf8');
+    const before = readFileSync(path, 'utf8');
+    appendAttempt(path, child);
+    const text = readFileSync(path, 'utf8');
+    expect(text.startsWith(before)).toBe(true); // earlier bytes untouched, the torn line included
+    const { records, errors } = readAttempts(path);
+    expect(records.map((r) => r.id)).toEqual([base.id, child.id]);
+    expect(errors.map((e) => e.line)).toEqual([2]); // the torn line alone is bad
+    expect(errors[0]!.error).toMatch(/not JSON/);
+  });
+
+  it('keeps a valid last line that lacks its newline (a hand edit) and appends after it', () => {
+    const path = join(dir, 'attempts.jsonl');
+    appendAttempt(path, base);
+    const unterminated = readFileSync(path, 'utf8').replace(/\n$/, '');
+    writeFileSync(path, unterminated, 'utf8');
+    appendAttempt(path, child);
+    const { records, errors } = readAttempts(path);
+    expect(errors).toEqual([]);
+    expect(records).toEqual([base, child]);
+  });
+
+  it('writes no leading newline into an existing empty file', () => {
+    const path = join(dir, 'attempts.jsonl');
+    writeFileSync(path, '', 'utf8');
+    appendAttempt(path, base);
+    const text = readFileSync(path, 'utf8');
+    expect(text.startsWith('{')).toBe(true);
+    expect(text.split('\n')).toHaveLength(2); // one line plus the empty tail
+    expect(readAttempts(path)).toEqual({ records: [base], errors: [] });
   });
 });

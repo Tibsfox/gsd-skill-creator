@@ -15,7 +15,8 @@
  *   h_i = 1/(1+n_i) with n_i the number of functioning children,
  *   w_i = s_i*h_i, p_i = w_i / sum_j w_j, lambda = 10, alpha_0 = 0.5. The
  *   eligible set is the agents with alpha_i < 1, so a perfect score is never
- *   drawn (excludePerfect, on by default); every eligible agent keeps p_i > 0.
+ *   drawn (excludePerfect, on by default), not even when every agent is
+ *   perfect (then nothing is eligible); every eligible agent keeps p_i > 0.
  * - structuralNovelty / structuralNoveltyFacets: ASGM's structural novelty
  *   (arXiv 2612.12732, Eq. 5): a fingerprint of three sets (role set,
  *   role-tool grants, observed role transitions); distance is the mean
@@ -72,12 +73,16 @@ function normalise<T extends { id: string }>(nodes: readonly T[], raw: readonly 
 }
 
 /**
- * DGM parent weights (arXiv 2505.22954), normalised to sum 1:
- * w_i proportional to sigmoid(lambda*(score_i - alpha0)) / (1 + children_i).
- * Scores are clamped to [0, 1]; a negative or non-finite child count is 0.
- * With excludePerfect (default true) a node whose clamped score is 1 gets
- * weight 0, as DGM's eligible set is alpha_i < 1. When every weight is zero
- * (every node perfect) the weights fall back to uniform.
+ * DGM parent weights (arXiv 2505.22954), normalised to sum 1 over the
+ * eligible nodes: w_i proportional to sigmoid(lambda*(score_i - alpha0)) /
+ * (1 + children_i). Scores are clamped to [0, 1]; a negative or non-finite
+ * child count is 0. With excludePerfect (default true) the eligible set is
+ * DGM's alpha_i < 1: a node whose clamped score is 1 always gets weight 0,
+ * and when every node is perfect the eligible set is empty and every weight
+ * is 0 (no parent can be drawn). Without excludePerfect every node is
+ * eligible. When every eligible raw weight is zero (an extreme lambda, say)
+ * the eligible nodes share the weight uniformly; an ineligible node never
+ * gets any.
  */
 export function dgmParentWeights(
   nodes: readonly { id: string; score: number; children: number }[],
@@ -86,12 +91,14 @@ export function dgmParentWeights(
   const lambda = opts.lambda ?? DGM_LAMBDA;
   const alpha0 = opts.alpha0 ?? DGM_ALPHA0;
   const excludePerfect = opts.excludePerfect ?? true;
-  const raw = nodes.map((n) => {
-    const a = clamp01(n.score);
-    if (excludePerfect && a >= 1) return 0;
-    return sigmoid(lambda * (a - alpha0)) / (1 + nonNegative(n.children));
-  });
-  return normalise(nodes, raw);
+  const eligible = nodes.map((n) => !(excludePerfect && clamp01(n.score) >= 1));
+  const pool = nodes.filter((_, i) => eligible[i]);
+  const weights = normalise(
+    pool,
+    pool.map((n) => sigmoid(lambda * (clamp01(n.score) - alpha0)) / (1 + nonNegative(n.children))),
+  );
+  let j = 0;
+  return nodes.map((n, i) => (eligible[i] ? { id: n.id, weight: weights[j++]!.weight } : { id: n.id, weight: 0 }));
 }
 
 /** Jaccard similarity with two empty sets counted as identical (finding-identity's jaccard gives 0 there). */
@@ -235,7 +242,9 @@ const NOT_ARCHIVED = new Set(['FAILED', 'REJECTED']);
  * functioning children (not FAILED or REJECTED, scored or not), as DGM's
  * n_i counts children that kept working (arXiv 2505.22954). Weighted by
  * dgmParentWeights; returns the top k by weight (ties in file order),
- * leaving out zero-weight nodes. score is the raw scoreAfter.
+ * leaving out zero-weight nodes, so with excludePerfect (default) a perfect
+ * score never comes back and an archive of only perfect variants gives no
+ * stones. score is the raw scoreAfter.
  */
 export function steppingStones(
   records: readonly AttemptRecord[],

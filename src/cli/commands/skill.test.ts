@@ -7,7 +7,7 @@
  * these tests pin the guard and the short-circuit / aggregate-exit behavior.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtemp, mkdir, rm, writeFile, readdir } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, writeFile, readdir, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { skillCommand } from './skill.js';
@@ -139,22 +139,33 @@ describe('skill (unknown subcommand)', () => {
 // Memory, arXiv 2612.12732: every attempt is appended, rejected ones included).
 // The gate commands, the recorder and the flag reader are mocked, so no model
 // is called and nothing is written; skill.js is re-imported after the mocks.
+// findRepoRoot is the real one unless a test overrides it; every test runs with
+// cwd at the root of a temporary repository (a directory with a .git entry).
 describe('skill ship records the attempt (arXiv 2612.12732)', () => {
   const validateCommand = vi.fn<(...a: unknown[]) => Promise<number>>();
   const critiqueCommand = vi.fn<(...a: unknown[]) => Promise<number>>();
   const testTriggeringCommand = vi.fn<(...a: unknown[]) => Promise<number>>();
   const recordShipAttempt = vi.fn();
+  const findRepoRoot = vi.fn<(start: string) => string | null>();
   const readBooleanFlag = vi.fn<(keyPath: readonly string[]) => boolean>();
   const MOCKED = ['./validate.js', './critique.js', './test-triggering.js', '../../self-improvement/ship-record-io.js', '../../settings/read-settings.js'];
   let out: string[];
+  let repo: string;
+  let originalCwd: string;
 
-  async function ship(extra: string[] = []): Promise<number> {
+  async function ship(extra: string[] = [], skillsDir = '.claude/skills'): Promise<number> {
     const { skillCommand: fresh } = await import('./skill.js');
-    return fresh(['skill', 'ship', 'foo-skill', ...extra], () => '.claude/skills', parseStringFlag);
+    return fresh(['skill', 'ship', 'foo-skill', ...extra], () => skillsDir, parseStringFlag);
   }
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    originalCwd = process.cwd();
+    repo = await realpath(await mkdtemp(join(tmpdir(), 'ship-record-')));
+    await mkdir(join(repo, '.git'));
+    process.chdir(repo);
     vi.resetModules();
+    const actual = await vi.importActual<typeof import('../../self-improvement/ship-record-io.js')>('../../self-improvement/ship-record-io.js');
+    findRepoRoot.mockReset().mockImplementation(actual.findRepoRoot);
     validateCommand.mockReset().mockResolvedValue(0);
     critiqueCommand.mockReset().mockResolvedValue(0);
     testTriggeringCommand.mockReset().mockResolvedValue(0);
@@ -163,7 +174,7 @@ describe('skill ship records the attempt (arXiv 2612.12732)', () => {
     vi.doMock('./validate.js', () => ({ validateCommand }));
     vi.doMock('./critique.js', () => ({ critiqueCommand }));
     vi.doMock('./test-triggering.js', () => ({ testTriggeringCommand }));
-    vi.doMock('../../self-improvement/ship-record-io.js', () => ({ recordShipAttempt }));
+    vi.doMock('../../self-improvement/ship-record-io.js', () => ({ findRepoRoot, recordShipAttempt }));
     vi.doMock('../../settings/read-settings.js', () => ({ readBooleanFlag }));
     out = [];
     vi.spyOn(process.stdout, 'write').mockImplementation(((chunk: unknown) => {
@@ -175,10 +186,12 @@ describe('skill ship records the attempt (arXiv 2612.12732)', () => {
     });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    process.chdir(originalCwd);
     for (const m of MOCKED) vi.doUnmock(m);
     vi.resetModules();
     vi.restoreAllMocks();
+    await rm(repo, { recursive: true, force: true });
   });
 
   it('calls the recorder once on a non-mock ship with every gate result and prints the recorded line', async () => {
@@ -187,9 +200,10 @@ describe('skill ship records the attempt (arXiv 2612.12732)', () => {
     expect(readBooleanFlag).toHaveBeenCalledWith(['feature_flags', 'improvement_ledger_disabled']);
     expect(recordShipAttempt).toHaveBeenCalledTimes(1);
     const arg = recordShipAttempt.mock.calls[0]![0] as Record<string, unknown>;
+    // cwd is the repository root; the cwd-relative skills dir goes to the recorder as an absolute path.
     expect(arg).toMatchObject({
-      repoRoot: process.cwd(),
-      skillsDir: '.claude/skills',
+      repoRoot: repo,
+      skillsDir: join(repo, '.claude/skills'),
       skillName: 'foo-skill',
       gates: [
         { name: 'validate', ok: true },
@@ -255,6 +269,28 @@ describe('skill ship records the attempt (arXiv 2612.12732)', () => {
     expect(out.join('')).not.toContain('Attempt not recorded');
     expect(await ship(['--verbose'])).toBe(0);
     expect(out.join('')).toContain('Attempt not recorded: unchanged since abcdef0123456789');
+  });
+
+  it('records against the repository root when run from a subdirectory, with the skills dir resolved against cwd', async () => {
+    const sub = join(repo, 'docs', 'deep');
+    await mkdir(sub, { recursive: true });
+    process.chdir(sub);
+    expect(await ship([], '../../project-claude/skills')).toBe(0);
+    expect(recordShipAttempt.mock.calls[0]![0]).toMatchObject({ repoRoot: repo, skillsDir: join(repo, 'project-claude/skills') });
+    expect(await ship([], '.claude/skills')).toBe(0);
+    expect(recordShipAttempt.mock.calls[1]![0]).toMatchObject({ repoRoot: repo, skillsDir: join(sub, '.claude/skills') });
+    // The ledger is under the root, so the path shown is relative to cwd.
+    expect(out.join('')).toContain('Recorded attempt abcdef0123456789 (NEUTRAL) in ../../.planning/self-improvement/attempts.jsonl');
+  });
+
+  it('does not record when no repository holds cwd (ship from $HOME of a user-scope skill): a quiet skip', async () => {
+    findRepoRoot.mockReturnValue(null);
+    expect(await ship()).toBe(0);
+    expect(recordShipAttempt).not.toHaveBeenCalled();
+    expect(out.join('')).not.toContain('Attempt not recorded');
+    expect(await ship(['--verbose'])).toBe(0);
+    expect(recordShipAttempt).not.toHaveBeenCalled();
+    expect(out.join('')).toContain('Attempt not recorded: outside the repository: no repository (.git entry) at or above ' + repo);
   });
 
   it('treats a skill outside the repository (user scope) as a quiet skip, not a warning', async () => {

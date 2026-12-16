@@ -86,21 +86,34 @@ export async function skillCommand(
         try {
           const { readBooleanFlag } = await import('../../settings/read-settings.js');
           if (readBooleanFlag(['feature_flags', 'improvement_ledger_disabled'])) throw SKIP_LEDGER;
-          const [{ recordShipAttempt }, { UNCHANGED_REASON_PREFIX, OUTSIDE_REPO_REASON_PREFIX }, { DEFAULT_ATTEMPTS_PATH }] = await Promise.all([
+          const [{ findRepoRoot, recordShipAttempt }, { UNCHANGED_REASON_PREFIX, OUTSIDE_REPO_REASON_PREFIX }, { DEFAULT_ATTEMPTS_PATH }, { relative, resolve }] = await Promise.all([
             import('../../self-improvement/ship-record-io.js'),
             import('../../self-improvement/ship-recorder.js'),
             import('../../self-improvement/attempt-io.js'),
+            import('node:path'),
           ]);
-          const res = recordShipAttempt({
-            repoRoot: process.cwd(),
-            skillsDir,
-            skillName,
-            gates,
-            now: new Date().toISOString(),
-          });
+          // The ledger belongs to the repository the command runs in: the nearest
+          // directory at or above cwd with a .git entry, not cwd itself (cwd may be
+          // $HOME above a user-scope ~/.claude/skills, or a subdirectory of the
+          // repository). No repository: a quiet skip, as for a skill outside it.
+          // skillsDir is cwd-relative, as the gates read it, so it is made
+          // absolute before the recorder resolves it against the root.
+          const cwd = process.cwd();
+          const repoRoot = findRepoRoot(cwd);
+          const res: import('../../self-improvement/ship-record-io.js').RecordShipAttemptResult = repoRoot === null
+            ? { recorded: false, labels: [], reason: OUTSIDE_REPO_REASON_PREFIX + 'no repository (.git entry) at or above ' + cwd }
+            : recordShipAttempt({
+              repoRoot,
+              skillsDir: resolve(cwd, skillsDir),
+              skillName,
+              gates,
+              now: new Date().toISOString(),
+            });
           if (res.recorded) {
             const labels = res.labels.length > 0 ? ` — labels: ${res.labels.join(', ')}` : '';
-            p.log.message(`Recorded attempt ${res.id} (${res.outcome}) in ${DEFAULT_ATTEMPTS_PATH}${labels}`);
+            // The ledger sits under the repository root; the path shown is relative to cwd.
+            const ledger = relative(cwd, resolve(repoRoot ?? cwd, DEFAULT_ATTEMPTS_PATH)).split('\\').join('/');
+            p.log.message(`Recorded attempt ${res.id} (${res.outcome}) in ${ledger}${labels}`);
           } else if (res.reason.startsWith(UNCHANGED_REASON_PREFIX) || res.reason.startsWith(OUTSIDE_REPO_REASON_PREFIX)) {
             // A skip, not a failure: shown only with --verbose.
             if (subArgs.includes('--verbose') || subArgs.includes('-v')) {

@@ -315,6 +315,23 @@ describe('improve parents (DGM parent selection, arXiv 2505.22954)', () => {
     expect(doc.stones[0].weight).toBeCloseTo(1, 12);
   });
 
+  it('an archive of only perfect variants has no eligible parent: no stones, both counted as perfectExcluded', async () => {
+    // P1 (BASELINE, 1) and its child P2 (IMPROVED, 1): DGM's eligible set alpha < 1 is empty.
+    writeLedger([
+      line(rec({ id: 'P1', target: { kind: 'skill', name: 'delta' }, scoreAfter: 1 })),
+      line(rec({ id: 'P2', target: { kind: 'skill', name: 'delta' }, parentId: 'P1', outcome: 'IMPROVED', scoreAfter: 1 })),
+    ]);
+    await run(['parents', 'delta', '--ledger', 'attempts.jsonl', '--json']);
+    const doc = json();
+    expect(doc.scoredVariants).toBe(2);
+    expect(doc.perfectExcluded).toBe(2);
+    expect(doc.stones).toEqual([]);
+    out = [];
+    await run(['parents', 'delta', '--ledger', 'attempts.jsonl']);
+    expect(text()).toContain('2 variants have a perfect score and are not eligible as a parent');
+    expect(text()).not.toContain('Stepping stones for');
+  });
+
   it('--kind selects the target kind (agent/alpha has one variant, Q)', async () => {
     writeLedger(ledger);
     await run(['parents', 'alpha', '--kind', 'agent', '--ledger', 'attempts.jsonl', '--json']);
