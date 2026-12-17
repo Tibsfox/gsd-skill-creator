@@ -187,6 +187,25 @@ describe('College concepts', () => {
     expect(bad).toEqual([]);
   });
 
+  it('dependency relationships form no cycle, so every concept resolves its prerequisites', () => {
+    // A 'dependency' edge points from a concept to its prerequisite.
+    // ConceptRegistry.getDependencies walks these edges and throws on a cycle,
+    // so one cycle breaks prerequisite resolution for every concept upstream
+    // of it. Peers that explain each other link by 'cross-reference'
+    // (CONCEPT-AUTHORING.md §8).
+    const registry = new ConceptRegistry();
+    for (const { concept } of records) if (!registry.get(concept.id)) registry.register(concept);
+    const failing: string[] = [];
+    for (const { concept } of records) {
+      try {
+        registry.getDependencies(concept.id);
+      } catch (err) {
+        failing.push(`${concept.id}: ${(err as Error).message}`);
+      }
+    }
+    expect(failing.slice(0, 10), `${failing.length} concept(s) cannot resolve prerequisites`).toEqual([]);
+  });
+
   it('relationship types and panel keys stay inside their unions (baseline ratchet)', () => {
     const relTypes: string[] = [];
     const panelKeys: string[] = [];
@@ -213,6 +232,53 @@ describe('College concepts', () => {
       }
     }
     expectMatchesBaseline('danglingRelationships', [...dangling], baseline);
+  });
+
+  it("DEPARTMENT.md concept lists name concepts that exist", () => {
+    // Authors link to the ids a department page lists, so a listed id nobody
+    // wrote becomes a dangling relationship. Ids from a source outline that
+    // are not written yet go under '### Outline, not yet written'.
+    const ids = new Set(records.map((r) => r.concept.id));
+    const unknown: string[] = [];
+    for (const dept of departments) {
+      const mdPath = join(DEPTS, dept, 'DEPARTMENT.md');
+      if (!existsSync(mdPath)) continue;
+      const section = readFileSync(mdPath, 'utf-8').match(/\n## Concepts\n([\s\S]*?)(?=\n## |$)/)?.[1] ?? '';
+      const listed = section.split(/\n### Outline, not yet written\n/)[0];
+      for (const m of listed.matchAll(/^[-|]\s*`?([a-z][a-z0-9]*(?:[-.][a-z0-9]+)+)`?\s*(?:--|—|\||:)/gm)) {
+        if (!ids.has(m[1])) unknown.push(`${dept}: ${m[1]}`);
+      }
+    }
+    expect(unknown).toEqual([]);
+  });
+
+  it('deep references are named for a concept and cite concepts that exist', () => {
+    // loadDeep(dept, topic) reads references/<topic>.md, and the convention
+    // (CONCEPT-AUTHORING.md §8) names each page after a concept of its
+    // department. Every backticked id and every Cross-References entry must
+    // resolve, so a page cannot point a reader at a concept nobody wrote.
+    const ids = new Set(records.map((r) => r.concept.id));
+    const deptIds = (dept: string) => new Set(records.filter((r) => r.dept === dept).map((r) => r.concept.id));
+    const skills = skillNames();
+    const RELATION_WORDS = new Set(['cross-reference', 'dependency', 'analogy']);
+    const idLike = /^[a-z][a-z0-9]*(?:[-.][a-z0-9]+)+$/;
+    const bad: string[] = [];
+    for (const dept of departments) {
+      if (loader.isFixture(dept)) continue;
+      const refDir = join(DEPTS, dept, 'references');
+      if (!existsSync(refDir)) continue;
+      for (const name of readdirSync(refDir).filter((f) => f.endsWith('.md'))) {
+        const stem = name.slice(0, -3);
+        if (!deptIds(dept).has(stem)) bad.push(`${dept}/references/${name}: not named for a ${dept} concept`);
+        const text = readFileSync(join(refDir, name), 'utf-8');
+        const cited = new Set<string>();
+        for (const m of text.matchAll(/`([^`\n]+)`/g)) if (idLike.test(m[1]) && !RELATION_WORDS.has(m[1])) cited.add(m[1]);
+        const xref = text.split(/\n## Cross-References\n/)[1] ?? '';
+        for (const m of xref.matchAll(/^- `?([^`\s]+)`?\s*$/gm)) cited.add(m[1]);
+        for (const id of cited) if (!ids.has(id) && !skills.has(id)) bad.push(`${dept}/references/${name}: cites ${id}`);
+      }
+    }
+    expect(bad).toEqual([]);
   });
 });
 
