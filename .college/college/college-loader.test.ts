@@ -157,6 +157,18 @@ describe('CollegeLoader', () => {
     expect(deep.tokenCost).toBeGreaterThan(0);
   });
 
+  it('loadDeep takes related concepts from the Cross-References list when the page has one', async () => {
+    writeFileSync(
+      join(tempDir, 'test-dept', 'references', 'listed-topic.md'),
+      '# Listed Topic -- Deep Reference\n\nA high-level view that cites `exponential-decay`.\n\n' +
+        '## Cross-References\n\n- exponential-decay\n- `mus-1.15-spectrographic-aerial-notation` -- notation as analysis\n- exponential-decay\n- **Cooking:** a prose note\n',
+    );
+    const loader = new CollegeLoader(tempDir);
+    const deep = await loader.loadDeep('test-dept', 'listed-topic');
+
+    expect(deep.relatedConcepts).toEqual(['exponential-decay', 'mus-1.15-spectrographic-aerial-notation']);
+  });
+
   it('loadDeep for non-existent topic returns DeepReference with empty content message', async () => {
     const loader = new CollegeLoader(tempDir);
     const deep = await loader.loadDeep('test-dept', 'nonexistent-topic');

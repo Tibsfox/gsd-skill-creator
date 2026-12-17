@@ -641,15 +641,21 @@ export class CollegeLoader {
 
     const refContent = readFileSync(refPath, 'utf-8');
 
-    // Extract concept IDs referenced in the content (look for patterns like concept-id)
+    // Related concepts: the ids that open the bullets of the page's
+    // '## Cross-References' list (CONCEPT-AUTHORING.md §8). Pages with no such
+    // ids fall back to every hyphenated word, which also catches ordinary words.
     const relatedConcepts: string[] = [];
-    const conceptIdPattern = /\b[a-z]+-[a-z-]+\b/g;
-    const matches = refContent.match(conceptIdPattern);
-    if (matches) {
-      // Deduplicate
-      for (const m of new Set(matches)) {
-        relatedConcepts.push(m);
+    const xref = refContent.split(/\n## Cross-References\n/)[1];
+    if (xref !== undefined) {
+      for (const line of xref.split('\n')) {
+        if (/^#{1,6} /.test(line)) break;
+        const item = line.match(/^- `?([a-z0-9][a-z0-9.]*-[a-z0-9.-]*)`?(?:\s|$)/);
+        if (item && !relatedConcepts.includes(item[1])) relatedConcepts.push(item[1]);
       }
+    }
+    if (relatedConcepts.length === 0) {
+      const matches = refContent.match(/\b[a-z]+-[a-z-]+\b/g);
+      if (matches) relatedConcepts.push(...new Set(matches));
     }
 
     return {
