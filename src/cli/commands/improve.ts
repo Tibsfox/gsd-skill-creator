@@ -8,13 +8,19 @@
  *   improve check [--base <ref>] [--paths a,b,...] [--target <path>] [--json]
  *   (all take --ledger <path>; check does not read the ledger)
  *
+ * The default ledger is DEFAULT_ATTEMPTS_PATH under the repository root (the
+ * nearest directory at or above cwd with a .git entry, findRepoRoot), the
+ * place skill ship writes it, so improve finds it from any subdirectory;
+ * outside a repository it is resolved against cwd. An explicit --ledger is
+ * resolved against cwd.
+ *
  * What it is: the command-line front door to the wave-1 self-improvement
  * modules. It is new because nothing in src/cli read the attempt ledger; it
  * extends, and only calls, src/self-improvement/attempt-io.ts (readAttempts,
- * DEFAULT_ATTEMPTS_PATH), attempt-ledger.ts (outcomeCounts,
- * predictionCalibration), archive.ts (steppingStones) and integrity.ts
- * (protectedHits, labelChange). No ledger, weight, calibration or glob logic
- * is written here. Argument and --json conventions follow
+ * DEFAULT_ATTEMPTS_PATH), ship-record-io.ts (findRepoRoot), attempt-ledger.ts
+ * (outcomeCounts, predictionCalibration), archive.ts (steppingStones) and
+ * integrity.ts (protectedHits, labelChange). No ledger, weight, calibration
+ * or glob logic is written here. Argument and --json conventions follow
  * src/cli/commands/flywheel.ts; git runs in argv form through the process
  * chokepoint (ensureProcessAllowed) as in src/cli/commands/retro.ts and
  * src/dream/repo-facts.ts.
@@ -42,26 +48,29 @@
  *   it on every run.
  *
  * Output: report text and --json documents go to stdout through console.log
- * (one JSON document per --json run); @clack/prompts is not used, because
- * its output is not capturable and pollutes --json.
+ * (one JSON document per --json run, usage errors and the usage text
+ * included); @clack/prompts is not used, because its output is not
+ * capturable and pollutes --json.
  *
  * Kill switch: feature_flags.improve_cli_disabled (read once, in
- * improveCommand; a missing key reads false, so the command runs).
+ * improveCommand, from the settings files under the same root as the
+ * default ledger; a missing key reads false, so the command runs).
  *
  * @module cli/commands/improve
  * @see arXiv 2612.12732, 2505.22954, 2610.14662, 2611.18856, 2604.25850, 2611.38501
  */
 
 import { execFileSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import {
   ensureProcessAllowed,
   NULL_PROCESS_AUDIT_SINK,
   ProcessContextDenied,
   type ProcessContext,
 } from '../../security/process-context.js';
-import { readBooleanFlag } from '../../settings/read-settings.js';
+import { DEDICATED_SETTINGS_PATH, HARNESS_SETTINGS_PATH, readBooleanFlag } from '../../settings/read-settings.js';
 import { DEFAULT_ATTEMPTS_PATH, readAttempts } from '../../self-improvement/attempt-io.js';
+import { findRepoRoot as defaultFindRepoRoot } from '../../self-improvement/ship-record-io.js';
 import { outcomeCounts, predictionCalibration } from '../../self-improvement/attempt-ledger.js';
 import { steppingStones } from '../../self-improvement/archive.js';
 import { labelChange, protectedHits } from '../../self-improvement/integrity.js';
@@ -100,9 +109,16 @@ export interface ParsedImproveArgs {
   ledger?: string;
   json: boolean;
   help: boolean;
+  /** The first value flag given without a value (`--limit --json`, or a trailing `--limit`). */
+  missingValue?: string;
 }
 
-/** Parse the argument slice after `improve`. Value flags take `--flag v` and `--flag=v`. */
+/**
+ * Parse the argument slice after `improve`. Value flags take `--flag v` and
+ * `--flag=v`. In the spaced form the next token is the value only when it
+ * does not start with '-': `--limit --json` gives --limit no value (recorded
+ * in missingValue) and still reads --json.
+ */
 export function parseImproveArgs(args: readonly string[]): ParsedImproveArgs {
   const out: ParsedImproveArgs = { subcommand: undefined, json: false, help: false };
   const positional: string[] = [];
@@ -123,8 +139,17 @@ export function parseImproveArgs(args: readonly string[]): ParsedImproveArgs {
     const flag = a.startsWith('--') && eq > 0 ? a.slice(0, eq) : a;
     const key = valueFlags.get(flag);
     if (key !== undefined) {
-      const value = flag === a ? (args[++i] ?? '') : a.slice(eq + 1);
-      (out as unknown as Record<string, unknown>)[key] = value;
+      if (flag !== a) {
+        (out as unknown as Record<string, unknown>)[key] = a.slice(eq + 1);
+        continue;
+      }
+      const next = args[i + 1];
+      if (next === undefined || next.startsWith('-')) {
+        if (out.missingValue === undefined) out.missingValue = flag;
+        continue;
+      }
+      (out as unknown as Record<string, unknown>)[key] = next;
+      i++;
       continue;
     }
     if (!a.startsWith('-')) positional.push(a);
@@ -139,6 +164,12 @@ export function parseImproveArgs(args: readonly string[]): ParsedImproveArgs {
 export interface ImproveDeps {
   /** Working directory; --ledger and git resolve against it. Default process.cwd(). */
   cwd?: string;
+  /**
+   * Finds the repository root for cwd (the default ledger and the kill switch
+   * are read under it; null means no repository, and cwd is used). Default
+   * findRepoRoot from self-improvement/ship-record-io, the one skill ship uses.
+   */
+  findRepoRoot?: (start: string) => string | null;
   /** Process chokepoint for git. Default: allow only 'git', no audit sink. */
   processContext?: ProcessContext;
   /** Runs git with argv in cwd and returns stdout; throws on a non-zero exit. Default execFileSync. */
@@ -209,9 +240,22 @@ function printParseErrors(errors: readonly { line: number; error: string }[]): v
 
 type Ledger = { path: string; records: AttemptRecord[]; errors: { line: number; error: string }[] };
 
-/** Read the ledger; a missing file is an empty ledger (attempt-io). Other read errors are returned. */
-function loadLedger(parsed: ParsedImproveArgs, cwd: string): { ok: true; ledger: Ledger } | { ok: false; path: string; error: string } {
-  const path = resolve(cwd, parsed.ledger !== undefined && parsed.ledger !== '' ? parsed.ledger : DEFAULT_ATTEMPTS_PATH);
+/**
+ * Where improve reads from: cwd (for --ledger and git) and base, the
+ * repository root, or cwd when no repository holds it (for the default
+ * ledger and the settings files).
+ */
+type Dirs = { cwd: string; base: string };
+
+/**
+ * Read the ledger: --ledger against cwd, else DEFAULT_ATTEMPTS_PATH under the
+ * repository root. A missing file is an empty ledger (attempt-io). Other
+ * read errors are returned.
+ */
+function loadLedger(parsed: ParsedImproveArgs, dirs: Dirs): { ok: true; ledger: Ledger } | { ok: false; path: string; error: string } {
+  const path = parsed.ledger !== undefined && parsed.ledger !== ''
+    ? resolve(dirs.cwd, parsed.ledger)
+    : resolve(dirs.base, DEFAULT_ATTEMPTS_PATH);
   try {
     const { records, errors } = readAttempts(path);
     return { ok: true, ledger: { path, records, errors } };
@@ -255,13 +299,13 @@ export function formatAttemptLine(r: AttemptRecord): string {
   return [r.createdAt, r.outcome.padEnd(8), r.target.kind + '/' + r.target.name, plural(n, 'path', 'paths'), labels].join('  ');
 }
 
-function handleLog(parsed: ParsedImproveArgs, cwd: string): number {
+function handleLog(parsed: ParsedImproveArgs, dirs: Dirs): number {
   const kind = parseKind(parsed.kind, undefined);
   if (!kind.ok) return usageError(kind.error, parsed.json);
   const limit = positiveInt(parsed.limit, '--limit', undefined);
   if (!limit.ok) return usageError(limit.error, parsed.json);
 
-  const loaded = loadLedger(parsed, cwd);
+  const loaded = loadLedger(parsed, dirs);
   if (!loaded.ok) return ledgerReadFailure(loaded.path, loaded.error, parsed.json);
   const { path, records, errors } = loaded.ledger;
 
@@ -301,7 +345,7 @@ function handleLog(parsed: ParsedImproveArgs, cwd: string): number {
 
 // ─── parents ─────────────────────────────────────────────────────────────────
 
-function handleParents(parsed: ParsedImproveArgs, cwd: string): number {
+function handleParents(parsed: ParsedImproveArgs, dirs: Dirs): number {
   const name = parsed.name;
   if (name === undefined || name.trim() === '') return usageError('parents needs a target name: improve parents <name> [--kind skill] [--k 3]', parsed.json);
   const kind = parseKind(parsed.kind, 'skill');
@@ -309,7 +353,7 @@ function handleParents(parsed: ParsedImproveArgs, cwd: string): number {
   const k = positiveInt(parsed.k, '--k', DEFAULT_PARENTS_K);
   if (!k.ok) return usageError(k.error, parsed.json);
 
-  const loaded = loadLedger(parsed, cwd);
+  const loaded = loadLedger(parsed, dirs);
   if (!loaded.ok) return ledgerReadFailure(loaded.path, loaded.error, parsed.json);
   const { path, records, errors } = loaded.ledger;
   const target = { kind: kind.kind as TargetKind, name };
@@ -355,10 +399,10 @@ function handleParents(parsed: ParsedImproveArgs, cwd: string): number {
 
 // ─── calibration ─────────────────────────────────────────────────────────────
 
-function handleCalibration(parsed: ParsedImproveArgs, cwd: string): number {
+function handleCalibration(parsed: ParsedImproveArgs, dirs: Dirs): number {
   const kind = parseKind(parsed.kind, undefined);
   if (!kind.ok) return usageError(kind.error, parsed.json);
-  const loaded = loadLedger(parsed, cwd);
+  const loaded = loadLedger(parsed, dirs);
   if (!loaded.ok) return ledgerReadFailure(loaded.path, loaded.error, parsed.json);
   const { path, records, errors } = loaded.ledger;
   const empty = records.length === 0 && errors.length === 0;
@@ -438,6 +482,16 @@ function gitChangedPaths(
 }
 
 function handleCheck(parsed: ParsedImproveArgs, cwd: string, deps: ImproveDeps): number {
+  if (parsed.missingValue !== undefined) {
+    // Reported, not run: `--paths --json` must not look like a clean check of no paths.
+    const error = parsed.missingValue + ' needs a value';
+    if (parsed.json) emitJson({ checked: false, error, changedPaths: [], protectedHits: [], labels: [], details: [] });
+    else {
+      emit('improve check: ' + error + '.');
+      emit('No check was made.');
+    }
+    return 0;
+  }
   const ctx = deps.processContext ?? { allowList: ['git'], audit: NULL_PROCESS_AUDIT_SINK };
   const exec = deps.execGit ?? defaultExecGit;
   const runGit = (argv: readonly string[], dir: string): string => {
@@ -527,9 +581,10 @@ export function improveUsage(): string {
     '      --target names the artifact main file for the own-test check. Always exits 0.',
     '',
     'Options:',
-    '  --ledger <path>   Attempt ledger, resolved against cwd (default ' + DEFAULT_ATTEMPTS_PATH + ')',
+    '  --ledger <path>   Attempt ledger, resolved against cwd (default: ' + DEFAULT_ATTEMPTS_PATH + ' under the',
+    '                    repository root, the nearest directory at or above cwd with a .git entry)',
     '  --kind <kind>     One of ' + TARGET_KINDS.join(', '),
-    '  --json            One JSON document on stdout',
+    '  --json            One JSON document on stdout (errors and this help included)',
     '  --help, -h        Show this help',
     '',
     'Kill switch: set feature_flags.' + IMPROVE_KILL_SWITCH + ' to true to turn the command off.',
@@ -542,36 +597,50 @@ export function improveUsage(): string {
  * improve CLI entry point.
  *
  * @param args - argument slice after `improve`
- * @param deps - injectable cwd, process context, git runner and kill switch
+ * @param deps - injectable cwd, repository-root finder, process context, git runner and kill switch
  * @returns exit code: 0 for every report (check always), 1 for a usage error
  *   or a ledger that exists but cannot be read
  */
 export async function improveCommand(args: readonly string[], deps: ImproveDeps = {}): Promise<number> {
   const parsed = parseImproveArgs(args);
   if (parsed.subcommand === undefined || parsed.subcommand === 'help' || parsed.help) {
-    emit(improveUsage());
+    if (parsed.json) emitJson({ usage: improveUsage() });
+    else emit(improveUsage());
     return 0;
   }
   const known = ['log', 'parents', 'calibration', 'check'];
   if (!known.includes(parsed.subcommand)) {
-    console.error('improve: unknown subcommand ' + JSON.stringify(parsed.subcommand));
+    const message = 'unknown subcommand ' + JSON.stringify(parsed.subcommand);
+    // Under --json stdout carries one JSON document and nothing else.
+    if (parsed.json) return usageError(message, true);
+    console.error('improve: ' + message);
     emit(improveUsage());
     return 1;
   }
-  const disabled = deps.disabled ?? readBooleanFlag(['feature_flags', IMPROVE_KILL_SWITCH]);
+  const cwd = deps.cwd ?? process.cwd();
+  const base = (deps.findRepoRoot ?? defaultFindRepoRoot)(cwd) ?? cwd;
+  const disabled = deps.disabled ?? readBooleanFlag(
+    ['feature_flags', IMPROVE_KILL_SWITCH],
+    [join(base, DEDICATED_SETTINGS_PATH), join(base, HARNESS_SETTINGS_PATH)],
+  );
   if (disabled) {
     if (parsed.json) emitJson({ disabled: true, flag: 'feature_flags.' + IMPROVE_KILL_SWITCH });
     else emit('improve is turned off by feature_flags.' + IMPROVE_KILL_SWITCH + '.');
     return 0;
   }
-  const cwd = deps.cwd ?? process.cwd();
+  // A value flag with no value: a usage error for the ledger views; check
+  // reports it as no check made (handleCheck), because check exits 0 on every path.
+  if (parsed.missingValue !== undefined && parsed.subcommand !== 'check') {
+    return usageError(parsed.missingValue + ' needs a value', parsed.json);
+  }
+  const dirs: Dirs = { cwd, base };
   switch (parsed.subcommand) {
     case 'log':
-      return handleLog(parsed, cwd);
+      return handleLog(parsed, dirs);
     case 'parents':
-      return handleParents(parsed, cwd);
+      return handleParents(parsed, dirs);
     case 'calibration':
-      return handleCalibration(parsed, cwd);
+      return handleCalibration(parsed, dirs);
     default:
       return handleCheck(parsed, cwd, deps);
   }

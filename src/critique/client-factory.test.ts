@@ -47,6 +47,17 @@ describe('resolveReviewerTimeoutMs', () => {
     }
     expect(() => resolveReviewerTimeoutMs({ SC_CRITIQUE_TIMEOUT_S: 'x' })).toThrow(/positive number of seconds/);
   });
+
+  // Node's setTimeout holds a signed 32-bit delay: above 2^31 - 1 ms
+  // (2147483.647 s, about 24.8 days) it fires after 1 ms instead.
+  it('accepts up to 2^31 - 1 ms and rejects a larger value instead of letting the timer fire at once', () => {
+    expect(resolveReviewerTimeoutMs({}, '2147483')).toBe(2_147_483_000);
+    expect(resolveReviewerTimeoutMs({}, '2147483.647')).toBe(2_147_483_647);
+    for (const big of ['2147483.648', '2147484', '1e10']) {
+      expect(() => resolveReviewerTimeoutMs({}, big)).toThrow(/at most 2147483\.647 seconds/);
+    }
+    expect(() => resolveReviewerTimeoutMs({ SC_CRITIQUE_TIMEOUT_S: '3000000' })).toThrow(/at most 2147483\.647 seconds/);
+  });
 });
 
 describe('createSubagentClient', () => {

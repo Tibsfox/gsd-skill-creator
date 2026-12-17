@@ -11,7 +11,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { improveCommand, parseImproveArgs, splitPathsFlag, type ImproveDeps } from './improve.js';
@@ -57,9 +57,13 @@ function writeLedger(lines: string[], name = 'attempts.jsonl'): string {
   return path;
 }
 
-/** Run with a temp cwd and the kill switch read as off, unless a test overrides it. */
+/**
+ * Run with a temp cwd, no repository above it and the kill switch read as
+ * off, unless a test overrides them. With no repository the default ledger
+ * resolves against cwd, whatever directories sit above the temp directory.
+ */
 function run(args: string[], deps: ImproveDeps = {}): Promise<number> {
-  return improveCommand(args, { cwd: dir, disabled: false, ...deps });
+  return improveCommand(args, { cwd: dir, disabled: false, findRepoRoot: () => null, ...deps });
 }
 
 const text = (): string => out.join('\n');
@@ -96,6 +100,13 @@ describe('parseImproveArgs', () => {
     expect(p.json).toBe(true);
   });
 
+  it('does not take a following flag as a value flag\'s value (log --limit --json)', () => {
+    const p = parseImproveArgs(['log', '--limit', '--json']);
+    expect(p.limit).toBeUndefined();
+    expect(p.json).toBe(true);
+    expect(p.subcommand).toBe('log');
+  });
+
   it('splits --paths on commas, trims entries and drops blanks', () => {
     expect(splitPathsFlag(' a/b.ts , ,c.md,')).toEqual(['a/b.ts', 'c.md']);
   });
@@ -120,6 +131,59 @@ describe('improve usage', () => {
     expect(err.join('\n')).toContain('bogus');
   });
 
+  it('under --json an unknown subcommand is one JSON error document on stdout and no usage text', async () => {
+    expect(await run(['bogus', '--json'])).toBe(1);
+    expect(out).toHaveLength(1);
+    const doc = json();
+    expect(doc.error).toContain('bogus');
+    expect(text()).not.toContain('Usage:');
+  });
+
+  it('under --json the usage is one JSON document too (no subcommand, or --help)', async () => {
+    expect(await run(['--json'])).toBe(0);
+    expect(out).toHaveLength(1);
+    expect(json().usage).toContain('Usage: skill-creator improve');
+    out = [];
+    expect(await run(['log', '--help', '--json'])).toBe(0);
+    expect(out).toHaveLength(1);
+    expect(json().usage).toContain('improve check');
+  });
+
+  it('a value flag followed by another flag has no value: under --json the error is one JSON document, exit 1', async () => {
+    expect(await run(['log', '--limit', '--json'])).toBe(1);
+    expect(out).toHaveLength(1);
+    const doc = json();
+    expect(doc.error).toContain('--limit');
+    expect(doc.attempts).toBeUndefined();
+    expect(err).toEqual([]);
+  });
+
+  it('check --paths --json with no value reports that no check was made, and exits 0 like every check path', async () => {
+    expect(await run(['check', '--paths', '--json'])).toBe(0);
+    expect(out).toHaveLength(1);
+    const doc = json();
+    expect(doc.checked).toBe(false);
+    expect(doc.error).toContain('--paths');
+    expect(doc.protectedHits).toEqual([]);
+    out = [];
+    expect(await run(['check', '--base'])).toBe(0);
+    expect(text()).toContain('--base');
+    expect(text()).toContain('No check was made');
+  });
+
+  it('a turned-off improve reports that it is off even when a flag value is missing', async () => {
+    expect(await run(['log', '--limit', '--json'], { disabled: true })).toBe(0);
+    expect(json()).toEqual({ disabled: true, flag: 'feature_flags.improve_cli_disabled' });
+  });
+
+  it('without --json a missing value is a usage error on stderr (a trailing flag too)', async () => {
+    expect(await run(['log', '--limit'])).toBe(1);
+    expect(err.join('\n')).toContain('--limit');
+    err = [];
+    expect(await run(['parents', '--k', '--kind', 'skill', 'alpha'])).toBe(1);
+    expect(err.join('\n')).toContain('--k');
+  });
+
   it('kill switch: when the flag reads true the command reports that it is off and exits 0', async () => {
     writeLedger([line(rec({ id: 'A' }))]);
     expect(await run(['log', '--ledger', 'attempts.jsonl'], { disabled: true })).toBe(0);
@@ -137,7 +201,7 @@ describe('missing ledger', () => {
     expect(existsSync(join(dir, 'nope'))).toBe(false);
   });
 
-  it('resolves the default ledger path against cwd', async () => {
+  it('resolves the default ledger path against cwd when no repository holds cwd', async () => {
     expect(await run(['log', '--json'])).toBe(0);
     const doc = json();
     expect(doc.ledger).toBe(join(dir, DEFAULT_ATTEMPTS_PATH));
@@ -161,6 +225,51 @@ describe('missing ledger', () => {
   it('a ledger path that cannot be read as a file (a directory) is an error, exit 1', async () => {
     expect(await run(['log', '--ledger', '.'])).toBe(1);
     expect(err.join('\n')).toContain('could not read the ledger');
+  });
+});
+
+// ─── Repository root ─────────────────────────────────────────────────────────
+
+// skill ship writes the ledger at <repo root>/.planning/self-improvement/
+// attempts.jsonl, the nearest directory at or above cwd with a .git entry, so
+// improve reads it there too, from any subdirectory; the kill switch is read
+// from the same root.
+describe('repository root (the directory skill ship writes the ledger under)', () => {
+  function makeRepo(): string {
+    mkdirSync(join(dir, '.git'));
+    const sub = join(dir, 'docs', 'deep');
+    mkdirSync(sub, { recursive: true });
+    return sub;
+  }
+
+  it('run from a subdirectory, the default ledger is the one under the repository root', async () => {
+    const sub = makeRepo();
+    mkdirSync(join(dir, '.planning', 'self-improvement'), { recursive: true });
+    writeFileSync(join(dir, DEFAULT_ATTEMPTS_PATH), line(rec({ id: 'A' })) + '\n', 'utf8');
+    expect(await improveCommand(['log', '--json'], { cwd: sub, disabled: false })).toBe(0);
+    const doc = json();
+    expect(doc.ledger).toBe(join(dir, DEFAULT_ATTEMPTS_PATH));
+    expect(doc.total).toBe(1);
+    expect(doc.message).toBeUndefined();
+  });
+
+  it('an explicit --ledger still resolves against cwd', async () => {
+    const sub = makeRepo();
+    writeFileSync(join(sub, 'mine.jsonl'), line(rec({ id: 'A' })) + '\n', 'utf8');
+    expect(await improveCommand(['log', '--ledger', 'mine.jsonl', '--json'], { cwd: sub, disabled: false })).toBe(0);
+    expect(json()).toMatchObject({ ledger: join(sub, 'mine.jsonl'), total: 1 });
+  });
+
+  it('reads improve_cli_disabled from the repository root settings when run from a subdirectory', async () => {
+    const sub = makeRepo();
+    mkdirSync(join(dir, '.claude'));
+    writeFileSync(
+      join(dir, '.claude', 'gsd-skill-creator.json'),
+      JSON.stringify({ 'gsd-skill-creator': { feature_flags: { improve_cli_disabled: true } } }),
+      'utf8',
+    );
+    expect(await improveCommand(['log', '--json'], { cwd: sub })).toBe(0);
+    expect(json()).toEqual({ disabled: true, flag: 'feature_flags.improve_cli_disabled' });
   });
 });
 

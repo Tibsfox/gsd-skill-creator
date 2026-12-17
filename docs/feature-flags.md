@@ -156,7 +156,7 @@ model affinity, and experimental reports.
 - `experimental_quintessence_report`
 - `experimental_dual_impl_promotion`
 
-### Self-improvement kill switches (6)
+### Self-improvement kill switches (7)
 
 These follow `bounded_learning_disabled`: the behaviour they name is **on**
 while the key is missing or `false`, and setting the key to `true` turns it
@@ -176,6 +176,9 @@ agent, hook, cue or memory. See
   (src/memory/worth-report.ts).
 - `dream_idea_archive_disabled` — the lucid phase stops adding the idea-archive
   stats and saturated-cluster findings (src/dream/idea-archive.ts).
+- `improve_cli_disabled` — the `improve` command (log, parents, calibration,
+  check) reports that it is off and exits 0 without reading the ledger or git
+  (src/cli/commands/improve.ts).
 
 ## Adding a new flag
 

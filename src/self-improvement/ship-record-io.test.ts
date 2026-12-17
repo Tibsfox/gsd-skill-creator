@@ -5,11 +5,11 @@
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, parse } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readAttempts } from './attempt-io.js';
 import { collectSkillFiles, DEFAULT_SHIP_PROPOSER, findRepoRoot, recordShipAttempt } from './ship-record-io.js';
-import { OUTSIDE_REPO_REASON_PREFIX, type ShipGateResult } from './ship-recorder.js';
+import { MISSING_SKILL_REASON_PREFIX, OUTSIDE_REPO_REASON_PREFIX, type ShipGateResult } from './ship-recorder.js';
 
 const NAME = 'commit-style';
 const DIR = '.claude/skills/commit-style';
@@ -128,6 +128,25 @@ describe('recordShipAttempt (append-only, arXiv 2612.12732)', () => {
     expect(records[2]!.parentId).toBe(second.id);
   });
 
+  it('records a passing run after a rejected one, so the newest record is not left REJECTED', () => {
+    // v1 passes; a v2 edit is rejected; the content goes back to v1 and passes.
+    const first = run(PASS, '2026-12-16T10:00:00.000Z');
+    put(DIR + '/SKILL.md', 'v2');
+    const rejected = run(CRITIQUE_FAILS, '2026-12-16T11:00:00.000Z');
+    expect(rejected).toMatchObject({ recorded: true, outcome: 'REJECTED' });
+    put(DIR + '/SKILL.md', 'v1');
+    const back = run(PASS, '2026-12-16T12:00:00.000Z');
+    expect(back).toMatchObject({ recorded: true, outcome: 'NEUTRAL' });
+    const { records } = readAttempts(join(repo, LEDGER));
+    expect(records.map((r) => r.outcome)).toEqual(['BASELINE', 'REJECTED', 'NEUTRAL']);
+    expect(records[2]!.parentId).toBe(first.id);
+    // The passing run is now the newest, so the next unchanged pass is skipped.
+    const again = run(PASS, '2026-12-16T13:00:00.000Z');
+    expect(again.recorded).toBe(false);
+    expect(again.reason).toBe('unchanged since ' + back.id);
+    expect(ledgerLines()).toHaveLength(3);
+  });
+
   it('accepts an absolute skillsDir inside the repository and a custom relative ledger path', () => {
     const res = run(PASS, '2026-12-16T10:00:00.000Z', { skillsDir: join(repo, '.claude/skills'), ledgerPath: 'custom/ledger.jsonl' });
     expect(res.recorded).toBe(true);
@@ -154,6 +173,9 @@ describe('recordShipAttempt (append-only, arXiv 2612.12732)', () => {
     const missing = run(PASS, '2026-12-16T10:00:00.000Z', { skillName: 'no-such-skill' });
     expect(missing).toMatchObject({ recorded: false, labels: [] });
     expect(missing.reason).toMatch(/not found/);
+    // A mistyped name is a skip the CLI keeps quiet, so the reason carries the skip prefix.
+    expect(MISSING_SKILL_REASON_PREFIX).toBe('skill directory not found: ');
+    expect(missing.reason).toBe(MISSING_SKILL_REASON_PREFIX + '.claude/skills/no-such-skill');
 
     mkdirSync(join(repo, '.claude/skills/empty-skill'), { recursive: true });
     const noSkillMd = run(PASS, '2026-12-16T10:00:00.000Z', { skillName: 'empty-skill' });
@@ -214,15 +236,30 @@ describe('findRepoRoot (the directory git rev-parse --show-toplevel reports)', (
     expect(findRepoRoot(join(root, 'sub'))).toBe(root);
   });
 
-  it('returns null when no directory up to the file-system root has a .git entry', (ctx) => {
-    // Precondition of the scenario, not the rule under test: the temp directory must not sit inside a repository.
-    let dir = realpathSync(repo);
-    for (;;) {
-      if (existsSync(join(dir, '.git'))) ctx.skip();
-      if (dir === parse(dir).root) break;
-      dir = dirname(dir);
-    }
-    mkdirSync(join(repo, 'x', 'y'), { recursive: true });
-    expect(findRepoRoot(join(repo, 'x', 'y'))).toBeNull();
+  // stopAt bounds the walk: it is the last directory examined, so what sits
+  // above it (the temp directory's own ancestors included) cannot decide the result.
+  it('returns null when no directory from the start up to stopAt has a .git entry, even with one above stopAt', () => {
+    const root = realpathSync(repo);
+    mkdirSync(join(root, '.git'));
+    mkdirSync(join(root, 'inner', 'x', 'y'), { recursive: true });
+    expect(findRepoRoot(join(root, 'inner', 'x', 'y'), join(root, 'inner'))).toBeNull();
+    // Without the boundary the walk goes on up and finds root.
+    expect(findRepoRoot(join(root, 'inner', 'x', 'y'))).toBe(root);
+  });
+
+  it('examines stopAt itself', () => {
+    const root = realpathSync(repo);
+    mkdirSync(join(root, 'inner', '.git'), { recursive: true });
+    mkdirSync(join(root, 'inner', 'x'), { recursive: true });
+    expect(findRepoRoot(join(root, 'inner', 'x'), join(root, 'inner'))).toBe(join(root, 'inner'));
+    expect(findRepoRoot(join(root, 'inner'), join(root, 'inner'))).toBe(join(root, 'inner'));
+  });
+
+  it('returns null for a start outside stopAt, examining nothing', () => {
+    const root = realpathSync(repo);
+    mkdirSync(join(root, '.git'));
+    mkdirSync(join(root, 'a'));
+    mkdirSync(join(root, 'b'));
+    expect(findRepoRoot(join(root, 'a'), join(root, 'b'))).toBeNull();
   });
 });

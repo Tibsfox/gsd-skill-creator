@@ -252,7 +252,8 @@
       "dream_improvement_phase_disabled": false,
       "dream_verdict_integrity_disabled": false,
       "dream_memory_worth_disabled": false,
-      "dream_idea_archive_disabled": false
+      "dream_idea_archive_disabled": false,
+      "improve_cli_disabled": false
     }
   }
 }

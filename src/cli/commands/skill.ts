@@ -2,6 +2,26 @@ import * as p from '@clack/prompts';
 import pc from 'picocolors';
 import { parseScope } from '../../types/scope.js';
 
+/**
+ * The first positional argument: the first token that does not start with
+ * '-' and is not the value of a bare value flag (`--flag value`). The
+ * `--flag=value` form is one token and starts with '-'. A value flag followed
+ * by another flag has no value (parseStringFlag reads it that way), and that
+ * flag is skipped like any other. Used for the skill name, so
+ * `ship --reviewer-timeout 900 my-skill` names my-skill, not 900 (the rule
+ * the validate handler in src/cli/dispatch.ts applies to --skills-dir).
+ */
+export function firstPositional(args: readonly string[], valueFlags: readonly string[]): string | undefined {
+  const valueAt = new Set<number>();
+  args.forEach((a, i) => {
+    if (valueFlags.includes(a)) valueAt.add(i + 1);
+  });
+  return args.find((a, i) => !valueAt.has(i) && !a.startsWith('-'));
+}
+
+/** Value flags of skill ship and skill test-triggering whose value is not the skill name. */
+export const SKILL_NAME_VALUE_FLAGS: readonly string[] = ['--skills-dir', '--reviewer-timeout'];
+
 export async function skillCommand(
   args: string[],
   parseSkillsDir: (args: string[], scope: ReturnType<typeof parseScope>) => string,
@@ -16,7 +36,7 @@ export async function skillCommand(
   switch (subcommand) {
     case 'test-triggering': {
       const scope = parseScope(subArgs);
-      const skillName = subArgs.filter((a) => !a.startsWith('-'))[0];
+      const skillName = firstPositional(subArgs, SKILL_NAME_VALUE_FLAGS);
       const { testTriggeringCommand } = await import('./test-triggering.js');
       return testTriggeringCommand(skillName, {
         skillsDir: parseSkillsDir(subArgs, scope),
@@ -32,7 +52,7 @@ export async function skillCommand(
       // --continue is given. --mock forwards to critique/triggering (no live calls,
       // and no status files, so a dry run never satisfies the publish gates).
       const scope = parseScope(subArgs);
-      const skillName = subArgs.filter((a) => !a.startsWith('-'))[0];
+      const skillName = firstPositional(subArgs, SKILL_NAME_VALUE_FLAGS);
       if (!skillName) {
         p.log.error('skill ship requires a skill name. Usage: skill-creator skill ship <name>');
         return 1;
@@ -79,17 +99,17 @@ export async function skillCommand(
 
       // Record the real run in the improvement ledger (ASGM Evolution Memory,
       // arXiv 2612.12732). A --mock run measures nothing and is not recorded.
-      // Kill switch: feature_flags.improvement_ledger_disabled. Recording never
-      // changes the exit code.
+      // Kill switch: feature_flags.improvement_ledger_disabled, read from the
+      // settings files under the repository root, where the ledger goes.
+      // Recording never changes the exit code.
       const SKIP_LEDGER = Symbol('ledger disabled');
       if (!mock) {
         try {
-          const { readBooleanFlag } = await import('../../settings/read-settings.js');
-          if (readBooleanFlag(['feature_flags', 'improvement_ledger_disabled'])) throw SKIP_LEDGER;
-          const [{ findRepoRoot, recordShipAttempt }, { UNCHANGED_REASON_PREFIX, OUTSIDE_REPO_REASON_PREFIX }, { DEFAULT_ATTEMPTS_PATH }, { relative, resolve }] = await Promise.all([
+          const [{ findRepoRoot, recordShipAttempt }, { UNCHANGED_REASON_PREFIX, OUTSIDE_REPO_REASON_PREFIX, MISSING_SKILL_REASON_PREFIX }, { DEFAULT_ATTEMPTS_PATH }, { DEDICATED_SETTINGS_PATH, HARNESS_SETTINGS_PATH, readBooleanFlag }, { join, relative, resolve }] = await Promise.all([
             import('../../self-improvement/ship-record-io.js'),
             import('../../self-improvement/ship-recorder.js'),
             import('../../self-improvement/attempt-io.js'),
+            import('../../settings/read-settings.js'),
             import('node:path'),
           ]);
           // The ledger belongs to the repository the command runs in: the nearest
@@ -100,6 +120,12 @@ export async function skillCommand(
           // absolute before the recorder resolves it against the root.
           const cwd = process.cwd();
           const repoRoot = findRepoRoot(cwd);
+          if (
+            repoRoot !== null &&
+            readBooleanFlag(['feature_flags', 'improvement_ledger_disabled'], [join(repoRoot, DEDICATED_SETTINGS_PATH), join(repoRoot, HARNESS_SETTINGS_PATH)])
+          ) {
+            throw SKIP_LEDGER;
+          }
           const res: import('../../self-improvement/ship-record-io.js').RecordShipAttemptResult = repoRoot === null
             ? { recorded: false, labels: [], reason: OUTSIDE_REPO_REASON_PREFIX + 'no repository (.git entry) at or above ' + cwd }
             : recordShipAttempt({
@@ -114,8 +140,13 @@ export async function skillCommand(
             // The ledger sits under the repository root; the path shown is relative to cwd.
             const ledger = relative(cwd, resolve(repoRoot ?? cwd, DEFAULT_ATTEMPTS_PATH)).split('\\').join('/');
             p.log.message(`Recorded attempt ${res.id} (${res.outcome}) in ${ledger}${labels}`);
-          } else if (res.reason.startsWith(UNCHANGED_REASON_PREFIX) || res.reason.startsWith(OUTSIDE_REPO_REASON_PREFIX)) {
-            // A skip, not a failure: shown only with --verbose.
+          } else if (
+            res.reason.startsWith(UNCHANGED_REASON_PREFIX) ||
+            res.reason.startsWith(OUTSIDE_REPO_REASON_PREFIX) ||
+            res.reason.startsWith(MISSING_SKILL_REASON_PREFIX)
+          ) {
+            // A skip, not a failure: shown only with --verbose. A missing skill
+            // directory is a mistyped name, which validate has already reported.
             if (subArgs.includes('--verbose') || subArgs.includes('-v')) {
               p.log.message(pc.dim(`Attempt not recorded: ${res.reason}`));
             }

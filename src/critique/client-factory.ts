@@ -42,6 +42,9 @@ export function describeCritiqueBackend(env: Env = process.env): string {
   return `claude-cli (model ${model || DEFAULT_CLAUDE_CLI_MODEL})`;
 }
 
+/** The longest delay Node's setTimeout can hold: 2^31 - 1 ms (2147483.647 s). */
+export const MAX_REVIEWER_TIMEOUT_MS = 2 ** 31 - 1;
+
 /**
  * Reviewer call timeout in milliseconds for the claude-cli backend: the
  * explicit value (the `--reviewer-timeout` flag, in seconds) when given, else
@@ -50,7 +53,10 @@ export function describeCritiqueBackend(env: Env = process.env): string {
  * Why: some skills near the 15,000-character cap timed out at 300 s in every
  * one of three runs, and a timeout fails the critique gate without a finding
  * (2026-12-12). A bad value throws, like an unknown backend name, so a typo
- * never falls back to the default without notice.
+ * never falls back to the default without notice. That includes a value
+ * above MAX_REVIEWER_TIMEOUT_MS: Node's setTimeout keeps its delay in a
+ * signed 32-bit integer and runs a larger one after 1 ms, which would cut
+ * every reviewer call off at once.
  */
 export function resolveReviewerTimeoutMs(env: Env = process.env, seconds?: string): number | undefined {
   const raw = (seconds ?? env.SC_CRITIQUE_TIMEOUT_S)?.trim();
@@ -59,7 +65,13 @@ export function resolveReviewerTimeoutMs(env: Env = process.env, seconds?: strin
   if (!Number.isFinite(s) || s <= 0) {
     throw new Error(`reviewer timeout must be a positive number of seconds, got "${raw}"`);
   }
-  return Math.round(s * 1000);
+  const ms = Math.round(s * 1000);
+  if (ms > MAX_REVIEWER_TIMEOUT_MS) {
+    throw new Error(
+      `reviewer timeout must be at most ${MAX_REVIEWER_TIMEOUT_MS / 1000} seconds (about 24.8 days, the longest delay Node's setTimeout can hold), got "${raw}"`,
+    );
+  }
+  return ms;
 }
 
 export interface CreateSubagentClientOptions {

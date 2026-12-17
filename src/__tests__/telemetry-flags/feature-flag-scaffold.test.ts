@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..', '..', '..');
 const SETTINGS = join(REPO_ROOT, 'project-claude', 'settings.json');
+const DOC = join(REPO_ROOT, 'docs', 'feature-flags.md');
 
 function readSettings(): Record<string, unknown> {
   return JSON.parse(readFileSync(SETTINGS, 'utf8'));
@@ -53,6 +54,31 @@ describe('CF-H-002: feature_flags scaffolding', () => {
       expect(typeof v, `${k} must be a boolean`).toBe('boolean');
       expect(v, `${k} must default to false`).toBe(false);
     }
+  });
+
+  // The self-improvement kill switches are read by code (readBooleanFlag), so
+  // each one is a slot in settings.json and a line in docs/feature-flags.md,
+  // whose section heading gives the count.
+  it('lists every self-improvement kill switch in settings.json (false) and in the doc section, with the right count', () => {
+    const killSwitches = [
+      'improvement_ledger_disabled',
+      'acceptance_gate_disabled',
+      'dream_improvement_phase_disabled',
+      'dream_verdict_integrity_disabled',
+      'dream_memory_worth_disabled',
+      'dream_idea_archive_disabled',
+      'improve_cli_disabled',
+    ];
+    const ff = featureFlags();
+    for (const k of killSwitches) expect(ff[k], `${k} must be present and false`).toBe(false);
+
+    const doc = readFileSync(DOC, 'utf8');
+    const heading = /^### Self-improvement kill switches \((\d+)\)$/m.exec(doc);
+    expect(heading, 'the kill-switch section heading').not.toBeNull();
+    const body = doc.slice(heading!.index).split(/\n## /)[0]!;
+    const listed = [...body.matchAll(/^- `([a-z_]+)`/gm)].map((m) => m[1]);
+    expect(listed.sort()).toEqual([...killSwitches].sort());
+    expect(Number(heading![1])).toBe(killSwitches.length);
   });
 
   it('contains the documented anchor flags from C5 spec', () => {

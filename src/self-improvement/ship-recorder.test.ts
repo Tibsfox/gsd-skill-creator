@@ -151,6 +151,40 @@ describe('buildShipAttempt: unchanged content adds no attempt', () => {
     expect(r.changedPaths).toEqual([]);
   });
 
+  it('records a passing run after a rejected attempt: v1 passes, a v2 edit is rejected, v1 again passes', () => {
+    const base = build({});
+    const rejected = build({ files: V2, gates: CRITIQUE_FAILS, prior: [base], now: T2 });
+    expect(rejected.outcome).toBe('REJECTED');
+    const r = build({ files: V1, prior: [base, rejected], now: T3 });
+    // The newest record for the skill must not stay the rejected one.
+    expect(r.outcome).toBe('NEUTRAL');
+    expect(r.parentId).toBe(base.id);
+    expect(r.changedPaths).toEqual([]);
+    expect(r.gate).toEqual({ decision: 'commit', reasons: [] });
+    // Once the passing run is the newest, an unchanged re-run is skipped again.
+    const again = buildShipAttempt(input({ files: V1, prior: [base, rejected, r], now: T4 }));
+    expect(again.record).toBeNull();
+    expect(again.reason).toBe('unchanged since ' + r.id);
+  });
+
+  it('records a passing run after a rejected run of the same content (a gate that failed once on v1)', () => {
+    const base = build({});
+    const rejected = build({ gates: CRITIQUE_FAILS, prior: [base], now: T2 });
+    const r = build({ prior: [base, rejected], now: T3 });
+    expect(r.outcome).toBe('NEUTRAL');
+    expect(r.parentId).toBe(base.id);
+    expect(r.changedPaths).toEqual([]);
+  });
+
+  it('the newest attempt is taken at the same location: a rejection of the same skill in another directory does not stop the skip', () => {
+    const base = build({});
+    const elsewhere = build({ skillDir: 'project-claude/skills/' + NAME, files: V1.map((f) => ({ path: f.path.replace('.claude/', 'project-claude/'), content: f.content })), gates: CRITIQUE_FAILS, prior: [base], now: T2 });
+    expect(elsewhere.outcome).toBe('REJECTED');
+    const r = buildShipAttempt(input({ prior: [base, elsewhere], now: T3 }));
+    expect(r.record).toBeNull();
+    expect(r.reason).toBe('unchanged since ' + base.id);
+  });
+
   it('returns null when no gate ran', () => {
     const r = buildShipAttempt(input({ gates: [] }));
     expect(r.record).toBeNull();
@@ -226,10 +260,13 @@ describe('buildShipAttempt: failing gates (arXiv 2612.12732: every attempt is ap
     expect(next.outcome).toBe('NEUTRAL');
     expect(next.parentId).toBe(base.id);
     expect(next.changedPaths).toEqual([SKILL]);
-    // Passing V1 again: unchanged since the BASELINE.
-    const again = buildShipAttempt(input({ files: V1, prior: [base, rejected], now: T3 }));
-    expect(again.record).toBeNull();
-    expect(again.reason).toBe('unchanged since ' + base.id);
+    // Passing V1 again: the parent is still the BASELINE, not the rejected V2.
+    // The newest attempt is the rejection, so the pass is recorded (with no
+    // changed path) rather than skipped as unchanged.
+    const again = build({ files: V1, prior: [base, rejected], now: T3 });
+    expect(again.parentId).toBe(base.id);
+    expect(again.outcome).toBe('NEUTRAL');
+    expect(again.changedPaths).toEqual([]);
   });
 
   it('gives FAILED when a gate threw', () => {

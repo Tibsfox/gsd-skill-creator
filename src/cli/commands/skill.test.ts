@@ -10,14 +10,18 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mkdtemp, mkdir, rm, writeFile, readdir, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { skillCommand } from './skill.js';
+import { firstPositional, skillCommand } from './skill.js';
 
-// Stub the two dispatch-injected helpers.
+// Stub the two dispatch-injected helpers. parseStringFlag follows src/cli.ts:
+// --name=value, or --name value when the next token does not start with '-'.
 const parseSkillsDir = (dir: string) => () => dir;
 const parseStringFlag = (args: string[], name: string): string | undefined => {
   const pfx = `${name}=`;
   const a = args.find((x) => x.startsWith(pfx));
-  return a ? a.slice(pfx.length) : undefined;
+  if (a) return a.slice(pfx.length) || undefined;
+  const i = args.indexOf(name);
+  const next = i >= 0 ? args[i + 1] : undefined;
+  return next !== undefined && next !== '' && !next.startsWith('-') ? next : undefined;
 };
 
 describe('skill ship', () => {
@@ -147,7 +151,7 @@ describe('skill ship records the attempt (arXiv 2612.12732)', () => {
   const testTriggeringCommand = vi.fn<(...a: unknown[]) => Promise<number>>();
   const recordShipAttempt = vi.fn();
   const findRepoRoot = vi.fn<(start: string) => string | null>();
-  const readBooleanFlag = vi.fn<(keyPath: readonly string[]) => boolean>();
+  const readBooleanFlag = vi.fn<(keyPath: readonly string[], candidatePaths?: readonly string[]) => boolean>();
   const MOCKED = ['./validate.js', './critique.js', './test-triggering.js', '../../self-improvement/ship-record-io.js', '../../settings/read-settings.js'];
   let out: string[];
   let repo: string;
@@ -175,7 +179,8 @@ describe('skill ship records the attempt (arXiv 2612.12732)', () => {
     vi.doMock('./critique.js', () => ({ critiqueCommand }));
     vi.doMock('./test-triggering.js', () => ({ testTriggeringCommand }));
     vi.doMock('../../self-improvement/ship-record-io.js', () => ({ findRepoRoot, recordShipAttempt }));
-    vi.doMock('../../settings/read-settings.js', () => ({ readBooleanFlag }));
+    const actualSettings = await vi.importActual<typeof import('../../settings/read-settings.js')>('../../settings/read-settings.js');
+    vi.doMock('../../settings/read-settings.js', () => ({ ...actualSettings, readBooleanFlag }));
     out = [];
     vi.spyOn(process.stdout, 'write').mockImplementation(((chunk: unknown) => {
       out.push(String(chunk));
@@ -197,7 +202,11 @@ describe('skill ship records the attempt (arXiv 2612.12732)', () => {
   it('calls the recorder once on a non-mock ship with every gate result and prints the recorded line', async () => {
     const code = await ship();
     expect(code).toBe(0);
-    expect(readBooleanFlag).toHaveBeenCalledWith(['feature_flags', 'improvement_ledger_disabled']);
+    // The kill switch is read from the repository root's settings files, dedicated file first.
+    expect(readBooleanFlag).toHaveBeenCalledWith(['feature_flags', 'improvement_ledger_disabled'], [
+      join(repo, '.claude', 'gsd-skill-creator.json'),
+      join(repo, '.claude', 'settings.json'),
+    ]);
     expect(recordShipAttempt).toHaveBeenCalledTimes(1);
     const arg = recordShipAttempt.mock.calls[0]![0] as Record<string, unknown>;
     // cwd is the repository root; the cwd-relative skills dir goes to the recorder as an absolute path.
@@ -300,5 +309,71 @@ describe('skill ship records the attempt (arXiv 2612.12732)', () => {
     expect(out.join('')).not.toContain('Attempt not recorded');
     expect(await ship(['--verbose'])).toBe(0);
     expect(out.join('')).toContain('Attempt not recorded: ' + reason);
+  });
+
+  it('reads improvement_ledger_disabled from the repository root when run from a subdirectory', async () => {
+    const actual = await vi.importActual<typeof import('../../settings/read-settings.js')>('../../settings/read-settings.js');
+    readBooleanFlag.mockImplementation(actual.readBooleanFlag);
+    await mkdir(join(repo, '.claude'), { recursive: true });
+    await writeFile(
+      join(repo, '.claude', 'gsd-skill-creator.json'),
+      JSON.stringify({ 'gsd-skill-creator': { feature_flags: { improvement_ledger_disabled: true } } }),
+    );
+    const sub = join(repo, 'docs', 'deep');
+    await mkdir(sub, { recursive: true });
+    process.chdir(sub);
+    expect(await ship()).toBe(0);
+    expect(recordShipAttempt).not.toHaveBeenCalled();
+  });
+
+  it('a mistyped skill name (no such directory) is a quiet skip on top of the validate failure', async () => {
+    const actual = await vi.importActual<typeof import('../../self-improvement/ship-record-io.js')>('../../self-improvement/ship-record-io.js');
+    recordShipAttempt.mockImplementation(actual.recordShipAttempt);
+    validateCommand.mockResolvedValue(1);
+    expect(await ship()).toBe(1);
+    expect(recordShipAttempt).toHaveBeenCalledTimes(1);
+    expect(out.join('')).not.toContain('Attempt not recorded');
+    expect(await ship(['--verbose'])).toBe(1);
+    expect(out.join('')).toContain('Attempt not recorded: skill directory not found: .claude/skills/foo-skill');
+  });
+
+  it('ship takes the skill name after the values of a bare --reviewer-timeout and --skills-dir', async () => {
+    const { skillCommand: fresh } = await import('./skill.js');
+    const args = ['skill', 'ship', '--reviewer-timeout', '900', '--skills-dir', 'project-claude/skills', 'foo-skill'];
+    expect(await fresh(args, () => 'project-claude/skills', parseStringFlag)).toBe(0);
+    expect(validateCommand).toHaveBeenCalledWith('foo-skill', expect.anything());
+    expect(critiqueCommand).toHaveBeenCalledWith('foo-skill', expect.objectContaining({ reviewerTimeout: '900' }));
+    expect(testTriggeringCommand).toHaveBeenCalledWith('foo-skill', expect.objectContaining({ reviewerTimeout: '900' }));
+    expect(recordShipAttempt.mock.calls[0]![0]).toMatchObject({ skillName: 'foo-skill' });
+  });
+
+  it('skill test-triggering takes the skill name after the values of a bare --reviewer-timeout and --skills-dir', async () => {
+    const { skillCommand: fresh } = await import('./skill.js');
+    const args = ['skill', 'test-triggering', '--skills-dir', 'x/skills', '--reviewer-timeout', '900', 'foo-skill'];
+    expect(await fresh(args, () => 'x/skills', parseStringFlag)).toBe(0);
+    expect(testTriggeringCommand).toHaveBeenCalledWith('foo-skill', expect.objectContaining({ reviewerTimeout: '900', skillsDir: 'x/skills' }));
+  });
+});
+
+// The skill name is the first token that is neither a flag nor the value of a
+// bare value flag (--flag value); --flag=value is one token and a flag.
+describe('firstPositional', () => {
+  it('skips the value after each named value flag', () => {
+    expect(firstPositional(['--reviewer-timeout', '900', 'foo'], ['--reviewer-timeout', '--skills-dir'])).toBe('foo');
+    expect(firstPositional(['--skills-dir', 'a/b', '--reviewer-timeout', '900', 'foo'], ['--reviewer-timeout', '--skills-dir'])).toBe('foo');
+    expect(firstPositional(['foo', '--skills-dir', 'a/b'], ['--skills-dir'])).toBe('foo');
+  });
+
+  it('takes the equals form and other flags as flags', () => {
+    expect(firstPositional(['--reviewer-timeout=900', '--mock', 'foo'], ['--reviewer-timeout'])).toBe('foo');
+  });
+
+  it('a value flag followed by another flag has no value, so the token after that flag can be the name', () => {
+    expect(firstPositional(['--reviewer-timeout', '--mock', 'foo'], ['--reviewer-timeout'])).toBe('foo');
+  });
+
+  it('is undefined when only flags and their values are given', () => {
+    expect(firstPositional(['--skills-dir', 'a/b'], ['--skills-dir'])).toBeUndefined();
+    expect(firstPositional([], ['--skills-dir'])).toBeUndefined();
   });
 });

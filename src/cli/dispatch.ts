@@ -13,7 +13,7 @@ import { coherentCheckCommand } from './commands/coherent-check.js';
 import { hourglassCheckCommand } from './commands/hourglass-check.js';
 import { boundedLearningCommand } from './commands/bounded-learning.js';
 import { rollbackCommand } from './commands/rollback.js';
-import { skillCommand } from './commands/skill.js';
+import { firstPositional, SKILL_NAME_VALUE_FLAGS, skillCommand } from './commands/skill.js';
 import { gitCommand } from './commands/git.js';
 import { skillInventoryCommand } from './commands/skill-inventory.js';
 import { arxivCommand } from './commands/arxiv.js';
@@ -497,8 +497,8 @@ export const REGISTRY: readonly CommandEntry[] = [
       return critiqueCommand(undefined, {});
     }
     const scope = ctx.parseScope(ctx.args);
-    const skillArgs = ctx.args.slice(1).filter((a) => !a.startsWith('-'));
-    const skillName = skillArgs[0];
+    // The value after a bare --skills-dir or --reviewer-timeout is not a skill name.
+    const skillName = firstPositional(ctx.args.slice(1), SKILL_NAME_VALUE_FLAGS);
     const maxIterArg = ctx.args.find((a) => a.startsWith('--max-iter'));
     const maxIter = maxIterArg
       ? parseInt(
@@ -518,7 +518,8 @@ export const REGISTRY: readonly CommandEntry[] = [
   } },
   { aliases: ['test-triggering'], handler: async (ctx) => {
     const scope = ctx.parseScope(ctx.args);
-    const skillName = ctx.args.slice(1).filter((a) => !a.startsWith('-'))[0];
+    // The value after a bare --skills-dir or --reviewer-timeout is not a skill name.
+    const skillName = firstPositional(ctx.args.slice(1), SKILL_NAME_VALUE_FLAGS);
     const { testTriggeringCommand } = await import('./commands/test-triggering.js');
     return testTriggeringCommand(skillName, {
       skillsDir: ctx.parseSkillsDir(ctx.args, scope),

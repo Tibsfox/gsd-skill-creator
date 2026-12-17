@@ -59,7 +59,13 @@
  *   appends a NUL after each part, so it is not plain sha256, and
  *   source-ledger's hashContent sits in a module that imports node:fs.
  * - Re-running ship on unchanged content that passes again adds no attempt
- *   (the same bytes were measured and passed already).
+ *   when the newest attempt at the same location (any outcome) is a passing
+ *   one with the same content hash: the same bytes were measured and passed
+ *   already, and that pass is still the latest word on them. When the newest
+ *   attempt there is a rejected or failed one, a passing run is recorded even
+ *   on the parent's content (a v2 edit rejected, then a revert to v1 that
+ *   passes), so the ledger never ends on a rejection the skill has since
+ *   passed.
  *
  * Pure: no file system, no network, no clock, no randomness.
  *
@@ -129,6 +135,14 @@ export const UNCHANGED_REASON_PREFIX = 'unchanged since ';
  */
 export const OUTSIDE_REPO_REASON_PREFIX = 'outside the repository: ';
 
+/**
+ * Prefix of the reason given when the skill directory does not exist (a
+ * mistyped skill name, whose validate gate has already failed): there is
+ * nothing to record, so like an unchanged re-run this is a skip, not a
+ * recording failure.
+ */
+export const MISSING_SKILL_REASON_PREFIX = 'skill directory not found: ';
+
 /** Outcomes that make an attempt a parent: the version passed. */
 const PASSED: ReadonlySet<OutcomeLabel> = new Set<OutcomeLabel>(['BASELINE', 'IMPROVED', 'NEUTRAL', 'HELD']);
 
@@ -170,6 +184,19 @@ export function shipParent(prior: readonly AttemptRecord[], target: Pick<Improve
 }
 
 /**
+ * The newest earlier attempt of the target at the same location, whatever
+ * its outcome: same kind and name, and a target.path equal to the target's
+ * after normalisePath on both sides (the location rule of shipParent). By
+ * createdAt as an instant; among equal instants the later record wins
+ * (latestForTarget). Undefined when there is none.
+ */
+export function shipNewest(prior: readonly AttemptRecord[], target: Pick<ImprovementTarget, 'kind' | 'name' | 'path'>): AttemptRecord | undefined {
+  const where = normalisePath(target.path ?? '');
+  if (where === '') return undefined;
+  return latestForTarget(prior.filter((r) => normalisePath(r.target.path ?? '') === where), target);
+}
+
+/**
  * Paths that changed against the parent's fileHashes: a path whose hash
  * differs, a path the parent did not have, and a path the parent had that is
  * gone now (a deleted file is a change too). Every current path when there
@@ -192,8 +219,11 @@ export function shipChangedPaths(current: Readonly<Record<string, string>>, pare
 /**
  * Build the attempt for one `skill ship` run.
  *
- * Returns record null when no gate ran, and when every gate passed and the
- * content hash equals the parent's (reason 'unchanged since <parent id>').
+ * Returns record null when no gate ran, and when every gate passed, the
+ * newest earlier attempt at the same location (shipNewest, any outcome) is
+ * the parent and the content hash equals the parent's (reason 'unchanged
+ * since <parent id>'). A passing run after a rejected or failed attempt is
+ * recorded, even on the parent's content.
  * Otherwise the record has: target { kind 'skill', name, path
  * '<skillDir>/SKILL.md' }; parentId the newest passing earlier attempt of
  * the skill at the same target.path (shipParent) or null; contentHash = evaluatorFingerprint(files); fileHashes;
@@ -220,12 +250,15 @@ export function buildShipAttempt(input: BuildShipAttemptInput): BuildShipAttempt
   const fileHashes = shipFileHashes(files);
   const contentHash = evaluatorFingerprint(files);
   const parent = shipParent(input.prior ?? [], target);
+  const newest = shipNewest(input.prior ?? [], target);
 
   const failedGates = gates.filter((g) => !g.ok || g.threw === true);
   const failed = gates.some((g) => g.threw === true);
   const rejected = failedGates.length > 0;
 
-  if (!rejected && parent !== undefined && parent.contentHash === contentHash) {
+  // The skip compares against the newest attempt of any outcome: only when it is
+  // the passing parent itself does an unchanged pass add nothing.
+  if (!rejected && parent !== undefined && newest === parent && parent.contentHash === contentHash) {
     return { record: null, reason: UNCHANGED_REASON_PREFIX + parent.id };
   }
 

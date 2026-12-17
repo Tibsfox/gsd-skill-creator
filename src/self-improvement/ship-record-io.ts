@@ -20,7 +20,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { appendAttempt, DEFAULT_ATTEMPTS_PATH, readAttempts } from './attempt-io.js';
-import { buildShipAttempt, OUTSIDE_REPO_REASON_PREFIX } from './ship-recorder.js';
+import { buildShipAttempt, MISSING_SKILL_REASON_PREFIX, OUTSIDE_REPO_REASON_PREFIX } from './ship-recorder.js';
 import type { ShipFile, ShipGateResult } from './ship-recorder.js';
 import { OWN_TEST_FILE } from './types.js';
 import type { OutcomeLabel, TamperLabel } from './types.js';
@@ -36,11 +36,22 @@ export const DEFAULT_SHIP_PROPOSER = 'unknown';
  * file-system root has one. The start is resolved to an absolute path first.
  * Done with the file system rather than by running git, so the ship CLI
  * starts no process to find where its ledger goes.
+ *
+ * stopAt, when given, bounds the walk: it is the last directory examined,
+ * so nothing above it can decide the result (null when no directory from
+ * start up to stopAt has a .git entry). A start that is not stopAt or below
+ * it examines nothing and gives null.
  */
-export function findRepoRoot(start: string): string | null {
+export function findRepoRoot(start: string, stopAt?: string): string | null {
   let dir = resolve(start);
+  const stop = stopAt === undefined ? undefined : resolve(stopAt);
+  if (stop !== undefined) {
+    const rel = relative(stop, dir);
+    if (rel === '..' || rel.startsWith('..' + sep) || isAbsolute(rel)) return null;
+  }
   for (;;) {
     if (existsSync(join(dir, '.git'))) return dir;
+    if (dir === stop) return null;
     const up = dirname(dir);
     if (up === dir) return null;
     dir = up;
@@ -122,7 +133,9 @@ export interface RecordShipAttemptResult {
  * Record one real ship run: read the ledger, collect the skill's files,
  * build the attempt and append it when one results. A skill directory
  * outside repoRoot is not recorded (its paths would not be repo-relative);
- * the reason then starts with OUTSIDE_REPO_REASON_PREFIX.
+ * the reason then starts with OUTSIDE_REPO_REASON_PREFIX. A skill directory
+ * that does not exist (a mistyped name) is not recorded either; the reason
+ * then starts with MISSING_SKILL_REASON_PREFIX.
  * Never throws; an error gives recorded false with the error as the reason.
  */
 export function recordShipAttempt(opts: RecordShipAttemptOptions): RecordShipAttemptResult {
@@ -137,7 +150,7 @@ export function recordShipAttempt(opts: RecordShipAttemptOptions): RecordShipAtt
       return { recorded: false, labels: [], reason: OUTSIDE_REPO_REASON_PREFIX + 'skill directory ' + skillDirAbs + ' is not under ' + repoRoot };
     }
     if (!existsSync(skillDirAbs)) {
-      return { recorded: false, labels: [], reason: 'skill directory ' + skillDir + ' not found' };
+      return { recorded: false, labels: [], reason: MISSING_SKILL_REASON_PREFIX + skillDir };
     }
     const ledgerPath = resolve(repoRoot, opts.ledgerPath ?? DEFAULT_ATTEMPTS_PATH);
     const files = collectSkillFiles(skillDirAbs, repoRoot);
