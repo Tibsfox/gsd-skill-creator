@@ -12,7 +12,8 @@ export const pollution: RosettaConcept = {
     'Bioaccumulation and biomagnification: persistent chemicals accumulate in organisms and concentrate up the food chain (DDT, mercury in tuna). ' +
     'Point source vs. non-point source pollution: factory discharge (point) vs. agricultural runoff (non-point) -- different regulatory approaches. ' +
     'Environmental justice: pollution facilities are disproportionately located in low-income communities and communities of color. ' +
-    'Noise pollution: underappreciated environmental stressor affecting wildlife behavior and human health.',
+    'Noise pollution: underappreciated environmental stressor affecting wildlife behavior and human health. ' +
+    'Light pollution: artificial light at night disorients migrating birds and hatchling sea turtles, disrupts insects, hides the night sky and can disturb human sleep and circadian rhythms.',
   panels: new Map(),
   relationships: [
     {

@@ -25,6 +25,11 @@ export const supplyDemand: RosettaConcept = {
       targetId: 'data-distributions',
       description: 'Supply and demand create price distributions -- understanding the statistical properties of prices requires both economics and data analysis',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'econ-price-mechanism',
+      description: 'The Price Mechanism develops a topic this concept only touches: prices as signals that coordinate economic activity without central planning.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

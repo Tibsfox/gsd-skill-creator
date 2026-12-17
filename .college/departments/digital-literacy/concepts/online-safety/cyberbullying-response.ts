@@ -17,7 +17,7 @@ export const cyberbullyingResponse: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'psych-conformity-influence',
+      targetId: 'psych-prosocial-behavior',
       description: 'Bystander effect in cyberbullying mirrors the social psychology of bystander non-intervention',
     },
     {

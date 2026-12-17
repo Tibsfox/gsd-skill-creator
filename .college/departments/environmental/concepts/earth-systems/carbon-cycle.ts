@@ -25,6 +25,11 @@ export const carbonCycle: RosettaConcept = {
       targetId: 'envr-climate-change-evidence',
       description: 'Carbon cycle disruption drives climate change -- atmospheric CO₂ concentration is the primary driver of the greenhouse effect',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'envr-climate-forcing',
+      description: 'Radiative Forcing measures the warming effect of the greenhouse gas emissions this concept traces through the carbon cycle.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

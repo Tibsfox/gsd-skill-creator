@@ -24,6 +24,11 @@ export const culturalSchemas: RosettaConcept = {
       targetId: 'psych-social-cognition',
       description: 'Cultural schemas are socially distributed mental models -- social psychology explains how they are acquired and maintained',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'lang-language-culture-link',
+      description: 'How Language Encodes Culture develops a topic this concept only touches: how vocabulary, grammar, and pragmatics encode cultural values.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

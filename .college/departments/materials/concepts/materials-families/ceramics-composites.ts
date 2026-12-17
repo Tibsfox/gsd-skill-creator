@@ -23,6 +23,16 @@ export const ceramicsComposites: RosettaConcept = {
       targetId: 'mfab-polymers',
       description: 'Carbon fiber reinforced polymer shows that many composites rest on a polymer matrix, so polymer behavior shapes their temperature limits and processing.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-ceramics-glasses',
+      description: 'Ceramics and Glasses develops a topic this concept only touches: ionic/covalent bonding, brittleness, high-temperature stability, and glass transition.',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-composites',
+      description: 'Composite Materials develops a topic this concept only touches: fiber-reinforced materials, matrix-reinforcement interfaces, and the rule of mixtures.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

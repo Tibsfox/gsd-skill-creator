@@ -21,6 +21,11 @@ export const patternRecognition: RosettaConcept = {
       targetId: 'math-variables-unknowns',
       description: 'Generalizing patterns uses variables to express rules that work for all cases',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'log-pattern-recognition',
+      description: 'Logical Pattern Recognition carries pattern-finding into grids and argument forms, and treats a rule found from a few terms as a hypothesis to test.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

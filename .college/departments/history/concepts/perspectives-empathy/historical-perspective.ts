@@ -21,6 +21,11 @@ export const historicalPerspective: RosettaConcept = {
       targetId: 'hist-bias-in-history',
       description: 'Reconstructing what participants knew and believed goes hand in hand with spotting bias in their accounts, since every source reflects its author\'s perspective.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'hist-multiple-perspectives',
+      description: 'Multiple Perspectives develops a topic this concept only touches: seeing events through the eyes of different social groups, nations, and individuals.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

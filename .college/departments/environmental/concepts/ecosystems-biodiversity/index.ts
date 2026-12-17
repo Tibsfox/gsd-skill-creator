@@ -6,3 +6,4 @@ export { ecosystemStructure } from './ecosystem-structure.js';
 export { biodiversityLoss } from './biodiversity-loss.js';
 export { foodWebs } from './food-webs.js';
 export { succession } from './succession.js';
+export { biodiversityResilience } from './biodiversity-resilience.js';

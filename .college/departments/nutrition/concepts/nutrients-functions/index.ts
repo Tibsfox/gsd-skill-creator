@@ -5,3 +5,4 @@
 export { macronutrients } from './macronutrients.js';
 export { micronutrients } from './micronutrients.js';
 export { waterHydration } from './water-hydration.js';
+export { nutrientInteractions } from './nutrient-interactions.js';

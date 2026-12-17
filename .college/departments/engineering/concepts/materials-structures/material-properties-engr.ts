@@ -22,6 +22,11 @@ export const materialPropertiesEngr: RosettaConcept = {
       targetId: 'mfab-mechanical-properties',
       description: 'Engineering material selection builds on the basic mechanical properties, such as stiffness, strength and ductility, defined in manufacturing.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'engr-material-selection',
+      description: 'Material Selection develops a topic this concept only touches: matching material properties (strength, density, conductivity) to design requirements.',
+    },
   ],
   complexPlanePosition: {
     real: 0.72,

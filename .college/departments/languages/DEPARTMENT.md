@@ -44,19 +44,14 @@ lang-phoneme-inventory
 - lang-listening-strategies -- Listening Comprehension Strategies
 - lang-pronunciation-practice -- Pronunciation Practice and Accent
 
-### Language & Culture (5 concepts)
+### Language & Culture (7 concepts)
 - lang-linguistic-relativity -- How language shapes thought: color terms, spatial reference, evidentiality
 - lang-bilingualism-multilingualism -- Bilingualism and Multilingualism
 - lang-cultural-schemas -- Cultural Schemas and World Knowledge
 - lang-language-change -- Language Change and Language Families
 - lang-language-diversity -- 7000 living languages, endangered languages, language rights and power dynamics
-
-### Outline, not yet written
-
-The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
-
-- lang-language-culture-link -- How vocabulary, grammar, and pragmatics encode cultural values (partly taught in lang-cultural-schemas)
-- lang-multilingual-identity -- Code-switching as sophisticated behavior, heritage languages, identity and language choice (partly taught in lang-bilingualism-multilingualism)
+- lang-language-culture-link -- How vocabulary, grammar, and pragmatics encode cultural values
+- lang-multilingual-identity -- Code-switching as sophisticated behavior, heritage languages, identity and language choice
 
 ### Outline topics taught under other ids
 

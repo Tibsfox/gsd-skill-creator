@@ -27,6 +27,11 @@ export const businessEthics: RosettaConcept = {
       targetId: 'philo-applied-ethics',
       description: 'Business ethics is applied ethics in a commercial setting',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-stakeholder-theory',
+      description: 'Stakeholder Theory develops a topic this concept only touches: balancing the interests of shareholders, employees, customers, and communities.',
+    },
   ],
   complexPlanePosition: {
     real: 0.45,

@@ -19,18 +19,20 @@ envr-ecosystem-structure
 
 ## Concepts
 
-### Ecosystems & Biodiversity (4 concepts)
+### Ecosystems & Biodiversity (5 concepts)
 - envr-food-webs -- Producers, consumers, decomposers and the transfer of energy through feeding relationships
 - envr-biodiversity-loss -- Biodiversity and Biodiversity Loss
 - envr-ecosystem-structure -- Ecosystem Structure and Function
 - envr-succession -- Primary and secondary succession: how ecosystems recover and change after disturbance
+- envr-biodiversity-resilience -- Species richness as ecosystem insurance against disturbance and change
 
-### Earth Systems (5 concepts)
+### Earth Systems (6 concepts)
 - envr-carbon-cycle -- Carbon pools (atmosphere, ocean, biosphere, lithosphere) and fluxes between them
 - envr-water-cycle -- Precipitation, evaporation, transpiration, infiltration, runoff -- global water distribution
 - envr-atmosphere-layers -- Troposphere, stratosphere, ozone layer, greenhouse gas distribution and function
 - environmental-wmo-cloud-taxonomy -- WMO International Cloud Atlas 10-genus classification
 - envr-nitrogen-cycle -- Fixation, nitrification, denitrification -- how nitrogen moves between living and non-living systems
+- envr-climate-forcing -- Anthropogenic greenhouse gas emissions and their measured atmospheric effects
 
 ### Human Impacts (4 concepts)
 - envr-invasive-species -- Pathways, impacts on native biodiversity, management strategies
@@ -52,14 +54,6 @@ envr-ecosystem-structure
 - envr-sustainable-agriculture -- Permaculture, no-till, integrated pest management, food system sustainability
 - envr-lifecycle-analysis -- Measuring environmental impact from raw material through disposal
 
-### Outline, not yet written
-
-The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
-
-- envr-biodiversity-resilience -- Species richness as ecosystem insurance against disturbance and change (partly taught in envr-biodiversity-loss)
-- envr-pollution-types -- Air, water, soil, light, noise pollution -- sources, pathways, and effects (partly taught in envr-pollution)
-- envr-climate-forcing -- Anthropogenic greenhouse gas emissions and their measured atmospheric effects (partly taught in envr-carbon-cycle)
-
 ### Outline topics taught under other ids
 
 The source pack outline also lists these topics. Each is already taught in the concept named after it, so link to that concept instead of writing a new one.
@@ -67,6 +61,7 @@ The source pack outline also lists these topics. Each is already taught in the c
 - envr-ecosystem-organization -- Organization of life from cells through ecosystems; energy flow through trophic levels; taught in envr-ecosystem-structure
 - envr-greenhouse-effect -- How infrared-absorbing gases trap heat: the radiative forcing mechanism; taught in envr-atmosphere-layers
 - envr-climate-evidence -- Ice cores, temperature records, sea level rise, phenological shifts -- converging evidence; taught in envr-climate-change-evidence
+- envr-pollution-types -- Air, water, soil, light, noise pollution -- sources, pathways, and effects; taught in envr-pollution
 
 ## Calibration Models
 

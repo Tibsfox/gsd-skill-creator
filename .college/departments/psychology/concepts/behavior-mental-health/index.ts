@@ -5,3 +5,4 @@
 export { learningConditioning } from './learning-conditioning.js';
 export { mentalHealthModels } from './mental-health-models.js';
 export { skillAcquisition } from './skill-acquisition.js';
+export { treatmentApproaches } from './treatment-approaches.js';

@@ -21,6 +21,11 @@ export const constraintsResources: RosettaConcept = {
       targetId: 'econ-scarcity-tradeoffs',
       description: 'Economics\' scarcity and trade-offs states the same principle: limited resources force choices, so mapping constraints shows which trade-offs a solution must make.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-knowns-unknowns',
+      description: 'Givens, Unknowns and Conditions develops a topic this concept only touches: systematically identifying what is given, what is needed, and what constraints apply.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

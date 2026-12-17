@@ -39,23 +39,18 @@ psych-attention-memory
 - psych-language-development -- Critical period, babbling, two-word stage, grammar acquisition, bilingualism
 - psych-adolescent-development -- Identity formation (Erikson), peer influence, risk-taking, neurological changes
 
-### Social Psychology (4 concepts)
+### Social Psychology (5 concepts)
 - psych-cognitive-biases -- Confirmation bias, availability, anchoring -- systematic errors in human reasoning
 - psych-conformity-influence -- Conformity and Social Influence
 - psych-social-cognition -- Social Cognition
 - psych-prejudice-stereotyping -- Implicit bias, in-group/out-group dynamics, stereotype threat, reduction strategies
+- psych-prosocial-behavior -- Bystander effect, diffusion of responsibility, what promotes helping behavior
 
-### Behavior & Mental Health (3 concepts)
+### Behavior & Mental Health (4 concepts)
 - psych-learning-conditioning -- Learning and Conditioning
 - psych-mental-health-models -- Mental Health and Psychological Models
 - psych-skill-acquisition -- Skill Acquisition and Expertise
-
-### Outline, not yet written
-
-The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
-
-- psych-prosocial-behavior -- Bystander effect, diffusion of responsibility, what promotes helping behavior (partly taught in psych-conformity-influence)
-- psych-treatment-approaches -- CBT, exposure therapy, medication, the evidence base for psychological treatments (partly taught in psych-mental-health-models)
+- psych-treatment-approaches -- CBT, exposure therapy, medication, the evidence base for psychological treatments
 
 ### Outline topics taught under other ids
 

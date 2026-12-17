@@ -24,6 +24,11 @@ export const biodiversityLoss: RosettaConcept = {
       targetId: 'econ-market-failures',
       description: 'Biodiversity loss is a market failure -- the economic value of ecosystem services is not captured by markets, so they are depleted',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'envr-biodiversity-resilience',
+      description: 'Biodiversity and Ecosystem Resilience develops a topic this concept only touches: species richness as ecosystem insurance against disturbance and change.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

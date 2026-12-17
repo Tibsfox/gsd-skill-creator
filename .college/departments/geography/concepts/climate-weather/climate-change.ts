@@ -22,6 +22,11 @@ export const climateChange: RosettaConcept = {
       targetId: 'geo-biomes',
       description: 'Biome distributions are shifting in response to changing temperature and precipitation patterns',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'envr-climate-feedbacks',
+      description: 'The feedbacks that amplify or damp warming (ice-albedo, water vapour, clouds) and the projections built on them are taught in environmental science.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

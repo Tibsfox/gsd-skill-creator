@@ -24,10 +24,11 @@ econ-scarcity-tradeoffs
 - econ-marginal-thinking -- Decisions are made at the margin: one more unit, one more hour
 - econ-scarcity-tradeoffs -- Scarcity and Trade-offs
 
-### Markets & Exchange (3 concepts)
+### Markets & Exchange (4 concepts)
 - econ-supply-demand -- How prices emerge from the intersection of buyer willingness and seller willingness
 - econ-market-structures -- Perfect competition, monopoly, oligopoly, monopolistic competition
 - econ-market-failures -- Externalities, public goods, information asymmetry, when markets produce bad outcomes
+- econ-price-mechanism -- Prices as signals that coordinate economic activity without central planning
 
 ### Money & Banking (5 concepts)
 - econ-money-functions -- Medium of exchange, store of value, unit of account -- why money beats barter
@@ -47,12 +48,6 @@ econ-scarcity-tradeoffs
 - econ-inequality-distribution -- Inequality and Distribution
 - econ-gdp-growth -- Gross domestic product as economic output measure, real vs. nominal, limitations
 - econ-unemployment -- Types (frictional, structural, cyclical), measurement, the natural rate concept
-
-### Outline, not yet written
-
-The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
-
-- econ-price-mechanism -- Prices as signals that coordinate economic activity without central planning (partly taught in econ-supply-demand)
 
 ### Outline topics taught under other ids
 

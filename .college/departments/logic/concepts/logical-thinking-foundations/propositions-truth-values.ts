@@ -24,6 +24,11 @@ export const propositionsTruthValues: RosettaConcept = {
       targetId: 'log-logical-connectives',
       description: 'Logical connectives such as AND, OR, NOT and IF-THEN combine propositions into compound statements whose truth values follow from the parts.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'log-truth-tables',
+      description: 'Truth Tables develops a topic this concept only touches: systematic evaluation of compound propositions using all truth-value combinations.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

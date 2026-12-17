@@ -21,6 +21,11 @@ export const populationSettlement: RosettaConcept = {
       targetId: 'geo-natural-disasters',
       description: 'Settlement on coasts, floodplains and fault zones shapes vulnerability, which with poverty and governance decides whether a natural event becomes a catastrophe',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'geo-population-migration',
+      description: 'Population Change and Migration develops a topic this concept only touches: population distribution, demographic transition, push-pull migration factors.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

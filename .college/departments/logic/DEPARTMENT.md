@@ -24,7 +24,7 @@ log-propositions-truth-values
 
 ## Concepts
 
-### Logical Thinking Foundations (7 concepts)
+### Logical Thinking Foundations (9 concepts)
 - log-inductive-reasoning -- Strength and cogency: evidence supports but does not guarantee conclusions
 - log-logical-connectives -- Logical Connectives
 - log-propositions-truth-values -- Propositions and Truth Values
@@ -32,6 +32,8 @@ log-propositions-truth-values
 - log-classification-principles -- Sorting objects by properties, Venn diagrams, set membership and subset relationships
 - log-if-then-relationships -- Conditional statements, antecedent and consequent, contrapositive equivalence
 - log-rule-following -- Understanding rules as logical constraints and reasoning about rule application
+- log-truth-tables -- Systematic evaluation of compound propositions using all truth-value combinations
+- log-pattern-recognition -- Identifying logical patterns in sequences, grids, and argument structures
 
 ### Arguments & Reasoning (7 concepts)
 - log-argument-structure -- Premises, conclusions, inference rules -- anatomy of a logical argument
@@ -138,17 +140,10 @@ log-propositions-truth-values
 - logic-normalized-kernel-non-associativity -- Renormalizing each stage's output after failure or observation breaks associativity, so the grouping of normalized stochastic kernels can change the result (arXiv:2510.01131)
 - logic-linear-regime-intensional-semantics -- Intensional models embed in vector spaces, but quantifiers, modals and attitudes over two or more elements, indices or alternatives leave the linear regime: a linear count, then a decision (arXiv:2602.02940)
 
-### Outline, not yet written
-
-The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
-
-- log-truth-tables -- Systematic evaluation of compound propositions using all truth-value combinations (partly taught in log-propositions-truth-values)
-
 ### Outline topics taught under other ids
 
 The source pack outline also lists these topics. Each is already taught in the concept named after it, so link to that concept instead of writing a new one.
 
-- log-pattern-recognition -- Identifying logical patterns in sequences, grids, and argument structures; taught in math-pattern-recognition
 - log-deductive-reasoning -- Validity and soundness: structure guarantees truth when premises are true; taught in log-validity-soundness
 - log-cognitive-biases -- Confirmation bias, availability heuristic, anchoring -- systematic reasoning errors; taught in psych-cognitive-biases
 

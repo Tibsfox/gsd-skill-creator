@@ -33,17 +33,19 @@ hist-primary-secondary-sources
 - hist-chains-of-causation -- How one event or decision leads to another in historical sequences
 - hist-counterfactual-reasoning -- Imagining alternative histories to deepen understanding of real causes
 
-### Continuity & Change (4 concepts)
+### Continuity & Change (5 concepts)
 - hist-periodization -- Dividing history into meaningful periods and debating where the boundaries belong
 - hist-change-over-time -- Change Over Time
 - hist-comparative-history -- Comparative History
 - hist-historical-legacy -- Historical Legacy & Memory
+- hist-rates-of-change -- Distinguishing rapid transformation from gradual evolution in historical processes
 
-### Perspectives & Empathy (4 concepts)
+### Perspectives & Empathy (5 concepts)
 - hist-bias-in-history -- Bias in Historical Sources
 - hist-global-history -- Global & World History Perspectives
 - hist-historical-perspective -- Historical Perspective-Taking
 - hist-marginalized-voices -- Marginalized Voices in History
+- hist-multiple-perspectives -- Seeing events through the eyes of different social groups, nations, and individuals
 
 ### Historical Argumentation (5 concepts)
 - hist-counterarguments -- Counterarguments & Complexity
@@ -51,13 +53,6 @@ hist-primary-secondary-sources
 - hist-historiography -- Historiography
 - hist-thesis-construction -- Historical Thesis Construction
 - hist-historical-writing-conventions -- Structure, voice, citation, and the standards of disciplinary historical writing
-
-### Outline, not yet written
-
-The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
-
-- hist-rates-of-change -- Distinguishing rapid transformation from gradual evolution in historical processes (partly taught in hist-change-over-time)
-- hist-multiple-perspectives -- Seeing events through the eyes of different social groups, nations, and individuals (partly taught in hist-historical-perspective)
 
 ### Outline topics taught under other ids
 

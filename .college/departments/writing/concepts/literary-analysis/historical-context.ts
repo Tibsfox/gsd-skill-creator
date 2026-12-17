@@ -18,7 +18,7 @@ export const historicalContext: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'lang-cultural-schemas',
+      targetId: 'lang-language-culture-link',
       description: 'Language and literature are embedded in cultural context -- reading across cultures requires awareness of both',
     },
     {

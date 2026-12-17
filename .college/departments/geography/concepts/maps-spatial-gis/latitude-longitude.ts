@@ -21,6 +21,11 @@ export const latitudeLongitude: RosettaConcept = {
       targetId: 'geo-gis-spatial-analysis',
       description: 'GIS records locations as coordinates in a geographic coordinate system',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'geo-coordinates-scale',
+      description: 'Map Scale, Distance and Direction builds on this concept\'s coordinate grid with map scale, distance and direction.',
+    },
   ],
   complexPlanePosition: {
     real: 0.9,

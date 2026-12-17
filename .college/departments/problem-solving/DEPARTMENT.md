@@ -19,27 +19,31 @@ prob-problem-definition
 
 ## Concepts
 
-### Understanding Problems (6 concepts)
+### Understanding Problems (7 concepts)
 - prob-pattern-recognition -- Finding analogous problems already solved and applying the same structure
 - prob-constraints-resources -- Constraints & Resources
 - prob-decomposition -- Problem Decomposition
 - prob-problem-definition -- Problem Definition
 - prob-problem-representation -- Restating a problem in your own words, drawing diagrams, and building an accurate mental model
 - prob-problem-types -- Recognizing categories of problems: well-defined, ill-defined, optimization, decision, puzzle
+- prob-knowns-unknowns -- Systematically identifying what is given, what is needed, and what constraints apply
 
-### Problem-Solving Strategies (5 concepts)
+### Problem-Solving Strategies (7 concepts)
 - prob-algorithmic-thinking -- Algorithmic Thinking
 - prob-evaluation-iteration -- Evaluation & Iteration
 - prob-heuristics -- Heuristics
 - prob-trial-error -- Trial and Error
 - prob-systematic-listing -- Organizing all possibilities methodically to ensure nothing is missed
+- prob-working-backwards -- Starting from the goal and working backwards to find the steps needed
+- prob-simplification -- Solving a simpler version of the problem first to gain insight
 
-### Creative & Lateral Thinking (5 concepts)
+### Creative & Lateral Thinking (6 concepts)
 - prob-brainstorming -- Generating large quantities of ideas without judgment before evaluating
 - prob-lateral-thinking -- Using indirect and unconventional approaches to bypass mental blocks
 - prob-analogical-thinking -- Analogical Thinking
 - prob-design-thinking -- Design Thinking
 - prob-assumption-challenging -- Questioning taken-for-granted constraints to open up solution space
+- prob-idea-building -- Building on rather than dismissing teammates' suggestions
 
 ### Collaborative Problem Solving (4 concepts)
 - prob-communication-in-solving -- Communication in Problem Solving
@@ -55,16 +59,6 @@ prob-problem-definition
 - prob-adaptive-management -- Learning and adjusting strategies as a complex situation evolves
 - prob-ethics-in-problems -- Recognizing stakeholder interests, trade-offs, and ethical dimensions of complex solutions
 
-### Outline, not yet written
-
-The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
-
-- prob-knowns-unknowns -- Systematically identifying what is given, what is needed, and what constraints apply (partly taught in prob-constraints-resources)
-- prob-working-backwards -- Starting from the goal and working backwards to find the steps needed (partly taught in prob-heuristics)
-- prob-simplification -- Solving a simpler version of the problem first to gain insight (partly taught in prob-heuristics)
-- prob-analogical-reasoning -- Drawing solutions from distant domains by recognizing structural similarities (partly taught in prob-analogical-thinking)
-- prob-idea-building -- Building on rather than dismissing teammates' suggestions (partly taught in prob-brainstorming)
-
 ### Outline topics taught under other ids
 
 The source pack outline also lists these topics. Each is already taught in the concept named after it, so link to that concept instead of writing a new one.
@@ -75,3 +69,4 @@ The source pack outline also lists these topics. Each is already taught in the c
 - prob-cognitive-division -- Distributing problem components to leverage different expertise; taught in prob-distributed-expertise
 - prob-conflict-in-groups -- Productive disagreement, resolving impasses, and reaching workable consensus; taught in prob-conflict-resolution
 - prob-uncertainty-management -- Making decisions with incomplete information and managing risk; taught in prob-uncertainty-risk
+- prob-analogical-reasoning -- Drawing solutions from distant domains by recognizing structural similarities; taught in prob-analogical-thinking

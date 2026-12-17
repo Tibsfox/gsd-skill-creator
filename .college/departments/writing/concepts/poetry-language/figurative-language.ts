@@ -24,7 +24,7 @@ export const figurativeLanguage: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'lang-cultural-schemas',
+      targetId: 'lang-language-culture-link',
       description: 'Metaphors encode cultural worldviews -- Lakoff and Johnson showed metaphors structure how we think',
     },
   ],

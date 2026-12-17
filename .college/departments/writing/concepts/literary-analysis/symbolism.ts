@@ -23,7 +23,7 @@ export const symbolism: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'lang-cultural-schemas',
+      targetId: 'lang-language-culture-link',
       description: 'Symbols are culturally embedded -- what the color white symbolizes differs across cultures',
     },
   ],

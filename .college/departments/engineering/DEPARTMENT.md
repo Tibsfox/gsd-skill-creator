@@ -19,17 +19,19 @@ engr-engineering-design-process
 
 ## Concepts
 
-### The Engineering Design Process (4 concepts)
+### The Engineering Design Process (5 concepts)
 - engr-engineering-design-process -- Engineering Design Process
 - engr-requirements-specifications -- Requirements & Specifications
 - engr-systems-engineering -- Systems Engineering
 - engr-tradeoff-analysis -- Tradeoff Analysis
+- engr-ideation-techniques -- Brainstorming, morphological charts, and TRIZ for generating design alternatives
 
-### Materials & Structures (4 concepts)
+### Materials & Structures (5 concepts)
 - engr-failure-modes -- Failure Modes & Safety
 - engr-material-properties -- Material Properties for Engineering
 - engr-structural-forms -- Structural Forms
 - engr-structural-loads -- Structural Loads & Forces
+- engr-material-selection -- Matching material properties (strength, density, conductivity) to design requirements
 
 ### Mechanisms & Systems (4 concepts)
 - engr-simple-machines -- Levers, pulleys, inclined planes, screws, wheels, and wedges as force multipliers
@@ -50,13 +52,6 @@ engr-engineering-design-process
 - engr-engineering-ethics -- Engineering Ethics
 - engr-technology-society -- Technology & Society
 - engr-safety-risk -- Risk assessment, factor of safety, and the engineer's responsibility to prevent harm
-
-### Outline, not yet written
-
-The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
-
-- engr-ideation-techniques -- Brainstorming, morphological charts, and TRIZ for generating design alternatives (partly taught in prob-brainstorming)
-- engr-material-selection -- Matching material properties (strength, density, conductivity) to design requirements (partly taught in engr-material-properties)
 
 ### Outline topics taught under other ids
 

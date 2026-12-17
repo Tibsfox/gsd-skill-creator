@@ -25,6 +25,11 @@ export const conformityInfluence: RosettaConcept = {
       targetId: 'log-critical-thinking-framework',
       description: 'Conformity and groupthink are barriers to critical thinking -- intellectual courage requires resisting social pressure toward incorrect conclusions',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'psych-prosocial-behavior',
+      description: 'Prosocial Behavior and Helping develops a topic this concept only touches: bystander effect, diffusion of responsibility, what promotes helping behavior.',
+    },
   ],
   complexPlanePosition: {
     real: 0.45,

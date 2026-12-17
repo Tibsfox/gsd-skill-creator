@@ -22,6 +22,11 @@ export const changeOverTime: RosettaConcept = {
       targetId: 'hist-historical-causation',
       description: 'Asking whether a change was driven by internal dynamics or external forces is a causation question, linking change-over-time analysis to historical causation.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'hist-rates-of-change',
+      description: 'Rates of Historical Change develops a topic this concept only touches: distinguishing rapid transformation from gradual evolution in historical processes.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

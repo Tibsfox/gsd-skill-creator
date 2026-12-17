@@ -22,6 +22,11 @@ export const startupsEntrepreneurship: RosettaConcept = {
       targetId: 'prob-design-thinking',
       description: 'Lean Startup\'s build-measure-learn loop with minimum viable products parallels design thinking\'s prototype and test phases with real users',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-startup-growth',
+      description: 'Startup Funding and Growth develops a topic this concept only touches: funding sources, scaling challenges, pivoting, and the startup lifecycle.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

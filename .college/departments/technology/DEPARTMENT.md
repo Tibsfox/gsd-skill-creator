@@ -64,7 +64,7 @@ The source pack outline also lists these topics. Each is already taught in the c
 - tech-history-of-tools -- How tool development has shaped human history from stone tools to industrial machinery; taught in tech-history-of-technology
 - tech-system-components -- Inputs, processes, outputs, and feedback loops as the anatomy of any system; taught in tech-inputs-processes-outputs
 - tech-design-brief -- Defining the problem, constraints, criteria, and user needs before designing; taught in engr-requirements-specifications
-- tech-concept-development -- Generating multiple design alternatives before committing to one solution; taught in prob-brainstorming
+- tech-concept-development -- Generating multiple design alternatives before committing to one solution; taught in engr-ideation-techniques
 - tech-prototyping-testing-tech -- Building and testing models to evaluate design alternatives; taught in engr-rapid-prototyping
 - tech-design-iteration -- Using test results to improve designs through multiple cycles of refinement; taught in engr-iterative-improvement
 - tech-networking-basics -- How devices connect and communicate via the internet and other networks; taught in tech-networks-internet

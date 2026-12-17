@@ -21,10 +21,11 @@ nutr-macronutrients
 
 ## Concepts
 
-### Nutrients & Functions (3 concepts)
+### Nutrients & Functions (4 concepts)
 - nutr-macronutrients -- Proteins (4 cal/g, building blocks), carbohydrates (4 cal/g, primary fuel), fats (9 cal/g, hormones/insulation)
 - nutr-micronutrients -- Vitamins (fat-soluble A/D/E/K vs. water-soluble B/C) and minerals (macro vs. trace) -- small amounts, essential functions
 - nutr-water-hydration -- Water and Hydration
+- nutr-nutrient-interactions -- Vitamin C enhancing iron absorption, fat-soluble vitamin absorption with fat, calcium-vitamin D synergy
 
 ### Digestion & Body Systems (4 concepts)
 - nutr-gut-microbiome -- 38 trillion bacteria in the colon, fiber fermentation, short-chain fatty acids, gut-brain axis
@@ -51,12 +52,6 @@ nutr-macronutrients
 - nutr-sports-nutrition -- Fueling for performance: carbohydrate loading, protein timing, hydration for exercise
 - nutr-chronic-disease -- Diet-disease relationships: cardiovascular disease, type 2 diabetes, metabolic syndrome
 - nutr-food-as-medicine -- Anti-inflammatory foods, phytonutrients, therapeutic diets -- evidence and limitations
-
-### Outline, not yet written
-
-The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
-
-- nutr-nutrient-interactions -- Vitamin C enhancing iron absorption, fat-soluble vitamin absorption with fat, calcium-vitamin D synergy (partly taught in nutr-micronutrients)
 
 ### Outline topics taught under other ids
 

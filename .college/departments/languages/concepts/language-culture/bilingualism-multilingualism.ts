@@ -24,6 +24,11 @@ export const bilingualismMultilingualism: RosettaConcept = {
       targetId: 'lang-linguistic-relativity',
       description: 'Bilinguals who switch languages may shift thought patterns -- relativity effects multiply with each language known',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'lang-multilingual-identity',
+      description: 'Multilingual Identity and Language Choice develops a topic this concept only touches: code-switching as sophisticated behavior, heritage languages, identity and language choice.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

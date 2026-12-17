@@ -26,20 +26,23 @@ geo-lithosphere
 - geo-lithosphere -- Lithosphere & Plate Tectonics
 - geo-landforms-erosion -- Formation of mountains, valleys, rivers, coastlines, and the role of erosion
 
-### Human Geography & Cultural Landscapes (5 concepts)
+### Human Geography & Cultural Landscapes (7 concepts)
 - geo-economic-geography -- Resource distribution, global trade, development patterns, and economic regions
 - geo-culture-regions -- Culture & Cultural Regions
 - geo-political-geography -- Political Geography & Borders
 - geo-population-settlement -- Population & Settlement Patterns
 - geo-urbanization -- City growth, urban systems, land use patterns, and urban challenges
+- geo-population-migration -- Population distribution, demographic transition, push-pull migration factors
+- geo-cultural-diffusion -- How ideas, practices, and innovations spread across space and cultures
 
-### Maps, Spatial Analysis & GIS (6 concepts)
+### Maps, Spatial Analysis & GIS (7 concepts)
 - geo-gis-spatial-analysis -- GIS & Spatial Analysis
 - geo-latitude-longitude -- Latitude, Longitude & Coordinate Systems
 - geo-map-types-projections -- Map Types & Projections
 - geo-topographic-reading -- Topographic Map Reading
 - geo-thematic-mapping -- Choropleth, dot, and proportional symbol maps for displaying geographic data
 - geo-gis-remote-sensing -- Geographic Information Systems, satellite imagery, and spatial data analysis
+- geo-coordinates-scale -- Latitude, longitude, map scale, and understanding spatial relationships
 
 ### Astronomy & Our Place in Space (4 concepts)
 - geo-solar-system -- Planets, moons, asteroids, comets, and the structure of our solar system
@@ -55,15 +58,6 @@ geo-lithosphere
 - geo-atmospheric-circulation -- Hadley cells, trade winds, jet streams, and global wind patterns
 - geo-environmental-impact -- Deforestation, desertification, habitat loss, and human modification of landscapes
 
-### Outline, not yet written
-
-The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
-
-- geo-population-migration -- Population distribution, demographic transition, push-pull migration factors (partly taught in geo-population-settlement)
-- geo-cultural-diffusion -- How ideas, practices, and innovations spread across space and cultures (partly taught in geo-culture-regions)
-- geo-coordinates-scale -- Latitude, longitude, map scale, and understanding spatial relationships (partly taught in geo-latitude-longitude)
-- geo-climate-change-science -- Greenhouse effect, feedback loops, observed changes, and projections (partly taught in geo-climate-change)
-
 ### Outline topics taught under other ids
 
 The source pack outline also lists these topics. Each is already taught in the concept named after it, so link to that concept instead of writing a new one.
@@ -73,3 +67,4 @@ The source pack outline also lists these topics. Each is already taught in the c
 - geo-seasons-tides -- Earth's axial tilt, the cause of seasons, and tidal forces from Moon and Sun; taught in geo-earth-moon-sun
 - geo-stellar-evolution -- Life cycles of stars from nebula to white dwarf, neutron star, or black hole; taught in geo-stars-galaxies
 - geo-galaxies-universe -- The Milky Way, galaxy types, the expanding universe, and the cosmic scale; taught in geo-stars-galaxies
+- geo-climate-change-science -- Greenhouse effect, feedback loops, observed changes, and projections; taught in geo-climate-change

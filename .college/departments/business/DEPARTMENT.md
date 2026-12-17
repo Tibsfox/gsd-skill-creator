@@ -26,12 +26,14 @@ bus-supply-demand
 - bus-macroeconomics -- Macroeconomics
 - bus-government-role -- Regulation, taxation, subsidies, and public policy as responses to market failures
 
-### Business Structures & Entrepreneurship (5 concepts)
+### Business Structures & Entrepreneurship (7 concepts)
 - bus-corporations-llcs -- Corporations & LLCs
 - bus-organizational-structure -- Organizational Structure
 - bus-sole-proprietorship -- Sole Proprietorships & Partnerships
 - bus-startups-entrepreneurship -- Startups & Entrepreneurship
 - bus-business-planning -- Market analysis, value proposition, revenue model, and financial projections
+- bus-business-structures -- Sole proprietorships, partnerships, corporations, cooperatives: advantages and trade-offs
+- bus-startup-growth -- Funding sources, scaling challenges, pivoting, and the startup lifecycle
 
 ### Finance & Accounting Fundamentals (7 concepts)
 - bus-business-finance -- Business Finance
@@ -50,19 +52,12 @@ bus-supply-demand
 - bus-property-rights -- Physical and intellectual property rights and why they matter for markets
 - bus-consumer-protection -- Laws and regulations protecting buyers from fraud, unsafe products, and deception
 
-### Ethics, Governance & Social Responsibility (4 concepts)
+### Ethics, Governance & Social Responsibility (5 concepts)
 - bus-corporate-governance -- Board structure, accountability mechanisms, and preventing conflicts of interest
 - bus-business-ethics -- Ethical frameworks applied to common business dilemmas
 - bus-csr-sustainability -- Corporate Social Responsibility & Sustainability
 - bus-strategic-management -- Strategic Management
-
-### Outline, not yet written
-
-The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
-
-- bus-business-structures -- Sole proprietorships, partnerships, corporations, cooperatives: advantages and trade-offs (partly taught in bus-corporations-llcs)
-- bus-startup-growth -- Funding sources, scaling challenges, pivoting, and the startup lifecycle (partly taught in bus-startups-entrepreneurship)
-- bus-stakeholder-theory -- Balancing the interests of shareholders, employees, customers, and communities (partly taught in bus-business-ethics)
+- bus-stakeholder-theory -- Balancing the interests of shareholders, employees, customers, and communities
 
 ### Outline topics taught under other ids
 

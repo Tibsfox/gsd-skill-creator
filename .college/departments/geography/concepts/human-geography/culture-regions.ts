@@ -21,6 +21,11 @@ export const cultureRegions: RosettaConcept = {
       targetId: 'hist-global-history',
       description: 'Cultural diffusion is a central theme of global history, which traces exchanges along networks such as the Silk Road and the Columbian Exchange',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'geo-cultural-diffusion',
+      description: 'Cultural Diffusion develops a topic this concept only touches: how ideas, practices, and innovations spread across space and cultures.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

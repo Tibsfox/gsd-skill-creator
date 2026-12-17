@@ -27,6 +27,11 @@ export const engineeringDesignProcess: RosettaConcept = {
       targetId: 'engr-testing-validation',
       description: 'Testing and validation is the test-and-evaluate phase of the cycle',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'engr-ideation-techniques',
+      description: 'Ideation Techniques develops a topic this concept only touches: brainstorming, morphological charts, and TRIZ for generating design alternatives.',
+    },
   ],
   complexPlanePosition: {
     real: 0.85,

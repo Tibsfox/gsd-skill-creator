@@ -25,6 +25,11 @@ export const mentalHealthModels: RosettaConcept = {
       targetId: 'nutr-health-integration',
       description: 'Nutrition affects mental health through multiple pathways -- gut-brain axis, inflammation, micronutrient deficiencies all influence mood and cognition',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'psych-treatment-approaches',
+      description: 'Psychological Treatment Approaches develops a topic this concept only touches: CBT, exposure therapy, medication, and the evidence base for psychological treatments.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

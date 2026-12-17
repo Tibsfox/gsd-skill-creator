@@ -25,6 +25,11 @@ export const micronutrients: RosettaConcept = {
       targetId: 'nutr-digestive-process',
       description: 'Micronutrient absorption depends on the digestive system -- gut health and digestive enzyme function determine whether micronutrients reach circulation',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'nutr-nutrient-interactions',
+      description: 'Nutrient Interactions develops a topic this concept only touches: vitamin C enhancing iron absorption, fat-soluble vitamin absorption with fat, calcium-vitamin D synergy.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

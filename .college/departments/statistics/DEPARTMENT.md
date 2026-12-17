@@ -51,12 +51,6 @@ stat-double-entry
 - stat-budgeting -- Budgeting
 - stat-credit-debt -- Credit & Debt Management
 
-### Outline, not yet written
-
-The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
-
-- stat-experimental-theoretical -- Comparing results from actual trials with mathematically expected outcomes (partly taught in stat-basic-probability)
-
 ### Outline topics taught under other ids
 
 The source pack outline also lists these topics. Each is already taught in the concept named after it, so link to that concept instead of writing a new one.
@@ -72,3 +66,4 @@ The source pack outline also lists these topics. Each is already taught in the c
 - stat-sampling-bias -- Survey design, random sampling, and sources of bias in data collection; taught in stat-sampling-surveys
 - stat-personal-budgeting -- Income, expenses, savings goals, and maintaining a balanced budget; taught in stat-budgeting
 - stat-debt-credit -- Credit scores, interest rates, the true cost of debt, and avoiding predatory products; taught in stat-credit-debt
+- stat-experimental-theoretical -- Comparing results from actual trials with mathematically expected outcomes; taught in math-experimental-probability

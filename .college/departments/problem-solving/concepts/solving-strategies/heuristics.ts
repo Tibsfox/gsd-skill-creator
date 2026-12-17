@@ -22,6 +22,16 @@ export const heuristics: RosettaConcept = {
       targetId: 'prob-trial-error',
       description: 'Heuristics such as working backwards or solving a simpler version steer trial and error toward promising candidates, so fewer blind attempts are needed.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-working-backwards',
+      description: 'Working Backwards develops a topic this concept only touches: starting from the goal and working backwards to find the steps needed.',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-simplification',
+      description: 'Solving a Simpler Problem develops a topic this concept only touches: solving a simpler version of the problem first to gain insight.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

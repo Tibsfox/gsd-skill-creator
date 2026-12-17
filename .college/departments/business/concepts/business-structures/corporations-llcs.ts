@@ -22,6 +22,11 @@ export const corporationsLlcs: RosettaConcept = {
       targetId: 'bus-business-finance',
       description: 'Issuing shares lets a corporation raise equity capital, the financing choice that business finance weighs against debt in the capital structure decision',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-business-structures',
+      description: 'Comparing Business Structures develops a topic this concept only touches: sole proprietorships, partnerships, corporations and cooperatives, with their advantages and trade-offs.',
+    },
   ],
   complexPlanePosition: {
     real: 0.75,

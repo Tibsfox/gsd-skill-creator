@@ -22,6 +22,11 @@ export const brainstorming: RosettaConcept = {
       targetId: 'prob-evaluation-iteration',
       description: 'Brainstorming defers judgment; the ideas it generates are tested afterwards in evaluation against the success criteria, keeping generation and evaluation separate.',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-idea-building',
+      description: 'Building on Ideas develops a topic this concept only touches: building on rather than dismissing teammates\' suggestions.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

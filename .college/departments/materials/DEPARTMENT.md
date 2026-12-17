@@ -27,11 +27,13 @@ mfab-mechanical-properties
 - mfab-microstructure -- Microstructure & Property Relationships
 - mfab-materials-testing-methods -- Tensile testing, hardness testing, impact testing, and non-destructive evaluation
 
-### Materials Families (4 concepts)
+### Materials Families (6 concepts)
 - mfab-metals-alloys -- Crystal structure, metallic bonding, common alloy systems (steel, aluminum, copper), and heat treatment
 - mfab-polymers -- Thermoplastics, thermosets, and elastomers: chain structure, processing, and applications
 - mfab-advanced-materials -- Advanced & Smart Materials
 - mfab-ceramics-composites -- Ceramics & Composites
+- mfab-ceramics-glasses -- Ionic/covalent bonding, brittleness, high-temperature stability, and glass transition
+- mfab-composites -- Fiber-reinforced materials, matrix-reinforcement interfaces, and the rule of mixtures
 
 ### Fabrication & Manufacturing Processes (5 concepts)
 - mfab-machining -- Removing material by cutting: turning, milling, drilling, and grinding
@@ -60,13 +62,6 @@ mfab-mechanical-properties
 - materials-wbf-mixed-phase -- Wegener-Bergeron-Findeisen mixed-phase cloud process (ice consumes liquid)
 - materials-ice-nucleation-modes -- Homogeneous and four heterogeneous ice nucleation modes (INP mineralogy)
 - mfab-solidification-nucleation -- Solidification and Nucleation
-
-### Outline, not yet written
-
-The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
-
-- mfab-ceramics-glasses -- Ionic/covalent bonding, brittleness, high-temperature stability, and glass transition (partly taught in mfab-ceramics-composites)
-- mfab-composites -- Fiber-reinforced materials, matrix-reinforcement interfaces, and the rule of mixtures (partly taught in mfab-ceramics-composites)
 
 ### Outline topics taught under other ids
 
