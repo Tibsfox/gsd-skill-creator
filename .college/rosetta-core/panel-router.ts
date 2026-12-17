@@ -65,7 +65,7 @@ export interface PanelSelection {
 // ─── Internal Constants ───────────────────────────────────────────────────────
 
 /** Panels oriented toward implementation and systems programming */
-const SYSTEMS_PANELS: PanelId[] = ['python', 'cpp', 'java'];
+const SYSTEMS_PANELS: PanelId[] = ['python', 'cpp', 'java', 'typescript', 'rust'];
 
 /** Panels oriented toward pedagogical and historical perspectives */
 const HERITAGE_PANELS: PanelId[] = ['lisp', 'pascal', 'fortran', 'algol', 'unison'];
@@ -303,6 +303,11 @@ export class PanelRouter {
     const PI_QUARTER = Math.PI / 4;
     const THREE_PI_QUARTER = (3 * Math.PI) / 4;
     const SEVEN_PI_QUARTER = (7 * Math.PI) / 4;
+
+    // Concept positions store Math.atan2(imaginary, real), which lies in
+    // (-pi, pi]; the zones below are in [0, 2pi). Without this, a concept
+    // below the real axis (angle -0.2, i.e. 2pi - 0.2) fell in no zone.
+    angle = ((angle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
 
     // Concrete bias: angle in [0, pi/4] or [7pi/4, 2pi]
     if (angle >= 0 && angle <= PI_QUARTER) {

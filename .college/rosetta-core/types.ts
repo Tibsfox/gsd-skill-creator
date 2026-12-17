@@ -13,9 +13,11 @@
 /**
  * Identifier for a language panel in the Rosetta Core system.
  *
- * Includes the 9 initial panels (Python, C++, Java, Lisp, Pascal, Fortran,
- * Perl, ALGOL, Unison), plus 'vhdl' for future extensibility and 'natural'
- * for natural language output.
+ * Includes the 9 panels with a dedicated class (Python, C++, Java, Lisp,
+ * Pascal, Fortran, Perl, ALGOL, Unison); 'typescript', 'rust' and 'lean4',
+ * which concepts carry as hand-written expressions rendered by AuthoredPanel;
+ * 'vhdl', reserved for hardware descriptions; and 'natural' for natural
+ * language output.
  */
 export type PanelId =
   | 'python'
@@ -27,6 +29,9 @@ export type PanelId =
   | 'perl'
   | 'algol'
   | 'unison'
+  | 'typescript'
+  | 'rust'
+  | 'lean4'
   | 'vhdl'
   | 'natural';
 

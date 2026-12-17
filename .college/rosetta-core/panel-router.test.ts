@@ -228,6 +228,19 @@ describe('PanelRouter', () => {
       // Lisp is heritage, so it should be picked
       expect(['lisp', 'pascal', 'fortran', 'algol', 'unison']).toContain(selection.primary);
     });
+
+    it('reads an atan2 angle below the real axis as concrete', () => {
+      // Concept files store Math.atan2(imaginary, real): -0.1 is 2pi - 0.1,
+      // inside the concrete zone [7pi/4, 2pi].
+      const context = makeContext({
+        taskType: 'explain',
+        userExpertise: 'intermediate',
+        conceptComplexPosition: { real: 0.9, imaginary: -0.09, magnitude: 0.9045, angle: Math.atan2(-0.09, 0.9) },
+      });
+      const selection = router.selectPanels(context, allPanelIds);
+      expect(selection.rationale).toContain('Complex Plane bias applied');
+      expect(['python', 'cpp', 'java']).toContain(selection.primary);
+    });
   });
 
   describe('fallback behavior', () => {

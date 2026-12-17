@@ -61,9 +61,10 @@ export interface PanelRouteResult {
 /**
  * Default panel-to-engine-domain mapping.
  *
- * Systems panels (computation focus) -> context engine (60% budget)
+ * Systems panels (computation focus, incl. TypeScript and Rust) -> context engine (60% budget)
  * Heritage panels (expression/rendering) -> output engine (15% budget)
  * Frontier panel (distributed computing) -> io engine (15% budget)
+ * Formal panel (Lean 4 proofs, expression-oriented) -> output engine (15% budget)
  * Natural language + future panels -> glue engine (10% budget, routing)
  */
 export const DEFAULT_PANEL_MAPPING: PanelChipsetMapping = {
@@ -71,6 +72,8 @@ export const DEFAULT_PANEL_MAPPING: PanelChipsetMapping = {
   python: 'context',
   cpp: 'context',
   java: 'context',
+  typescript: 'context',
+  rust: 'context',
 
   // Heritage panels: expression/rendering
   lisp: 'output',
@@ -78,6 +81,9 @@ export const DEFAULT_PANEL_MAPPING: PanelChipsetMapping = {
   fortran: 'output',
   perl: 'output',
   algol: 'output',
+
+  // Formal panel: proofs are expressions, not computations
+  lean4: 'output',
 
   // Frontier panel: distributed/content-addressed
   unison: 'io',
