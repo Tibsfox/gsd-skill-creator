@@ -54,7 +54,7 @@ export const solarCellShuntRegulator: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-battery-load-following',
+      targetId: 'elec-battery-chemistry',
       description:
         'Three-regime hand-off depends on the battery acting as load-following buffer; ' +
         'cell-stack ESR sets the bus-voltage drop in Regime B (battery-buffered)',
@@ -68,17 +68,6 @@ export const solarCellShuntRegulator: RosettaConcept = {
         'treats the steady-state continuous-load primitive (solar-paddle power source ' +
         'feeding continuous avionics through a shunt regulator with battery buffering). ' +
         'The two together define the steady-state and pulse-load corners of Domain-6',
-    },
-    {
-      type: 'analogy',
-      targetId: 'mus-1.21-load-following-crossover',
-      description:
-        'The load-following crossover between paddle-led (Regime A) and battery-led ' +
-        '(Regime B) bus regulation is the structural rhyme of any musical structure ' +
-        'where the operating point shifts continuously between two voicings as the ' +
-        'harmonic context evolves — e.g. melody/bass crossover in contrapuntal duet, ' +
-        'where one voice carries the line until the other takes over at the cadence; ' +
-        'both are three-regime structures whose continuity depends on smooth transitions',
     },
   ],
   metadata: {

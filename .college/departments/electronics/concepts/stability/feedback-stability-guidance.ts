@@ -41,14 +41,13 @@ export const feedbackStabilityGuidance: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-frequency-response',
+      targetId: 'elec-signal-ac-analysis',
       description:
-        'Phase margin is read off the open-loop Bode plot at the gain-crossover frequency; this concept depends ' +
-        'on the frequency-response analysis primitives in Domain 3',
+        'Phase margin is read off the open-loop Bode plot at the gain-crossover frequency, so this concept builds on frequency response and Bode-plot reading.',
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.28-deferred-cadence-form',
+      targetId: 'mus-1.4-resolution-from-tension-harmony-gospel-voicing',
       description:
         'The smoothing-filter pole at 0.318 Hz is the system\'s cadence delay — the operation that defers the ' +
         'rate command\'s response so the loop has time to settle before the next correction. Removing the ' +

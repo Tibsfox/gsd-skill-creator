@@ -25,7 +25,7 @@ export const ecology: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'geo-earth-structure',
+      targetId: 'geo-lithosphere',
       description: 'Geological substrate shapes habitat type and thus the ecology of a place',
     },
   ],

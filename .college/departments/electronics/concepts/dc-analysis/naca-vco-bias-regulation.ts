@@ -77,7 +77,7 @@ export const nacaVcoBiasRegulation: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-zener-reference-biasing',
+      targetId: 'elec-shunt-regulator-topology',
       description:
         'The Zener-anchored reference primitive is the central new analytical hook ' +
         'this degree introduces. V_ref = V_Z + r_z × (I_Z - I_Z,test); Zener-rail ' +
@@ -86,19 +86,8 @@ export const nacaVcoBiasRegulation: RosettaConcept = {
         'cancel — the engineering-anchor reason for the part choice',
     },
     {
-      type: 'dependency',
-      targetId: 'elec-supply-rail-rejection',
-      description:
-        'PSRR_VBAT analysis carries through from ELC 1.11; the Zener-anchored ' +
-        'topology gives PSRR_VBAT → V_ref ≈ r_z / R_B ≈ 4/470 ≈ 0.85% × ΔV_BAT. ' +
-        'Combined with the V_ref-tied gate-bias divider, the downstream Q-point ' +
-        'inherits a first-order zero PSRR_VBAT — the same topological-rejection ' +
-        'pattern as ELC 1.11 but realised at the Zener-reference level rather ' +
-        'than at the divider-rail level',
-    },
-    {
       type: 'analogy',
-      targetId: 'mus-1.0-tonic-anchor-from-reference',
+      targetId: 'music-tonality',
       description:
         'The Zener-knee voltage and the tonic centre play structurally parallel ' +
         'roles: both are referential anchors that downstream operations inherit ' +

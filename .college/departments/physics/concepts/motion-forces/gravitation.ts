@@ -18,7 +18,7 @@ export const gravitation: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'geo-seasons-tides',
+      targetId: 'geo-earth-moon-sun',
       description: 'Gravitational forces from the Moon and Sun cause Earth\'s tides',
     },
   ],

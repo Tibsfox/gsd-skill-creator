@@ -57,7 +57,7 @@ export const sarAdcMultiOrbitCalibrationDrift: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-comparator-differential-pair',
+      targetId: 'elec-schmitt-trigger-hysteresis',
       description:
         'Multi-orbit deskew depends on a comparator with input-referred offset that ' +
         'is itself either drift-bounded or independently calibrated.  Era-original ' +
@@ -125,31 +125,10 @@ export const sarAdcMultiOrbitCalibrationDrift: RosettaConcept = {
         'data-conversion design space across the entire si-discrete era.',
     },
     {
-      type: 'dependency',
-      targetId: 'elec-reference-strip-pickup-encoder',
-      description:
-        'Periodic-reference-pickup architectural pattern: the LO3 Photo Subsystem ' +
-        'embeds a 64-codeword run of the SO-243 step-wedge calibration strip in every ' +
-        'framelet header.  The pickup occupies <0.5 % of the downlink bandwidth and ' +
-        'enables retroactive gain_est + offset_est fitting at the ground-side GRE.  ' +
-        'The same architectural pattern reappears in modern monolithic SAR / delta-' +
-        'sigma ADCs as the OFC + FSC offset-calibration and full-scale-calibration ' +
-        'register block (TI ADS127L01 datasheet page 9).  The pattern is invariant ' +
-        'across the 1967-to-2026 span.',
-    },
-    {
       type: 'analogy',
-      targetId: 'mus-1.55-periodic-reference-recapitulation',
+      targetId: 'mus-1.25-long-form-harmonic-motion',
       description:
-        'The data converter\'s per-orbit reference-strip pickup re-establishes the ' +
-        'gain/offset reference at every photo orbit, holding long-form data-conversion ' +
-        'integrity across drift much larger than the ADC\'s intrinsic INL.  Music-' +
-        'domain analog: the periodic recapitulation of the tonic in sonata form re-' +
-        'establishes the tonal centre at scheduled boundaries (the start of the ' +
-        'recapitulation, the coda) so the audience can locate themselves harmonically ' +
-        'across long-form harmonic departures.  Both are periodic-reference structural ' +
-        'patterns that hold global integrity by emitting a known-reference event at a ' +
-        'controlled cadence.',
+        'The per-orbit reference-strip pickup re-establishes the gain/offset reference after each orbit\'s drift, as MUS 1.25\'s tonic substrate recurs after each excursion to hold a long span together.',
     },
     {
       type: 'analogy',

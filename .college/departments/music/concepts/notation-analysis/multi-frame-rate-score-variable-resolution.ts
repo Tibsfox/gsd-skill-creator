@@ -104,48 +104,6 @@ export const multiFrameRateScoreVariableResolution: RosettaConcept = {
         'density — the same record can be read at several selectable point- ' +
         'set densities without changing the underlying surface.',
     },
-    {
-      type: 'analogy',
-      targetId: 'selectable-bit-rate-telemetry',
-      description:
-        'Pioneer 5 (1960-03-11) anchored the engineering exemplar: the ' +
-        'Telebit PCM digital encoder supported selectable telemetry bit- ' +
-        'rates that traded data density for energy-per-bit (Shannon coding ' +
-        'theorem) as the spacecraft receded along its heliocentric ' +
-        'trajectory. The 36.2 million km long-distance record (26 June 1960) ' +
-        'was set at the slow long-distance bit-rate. Same magnetometer, ' +
-        'same proportional counter, same Geiger tube; same physical ' +
-        'interplanetary record; several selectable resolutions across which ' +
-        'that record was downlinked.',
-    },
-    {
-      type: 'analogy',
-      targetId: 'modern-jazz-analytic-strata',
-      description:
-        'Modern-jazz chart practice reads one underlying composition at four ' +
-        'parallel resolution strata: head (sixteenth-note resolution, every ' +
-        'event labelled), solo-changes (improvising soloist works against ' +
-        'chord-tone targets at half-note resolution), comping (rhythm-section ' +
-        'reads at chord-per-bar resolution with slash-rhythm placeholders), ' +
-        'leadsheet (the unifying surface). Origin Records production ' +
-        'aesthetic (John Bishop, founded 1997 in Seattle) preserves the ' +
-        'strata as physically separable in the audio recording.',
-    },
-    {
-      type: 'analogy',
-      targetId: 'multi-generational-continental-cognition',
-      description:
-        'Monarch (Danaus plexippus) annual continental migration cognition ' +
-        'reads one underlying continental score at four selectable resolutions ' +
-        'matched to four physiologically distinct generational cohorts: ' +
-        'short-lived breeding generations at week-by-week resolution within ' +
-        'their narrow physiological windows, the autumn super-generation at ' +
-        'month-by-month resolution across the 4,000 km southward leg, the ' +
-        'diapausing colony at near-stasis resolution across the winter. The ' +
-        'cohort itself is the chooser. Time-compensated sun compass + dual- ' +
-        'cryptochrome magnetic-inclination compass anchored in the central ' +
-        'complex (Reppert et al. 2010, 2018).',
-    },
   ],
   metadata: {
     musDegree: '1.14',

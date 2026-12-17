@@ -51,7 +51,7 @@ export const cascodePreampPioneer1: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-noise-budget-friis-cascade',
+      targetId: 'elec-noise-figure',
       description:
         'The Friis cascade equation F_total = F1 + (F2-1)/G1 + ... is the analytical tool that ' +
         'justifies the cascode\'s parts-screening budget collapse onto Q1. Without Friis, the ' +

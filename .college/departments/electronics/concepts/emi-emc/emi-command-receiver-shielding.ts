@@ -51,7 +51,7 @@ export const emiCommandReceiverShielding: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.7-legibility-in-noise',
+      targetId: 'music-tonality',
       description:
         'The IRIG receiver asserting a legible audio signal against an unstable EMI background ' +
         'is the structural rhyme of an ambiguous-tonal-centre composition asserting legibility ' +

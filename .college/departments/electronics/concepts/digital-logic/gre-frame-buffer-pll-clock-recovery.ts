@@ -97,14 +97,9 @@ export const greFrameBufferPllClockRecovery: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.57-mosaic-stitching-as-form',
+      targetId: 'mus-1.57-mosaic-assembly-computation',
       description:
-        'The 286-line × 14-framelet mosaic-stitching gesture in the GRE — assembling ' +
-        'discrete sub-units into a continuous coherent whole through carefully-engineered ' +
-        'alignment registers — is the structural rhyme of the music degree\'s motivic-' +
-        'fragment-stitching gesture: each is an assembly across discrete sub-units into ' +
-        'a continuous form, and each depends on a precision alignment register (the GRE\'s ' +
-        'frame-sync rollover counter; the music\'s tonal-centre return)',
+        'The GRE stitches 286 lines × 14 framelets into one image through precise alignment registers, as MUS 1.57 concatenates coherent units into one piece through an assembly rule and seam operator.',
     },
   ],
   metadata: {

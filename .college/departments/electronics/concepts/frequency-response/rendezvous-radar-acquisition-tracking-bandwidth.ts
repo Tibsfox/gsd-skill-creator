@@ -38,7 +38,7 @@ export const rendezvousRadarAcquisitionTrackingBandwidth: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-pll-tracking-rate-threshold',
+      targetId: 'elec-phase-locked-loop',
       description:
         'The Doppler-tracking PLLs tracking-rate threshold omega_dot_max = zeta omega_n^2 / pi ' +
         'sets the maximum smooth Doppler-rate the loop can follow without losing lock. Westinghouse ' +
@@ -47,7 +47,7 @@ export const rendezvousRadarAcquisitionTrackingBandwidth: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-noise-bandwidth',
+      targetId: 'elec-noise-figure',
       description:
         'The loop-bandwidth formula B_L = (omega_n/2)(zeta + 1/(4 zeta)) is the noise-equivalent ' +
         'bandwidth of the closed-loop transfer function H(s); it is the integral of |H(j omega)|^2 ' +
@@ -57,7 +57,7 @@ export const rendezvousRadarAcquisitionTrackingBandwidth: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-radar-equation',
+      targetId: 'elec-friis-transmission',
       description:
         'The radar equation SNR ~ P_t G_t G_r lambda^2 G_p / [(4 pi)^3 R^4 k_B T_0 F B_IF L] sets ' +
         'the closure-phase SNR-vs-range function: 12 dB SNR rise per range-halving. This is the ' +
@@ -94,12 +94,9 @@ export const rendezvousRadarAcquisitionTrackingBandwidth: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.43-closure-form',
+      targetId: 'mus-1.43-rendezvous-production-aesthetic',
       description:
-        'The descending-phrase cadence in the MUS 1.43 song-cycle progression is the structural rhyme ' +
-        'of the rendezvous-radar bandwidth narrowing: each is a closure-form gesture resolving at the ' +
-        'narrowest admissible value -- the cadence at scale-degree 1, the radar at the narrowest ' +
-        'B_L the targets dynamics permit.',
+        'The Gemini 6A radar narrowed its Doppler-loop bandwidth as the vehicles closed, as MUS 1.43\'s two production threads converge at the chorus to within a station-keeping tolerance and hold formation.',
     },
   ],
   metadata: {

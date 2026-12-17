@@ -17,11 +17,6 @@ export const harnessAsSubstrate: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'cross-reference',
-      targetId: 'sci-boundary-condition',
-      description: 'Harness as substrate is the agent-systems instantiation of the boundary-condition Rosetta concept (Markov blanket)',
-    },
-    {
       type: 'dependency',
       targetId: 'agent-episode-package',
       description: 'The harness emits an episode package per run — the canonical artifact for offline analysis',

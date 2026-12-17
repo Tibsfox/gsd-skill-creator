@@ -34,7 +34,7 @@ export const skillPrivilegeBoundary: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'security-capability-model',
+      targetId: 'code-capability-based-security',
       description: 'Privilege boundary is the agent-system instantiation of capability-based security',
     },
     {

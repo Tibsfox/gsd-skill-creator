@@ -35,7 +35,7 @@ export const skillCoverageMetric: RosettaConcept = {
     },
     {
       type: "analogy",
-      targetId: "logic-code-coverage",
+      targetId: "code-software-testing",
       description: "Maps statement/branch code coverage onto skills: skill clauses are the coverable units and a trajectory is the test run, so an unexercised clause is dead-until-tested rather than known-correct.",
     },
     {

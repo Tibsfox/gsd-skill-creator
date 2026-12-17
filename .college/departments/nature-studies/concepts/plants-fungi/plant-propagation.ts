@@ -22,6 +22,11 @@ export const plantPropagation: RosettaConcept = {
       targetId: 'nature-tree-identification',
       description: 'Tree and plant identification is prerequisite knowledge for choosing appropriate propagation methods per species',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'envr-conservation-strategies',
+      description: 'Seed saving and propagation supply ex situ conservation: seed banks store seed, and propagated stock replants restoration sites.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

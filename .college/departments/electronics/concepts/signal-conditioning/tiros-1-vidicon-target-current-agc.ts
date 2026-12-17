@@ -56,7 +56,7 @@ export const tiros1VidiconTargetCurrentAgc: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-peak-detector-loop',
+      targetId: 'elec-agc-servo-loop',
       description:
         'The keystone AGC stage is a back-porch keyed peak-detector first-order ODE with ' +
         'asymmetric attack/release time constants: τ_charge × dV_AGC/dt = V_in_peak − V_AGC ' +
@@ -66,19 +66,7 @@ export const tiros1VidiconTargetCurrentAgc: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-variable-gain-amplifier',
-      description:
-        'The AGC stage is a transconductance-modulated common-emitter variable-gain ' +
-        'amplifier whose static gain map A_v(V_AGC) = G0/(1 + K·V_AGC) derives from the ' +
-        'small-signal transconductance gm = I_C/V_T of a germanium-NPN transistor with ' +
-        'base bias linearly modulated by V_AGC. The 1/(1 + KV) hyperbolic curve gives ' +
-        'smooth compression across the 60 dB illumination range without over-compression ' +
-        'of mid-tones — the property that synoptic-meteorology cloud-feature recognition ' +
-        'depends on.',
-    },
-    {
-      type: 'dependency',
-      targetId: 'elec-photoconductive-vidicon-readout',
+      targetId: 'elec-transimpedance-amplifier',
       description:
         'The video front-end is a 1/2-inch RCA C-23507 photoconductive vidicon (Sb2S3 ' +
         'antimony-trisulphide target) modeled as an electron-beam-scanned current source ' +
@@ -88,7 +76,7 @@ export const tiros1VidiconTargetCurrentAgc: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-dc-restorer-clamp',
+      targetId: 'elec-diode-rectification',
       description:
         'The back-porch keyed-clamp is a DC-restorer / clamp circuit that re-samples the ' +
         'video signal at every horizontal-sync interval to extract a known dark-reference ' +
@@ -98,7 +86,7 @@ export const tiros1VidiconTargetCurrentAgc: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.15-cadential-return',
+      targetId: 'mus-1.21-recursive-return-pid-feedback',
       description:
         'The per-horizontal-sync back-porch pedestal is the structural rhyme of a ' +
         'cadential-return musical gesture: each is a periodic re-anchoring of a known ' +

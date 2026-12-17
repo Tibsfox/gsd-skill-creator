@@ -88,7 +88,7 @@ export const allUpFirstTake: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'music-recording-aesthetics',
+      targetId: 'music-production',
       description:
         'The all-up first-take primitive depends on the recording-' +
         'aesthetics framework: the recorded artifact has a distinct ' +
@@ -98,7 +98,7 @@ export const allUpFirstTake: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'music-ensemble-performance',
+      targetId: 'music-ensemble-playing',
       description:
         'The whole-band whole-song single-pass case depends on ensemble-' +
         'performance fundamentals: tempo, attack, dynamic envelope, and ' +
@@ -143,18 +143,6 @@ export const allUpFirstTake: RosettaConcept = {
         'transient-pulse acoustic primitive at Domain 2; the cross-degree ' +
         'pairing maps the rhythm-content axis to the rhythm-commitment ' +
         'axis as orthogonal Domain 2 sub-spaces.',
-    },
-    {
-      type: 'analogy',
-      targetId: 'mus-1.55-micro-timing-and-the-pocket',
-      description:
-        'MUS 1.55 framed sub-100-ms expressive timing deviation as an ' +
-        'ensemble-identity marker on the WITHIN-TAKE axis (the pocket ' +
-        'lives inside the performance). MUS 1.64 reframes a complementary ' +
-        'committal pattern on the WHOLE-TAKE axis (the whole performance ' +
-        'is committed at once). Both are post-1965 ensemble aesthetics; ' +
-        'the difference is the temporal scope (sub-measure vs. whole-' +
-        'recording).',
     },
   ],
   metadata: {

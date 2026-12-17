@@ -22,6 +22,11 @@ export const knowledgeJustification: RosettaConcept = {
       targetId: 'philo-epistemology',
       description: 'Justified true belief and Gettier problems are core topics within the study of epistemology',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'philo-thought-experiments',
+      description: 'Gettier\'s counterexamples are thought experiments: hypothetical cases built to test whether justified true belief is enough for knowledge.',
+    },
   ],
   complexPlanePosition: {
     real: 0.3,

@@ -28,11 +28,6 @@ export const hybridRetrieval: RosettaConcept = {
       targetId: 'agent-content-addressed-storage',
       description: 'Both channels operate over the same content-addressed substrate but index different surface forms',
     },
-    {
-      type: 'analogy',
-      targetId: 'ir-bm25-dense-hybrid',
-      description: 'The same hybrid pattern from classical IR systems, applied to agent memory',
-    },
   ],
   complexPlanePosition: {
     real: -0.2,

@@ -37,7 +37,7 @@ export const tidSeuGermanium: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-bipolar-bias-stability',
+      targetId: 'elec-load-line-analysis',
       description:
         'Emitter-resistor DC negative-feedback degeneration is the era-universal anti-drift technique that ' +
         'Pioneer 3 used against TID-driven I_CBO rise; the same topology is the structural foundation of ' +
@@ -45,21 +45,12 @@ export const tidSeuGermanium: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-discriminator-threshold',
+      targetId: 'elec-schmitt-trigger-hysteresis',
       description:
         'Diode-coupled discriminator threshold defines the SEU false-count cross-section: as cumulative TID ' +
         'degrades preamp gain, the SEU-induced ΔV_BE transient that does not exceed threshold at nominal ' +
         'bias may exceed it after dose accumulation, making the SEU cross-section an emergent function of ' +
         'mission duration',
-    },
-    {
-      type: 'analogy',
-      targetId: 'mus-1.10-slow-fade-cadence',
-      description:
-        'Cumulative TID is itself a slow fade — a monotone drift in the bias point that does not produce ' +
-        'any single dramatic event but, integrated over hours, shifts the discriminator margin. The MUS 1.10 ' +
-        'slow-fade-to-silence cadence is the structural rhyme: a structurally-weighted slow gesture that ' +
-        'resolves before the next discrete event arrives',
     },
   ],
   metadata: {

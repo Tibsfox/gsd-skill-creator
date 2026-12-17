@@ -40,27 +40,16 @@ export const squarewaveInverterVacuumTube: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-cross-coupled-positive-feedback',
+      targetId: 'elec-oscillators',
       description:
         'Self-oscillation depends on a cross-coupled positive-feedback path between the two ' +
         'switch bases through the opposite primary half; remove either path and the topology dies',
     },
     {
-      type: 'dependency',
-      targetId: 'elec-emi-shielding-leakage-ringing',
-      description:
-        'Leakage-inductance ringing at switch transitions sets the EMI band that the spacecraft-' +
-        'level shield must contain; without shielding the 5 MHz ringing radiates into the ' +
-        'magnetometer and corrupts science telemetry',
-    },
-    {
       type: 'analogy',
-      targetId: 'mus-1.37-self-oscillating-positive-feedback',
+      targetId: 'mus-1.22-sustained-collective-execution',
       description:
-        'The Royer self-oscillating cross-coupled feedback is the structural rhyme of any musical ' +
-        'self-sustaining tension-and-resolution pattern that generates its own pulse from internal ' +
-        'reinforcement rather than from an external clock — both are saturating-element structures ' +
-        'whose frequency is set by an internal balance equation',
+        'The Royer inverter sets its oscillation frequency from an internal flux balance with no external clock, as MUS 1.22\'s leaderless ensemble takes its tempo from the substrate\'s cycle, not a conductor.',
     },
   ],
   metadata: {

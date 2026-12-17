@@ -55,24 +55,10 @@ export const contourNotationLineFluxRing: RosettaConcept = {
         'analytic; both are music-theoretic primitives.',
     },
     {
-      type: 'analogy',
-      targetId: 'paleoclimate-proxy-record',
-      description:
-        'The Douglas-fir ring-width profile is a 1D climate-history contour ' +
-        'rendered in radial wood structure; the Van Allen flux-vs-altitude trace ' +
-        'is a 1D radiation-belt contour rendered in altitude-indexed counts. Both ' +
-        'are contours that became readable when the right discipline was applied. ' +
-        'Bill Frisell’s chord-melody is the musical analog — a contour rendered in ' +
-        'pitched time whose harmonic implication is folded into voice-leading.',
-    },
-    {
       type: 'dependency',
-      targetId: 'long-line-listening',
+      targetId: 'music-melodic-contour',
       description:
-        'Contour reading depends on holding the long line in working memory ' +
-        '(Cone 1968 Musical Form and Musical Performance). The reader who ' +
-        'attends only to local fluctuations cannot read a contour; the analytic ' +
-        'skill is the integrative reading of the curve as gesture.',
+        'Contour notation generalises melodic contour, the shape of rises and falls in pitch over time, to any curve indexed by one parameter, such as flux density by altitude or ring width by radius.',
     },
   ],
   metadata: {

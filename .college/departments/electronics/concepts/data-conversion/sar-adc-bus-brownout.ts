@@ -54,7 +54,7 @@ export const sarAdcBusBrownout: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-comparator-differential-pair',
+      targetId: 'elec-schmitt-trigger-hysteresis',
       description:
         'SAR conversion depends on a comparator with input-referred offset ≤1 LSB across ' +
         'the operating temperature range. Era-original 2N697 hand-screened pair gives ' +
@@ -71,16 +71,6 @@ export const sarAdcBusBrownout: RosettaConcept = {
         'to ±0.1 % matching gives ±0.5 LSB DNL at MSB transition for a 9-bit converter. ' +
         'Modern monolithic SAR ADCs use trim + digital error correction to recover the ' +
         'same DNL margin at 12 bits or higher.',
-    },
-    {
-      type: 'dependency',
-      targetId: 'elec-jfet-source-follower-sample-hold',
-      description:
-        'SAR conversion depends on a sample-and-hold buffer whose droop rate over the ' +
-        'conversion window is below 1 LSB. Era-original 2N4416 silicon JFET source-follower ' +
-        'with C_HOLD = 100 pF gives droop ≈ 0.024 LSB at +25 °C, rising to ~0.24 LSB at ' +
-        '+60 °C. Modern monolithic SAR ADCs integrate the S/H on-die with the comparator ' +
-        '(ADS7042 internal C_HOLD = 24 pF; gate-leak <1 pA on-die).',
     },
     {
       type: 'dependency',
@@ -105,26 +95,15 @@ export const sarAdcBusBrownout: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-passive-divider-bus-rail',
+      targetId: 'elec-ohms-law-fundamentals',
       description:
-        'Bus-rail-coupling failure mode: the V_REF rail is generated as a passive-divider ' +
-        'fraction of the regulated +29.5 V main bus (alpha = 0.1723; V_REF = 5.083 V at ' +
-        'design point). Bus-droop-tolerant by design: V_REF tracks bus droop transparently. ' +
-        'But bus-collapse-intolerant: when V_BUS falls below the V_REF buffer input common-' +
-        'mode floor (~+12 V), V_REF sags under DAC load and the conversion silently ' +
-        'corrupts. The Block III redesign decoupled this via a Zener-clamped regulator.',
+        'V_REF is a passive-divider fraction (alpha = 0.1723) of the +29.5 V main bus; the series-resistance and KVL analysis of a divider explains why V_REF tracks bus droop.',
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.31-instrument-tuning-drift-silent-corruption',
+      targetId: 'music-ensemble-playing',
       description:
-        'The data-converter SAR ADC silently returns wrong codes under V_REF collapse: ' +
-        'the codes are within range; the downstream telemetry cannot distinguish the ' +
-        'corruption from valid data. Music-domain analog: a stringed instrument whose ' +
-        'tuning has drifted but whose performer cannot hear the drift produces in-key ' +
-        'notes that are systematically wrong. Both are silent-corruption modes that ' +
-        'cannot self-flag — the failure surfaces only when an external reference (the ' +
-        'ground operator, the audience) detects the drift.',
+        'A SAR ADC under V_REF collapse returns in-range but wrong codes, as a drifted instrument plays in-key but wrong notes, the fault ensemble intonation catches by tuning to other players.',
     },
     {
       type: 'cross-reference',

@@ -22,7 +22,7 @@ export const pointOfView: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'psych-attribution-theory',
+      targetId: 'psych-social-cognition',
       description: 'Attribution errors in psychology mirror unreliable narrator effects -- both involve systematic distortions in perspective',
     },
   ],

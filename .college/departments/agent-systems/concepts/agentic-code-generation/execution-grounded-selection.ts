@@ -21,8 +21,8 @@ export const executionGroundedSelection: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'rosetta-execution-grounded-selection',
-      description: 'Anchored at the rosetta-core level as concept #9',
+      targetId: 'execution-grounded-selection',
+      description: 'This concept is what the execution-grounded-selection skill applies: pick among candidate outputs by running them on diverse inputs and clustering by behavioural fingerprint.',
     },
     {
       type: 'cross-reference',

@@ -48,7 +48,7 @@ export const surveyor4DegradedLinkMarginFloor: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-limiting-amplifier',
+      targetId: 'elec-agc-servo-loop',
       description:
         'The keystone IF stage is a limiting amplifier with soft-clipped saturation. A 60 dB ' +
         'input dynamic range maps to a sub-3 dB output dynamic range at the limiter; the ' +
@@ -59,18 +59,7 @@ export const surveyor4DegradedLinkMarginFloor: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-agc-carrier-tracking-loop',
-      description:
-        'The AGC error amplifier compares an envelope detector to a fixed reference and drives ' +
-        'a VGA gain back toward maintaining the envelope at the reference. The closed-loop ' +
-        'control law is approximately vga_gain = V_AGC_REF / V(env_filt) with hard-floor and ' +
-        'ceiling protection. The AGC absorbs slow link-amplitude variation but cannot remove ' +
-        'the noise pedestal — at low signal it raises the noise alongside the signal, defining ' +
-        'the floor.',
-    },
-    {
-      type: 'dependency',
-      targetId: 'elec-matched-filter-lpf',
+      targetId: 'elec-modulation-multiplexing',
       description:
         'The post-detection low-pass filter at f_3dB = 0.7 × R_b implements the matched-filter ' +
         'approximation: maximises post-detection SNR for rectangular bit pulses; tighter LPF ' +
@@ -89,15 +78,9 @@ export const surveyor4DegradedLinkMarginFloor: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.59-engineering-lineage-closure-form',
+      targetId: 'mus-1.59-elegy-timbre-loss-vector',
       description:
-        'The engineering-lineage closure as a closure-form gesture in MUS 1.59 maps onto the ' +
-        'eye-margin floor as a closure gesture in the multi-parameter optimisation. Both are ' +
-        'local-floor gestures that resolve at structurally-weighted joint optima. The musical ' +
-        'reprise resolves at the structurally-weighted return-of-material; the eye-margin floor ' +
-        'resolves at the structurally-weighted joint optimum across AGC, LPF, and Schmitt ' +
-        'parameters. Both are closure gestures whose mathematics is multi-parameter ' +
-        'optimisation rather than single-knob decision.',
+        'Surveyor 4\'s chain held the telemetry eye open until the spacecraft was lost, as MUS 1.59\'s elegy timbre conserves the source\'s dynamics so the recording carries the memorial of an absence.',
     },
   ],
   metadata: {

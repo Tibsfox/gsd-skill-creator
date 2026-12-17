@@ -59,7 +59,7 @@ export const lowSideCurrentShuntTelemetry: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-low-side-current-shunt',
+      targetId: 'elec-instrumentation-amplifier',
       description:
         'The keystone shunt sits between the bottom of the solenoid coil and ground, ' +
         'putting the measurement nodes at near-ground potential where a discrete-bipolar ' +
@@ -70,7 +70,7 @@ export const lowSideCurrentShuntTelemetry: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-differential-amplifier-cmrr',
+      targetId: 'elec-differential-pair',
       description:
         'The CMRR-limited differential amplifier converts the floating shunt voltage ' +
         'into a ground-referenced output. Era-original µA709 + matched 2N2222 LTP at ' +
@@ -80,18 +80,7 @@ export const lowSideCurrentShuntTelemetry: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-pwm-edge-rejection',
-      description:
-        'PWM falling-edge flyback transients couple capacitively into the sense-line ' +
-        'pair as 5-10 V common-mode spikes through ~5-20 pF of parasitic PCB capacitance. ' +
-        'The diff-amp\'s common-mode input range and CMRR at edge-harmonic frequencies ' +
-        'set whether the spikes saturate the amplifier or are rejected within the ' +
-        'measurement floor. Modern current-sense ICs specify ±70 V CM input range to ' +
-        'cover the flyback transient.',
-    },
-    {
-      type: 'dependency',
-      targetId: 'elec-threshold-comparator-hysteresis',
+      targetId: 'elec-schmitt-trigger-hysteresis',
       description:
         'The 200 mV threshold comparator emits the discrete "valve-open" telemetry ' +
         'word. Hysteresis (~50 mV) is set by a positive-feedback resistor pair to ' +
@@ -110,16 +99,6 @@ export const lowSideCurrentShuntTelemetry: RosettaConcept = {
         'and the rejection of surrounding common-mode interference. Both are ' +
         'LIFT-AND-RESET gestures: the solo voice lifts away from the band collective, ' +
         'the current pulse lifts the spacecraft for 2.5 seconds.',
-    },
-    {
-      type: 'analogy',
-      targetId: 'nasa-1.63-surveyor-6-controlled-hop',
-      description:
-        'The Surveyor 6 controlled-hop manoeuvre — the LIFT-AND-RESET §6.6 candidate-' +
-        'form origin point — was instrumented by the current-telemetry chain this ELC ' +
-        'concept describes. The structural rhyme is that the chain *measured* the ' +
-        'event whose engineering significance the NASA degree narrates: relight + ' +
-        'lift + translate + reland, three vernier engines simultaneously, 2.5 seconds.',
     },
   ],
   metadata: {

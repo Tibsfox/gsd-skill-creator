@@ -18,7 +18,7 @@ export const cosmology: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'geo-stellar-evolution',
+      targetId: 'geo-stars-galaxies',
       description: 'Stellar evolution and galaxy formation are studied at the intersection of physics and astronomy',
     },
   ],

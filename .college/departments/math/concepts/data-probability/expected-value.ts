@@ -18,7 +18,7 @@ export const expectedValue: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'stat-expected-value',
+      targetId: 'stat-expected-value-risk',
       description: 'Statistical applications of expected value appear in gambling, insurance, and finance',
     },
   ],

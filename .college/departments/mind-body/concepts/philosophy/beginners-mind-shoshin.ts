@@ -63,7 +63,7 @@ export const beginnersMindShoshin: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-med-mindfulness',
+      targetId: 'mb-med-vipassana',
       description:
         'Mindfulness meditation cultivates the non-judgmental awareness that beginner\'s mind describes',
     },

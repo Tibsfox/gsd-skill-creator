@@ -54,14 +54,14 @@ export const singleOutputDefinitiveComputation: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'signal-detection-theory',
+      targetId: 'data-signal-detection-theory',
       description:
         'The single-output algorithmic primitive is a specialisation of Bayesian decision theory ' +
         'where the output cardinality is exactly one and the algorithm halts after committing.',
     },
     {
       type: 'analogy',
-      targetId: 'music-form',
+      targetId: 'mus-1.46-landing-and-rooting-form',
       description:
         'The single-output computation is the Form-domain cousin of the single-residency form: ' +
         'where Form-domain landing-and-rooting (1.46) commits to one location after arrival, ' +

@@ -88,7 +88,7 @@ export const pressurePcmTelemetry: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.19-cabin-tone-redundant-vote',
+      targetId: 'mus-1.35-counterpoint-as-redundancy',
       description:
         'Two-of-three voting decouples false-alarm probability from missed-detection ' +
         'probability in the data-converter; chord-voicing redundancy decouples ' +

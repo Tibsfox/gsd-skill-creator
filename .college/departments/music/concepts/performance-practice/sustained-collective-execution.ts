@@ -86,9 +86,9 @@ export const sustainedCollectiveExecution: RosettaConcept = {
       description: 'Domain-12 anchored corner — continuous-coupled-pair case (cardinality 2, real-time-partner-correction). The coupled-endurance primitive is the cardinality-axis sibling of this concept: where MUS 1.42 treats the dyadic case with explicit leader/follower roles and tight pair-coupling, MUS 1.22 generalises to the n-voice case with no consistent leader and local-interaction-graph coupling. The FRM (formation/coupled-pair primitive) anchor MUS 1.42 newly registered is generalised here from dyad to colony — colony-coordination-graph extends FRM to the n-voice ensemble through local-interaction-graph dynamics.',
     },
     {
-      type: 'dependency',
-      targetId: 'music-collective-improvisation',
-      description: 'Long-form-continuous-collective-set reading depends on Berliner 1994 and Monson 1996 treatments of collective improvisation as a measurable performance-practice variable rather than a romantic notion; sustained-collective-execution sits at the intersection of collective improvisation and continuous-load endurance.',
+      type: 'cross-reference',
+      targetId: 'mus-1.10-symbiotic-pair-counterpoint',
+      description: 'Sustained collective execution reads collective improvisation through Berliner 1994 and Monson 1996, as MUS 1.10 does for improvised pair counterpoint, and adds continuous load across n voices.',
     },
   ],
   metadata: {

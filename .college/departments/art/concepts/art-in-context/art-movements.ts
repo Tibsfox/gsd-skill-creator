@@ -19,8 +19,8 @@ export const artMovements: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'hist-modern-history',
-      description: 'Art movements respond to and reflect their historical moment',
+      targetId: 'hist-periodization',
+      description: 'Art movements are named periods of shared style, so their boundaries raise the questions periodization asks about how history is divided and whose history is centered.',
     },
     {
       type: 'cross-reference',

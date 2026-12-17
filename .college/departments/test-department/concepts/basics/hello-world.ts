@@ -23,7 +23,7 @@ export const helloWorld: RosettaConcept = {
   relationships: [
     {
       type: 'analogy',
-      targetId: 'math-variables',
+      targetId: 'math-variables-unknowns',
       description: 'Variables in Hello World are like variables in algebra -- named containers for values',
     },
   ],

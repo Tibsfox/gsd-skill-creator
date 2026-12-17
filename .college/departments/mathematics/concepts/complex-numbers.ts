@@ -27,7 +27,7 @@ export const complexNumbers: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'culinary-flavor-pairing',
+      targetId: 'cook-flavor-pairing',
       description: 'Flavor pairing as complex mapping -- balancing real (taste) and imaginary (aroma) dimensions',
     },
     {

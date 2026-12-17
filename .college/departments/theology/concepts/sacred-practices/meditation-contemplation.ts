@@ -26,7 +26,7 @@ export const meditationContemplation: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-diaphragmatic-breathing',
+      targetId: 'mb-breath-diaphragmatic',
       description: 'Breath-based contemplative practices in multiple traditions parallel the diaphragmatic breathing techniques of mind-body education',
     },
   ],

@@ -31,7 +31,7 @@ export const fastSlowCoevolution: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'adaptive-systems-multi-timescale',
+      targetId: 'adaptive-systems-two-time-scale-population-selection',
       description: 'Fast/slow co-evolution is a multi-timescale adaptive-system pattern',
     },
   ],

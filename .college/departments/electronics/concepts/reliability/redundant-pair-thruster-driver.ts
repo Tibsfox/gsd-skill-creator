@@ -51,22 +51,13 @@ export const redundantPairThrusterDriver: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-bjt-saturation-power-driver',
+      targetId: 'elec-bjt-switching',
       description:
         'The redundant-pair driver operates each BJT in low-side saturation at 4 A peak ' +
         'coil current and ~0.7 V V_CE_sat; understanding common-emitter saturation, the ' +
         'I_C/I_B knee, and SOA quarter-circle is prerequisite to applying the per-driver ' +
         'derating that drops the single-channel failure rate to the level where pair ' +
         'redundancy provides meaningful margin',
-    },
-    {
-      type: 'dependency',
-      targetId: 'elec-flyback-diode-inductive-clamp',
-      description:
-        'The solenoid-coil inductive-kick at de-energise is clamped by the flyback diode ' +
-        'across the coil; without flyback, V_CE on the BJT collectors rises above V_CEO ' +
-        'and the driver enters secondary breakdown. Flyback-diode continuity is one of ' +
-        'the FMECA single-point-of-failure modes that must be verified at integration',
     },
     {
       type: 'dependency',
@@ -90,16 +81,9 @@ export const redundantPairThrusterDriver: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.39-redundant-pair-voicing',
+      targetId: 'mus-1.35-counterpoint-as-redundancy',
       description:
-        'The redundant-pair driver topology has a structural rhyme in musical redundant- ' +
-        'pair voicing: the moments in ensemble writing when two voices carry the same ' +
-        'melodic line in unison, allowing one voice to falter without losing the line\'s ' +
-        'continuity. The OAMS driver-pair is the engineering equivalent: two transistors ' +
-        'carry the same firing command in unison; either one can drop out without losing ' +
-        'the firing. The CMF analog is when both voices share the same breath-mark or ' +
-        'follow the same conductor cue — a conductor lapse takes both voices out at the ' +
-        'same instant, regardless of how independent the parts are notated',
+        'Either transistor of the OAMS redundant driver pair can drop out without losing the firing command, as MUS 1.35\'s contrapuntal texture survives the loss of any one voice.',
     },
     {
       type: 'analogy',

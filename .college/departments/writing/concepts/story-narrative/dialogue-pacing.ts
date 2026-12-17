@@ -22,7 +22,7 @@ export const dialoguePacing: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'lang-conversation-strategies',
+      targetId: 'lang-conversation-pragmatics',
       description: 'Real conversation strategies (turn-taking, repair) inform realistic fictional dialogue',
     },
   ],

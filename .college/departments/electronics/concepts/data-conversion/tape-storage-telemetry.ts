@@ -46,7 +46,7 @@ export const tapeStorageTelemetry: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-bjt-common-emitter-audio',
+      targetId: 'elec-transistor-amplifiers',
       description:
         'Record amplifier and playback pre-amplifier are 2N1308-class germanium ' +
         'common-emitter audio-band stages with A_v ≈ 50; the pair is matched by ' +
@@ -55,7 +55,7 @@ export const tapeStorageTelemetry: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-faraday-induced-emf',
+      targetId: 'phys-electromagnetic-induction',
       description:
         'The data-conversion mechanism is Faraday induction: V_play = N × dΦ/dt = ' +
         'N × v_p × dΦ/dx, where the recorded flux pattern Φ(x) is inscribed by ' +
@@ -83,7 +83,7 @@ export const tapeStorageTelemetry: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.4-varispeed-playback',
+      targetId: 'music-production',
       description:
         'Storage-then-replay decouples production-rate from consumption-rate in ' +
         'the data-converter; varispeed playback decouples performance-rate from ' +

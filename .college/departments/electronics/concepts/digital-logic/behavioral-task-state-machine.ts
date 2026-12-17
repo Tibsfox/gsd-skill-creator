@@ -52,13 +52,9 @@ export const behavioralTaskStateMachine: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.18-contingency-reversal-rhyme',
+      targetId: 'mus-1.18-operant-conditioning-algorithm',
       description:
-        'The orbital-attitude thermal-gradient that inverted Enos\'s reward/shock decoder is the ' +
-        'structural rhyme of a chord-substitution or mode-inversion pattern: each is a margin that ' +
-        'turns out to be insufficient at one unscreened operating corner, exposing the design to ' +
-        'failure precisely when the operating environment is most demanding. (MUS 1.18 partner is ' +
-        'pending Wave-3+ MUS build.)',
+        'Enos\'s reward/shock decoder is the hardware side of the reinforcement loop MUS 1.18 formalises; the thermal gradient that inverted the decoder flipped the reward signal the policy update relies on.',
     },
     {
       type: 'cross-reference',

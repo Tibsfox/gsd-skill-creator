@@ -72,13 +72,9 @@ export const storageTimeBitRateLimit: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.14-structural-rhyme-partner',
+      targetId: 'mus-1.14-multi-frame-rate-score-variable-resolution',
       description:
-        'The bit-rate-ceiling-from-stored-energy pattern is the structural rhyme of how the ' +
-        'inherent decay time of an instrument\'s voiced tone bounds the maximum musical-phrase ' +
-        'rate that retains intelligibility. Both are operating-point models of how stored ' +
-        'energy bounds the information-carrying rate of a signal; both expose hard limits ' +
-        'derived from physical first principles that no amount of design effort can exceed.',
+        'Storage time caps a saturating BJT keyer\'s bit rate; MUS 1.14 reads one score at a resolution matched to the reader\'s channel capacity, so both bound the information rate by the channel.',
     },
   ],
   metadata: {

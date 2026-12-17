@@ -62,18 +62,7 @@ export const faith7InstrumentationAmpChain: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-current-source-tail',
-      description:
-        'The tail current source is the lever that sets the CMRR ceiling. R_E1 = 100 Ω of ' +
-        'emitter degeneration on the Q3 current-source raises the tail-source output ' +
-        'impedance from r_o_Q3 (≈ 50 kΩ at I_C = 3 mA) toward the textbook ideal of ∞. The ' +
-        'Faith 7 flight build used hand-screened matched-pair Q3/Q3-prime for a current ' +
-        'mirror, with R_E1 = 100 Ω trimmed at integration. Modern InAmps replace this with ' +
-        'a chopper-stabilised current source whose effective r_o exceeds 1 GΩ.',
-    },
-    {
-      type: 'dependency',
-      targetId: 'elec-anti-alias-filter',
+      targetId: 'elec-data-conversion-dsp',
       description:
         'The first-pole anti-alias network is sized to two coupled constraints: per-channel ' +
         'Nyquist (f_Nyquist = f_sample / 2 = 2.5 Hz) and crosstalk-free aperture (must clear ' +
@@ -83,7 +72,7 @@ export const faith7InstrumentationAmpChain: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-pcm-commutator',
+      targetId: 'elec-modulation-multiplexing',
       description:
         'The Mercury PCM commutator is a 50-channel time-division multiplexer running at ' +
         '5 sps frame rate (250 sps effective sample rate distributed across channels). ' +
@@ -93,17 +82,9 @@ export const faith7InstrumentationAmpChain: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.32-call-and-response-across-failed-bus',
+      targetId: 'mus-1.32-manual-fallback-rehearsed-redundancy',
       description:
-        'The instrumentation-bus survival under adjacent-bus failure is the structural ' +
-        'rhyme of the call-and-response gesture in MUS 1.32: the autopilot bus and the ' +
-        'telemetry bus call out their failures (inverter brownout, false 0.05g signal); ' +
-        'the instrumentation bus answers from a CMRR-protected front-end whose response ' +
-        'is bounded by a known offset (the per-channel reference) regardless of what the ' +
-        'calling buses are saying. Both are exchanges across a void: a song answered ' +
-        'across the silence of the next ridge versus an analog reading delivered across ' +
-        'the harness from a transducer whose excitation rail held even as adjacent rails ' +
-        'sagged.',
+        'Faith 7\'s instrumentation chain kept delivering readings after the Orbit 19 telemetry-bus failure, the degraded-primary case MUS 1.32 meets with Cooper\'s rehearsed, warm-kept manual retrofire.',
     },
   ],
   metadata: {

@@ -21,7 +21,7 @@ export const ethicalFrameworks: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'crit-ethical-reasoning',
+      targetId: 'philo-applied-ethics',
       description: 'Ethical frameworks provide the theoretical basis for applied ethical reasoning',
     },
     {

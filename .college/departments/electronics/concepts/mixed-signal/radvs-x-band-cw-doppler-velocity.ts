@@ -40,7 +40,7 @@ export const radvsXBandCwDopplerVelocity: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-rf-square-law-mixer',
+      targetId: 'elec-mixers-detectors',
       description:
         'The Janus 4-beam Doppler decomposition depends on a square-law mixer per beam: the ' +
         'mixer\'s output v_if = K * v_rf * v_lo extracts the audio-band Doppler-difference ' +
@@ -50,7 +50,7 @@ export const radvsXBandCwDopplerVelocity: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-agc-peak-detector',
+      targetId: 'elec-agc-servo-loop',
       description:
         'The 60 dB AGC range is set by a peak-detector loop with τ_attack ≈ 1 ms and τ_release ≈ 1 s. ' +
         'The AGC must hold the post-IF-cascade envelope within ±1 dB across the 1000-fold lunar ' +
@@ -69,16 +69,9 @@ export const radvsXBandCwDopplerVelocity: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.46-multi-channel-decomposition',
+      targetId: 'mus-1.31-species-discriminative-natal-stream-psychoacoustics',
       description:
-        'The Janus 4-beam Doppler decomposition is the structural rhyme of a multi-channel ' +
-        'musical decomposition where N synchronous measurement streams are inverted against a ' +
-        'known geometry to recover M < N latent quantities. Four scalar Doppler shifts decomposed ' +
-        'against a 4×3 Janus geometry matrix yield three orthogonal velocity components; an ' +
-        'analogous cross-channel-decomposition gesture recovers latent musical structure from ' +
-        'multiple synchronous voice or instrument channels. The over-determined nature of both ' +
-        'systems — N inputs decomposed into M < N latent quantities — supplies a redundant ' +
-        'constraint that doubles as a fault-detection or coherence-verification signal.',
+        'RADVS recovers three velocity components from four redundant Doppler beams, as MUS 1.31\'s receiver recovers a source\'s identity by fusing redundant cue channels rather than improving any one.',
     },
   ],
   metadata: {

@@ -33,7 +33,7 @@ export const contentAddressedStorage: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'git-content-addressing',
+      targetId: 'code-version-control',
       description: 'Grove records are to skills/agents/teams as git blobs are to source-tree content',
     },
     {

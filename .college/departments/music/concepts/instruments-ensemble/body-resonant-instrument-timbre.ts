@@ -59,12 +59,6 @@ export const bodyResonantInstrumentTimbre: RosettaConcept = {
       description:
         'The instrument-family taxonomy classifies sources (string, wind, percussion, electronic) at the species level. The body-resonant primitive operates within the string and percussion families to identify the SUBSET whose timbral identity lives in the body filter rather than the source excitation — upright bass, acoustic guitar, harpsichord, marimba, wooden-flute. Body-resonant instruments form a coherent class distinct from source-foregrounded instruments (vocal, oscillator-synth) within the broader taxonomy.',
     },
-    {
-      type: 'analogy',
-      targetId: 'music-acoustics',
-      description:
-        'The complementary domain-6 primitive (one source through two media — the timbral dual) populates Timbre & orchestration from the load-side; the body-resonant primitive populates it from the body-filter-dominant side. The complementary domain-6 primitive of vocal-repertoire-as-set populates from the source-spectrum-cardinality side. Together they triangulate the source-filter-radiation decomposition.',
-    },
   ],
   metadata: {
     musDegree: '1.9',

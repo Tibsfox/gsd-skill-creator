@@ -46,7 +46,7 @@ export const paschenCoronaVacuumTransition: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-bipolar-bias-stability',
+      targetId: 'elec-load-line-analysis',
       description:
         'Royer-class push-pull self-oscillating inverter topology (Royer 1955) is the era-canonical ' +
         'DC-AC conversion technique for the Ranger 6 camera HV supply; bias-stability of the ' +
@@ -55,7 +55,7 @@ export const paschenCoronaVacuumTransition: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-hv-rectification',
+      targetId: 'elec-diode-rectification',
       description:
         'Cockcroft-Walton voltage-multiplier topology produces the +1800 V_dc rail from the ~900 V ' +
         'transformer secondary; the rectification stage is the immediate upstream impedance that ' +
@@ -75,13 +75,9 @@ export const paschenCoronaVacuumTransition: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.33-tessitura-danger-band',
+      targetId: 'music-vocal-technique',
       description:
-        'The Paschen curve V_b(pd) is a single-minimum V-shape with rapidly rising branches on either ' +
-        'side; the operating point must avoid the minimum. The MUS 1.33 musical primitive is the ' +
-        'structural rhyme: a parameter-balance equation with a danger band in its middle which ' +
-        'composers have learnt to avoid through deliberate scoring choices, with the safe operating ' +
-        'regions on either side. Both are minimum-avoidance forms in a parameter-balance equation',
+        'The Paschen curve has a breakdown minimum the operating point must avoid, as a singer\'s passaggio is a register-transition zone that needs careful management to avoid breaks.',
     },
   ],
   metadata: {

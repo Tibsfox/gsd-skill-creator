@@ -47,15 +47,15 @@ export const stretchingProtocols: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-yoga-poses',
+      targetId: 'mb-yoga-forward-fold',
       description:
-        'Many yoga postures are sustained stretches -- understanding static stretching principles deepens yoga practice',
+        'Static stretching principles apply directly to Uttanasana, an intense standing stretch held for five breaths that teaches hamstring flexibility.',
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-martial-arts-stances',
+      targetId: 'mb-ma-horse-stance',
       description:
-        'Martial arts require significant hip, hamstring, and shoulder flexibility -- dynamic stretching prepares for training',
+        'Dynamic stretching for hip and leg flexibility prepares for stance training such as the horse stance, which sinks the hips toward thighs parallel to the ground.',
     },
     {
       type: 'cross-reference',

@@ -18,8 +18,8 @@ export const dataRepresentation: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'stat-data-visualization',
-      description: 'Statistical data visualization applies the same principles to more complex datasets',
+      targetId: 'data-chart-types',
+      description: 'Matching the display to the data type is the principle chart-type selection applies: bar charts for categories, histograms for one quantitative variable, scatter plots for two.',
     },
   ],
   complexPlanePosition: {

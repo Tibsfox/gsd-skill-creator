@@ -22,7 +22,7 @@ export const musicHistory: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'hist-modern-history',
+      targetId: 'hist-historical-context',
       description: 'Musical periods reflect and respond to their historical and social contexts',
     },
     {

@@ -17,7 +17,7 @@ export const conflictTypes: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'psych-stress-response',
+      targetId: 'psych-stress-coping',
       description: 'Narrative conflict mirrors real psychological stress -- both reveal character under pressure',
     },
     {

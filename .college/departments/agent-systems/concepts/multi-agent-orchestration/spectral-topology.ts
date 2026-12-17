@@ -28,8 +28,8 @@ export const spectralTopology: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'graph-spectral-analysis',
-      description: 'Spectral topology is graph spectral analysis applied to multi-agent communication graphs',
+      targetId: 'math-kemeny-constant',
+      description: 'Both read a row-stochastic transition matrix through its eigenvalues: spectral topology ranks a team graph by spectral radius and gap, and Kemeny\'s constant sums 1/(1 − λ) over non-unit eigenvalues.',
     },
   ],
   complexPlanePosition: {

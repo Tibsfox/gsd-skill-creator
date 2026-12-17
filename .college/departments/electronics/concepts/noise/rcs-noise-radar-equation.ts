@@ -43,15 +43,6 @@ export const rcsNoiseRadarEquation: RosettaConcept = {
         'reason term-substitution invariance holds at the SNR-ratio level',
     },
     {
-      type: 'dependency',
-      targetId: 'elec-coherent-doppler-integration',
-      description:
-        'The coherent-Doppler integrator is the receiver-side process that turns instantaneous ' +
-        'SNR into integrated SNR via process gain. Diffuse-scattering loss from a degraded ' +
-        'target geometry (the angry-alligator shroud) cannot be recovered by coherent ' +
-        'integration because the diffuse component is uncorrelated with the carrier reference',
-    },
-    {
       type: 'analogy',
       targetId: 'elc-1.6-strain-gauge-noise-budget',
       description:
@@ -73,14 +64,9 @@ export const rcsNoiseRadarEquation: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.47-margin-collapse',
+      targetId: 'mus-1.12-altitude-scan-production',
       description:
-        'The SNR-margin collapse from 14 dB to 6 dB at the Gemini 9A approach is the structural ' +
-        'rhyme of the dynamic-range-margin gesture MUS 1.47 catalogues: each is a margin gesture ' +
-        'that resolves at a structurally weighted point — for the radar SNR budget, the dB ' +
-        'margin at which the integrator can or cannot recover the carrier; for the musical ' +
-        'gesture, the level at which the structural detail clears or fails to clear the ' +
-        'masking floor',
+        'Both budget a signal-to-noise margin: the Gemini 9A radar\'s fell from 14 dB to 6 dB on approach, and MUS 1.12\'s capture pipeline is coherent only if its capture-stage signal-to-noise gate holds.',
     },
   ],
   metadata: {

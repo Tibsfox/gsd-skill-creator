@@ -40,7 +40,7 @@ export const masterClockSinglePointFailure: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-pierce-oscillator-loop-gain',
+      targetId: 'elec-oscillators',
       description:
         'The master-clock chain begins with a Pierce-topology quartz oscillator; ' +
         'understanding the Butterworth-Van Dyke crystal model and the loop-gain ' +
@@ -58,7 +58,7 @@ export const masterClockSinglePointFailure: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-tantalum-capacitor-dendrite-failure',
+      targetId: 'elec-component-reliability',
       description:
         'The Ranger 4 silent-impact failure was triggered by a tantalum-bypass ' +
         'dendrite-growth short on the +12 V CC&S rail; the failure mechanism is ' +
@@ -67,16 +67,9 @@ export const masterClockSinglePointFailure: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.26-dependence-form',
+      targetId: 'mus-1.13-keystone-harmony-tritone-substitution',
       description:
-        'The SPOF coupling-element framing has a structural rhyme in musical ' +
-        'dependence-form: the moment in a phrase when one voice is the sole ' +
-        'carrier of the harmonic information and the rest of the texture depends ' +
-        'on it. When that voice falters there is no recovery mechanism in the ' +
-        'texture itself; the listener perceives the silence as architectural — ' +
-        'the same way that the Ranger 4 silent-impact was perceived as the ' +
-        'architectural failure of the spacecraft, not just the failure of the ' +
-        'capacitor that caused it',
+        'The shared master clock is a keystone element in the MUS 1.13 sense: one component whose loss collapses the surrounding structure, as Ranger 4\'s silent impact showed for the whole spacecraft.',
     },
   ],
   metadata: {

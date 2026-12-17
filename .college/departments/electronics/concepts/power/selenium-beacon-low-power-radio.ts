@@ -52,15 +52,7 @@ export const seleniumBeaconLowPowerRadio: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-redundant-blocking-diode-bridge',
-      description:
-        'Eclipse-survival depends on the redundant blocking-diode bridge preventing ' +
-        'reverse-discharge through the cells; three-of-six redundancy gives multi-year ' +
-        'reliability against single-diode leakage growth',
-    },
-    {
-      type: 'dependency',
-      targetId: 'elec-bistable-oscillator-load',
+      targetId: 'elec-oscillators',
       description:
         'Persistence depends on the oscillator behaving as a bistable load: ~50 µA ' +
         'when running, ~0 µA when silent, with sharp transition at V_BE_min. The ' +
@@ -69,13 +61,9 @@ export const seleniumBeaconLowPowerRadio: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.3-minimum-energy-carrier-persistence',
+      targetId: 'mus-1.3-persistent-source-acoustics-broadcast-intimate-wood-resonance',
       description:
-        'The minimum-energy radio carrier surviving eclipse silence by holding its ' +
-        'bus voltage passively at V_BE_min is the structural rhyme of a melodic phrase ' +
-        'surviving the rest between cadences by holding its voicing passively in the ' +
-        'listener\'s pattern memory; both are minimum-energy carrier structures whose ' +
-        'persistence depends on a low-loss reservoir and a self-restart threshold',
+        'The selenium beacon\'s carrier persists through eclipse by holding its bus at V_BE_min, as MUS 1.3 lodges an acoustic identity in a carrier\'s structure so it outlasts the active signal.',
     },
   ],
   metadata: {

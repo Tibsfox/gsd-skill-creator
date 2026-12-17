@@ -45,17 +45,8 @@ export const dcBiasCosmicRayDetection: RosettaConcept = {
         'of the load line V_CC − V_CE / R_C with the device I-V curve, in both cases',
     },
     {
-      type: 'dependency',
-      targetId: 'elec-bjt-stability-factor',
-      description:
-        'Stability factor S = (1+β)/(1+β·R_E/(R_E+R_TH)) quantifies Q-point sensitivity to leakage ' +
-        'current variation. Adding R_E = 470 Ω with a Thévenin-low base divider drops S from ' +
-        'β+1 = 51 to ~4 — a 13× improvement that makes the Q-point manufacturable across the ' +
-        'temperature-driven I_CBO swing of germanium-era parts',
-    },
-    {
       type: 'analogy',
-      targetId: 'mus-1.1-tonic-establishment',
+      targetId: 'music-tonality',
       description:
         'The DC operating point of an amplifier is structurally analogous to the tonic of a tonal ' +
         'composition: both are the stable centre against which all subsequent linear-amplification ' +

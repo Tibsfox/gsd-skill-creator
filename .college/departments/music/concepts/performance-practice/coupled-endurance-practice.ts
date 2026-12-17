@@ -75,9 +75,9 @@ export const coupledEndurancePractice: RosettaConcept = {
       description: 'Complementary catalog-form: 1.62 treats the silence after the catalog as the closure marker (closed-catalog-as-thesis), 1.5 treats the silence inside a single catalog as the suspension marker (open-catalog-with-quiescence), and 1.42 treats the silence between simultaneous parallel catalogs as the partition marker (parallel-catalog model — Smith\'s overlapping Brad / Satchel / Pigeonhed / solo work). Three structurally distinct relationships between catalog and silence.',
     },
     {
-      type: 'dependency',
-      targetId: 'music-prolongation',
-      description: 'Long-form-as-prolongation-without-rest reading depends on Lerdahl & Jackendoff §4; coupled-endurance sits at the intersection of prolongation and continuous active correction, distinct from the prolongation-with-rest reading underlying the cryptobiotic-encore primitive.',
+      type: 'cross-reference',
+      targetId: 'mus-1.25-long-form-harmonic-motion',
+      description: 'Coupled endurance reads long form as prolongation without rest, alongside MUS 1.25\'s prolongation of a tonic substrate across a multi-minute span, and adds continuous active correction.',
     },
   ],
   metadata: {

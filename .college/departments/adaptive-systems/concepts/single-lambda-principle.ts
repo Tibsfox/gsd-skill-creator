@@ -58,7 +58,7 @@ export const singleLambdaPrinciple: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'adaptive-systems-bounded-learning',
+      targetId: 'ai-computation-bounded-learning-theorem',
       description: 'Bounded-learning caps in gsd-skill-creator are the target of the Single-λ audit; the audit asks which cap clusters can collapse to one parameter',
     },
     {

@@ -67,13 +67,9 @@ export const bolometerPpmTelemetry: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.13-rhythm-time-encoding',
+      targetId: 'mus-1.51-information-theoretic-pulse-count-encoding',
       description:
-        'Time-domain encoding decouples analog information from the amplitude domain in the ' +
-        'data-converter; rhythm decouples melodic information from the timbre domain in ' +
-        'music. Both are local-time-encoding gestures that survive amplitude-domain ' +
-        'corruption: a multivibrator pulse period survives a faded transmitter, and a ' +
-        'melodic rhythm survives a noisy listener',
+        'The PPM link carries the bolometer reading in pulse timing rather than amplitude, as MUS 1.51 carries a message in the count of repeated rhythmic units: both put the information in the time domain.',
     },
     {
       type: 'cross-reference',

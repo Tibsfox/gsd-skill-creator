@@ -44,21 +44,12 @@ export const spectrographicAerialNotation: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'remote-sensing-imagery',
+      targetId: 'geo-gis-remote-sensing',
       description:
         'The vidicon scan-line raster of TIROS-1 (1960) made the planetary atmosphere ' +
         'readable as a 2D analytic surface in the same way that Cogan-style ' +
         'spectrographic analysis makes a sonic event readable as a frequency-time field. ' +
         'Both convert sub-symbolic measurement fields into reader-ready charts.',
-    },
-    {
-      type: 'analogy',
-      targetId: 'raptor-foraging-strategy',
-      description:
-        'The osprey hover-and-plunge cycle, with its 5-20:1 observation-to-action ratio, ' +
-        'is the behavioral analog of sustained-integration analytic reading: the bird ' +
-        'plots marks against the water-surface staff, integrates over multiple frames, ' +
-        'and only commits to a plunge once the analytic reading supports it.',
     },
   ],
   metadata: {

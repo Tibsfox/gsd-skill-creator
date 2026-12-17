@@ -81,14 +81,9 @@ export const pureO2WireBundleArcSource: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.54-memorial-cadence-form',
+      targetId: 'mus-1.54-memorial-harmony-lament-reform-cadence',
       description:
-        'Memorial-degree structural rhyme. The contemplative cadence form of MUS 1.54 -- the ' +
-        'gravitas, the dedication, the deliberately weighted resolution -- is the structural ' +
-        'rhyme of ELC 1.54\'s dual-constraint primitive: a hazard inequality that resolves ' +
-        '(safely or catastrophically) at the simultaneous worst-case point on BOTH sides. ' +
-        'Both forms reward the engineer or composer who plans for simultaneity rather than ' +
-        'for serial-failure / serial-resolution.',
+        'Apollo 1\'s loss led to the Block II redesign of the wiring loom, the lament-and-reform shape MUS 1.54 gives its cadence: the loss stays unresolved, and reform of the system is the resolution.',
     },
   ],
   metadata: {

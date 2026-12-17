@@ -23,7 +23,7 @@ export const professionalCommunication: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'lang-formality-register',
+      targetId: 'lang-register-style',
       description: 'Register and formality in digital communication mirror the linguistic register distinctions in language learning',
     },
   ],

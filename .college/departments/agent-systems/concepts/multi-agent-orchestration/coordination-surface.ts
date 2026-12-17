@@ -31,8 +31,8 @@ export const coordinationSurface: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'code-system-architecture',
-      description: 'Coordination surface is the agent-systems analogue of software architecture — the configurable structure that hosts behaviour',
+      targetId: 'code-code-organization',
+      description: 'Coordination surface is the agent-systems analogue of code organization: a configurable layer that separates agent logic from information access, as modules separate concerns in code.',
     },
     {
       type: "cross-reference",

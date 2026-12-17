@@ -20,11 +20,6 @@ export const memoryConsolidation: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'cross-reference',
-      targetId: 'rosetta-memory-consolidation',
-      description: 'Anchored at the rosetta-core level as concept #10',
-    },
-    {
       type: 'dependency',
       targetId: 'agent-engram-maturation',
       description: 'Engram maturation is the per-record state machine that consolidation operates over',

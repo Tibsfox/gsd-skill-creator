@@ -65,17 +65,7 @@ export const deepSpaceEclipseDcBias: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-bjt-stability-factor',
-      description:
-        'Stability factor S = (1+β)/(1+β·R_E/(R_E+R_TH)) quantifies Q-point sensitivity to ' +
-        'leakage current variation. ELC 1.11 chooses R_E = 1 kΩ (vs ELC 1.1 470 Ω) and ' +
-        'R_1/R_2 = 39 kΩ/6.8 kΩ (vs ELC 1.1 18 kΩ/3.3 kΩ) — higher R_E and higher Thévenin ' +
-        'divider impedance jointly maintain S ≈ 4 while improving supply-rail-rejection of ' +
-        'the slowly-sagging V_BB rail',
-    },
-    {
-      type: 'dependency',
-      targetId: 'elec-supply-rail-rejection',
+      targetId: 'elec-shunt-regulator-topology',
       description:
         'PSRR — Power-Supply Rejection Ratio — is the first-order analytical machinery ' +
         'for the multi-rail Domain-1 problem. Topology choice (divider tied to V_CC, not ' +
@@ -86,23 +76,15 @@ export const deepSpaceEclipseDcBias: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-holdup-reservoir-sizing',
+      targetId: 'elec-passive-component-behavior',
       description:
-        'C_HOLDUP × ΔV_droop = I_load × Δt is the canonical hold-up reservoir sizing equation. ' +
-        'For Pioneer 4: I_load = 1 µA, Δt_max = 60 minutes (worst-case eclipse-entry thermal ' +
-        'transient), 1% droop budget = 0.225 V → required C_HOLDUP ≥ 16 µF; chosen 47 µF ' +
-        'gives ~3× margin appropriate for a single-shot deep-space mission with no recovery option',
+        'The hold-up reservoir sizing C_HOLDUP × ΔV_droop = I_load × Δt applies the capacitor relation V = Q/C; Pioneer 4 holds a 1% droop budget over a 60-minute eclipse transient with a 47 µF capacitor.',
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.11-tonic-survival',
+      targetId: 'mus-1.25-long-form-harmonic-motion',
       description:
-        'The V_BB hold-up reservoir is the electronics-domain analog of the listener\'s ' +
-        'harmonic memory carrying the tonic centre across an extended modulation window. ' +
-        'Where ELC 1.1 / MUS 1.1 framed the establishment of the centre (Q-point / tonic), ' +
-        'ELC 1.11 / MUS 1.11 frame the survival of the centre across an extended departure-' +
-        'and-return — the eclipse window is the Earth-shadow modulation that the bias rail ' +
-        'must traverse without losing its centre',
+        'The V_BB hold-up reservoir is the electronics analog of a tonic substrate held through an extended excursion and return: the eclipse is the departure the bias rail crosses without losing its centre.',
     },
   ],
   metadata: {

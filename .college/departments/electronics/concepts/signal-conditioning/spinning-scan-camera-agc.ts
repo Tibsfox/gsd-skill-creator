@@ -49,7 +49,7 @@ export const spinningScanCameraAgc: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-peak-detector-loop',
+      targetId: 'elec-agc-servo-loop',
       description:
         'The keystone AGC stage is a peak-detector first-order ODE with asymmetric attack/ ' +
         'release time constants: τ_charge × dV_AGC/dt = V_in_peak - V_AGC during rising ' +
@@ -58,17 +58,7 @@ export const spinningScanCameraAgc: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-variable-gain-amplifier',
-      description:
-        'The AGC stage is a transconductance-modulated common-emitter variable-gain ' +
-        'amplifier whose static gain map A_v(V_AGC) = G0/(1 + K·V_AGC) derives from the ' +
-        'small-signal transconductance gm = I_C/V_T of a germanium-NPN transistor with base ' +
-        'bias linearly modulated by V_AGC. The 1/(1 + KV) hyperbolic curve gives smooth ' +
-        'compression across the 60 dB span without over-compression of mid-tones.',
-    },
-    {
-      type: 'dependency',
-      targetId: 'elec-photomultiplier-readout',
+      targetId: 'elec-transimpedance-amplifier',
       description:
         'The video front-end is a 5703-class side-on photomultiplier modeled as an ideal ' +
         'current source at the anode driving a 100 kΩ load resistor. The dynode-chain gain ' +
@@ -78,15 +68,9 @@ export const spinningScanCameraAgc: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.12-pacific-coast-songbird-antiphony',
+      targetId: 'mus-1.12-altitude-scan-production',
       description:
-        'The per-revolution sun-line photodiode trigger is the structural rhyme of the ' +
-        'pacific-coast songbird antiphonal exchange: each is a response-with-known-offset ' +
-        'gesture in time. The bird\'s terminal phrase predicts the mate\'s response phrase at ' +
-        'a known dialect-frequency offset; the per-revolution sun crossing sets the AGC\'s ' +
-        'expectation that the rest of the spin period answers at the V_AGC set-point. Both ' +
-        'are call-and-response signals across a void: dialect across generations versus ' +
-        'spin-axis across a celestial sphere.',
+        'Both build a picture from a slow scan: the spacecraft\'s spin sweeps one line per revolution, and MUS 1.12 reads multi-mic capture as an altitude-resolved low-rate scan.',
     },
   ],
   metadata: {

@@ -20,7 +20,7 @@ export const injuryPrevention: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'mb-progressive-muscle-relaxation',
+      targetId: 'mb-relax-pmr',
       description: 'PMR supports recovery and nervous system regulation after physical training',
     },
     {

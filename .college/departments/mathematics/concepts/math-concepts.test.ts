@@ -171,7 +171,7 @@ describe('Mathematics Department Concepts', () => {
     it('at least one concept has a cross-reference to culinary arts', () => {
       const hasCulinaryRef = allConcepts.some(c =>
         c.relationships.some(r =>
-          r.type === 'cross-reference' && r.targetId.includes('culinary')
+          r.type === 'cross-reference' && r.targetId.startsWith('cook-')
         )
       );
       expect(hasCulinaryRef).toBe(true);

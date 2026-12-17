@@ -43,13 +43,10 @@ export const operantConditioningAlgorithm: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
-      targetId: 'music-form',
+      type: 'cross-reference',
+      targetId: 'music-song-form',
       description:
-        'Operant-conditioning iteration is one of the canonical formal devices in album-arc-aware production ' +
-        'workflows (take-pool sampling → policy update → policy-execution-as-released-album); the multi-armed-' +
-        'bandit formalization explains why the converged vocal stack reads as expressive multiplicity rather ' +
-        'than as harmonized choir (the take-pool variance is preserved through reward-weighted summation).',
+        'Operant-conditioning iteration acts on production across an album arc, a scale above the section-level structures (verse-chorus, AABA, ternary) that song form describes.',
     },
     {
       type: 'analogy',

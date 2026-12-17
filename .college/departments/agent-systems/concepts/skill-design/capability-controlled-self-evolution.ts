@@ -35,7 +35,7 @@ export const capabilityControlledSelfEvolution: RosettaConcept = {
     },
     {
       type: "analogy",
-      targetId: "security-capability-model",
+      targetId: "code-capability-based-security",
       description: "Maps capability-based security onto the time axis — capabilities may be re-exposed freely, but granting new authority requires an explicit, mediated primitive.",
     },
     {

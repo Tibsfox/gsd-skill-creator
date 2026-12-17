@@ -33,7 +33,7 @@ export const granularSynthesisControlledDisorder: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'music-timbre',
+      targetId: 'music-instrument-families',
       description:
         'Granular synthesis is a constructive technique within timbre/orchestration; it manipulates ' +
         'spectral content at the micro-event scale rather than the note scale.',

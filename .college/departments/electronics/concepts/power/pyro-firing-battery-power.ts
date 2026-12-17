@@ -42,14 +42,14 @@ export const pyroFiringBatteryPower: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-relay-interlock-topology',
+      targetId: 'elec-combinational-logic',
       description:
         'Safe/arm interlock depends on the AND-gate topology of the dual-key chain; the temporal ' +
         'protection of the AND is the safety mechanism, not the bridgewire energy threshold itself',
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.20-temporal-and-interlock',
+      targetId: 'music-chord-progressions',
       description:
         'The dual-key safe/arm chain is the structural rhyme of any musical AND-gate that gates ' +
         'a target arrival on a temporal sequence of pre-conditions — e.g. the 12-bar blues turnaround ' +

@@ -20,8 +20,8 @@ export const treeIdentification: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'sci-living-systems',
-      description: 'Tree identification connects to plant biology and the science of living systems',
+      targetId: 'nature-ecology',
+      description: 'Tree identification names the producers in a place, the plants that ecology puts at the base of food webs and energy flow.',
     },
     {
       type: 'dependency',

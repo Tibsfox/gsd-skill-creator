@@ -18,7 +18,7 @@ export const descriptiveStatistics: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'stat-descriptive-statistics',
+      targetId: 'stat-descriptive-stats',
       description: 'Applied statistics uses these same measures for real-world datasets and decision-making',
     },
   ],

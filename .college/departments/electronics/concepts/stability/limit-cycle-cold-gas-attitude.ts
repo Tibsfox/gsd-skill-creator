@@ -72,21 +72,11 @@ export const limitCycleColdGasAttitude: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-power-electronics',
+      targetId: 'elec-bjt-switching',
       description:
         'The valve-driver chain (germanium NPN switch + freewheel diode + solenoid coil) is a switched-power ' +
         'topology; the latency τ_latency is set by the storage-time + L/R + mechanical-settling cascade. ' +
         'This concept depends on the switched-actuator power primitives in Domain 6.',
-    },
-    {
-      type: 'analogy',
-      targetId: 'mus-1.22-deadband-as-cadential-tolerance',
-      description:
-        'The deadband-vs-latency inequality is itself a balance gesture that resolves at a structurally ' +
-        'weighted point — the deadband width at which the limit-cycle period equals the propellant-budget ' +
-        'time horizon. The musical gesture resolves at a parallel structurally weighted point: a cadential ' +
-        'tolerance whose violation produces over-active ornamentation rather than rest. Both are local-' +
-        'balance gestures whose effectiveness depends on parameter selection.',
     },
   ],
   metadata: {

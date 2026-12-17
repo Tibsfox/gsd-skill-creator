@@ -25,11 +25,6 @@ export const knowingDoingGap: RosettaConcept = {
       description: 'The Probe&Prefill fix (arxiv 2605.09252) is intent routing applied to tool-necessity at the hidden-state level',
     },
     {
-      type: 'cross-reference',
-      targetId: 'rosetta-knowing-doing-gap',
-      description: 'Anchored at the rosetta-core level as the knowing-doing-gap concept',
-    },
-    {
       type: 'dependency',
       targetId: 'agent-counterfactual-audit',
       description: 'Closing the gap requires a paired-trace audit; pass-rate alone misses the behaviour shift',

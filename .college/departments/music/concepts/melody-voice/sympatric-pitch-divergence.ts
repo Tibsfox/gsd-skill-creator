@@ -45,7 +45,7 @@ export const sympatricPitchDivergence: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'music-microtonal-dialect',
+      targetId: 'mus-1.50-microtonal-dialect-just-intonation',
       description:
         'Where microtonal dialect describes static long-timescale cultural-transmission of a population-specific absolute pitch coordinate, sympatric pitch-divergence describes dynamic short-timescale active-coordination of cents-coordinates between simultaneous voices in a tight cluster. Both are microtonal-pitch-system subtypes; they operate at different time-scales and through different mechanisms but produce structurally similar outcomes (closed local pitch-systems whose cents-divergence is the diagnostic feature).',
     },

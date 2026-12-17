@@ -35,7 +35,7 @@ export const dopplerMicrowaveReceiver: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-noise-figure-cascade',
+      targetId: 'elec-noise-figure',
       description:
         'The Friis cascade equation in noise-temperature form is the foundation of every ' +
         'multi-stage receiver chain noise budget. The paramp-dominated case -- where the ' +
@@ -44,18 +44,9 @@ export const dopplerMicrowaveReceiver: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-bandpass-filter-shape-factor',
+      targetId: 'elec-phase-locked-loop',
       description:
-        'The IF strip\'s noise-equivalent bandwidth depends on the synchronously-tuned ' +
-        'cascade\'s shape factor (the ratio of -3 dB BW to noise-equivalent BW). For a ' +
-        'four-stage cascade with Q = 100, the shape factor is approximately 1.10 ' +
-        '(B_neq slightly wider than B_3dB). This drops to 1.04 for an eight-stage cascade.',
-    },
-    {
-      type: 'dependency',
-      targetId: 'elec-pll-tracking-rate-threshold',
-      description:
-        'The Doppler-tracking PLL\'s tracking-rate threshold a_max = zeta * omega_n^2 / pi ' +
+        'The Doppler-tracking PLL\'s tracking-rate limit, of order omega_n^2 (the ramp error is the Doppler rate divided by omega_n^2, and lock is lost as it nears the phase detector range), ' +
         'sets the maximum smooth Doppler-rate the loop can follow without losing lock. ' +
         'For Echo 1\'s worst-case 50 Hz/s Doppler slew rate at closest approach, the 1960 ' +
         'open-loop bias scheme combined with closed-loop residual correction kept the loop ' +
@@ -63,14 +54,9 @@ export const dopplerMicrowaveReceiver: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.16-long-arc-gestural-form',
+      targetId: 'mus-1.16-round-trip-rhythm-passive-reflector-loop-yodel',
       description:
-        'The long-arc gestural form at MUS 1.16 -- an extended structural unit unified ' +
-        'by a single guiding shape -- is the structural rhyme of the Echo 1 receiver\'s ' +
-        'joint optimisation across two axes (front-end noise temperature and IF bandwidth) ' +
-        'resolving at the parametric-amplifier sweet spot. Both are long-arc gestures in ' +
-        'a parameter space, unified by a generative rule (the cascade-noise equation in ' +
-        'the receiver case, the gestural shape in the music case).',
+        'The Echo 1 link bounced signals off a passive reflector; MUS 1.16 builds rhythm from the same delay-and-reflect channel, where the listener hears a source and its delayed copy.',
     },
     {
       type: "cross-reference",

@@ -43,7 +43,7 @@ export const groundPinAbortFailure: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-relay-coil-pickup-dropout-hysteresis',
+      targetId: 'elec-bjt-switching',
       description:
         'The abort-sense relay’s pickup current (~96 mA at 24 V) and drop-out ' +
         'current (~30 mA) define the contact-resistance threshold at which the sense ' +
@@ -52,7 +52,7 @@ export const groundPinAbortFailure: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-connector-fretting-corrosion',
+      targetId: 'elec-component-reliability',
       description:
         'Connector-pin contact resistance does not stay at its nominal milliohm value ' +
         'over life; fretting-corrosion under vibration, oxide-film growth, and gold-' +
@@ -60,25 +60,10 @@ export const groundPinAbortFailure: RosettaConcept = {
         'the kind of transient excursion the MR-1 fault represented',
     },
     {
-      type: 'dependency',
-      targetId: 'elec-umbilical-disconnect-mechanical-sequence',
-      description:
-        'The pre-launch mating sequence and the in-flight umbilical-pull-out trajectory ' +
-        'jointly define the time window during which a partially-mated pin can present ' +
-        'an intermittent contact path; understanding the mechanical sequence is prereq- ' +
-        'uisite to localising contact-resistance excursions in time',
-    },
-    {
       type: 'analogy',
-      targetId: 'mus-1.17-single-voice-failure',
+      targetId: 'mus-1.17-deceptive-signal-algorithm',
       description:
-        'The single-pin abort-sense failure has a structural rhyme in musical single- ' +
-        'voice failure: the moment in a piece when one voice carries the cue that the ' +
-        'rest of the ensemble responds to. If that voice falters or is absent at the ' +
-        'cue moment, the ensemble responds to the silence as if it were the cue, ' +
-        'producing the wrong outcome at the right beat. The MR-1 four-inch flight is ' +
-        'the engineering equivalent: the booster’s response was correct given the ' +
-        'signal it received, but the signal was wrong',
+        'The MR-1 booster responded correctly to a wrong abort-sense signal, the receiver-error case MUS 1.17 formalises: a signal read as meaning X while the true state is Y.',
     },
   ],
   metadata: {

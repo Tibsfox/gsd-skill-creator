@@ -89,18 +89,13 @@ export const sustainedPitchAsIdentity: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'music-pitch-fundamentals',
+      targetId: 'music-acoustics',
       description:
-        'The sustained-pitch primitive depends on pitch-fundamentals: ' +
-        'fundamental frequency, overtone series, just-intonation harmonic ' +
-        'relationships, and the audibility of partials within a held tone ' +
-        'must be available as background concepts for the listener to hear ' +
-        'the held tone as carrying compositional identity rather than as ' +
-        'static noise.',
+        'The sustained-pitch primitive depends on acoustic fundamentals: fundamental frequency and the overtone series must be familiar for a held tone to be heard as carrying identity, not static noise.',
     },
     {
       type: 'dependency',
-      targetId: 'music-recording-aesthetics',
+      targetId: 'music-production',
       description:
         'The whole-LP sustained-pitch case depends on the recording-as- ' +
         'artifact ontology: the held tone over multi-minute durations must ' +
@@ -126,7 +121,7 @@ export const sustainedPitchAsIdentity: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.50-microtonal-dialect',
+      targetId: 'mus-1.50-microtonal-dialect-just-intonation',
       description:
         'MUS 1.50 framed pitch as a population-level deviation from 12-TET ' +
         '(identity in the cents-level offsets between notional pitches ' +
@@ -139,7 +134,7 @@ export const sustainedPitchAsIdentity: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.47-infrasonic-floor-pitch',
+      targetId: 'mus-1.47-infrasonic-floor-pitch-substrate',
       description:
         'MUS 1.47 framed pitch as a sub-audible 7-10 Hz substrate ' +
         'underneath the audible event (identity in the inaudible carrier). ' +

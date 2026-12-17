@@ -53,7 +53,7 @@ export const redundantInstrumentationEngineeringTest: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-instrumentation-amp',
+      targetId: 'elec-instrumentation-amplifier',
       description:
         'Cross-check residual computations operate on differential-amplifier outputs ' +
         '(shunt_amp for RCS pulse-counter, bridge_amp for fuel-quantity transducer); ' +
@@ -62,7 +62,7 @@ export const redundantInstrumentationEngineeringTest: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-zero-crossing-comparator',
+      targetId: 'elec-schmitt-trigger-hysteresis',
       description:
         'The pulse-counter\'s integrator increment detector is a hysteretic ' +
         'comparator (LM311 with 50 mV hysteresis); the Schmitt-trigger / hysteretic-' +
@@ -71,7 +71,7 @@ export const redundantInstrumentationEngineeringTest: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-bridge-oscillator',
+      targetId: 'elec-oscillators',
       description:
         'The capacitive H₂O₂ fuel-quantity transducer requires a stable AC-bridge ' +
         'oscillator (10 kHz crystal-stabilised in the era-original; NE555 in the ' +
@@ -82,17 +82,9 @@ export const redundantInstrumentationEngineeringTest: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.30-engineering-test-sequencing-form',
+      targetId: 'mus-1.61-program-as-suite-completed-arc',
       description:
-        'The redundant-instrumentation cross-check residual methodology (heterogeneous-' +
-        'principle sensors measuring the same quantity, each telemetered independently, ' +
-        'cross-check residual computed posthoc) is the structural rhyme of the ' +
-        'engineering-test musical form MUS 1.30 catalogues: the deliberate sequencing-' +
-        'of-known-elements gesture in album-as-arithmetic-summation composition, where ' +
-        'the album does not introduce new harmonic material but instead exercises every ' +
-        'previously-introduced element in sequence. Σ as the summation operator marks ' +
-        'both Schirra\'s textbook flight and a textbook album-form: orderly aggregation ' +
-        'of discrete elements into a total whose components are all individually qualified.',
+        'Sigma 7\'s instruments were certified by keeping every cross-check residual inside tolerance, as MUS 1.61\'s counted-completion form closes when every budgeted element is traversed at full success.',
     },
   ],
   metadata: {

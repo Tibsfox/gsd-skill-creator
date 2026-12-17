@@ -23,7 +23,7 @@ export const voiceDevelopment: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'lang-multilingual-identity',
+      targetId: 'lang-bilingualism-multilingualism',
       description: 'Code-switching between languages mirrors the writer\'s code-switching between registers and voices',
     },
   ],

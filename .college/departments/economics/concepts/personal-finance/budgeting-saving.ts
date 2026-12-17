@@ -22,7 +22,7 @@ export const budgetingSaving: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'math-exponential-growth',
+      targetId: 'stat-compound-interest',
       description: 'Compound interest is exponential growth -- understanding the math makes saving urgency visceral',
     },
   ],

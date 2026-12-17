@@ -42,7 +42,7 @@ export const dickeRadiometerKBand: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-mixer-conversion-loss',
+      targetId: 'elec-mixers-detectors',
       description:
         'The radiometer T_sys budget is dominated by the mixer conversion loss L_mix because ' +
         'the Friis cascade T_sys = T_mixer + L_mix × T_IF means the first lossy stage ' +
@@ -52,42 +52,10 @@ export const dickeRadiometerKBand: RosettaConcept = {
         'T_mixer to ≈ 800 K and the system budget improves accordingly.',
     },
     {
-      type: 'dependency',
-      targetId: 'elec-synchronous-demodulator',
-      description:
-        'The Dicke architecture is a synchronous (lock-in) demodulator at the chopper rate. ' +
-        'The chopper modulates the radiometer input between scene and reference at f_chop = ' +
-        '940 Hz; the synchronous demodulator multiplies the post-detection signal by ' +
-        'sgn(chop_ref), translating the (T_ant − T_ref) signal up into the white-noise band ' +
-        'where it is immune to receiver-gain drift. The factor of 2 in ΔT_min vs. the ' +
-        'total-power radiometer is the price paid for this immunity.',
-    },
-    {
-      type: 'dependency',
-      targetId: 'elec-square-law-detector',
-      description:
-        'The radiometer detector is square-law: output is proportional to received noise ' +
-        'POWER, not amplitude. This is the operation that integrates k_B × T_scene × B over ' +
-        'the IF bandwidth and presents that as a DC voltage. Above ~50 mV input the diode ' +
-        'detector exits its v² regime and enters the linear regime, which corrupts the ' +
-        'radiometer transfer function; the 1962 mitigation was a calibrated noise-source ' +
-        'attenuator at the IF output, logged in telemetry.',
-    },
-    {
       type: 'analogy',
-      targetId: 'mus-1.29-orca-pod-dialect-modulated-reference',
+      targetId: 'mus-1.29-matrilineal-timbral-signature',
       description:
-        'The Dicke chopper-modulated synchronous-detector recovery is the structural rhyme ' +
-        'of the Orcinus orca pod-call dialect identification. Orca pods produce call-and-' +
-        'response pulse trains modulated against a stable reference call to identify pod ' +
-        'membership and locate distant pod-mates underwater; the radiometer modulates the IF ' +
-        'signal against a stable reference noise source to resolve scene temperature against ' +
-        'thermal noise. Both extract a small signal of interest from a large-amplitude ' +
-        'reference by *modulating the comparison* at a known rate and synchronously ' +
-        'demodulating. The orca chopper rate (~1-10 Hz at the click-train level) and the ' +
-        'Mariner 2 chopper rate (940 Hz) differ by three orders of magnitude, but the ' +
-        'architectural primitive is identical: identity preservation against noise via ' +
-        'modulated-reference recovery.',
+        'The Dicke radiometer reads a small scene signal against a stable reference noise source, as MUS 1.29 reads a pod\'s or band\'s identity against a call repertoire or orchestration kept across turnover.',
     },
   ],
   metadata: {

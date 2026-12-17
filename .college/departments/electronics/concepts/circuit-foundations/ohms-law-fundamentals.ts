@@ -20,7 +20,7 @@ export const ohmsLawFundamentals: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'math-ratios-proportions',
+      targetId: 'math-ratios',
       description: 'Voltage dividers are direct applications of ratio arithmetic',
     },
   ],

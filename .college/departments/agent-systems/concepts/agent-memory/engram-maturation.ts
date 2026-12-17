@@ -31,11 +31,6 @@ export const engramMaturation: RosettaConcept = {
       targetId: 'agent-memory-consolidation',
       description: 'Consolidation is the offline driver that operates over engram maturation state',
     },
-    {
-      type: 'analogy',
-      targetId: 'cache-tier-promotion',
-      description: 'Engram maturation is to memory records as cache tier promotion is to cache lines',
-    },
   ],
   complexPlanePosition: {
     real: -0.3,

@@ -59,7 +59,7 @@ export const aerosolIndirectErf: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'math-ratios-proportions',
+      targetId: 'math-ratios',
       description: 'ERF is expressed as a ratio (W per m²); the indirect effect scales with CCN concentration ratios',
     },
   ],

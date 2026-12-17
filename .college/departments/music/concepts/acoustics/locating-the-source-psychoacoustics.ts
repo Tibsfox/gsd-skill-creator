@@ -43,7 +43,7 @@ export const locatingTheSourcePsychoacoustics: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'music-vocal-production',
+      targetId: 'music-vocal-technique',
       description: "Register-shift across the passaggio drives the listener's HRTF interpretation as apparent-source-elevation movement; functional vocal-pedagogy describes the production mechanics, MUS 1.27 names the perceptual-staging effect",
     },
     {

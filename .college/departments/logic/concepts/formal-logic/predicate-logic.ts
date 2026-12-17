@@ -22,7 +22,7 @@ export const predicateLogic: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'code-algorithms-efficiency',
+      targetId: 'code-relational-databases',
       description: 'Database queries (SQL WHERE clauses) implement predicate logic -- FOL is the theoretical foundation of relational databases',
     },
     {

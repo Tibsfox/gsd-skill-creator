@@ -64,7 +64,7 @@ export const agcLoopBandwidthObliqueAngleImaging: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-second-order-servo-bode',
+      targetId: 'elec-feedback-stability',
       description:
         'The closed-loop Bode response is the textbook diagnostic for AGC-loop ' +
         'stability. f_loop = 1/(2*pi*tau_AGC) is the unity-gain crossover; phase ' +

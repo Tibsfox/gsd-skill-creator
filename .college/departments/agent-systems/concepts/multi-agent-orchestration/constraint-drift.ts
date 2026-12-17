@@ -19,11 +19,6 @@ export const constraintDrift: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'cross-reference',
-      targetId: 'rosetta-constraint-drift',
-      description: 'Anchored at the rosetta-core level as concept #8',
-    },
-    {
       type: 'dependency',
       targetId: 'agent-skill-privilege-boundary',
       description: 'Privilege boundary is one of the constraints that constraint-drift mitigation must preserve',

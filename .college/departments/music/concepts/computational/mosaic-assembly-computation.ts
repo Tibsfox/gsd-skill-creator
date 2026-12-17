@@ -44,7 +44,7 @@ export const mosaicAssemblyComputation: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'music-form',
+      targetId: 'music-song-form',
       description:
         'Mosaic-assembly is a generative form-substrate; the assembly rule operates on form-domain ' +
         'prerequisites (verse/chorus, theme-and-variation, song-cycle templates) by treating each ' +
@@ -53,7 +53,7 @@ export const mosaicAssemblyComputation: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'music-timbre',
+      targetId: 'music-instrument-families',
       description:
         'The seam operator σ in mosaic-assembly composition is structurally analogous to the ' +
         'cross-fade-and-EQ-match decisions that timbral orchestration treats as smoothing operations ' +

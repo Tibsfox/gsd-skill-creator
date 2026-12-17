@@ -60,7 +60,7 @@ export const dataAssimilation4dvar: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'math-ratios-proportions',
+      targetId: 'math-ratios',
       description: 'The cost function weights observation vs background through error-covariance inverses -- precision ratios',
     },
     {

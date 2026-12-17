@@ -70,7 +70,7 @@ export const singleSensorSegment51FalseAlarm: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-bjt-saturation-level-translator',
+      targetId: 'elec-bjt-switching',
       description:
         'The driver in the Segment-51 chain operates as a saturated common- ' +
         'emitter level translator (V_BE(on) ~ 0.65 V silicon / 0.30 V ' +
@@ -96,30 +96,10 @@ export const singleSensorSegment51FalseAlarm: RosettaConcept = {
         '— carries forward directly into the 1.25 architectural fix.',
     },
     {
-      type: 'dependency',
-      targetId: 'reed-switch-armature-drift',
-      description:
-        'The actual MA-6 failure mode was mechanical stuck-contact in the reed ' +
-        'switch under accumulated launch vibration loading. Reed-switch armature ' +
-        'gap manufacturing tolerance, vibration-induced settling, and the JEDEC ' +
-        'JEP122H drift taxonomy are all prerequisite to understanding why the ' +
-        'specific component failed; ELC 1.25 then makes the architectural ' +
-        'argument that no matter how reliable the reed switch, single-sensor ' +
-        'gating of a flight-critical bit cannot detect its own failure.',
-    },
-    {
       type: 'analogy',
-      targetId: 'mus-1.25-redundant-confirmation-voicing',
+      targetId: 'mus-1.35-counterpoint-as-redundancy',
       description:
-        'The redundant-confirmation pattern has a structural rhyme in ' +
-        'ensemble-writing where two voices confirm a melodic event before ' +
-        'the listener accepts it as a melodic event — the same logic as ' +
-        'the 2-of-2 quorum gate. The ensemble parallel: a single voice ' +
-        'declaring a melodic gesture with no second voice to confirm is ' +
-        'easily mistaken for an ornament; two voices in unison make the ' +
-        'gesture unambiguous. Mercury MA-6 forced the same composition rule ' +
-        'on flight-critical sense chains: do not let a single voice (single ' +
-        'sensor) declare an event that cannot be revisited.',
+        'The no-single-sensor-decision rule keeps any one sensor from declaring a flight-critical event, as MUS 1.35\'s counterpoint keeps the musical message from resting on any one voice.',
     },
   ],
   metadata: {

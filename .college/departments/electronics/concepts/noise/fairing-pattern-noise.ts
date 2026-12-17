@@ -44,7 +44,7 @@ export const fairingPatternNoise: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-friis-cascade',
+      targetId: 'elec-noise-figure',
       description:
         'Antenna-pattern-coupling-as-noise depends on the Friis cascade noise-figure equation ' +
         'as the foundational receiver-side noise-budget formula; the cascaded F_total = F_LNA ' +
@@ -55,7 +55,7 @@ export const fairingPatternNoise: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-coherent-pll-tracking',
+      targetId: 'elec-phase-locked-loop',
       description:
         'The Costas-loop PLL is the carrier-tracking process that turns instantaneous SNR ' +
         'into integrated SNR via process gain (B_NEB / B_information). Antenna-pattern dropout ' +
@@ -79,15 +79,9 @@ export const fairingPatternNoise: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.35-closure-deferred-resolution',
+      targetId: 'mus-1.54-memorial-harmony-lament-reform-cadence',
       description:
-        'The receiver-side carrier-tracking process under the fairing-blocked pattern is the ' +
-        'structural rhyme of the closure-deferred-resolution gesture MUS 1.35 catalogues: each ' +
-        'is a recovery gesture in the face of an irrecoverable obstruction; each computes ' +
-        'structural information from the partial-recovery trace. For the Mariner 3 link, the ' +
-        'recovery converged at the JPL TR 32-740 antenna-pattern reconstruction; for the ' +
-        'musical gesture, the recovery converges at a partial-resolution that captures the ' +
-        'structural information of the obstructed cadence without removing the obstruction',
+        'Mariner 3\'s fairing blocked its antenna pattern for good, as MUS 1.54\'s implied tonic is structurally unavailable; each closes on what is recovered around the obstruction, not by removing it.',
     },
   ],
   metadata: {

@@ -72,12 +72,9 @@ export const deceptiveSignalAlgorithm: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'music-form',
+      targetId: 'mus-1.20-unfinished-cycle-interrupted-closure',
       description:
-        'Deceptive signaling at the chord-progression scale is analogous to false-recapitulation at the formal scale: ' +
-        'in both cases the surface signals the listener that a structural arrival is imminent, and the actual ' +
-        'arrival is withheld or substituted. The algorithmic substrate is the same — a finite library of pre-rehearsed ' +
-        'misdirection variants, selected to maximize the gap between receiver expectation and delivered output.',
+        'Deceptive signalling at the chord-progression scale is the computational side of MUS 1.20\'s interrupted closure: the surface signals an imminent arrival, as V before vi does, and it is withheld.',
     },
   ],
   metadata: {

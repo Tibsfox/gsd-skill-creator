@@ -44,7 +44,7 @@ export const mindfulnessDailyLife: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'mb-med-mindfulness',
+      targetId: 'mb-med-vipassana',
       description:
         'Formal mindfulness meditation is the training ground for daily life mindfulness',
     },

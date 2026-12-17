@@ -22,7 +22,7 @@ export const wordChoiceConnotation: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'lang-high-frequency-words',
+      targetId: 'lang-lexical-acquisition',
       description: 'Vocabulary depth in language learning parallels connotation awareness in literary reading',
     },
   ],

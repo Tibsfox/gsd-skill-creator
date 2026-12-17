@@ -44,7 +44,7 @@ export const alkalineFuelCellPolarisationCurve: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-fuel-cell-electrochemistry',
+      targetId: 'elec-battery-chemistry',
       description:
         'The polarisation-curve operating point depends on the cell electrochemistry ' +
         '(Bagotsky 2012 ch. 17): activation overpotential (Tafel slope A), ohmic ' +
@@ -53,23 +53,12 @@ export const alkalineFuelCellPolarisationCurve: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-linear-regulator-dropout',
+      targetId: 'elec-power-supply-design',
       description:
         'Bus regulation depends on the series-pass dropout margin V_DROPOUT; the ' +
         'regulator can clamp V_BUS to its setpoint only while V_FC exceeds V_REG ' +
         'by at least V_DROPOUT volts. Below this margin the regulator enters its ' +
         'linear region and V_BUS becomes a linear function of V_FC',
-    },
-    {
-      type: 'dependency',
-      targetId: 'elec-cabin-environment-coupling',
-      description:
-        'The Day-1 fault propagation depends on cabin-environment coupling: a ' +
-        'wire chafe in the heater string that crossed into the oxygen-tank wall ' +
-        'presented a parallel current path that multiplied effective heater ' +
-        'current and drove V_FC into the mass-transport region. The coupling ' +
-        'path is non-electrical (thermal-mechanical) but its electrical ' +
-        'consequence is bus collapse',
     },
     {
       type: 'dependency',
@@ -86,8 +75,8 @@ export const alkalineFuelCellPolarisationCurve: RosettaConcept = {
         'regulated bus, completing the canonical 1960s flight-power primitives',
     },
     {
-      type: 'dependency',
-      targetId: 'elc-1.31-sar-adc-vref-brownout',
+      type: 'cross-reference',
+      targetId: 'elc-1.31-sar-adc-bus-brownout',
       description:
         'The cross-domain predecessor at ELC 1.31 (Ranger 5 SAR-ADC + V_REF ' +
         'brownout, Domain 8 Data conversion) demonstrated the same "corner-clamp" ' +
@@ -100,15 +89,9 @@ export const alkalineFuelCellPolarisationCurve: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.41-stack-voicing-degradation',
+      targetId: 'mus-1.55-spectral-content-as-identity',
       description:
-        'The 32 series cells of the IT-32 stack with each contributing a fraction ' +
-        'of the open-circuit voltage is the structural rhyme of any musical structure ' +
-        'where multiple voices sum to a composite chord and the degradation of any ' +
-        'single voice sags the whole sonority — both are series-summation structures ' +
-        'whose continuity depends on every contributing voice/cell remaining within ' +
-        'its operating envelope. The dropout-margin corner is the cliff at which ' +
-        'the bus-regulator can no longer hide the degraded source from the load',
+        'The 32 series cells sum to one stack voltage, as close-harmony voices fuse into one composite timbre under MUS 1.55\'s conditions of critical-band packing, common onset and coherent envelope.',
     },
   ],
   metadata: {

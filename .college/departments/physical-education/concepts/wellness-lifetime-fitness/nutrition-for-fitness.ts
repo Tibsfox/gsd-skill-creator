@@ -9,8 +9,8 @@ export const nutritionForFitness: RosettaConcept = {
     'adaptation, and recovery. Pre-exercise fueling (1-3 hours before): carbohydrates provide ' +
     'glycogen for working muscles; moderate protein; low fat and fiber to minimize GI distress. ' +
     'During extended exercise (over 60 min): 30-60 g carbohydrate/hour via sports drinks, gels, ' +
-    'or real food maintains blood glucose. Post-exercise recovery window (within 30-60 min): ' +
-    'carbohydrates replenish glycogen; protein (20-40 g) initiates muscle protein synthesis. ' +
+    'or real food maintains blood glucose. Post-exercise recovery (soonest when the next session is within hours): ' +
+    'carbohydrates replenish glycogen; protein (20-40 g) supports muscle protein synthesis, though total daily protein matters more than exact timing. ' +
     'Hydration: sweat rates vary 0.5-2.5 L/hr depending on intensity and environment; thirst is ' +
     'a late signal — monitor urine color (pale yellow = adequate). Energy availability is the ' +
     'fundamental concern: relative energy deficiency in sport (RED-S) impairs bone health, ' +

@@ -64,7 +64,7 @@ export const fluxgateMagnetometerFrontendFrequencyResponse: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-synchronous-detection',
+      targetId: 'elec-mixers-detectors',
       description:
         'The 20 kHz second-harmonic synchronous demodulator multiplies the pre-amp ' +
         'output by a +/-1 reference square wave at 2*f_excite; the demodulator ' +
@@ -74,7 +74,7 @@ export const fluxgateMagnetometerFrontendFrequencyResponse: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'elc-1.16-echo-1-paramp-if-doppler-pll',
+      targetId: 'elc-1.16-doppler-microwave-receiver',
       description:
         'Domain-3 sibling. ELC 1.16 frames frequency response at RF (parametric ' +
         'amplifier + IF Doppler PLL). This degree (1.60) frames frequency response ' +
@@ -84,24 +84,13 @@ export const fluxgateMagnetometerFrontendFrequencyResponse: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'elc-1.58-pll-bandwidth-radio-occultation',
+      targetId: 'elc-1.58-radio-occultation-frequency-response',
       description:
         'Domain-3 sibling. ELC 1.58 frames frequency response as PLL bandwidth ' +
         'selection (B_L tradeoff against carrier-to-noise and Doppler dynamics). ' +
         'This degree frames frequency response as closed-loop pole placement of a ' +
         'null-balance science instrument front-end. The dual: 1.58 narrows around ' +
         'a tracked carrier; 1.60 widens to flat-DC.',
-    },
-    {
-      type: 'analogy',
-      targetId: 'mus-1.60-audio-electronics-analog',
-      description:
-        'The closed-loop pole of the null-balance fluxgate front-end is the cousin ' +
-        'of the detection bandwidth of a phase-sensitive lock-in audio measurement: ' +
-        'each is a closed-loop filter that defines the precision-versus-settling-' +
-        'time tradeoff for a synchronous-demodulator instrument chain. The ' +
-        'Explorer 35 fluxgate uses the same primitive that lock-in amplifiers in ' +
-        'audio-precision laboratories have used since the 1950s.',
     },
   ],
   metadata: {

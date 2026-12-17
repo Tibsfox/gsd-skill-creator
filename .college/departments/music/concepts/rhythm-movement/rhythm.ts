@@ -19,7 +19,7 @@ export const rhythm: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'math-fractions',
+      targetId: 'math-fractions-ratios',
       description: 'Note values and time signatures are direct applications of fraction arithmetic',
     },
     {

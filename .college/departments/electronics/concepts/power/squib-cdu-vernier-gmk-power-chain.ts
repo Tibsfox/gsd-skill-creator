@@ -50,15 +50,13 @@ export const squibCduVernierGmkPowerChain: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-firing-bus-source-impedance',
+      targetId: 'elec-ohms-law-fundamentals',
       description:
-        'Bridgewire energy budget depends on the firing-bus source impedance R_BSRC; ' +
-        'a stiffer source (lower R_BSRC) raises the energy partition into R_BW for ' +
-        'any given R_WELD',
+        'The bridgewire energy budget is a series-resistance partition: by Ohm\'s law the bus current through R_BSRC, R_WELD and R_BW sets the energy in R_BW, so a lower R_BSRC raises it.',
     },
     {
       type: 'dependency',
-      targetId: 'elec-firing-capacitor-stored-energy',
+      targetId: 'elec-passive-component-behavior',
       description:
         'The leading-edge firing-pulse energy is stored in C_FIRE; total stored ' +
         'energy E_C = ½ C V² (= 42 mJ at 100 µF / 29 V) is the bus-impedance-' +
@@ -67,16 +65,7 @@ export const squibCduVernierGmkPowerChain: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-bridgewire-cup-weld-quality',
-      description:
-        'R_WELD is set by the resistance-spot-weld geometry between the ' +
-        'tungsten-rhenium bridgewire and the stainless-steel header pin; ' +
-        'the welding-bead failure mode is the keystone reliability hazard ' +
-        'this primitive teaches',
-    },
-    {
-      type: 'dependency',
-      targetId: 'elec-relay-interlock-topology',
+      targetId: 'elc-1.20-pyro-firing-battery-power',
       description:
         'CDU sequencer ARM-then-FIRE temporal interlock is the safety mechanism ' +
         'against single-event false positives; identical pattern to the ' +
@@ -85,13 +74,9 @@ export const squibCduVernierGmkPowerChain: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.51-series-stack-single-failure',
+      targetId: 'mus-1.13-keystone-harmony-tritone-substitution',
       description:
-        'The bridgewire-cup welding-bead resistance is the structural rhyme of ' +
-        'any musical series-stack structure where a single voice or single cell ' +
-        'disproportionately colours the whole sonority — both are series-' +
-        'partition structures where a small change at one element changes the ' +
-        'whole-system output through the partition fraction',
+        'The welding-bead resistance R_WELD is a keystone element in the MUS 1.13 sense: a small part with disproportionate effect, shifting the energy partition into the bridgewire.',
     },
   ],
   metadata: {

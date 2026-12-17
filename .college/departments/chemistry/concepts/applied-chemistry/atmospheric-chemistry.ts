@@ -7,7 +7,7 @@ export const atmosphericChemistry: RosettaConcept = {
   panels: new Map(),
   relationships: [
     { type: 'dependency', targetId: 'chem-reaction-types', description: 'Atmospheric reactions include photochemical, free-radical, and catalytic reaction types' },
-    { type: 'cross-reference', targetId: 'geo-climate-change-science', description: 'Atmospheric chemistry underlies the greenhouse effect and climate change science' },
+    { type: 'cross-reference', targetId: 'geo-climate-change', description: 'Atmospheric chemistry underlies the greenhouse effect and climate change science' },
   ],
   complexPlanePosition: { real: 0.6, imaginary: 0.55, magnitude: Math.sqrt(0.36 + 0.3025), angle: Math.atan2(0.55, 0.6) },
 };

@@ -19,18 +19,13 @@ export const intentRouting: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'rosetta-intent-routing',
-      description: 'Intent routing is canonised as Rosetta concept #7',
+      targetId: 'intent-router',
+      description: 'This concept is what the intent-router skill applies: classify a query\'s information need and dispatch it to a matching retrieval or reasoning strategy.',
     },
     {
       type: 'cross-reference',
       targetId: 'agent-critique-and-route',
       description: 'Critique-and-route is the multi-agent instantiation of the same routing principle',
-    },
-    {
-      type: 'cross-reference',
-      targetId: 'sci-specialised-composition',
-      description: 'Intent routing is the upstream switch in a mixture-of-controllers (specialised composition Rosetta #5)',
     },
   ],
   complexPlanePosition: {

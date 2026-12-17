@@ -33,7 +33,7 @@ export const mtbfDeratingLongDuration: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-bjt-bias-point',
+      targetId: 'elec-load-line-analysis',
       description:
         'The derating equation operates on the BJT bias point (I_C, V_CE, T_J) directly; ' +
         'understanding common-emitter biasing and the SOA quarter-circle is prerequisite to ' +
@@ -41,7 +41,7 @@ export const mtbfDeratingLongDuration: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-bathtub-curve',
+      targetId: 'elec-component-reliability',
       description:
         'Burn-in screening (the π_Q quality factor) operates on the infant-mortality region ' +
         'of the bathtub-curve reliability model; the derated flight bias point places the part ' +
@@ -49,13 +49,9 @@ export const mtbfDeratingLongDuration: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.42-durative-endurance',
+      targetId: 'mus-1.42-coupled-endurance-practice',
       description:
-        'The MIL-HDBK-217 multiplicative composition (factors compose to drive the failure rate ' +
-        'down by orders of magnitude) is the structural rhyme of the durative-form endurance ' +
-        'piece MUS 1.42 catalogues: a long-form composition stays coherent because each ' +
-        'sustained pitch is well within its acoustic envelope, the same way each derated ' +
-        'transistor is well within its electrical envelope',
+        'Derating keeps each component well inside its electrical envelope across a long mission, as MUS 1.42\'s endurance practice keeps each gesture inside its fidelity envelope under continuous load.',
     },
   ],
   metadata: {

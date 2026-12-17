@@ -22,6 +22,11 @@ export const virtueEthics: RosettaConcept = {
       targetId: 'philo-ethics',
       description: 'Virtue ethics is one of the three major ethical frameworks alongside deontology and consequentialism',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'philo-applied-ethics',
+      description: 'In applied cases such as bioethics, virtue ethics asks what a person of good character would do, alongside principle-based reasoning about autonomy and harm.',
+    },
   ],
   complexPlanePosition: {
     real: 0.35,

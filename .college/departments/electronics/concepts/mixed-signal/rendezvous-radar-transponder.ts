@@ -37,7 +37,7 @@ export const rendezvousRadarTransponder: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-rf-multiplier-chain',
+      targetId: 'elec-oscillators',
       description:
         'The S-band telemetry transmitter and the radar interrogator both depend on a ' +
         'multiplier chain to scale a stable low-frequency crystal reference up to GHz ' +
@@ -48,7 +48,7 @@ export const rendezvousRadarTransponder: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-pll-loop-filter',
+      targetId: 'elec-phase-locked-loop',
       description:
         'The coherent-transponder turn-around is closed in a phase-locked loop that pulls ' +
         'a local cavity oscillator (Agena-side) into phase coherence with the recovered ' +
@@ -58,16 +58,9 @@ export const rendezvousRadarTransponder: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.48-pugetensis-dialect-ranging-signal',
+      targetId: 'mus-1.48-modal-vocabulary-orbital-resonance',
       description:
-        'The coherent transponder reply at f × (240/241) is the structural rhyme of the ' +
-        'white-crowned-sparrow pugetensis dialect: each is a faithful reply at a known ' +
-        'offset that signals identity and locality. The bird returns the introductory ' +
-        'whistle at species-frequency and the terminal trill at dialect-frequency; the ' +
-        'transponder returns the carrier at interrogator-frequency × p/q for some rational ' +
-        'p/q. Both are reply-with-known-offset signals across a void: dialect is to ' +
-        'identity-preservation across generations as the coherent turn-around is to ' +
-        'identity-preservation across kilometres of free space.',
+        'The transponder replies at the fixed rational ratio 240/241, a choice like the Gemini 10 phasing ratios that MUS 1.48 pairs with the pugetensis sparrow\'s terminal-trill dialect.',
     },
   ],
   metadata: {

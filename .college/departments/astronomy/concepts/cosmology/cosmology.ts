@@ -21,8 +21,8 @@ export const cosmology: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'phys-modern-physics',
-      description: 'Cosmology tests general relativity and quantum field theory at extreme scales',
+      targetId: 'phys-cosmology',
+      description: 'Astronomy\'s cosmology concept and the physics department\'s cover the same Big Bang model, ~13.8-billion-year age and observational evidence.',
     },
     {
       type: 'cross-reference',

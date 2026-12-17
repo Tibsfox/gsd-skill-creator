@@ -22,6 +22,11 @@ export const portfolioBuilding: RosettaConcept = {
       targetId: 'art-artistic-iteration',
       description: 'Portfolio work emerges from iterative creative practice',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'art-patronage-economics',
+      description: 'A portfolio is how an artist presents work to the patrons, galleries and clients whose support shapes what gets made.',
+    },
   ],
   complexPlanePosition: {
     real: 0.9,

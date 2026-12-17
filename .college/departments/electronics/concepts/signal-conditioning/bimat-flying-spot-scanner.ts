@@ -54,16 +54,6 @@ export const bimatFlyingSpotScanner: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-log-amplifier',
-      description:
-        'The log-compander stage (1N4148 in feedback) is the keystone: it inverts the ' +
-        'multiplicative composition of the photoconductor γ-power-law and the Bimat H–D ' +
-        'film non-linearity into a single linear V/OD slope. The diode I_S spread (±25 % ' +
-        'for 1N4148; ±10 % for 2N4124 base-emitter) sets the lot-to-lot calibration ' +
-        'tolerance; V_T temperature drift sets the in-mission drift budget.',
-    },
-    {
-      type: 'dependency',
       targetId: 'elec-agc-servo-loop',
       description:
         'The AGC servo is a standard sample-and-hold + reference-comparator + voltage- ' +
@@ -75,15 +65,9 @@ export const bimatFlyingSpotScanner: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.49-pacific-coast-songbird-antiphony',
+      targetId: 'mus-1.49-photographic-plate-notation-place-coordinate',
       description:
-        'The AGC servo\'s reference-strip-driven correction loop is the structural rhyme ' +
-        'of pacific-coast songbird antiphonal exchange: each is a response-with-known- ' +
-        'offset gesture in time. The bird\'s terminal phrase predicts the mate\'s ' +
-        'response phrase at a known dialect-frequency offset; the per-line clear-strip ' +
-        'reading sets the expectation that the rest of the line answers at the V_REF ' +
-        'set-point. Both are call-and-response signals across a void: dialect across ' +
-        'generations versus reference-strip across a scan line.',
+        'The flying-spot scanner read framed photographic images line by line; MUS 1.49 treats the framed photographic plate as the unit of analytic notation.',
     },
   ],
   metadata: {

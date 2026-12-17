@@ -60,7 +60,7 @@ export const nervousSystem: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-med-mindfulness',
+      targetId: 'mb-med-vipassana',
       description:
         'Meditation practices shift autonomic balance toward parasympathetic dominance over time',
     },

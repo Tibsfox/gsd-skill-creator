@@ -23,7 +23,7 @@ export const socraticMethod: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'crit-ethical-reasoning',
+      targetId: 'philo-applied-ethics',
       description: 'Socratic dialogue is central to ethical reasoning processes',
     },
   ],

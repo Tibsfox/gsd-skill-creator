@@ -54,7 +54,7 @@ export const cumulativeTidDoseBudget: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-bipolar-bias-stability',
+      targetId: 'elec-load-line-analysis',
       description:
         'Emitter-resistor DC negative-feedback degeneration is the era-universal anti-drift technique that ' +
         'Explorer 4 used against cumulative-TID-driven I_CBO rise; the same topology is the structural ' +
@@ -62,7 +62,7 @@ export const cumulativeTidDoseBudget: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-discriminator-threshold',
+      targetId: 'elec-schmitt-trigger-hysteresis',
       description:
         'Diode-coupled discriminator threshold over mission life: as cumulative TID degrades preamp gain, ' +
         'the discriminator margin shrinks monotonically; the elapsed time at which the smallest target pulses ' +
@@ -90,12 +90,9 @@ export const cumulativeTidDoseBudget: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.5-long-form-harmonic-motion',
+      targetId: 'mus-1.25-long-form-harmonic-motion',
       description:
-        'The cumulative-dose integral D(t) = ∫₀ᵗ Φ·LET dτ is itself a sustained-accumulation gesture ' +
-        'that resolves at the mission-life budget point (the elapsed time where D(t) crosses D_failure). ' +
-        'The MUS 1.5 long-form harmonic motion is the structural rhyme: a time-integrated gesture that ' +
-        'resolves at structural cadence. Both are time-integrated forms with thresholded resolution',
+        'The cumulative-dose integral D(t) builds across the whole mission and resolves only at the mission-life budget point, as MUS 1.25 signals closure across a long span rather than at one local cadence.',
     },
     {
       type: 'analogy',

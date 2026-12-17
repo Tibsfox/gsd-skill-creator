@@ -43,13 +43,13 @@ export const cryptobioticEncore: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'music-form',
+      targetId: 'mus-1.62-album-as-thesis-closure-form',
       description: 'Mirror complement of MUS 1.62 album-as-thesis closure-form: where 1.62 treats the silence after the catalog as the closure marker (closed-catalog SOC instance), 1.5 treats the silence INSIDE the catalog as the suspension marker (open-catalog-with-quiescence-intervals SOC instance). The same silence is doing different structural work.',
     },
     {
-      type: 'dependency',
-      targetId: 'music-prolongation',
-      description: 'The long-set-as-prolongation-with-rest reading depends on Lerdahl & Jackendoff §4 prolongational reduction; the cryptobiotic-encore primitive sits at the intersection of prolongation and re-attack.',
+      type: 'cross-reference',
+      targetId: 'mus-1.25-long-form-harmonic-motion',
+      description: 'The cryptobiotic encore reads a long set as prolongation with rest, alongside MUS 1.25\'s prolongation of a tonic substrate through excursion and return across a multi-minute span.',
     },
   ],
   metadata: {

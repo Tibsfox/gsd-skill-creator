@@ -11,7 +11,7 @@ export const moneyFunctions: RosettaConcept = {
     'Inflation: too much money chasing too few goods -- the price level rises, money loses purchasing power. ' +
     'Hyperinflation: extreme inflation renders currency worthless -- Weimar Germany (1923), Zimbabwe (2008). ' +
     'Deflation: falling prices -- sounds good but discourages spending (why buy today if cheaper tomorrow?), causes economic contraction. ' +
-    'The Fisher equation: MV = PQ (money supply × velocity = price level × real output) -- quantity theory of money.',
+    'The equation of exchange: MV = PQ (money supply × velocity = price level × real output) -- the quantity theory of money (Irving Fisher popularized it; the Fisher equation is his separate real-interest-rate relation).',
   panels: new Map(),
   relationships: [
     {

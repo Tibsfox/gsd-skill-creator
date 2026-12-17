@@ -40,21 +40,21 @@ export const yogaSutrasPatanjali: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'mb-yoga-poses',
+      targetId: 'mb-yoga-styles-overview',
       description:
-        'Asana (physical postures) is the third limb of the eight-limbed yoga system described in the Sutras',
+        'Asana, the third of the Sutras\' eight limbs, is the posture practice that modern styles from Hatha to Yin each pace and hold differently.',
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-breath-pranayama',
+      targetId: 'mb-breath-diaphragmatic',
       description:
         'Pranayama (breath control) is the fourth limb -- breath practice is integral to the full yoga framework',
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-med-concentration',
+      targetId: 'mb-med-samatha',
       description:
-        'Dharana (concentration) and Dhyana (meditation) are limbs six and seven of the yoga system',
+        'Dharana (concentration), the sixth of the Sutras\' limbs, parallels samatha meditation\'s sustained focus on a single object such as the breath, a flame or a mantra.',
     },
     {
       type: 'cross-reference',

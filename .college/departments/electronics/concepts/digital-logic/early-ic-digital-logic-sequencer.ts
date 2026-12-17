@@ -48,7 +48,7 @@ export const earlyIcDigitalLogicSequencer: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.53-cadence-after-deceptive-resolution',
+      targetId: 'mus-1.20-unfinished-cycle-interrupted-closure',
       description:
         'The 1500x slack between gate speed and clock period in the Gemini computer is the ' +
         'structural rhyme of the cadence-after-deceptive-resolution pattern: each is a margin ' +

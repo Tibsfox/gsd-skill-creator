@@ -94,8 +94,8 @@ export const manualFallbackRehearsedRedundancy: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'music-rehearsal-discipline',
-      description: 'Pre-event-agreement-on-backup-procedure (condition 1) and continuous-activation-during-nominal (condition 2) depend on a rehearsal-discipline framework treating the soundcheck/simulator/developmental-ontogeny session as a structurally-distinct rehearsal substrate from live performance. Berliner 1994 ch. 12-15 and Monson 1996 anchor the rehearsal-discipline frame; the rehearsed-redundancy primitive sits at the intersection of rehearsal-discipline and parallel-mode architecture.',
+      targetId: 'music-ensemble-playing',
+      description: 'Rehearsing a backup mode before the event and keeping it warm during nominal play build on ensemble fundamentals: real-time mutual listening and rehearsal that isolates problem passages.',
     },
   ],
   metadata: {

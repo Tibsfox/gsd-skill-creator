@@ -38,7 +38,7 @@ export const attitudeSystemSelfTest: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-instrumentation-amp',
+      targetId: 'elec-instrumentation-amplifier',
       description:
         'BIT covariance checks operate on differential-amplifier outputs (err_x, err_y, ' +
         'null_serv, loop_err); understanding instrumentation-amplifier topology is ' +
@@ -46,7 +46,7 @@ export const attitudeSystemSelfTest: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-zero-crossing-comparator',
+      targetId: 'elec-schmitt-trigger-hysteresis',
       description:
         'The Sun-tracker zero-crossing detector with hysteresis produces the digital flag ' +
         'that the BIT mux samples; the Schmitt-trigger / hysteretic-comparator topology is ' +
@@ -54,23 +54,15 @@ export const attitudeSystemSelfTest: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-closed-loop-rate-feedback',
+      targetId: 'elec-feedback-stability',
       description:
-        'The reaction-wheel back-EMF tachometer + drive-amp feedback loop is one of the ' +
-        'three BIT covariance checks; understanding closed-loop rate-feedback architecture is ' +
-        'prerequisite to interpreting the BIT response of the reaction-wheel subsystem',
+        'The reaction-wheel back-EMF tachometer and drive-amp loop is one of the three BIT checks; interpreting its BIT response requires closed-loop negative-feedback analysis.',
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.61-program-closure-validation',
+      targetId: 'mus-1.61-program-as-suite-completed-arc',
       description:
-        'The BIT covariance check (response equals expected response within tolerance, ' +
-        'sustained across many telemetry samples) is the structural rhyme of the ' +
-        'program-closure validation form MUS 1.61 catalogues: a closing track in an ' +
-        'album-as-thesis composition does not introduce new material but instead validates ' +
-        'thesis material from earlier tracks by resolving harmonic/rhythmic patterns that ' +
-        'have been established, the same way the BIT covariance dataset validates the bus ' +
-        'design that has been established across earlier flights of the program',
+        'The BIT check passes when every response matches its expected value across many samples, as MUS 1.61\'s counted-completion form closes when every budgeted instance is traversed at full success.',
     },
     {
       type: 'cross-reference',

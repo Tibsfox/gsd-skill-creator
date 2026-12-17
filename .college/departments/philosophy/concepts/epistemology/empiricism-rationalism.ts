@@ -19,8 +19,8 @@ export const empiricismRationalism: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'philo-epistemology-basics',
-      description: 'The empiricism-rationalism debate is foundational to epistemology and theories of knowledge',
+      targetId: 'philo-epistemology',
+      description: 'The empiricism-rationalism debate is a dispute within epistemology over the sources of knowledge, perception versus reason, so it builds on epistemology\'s basic questions.',
     },
     {
       type: 'analogy',

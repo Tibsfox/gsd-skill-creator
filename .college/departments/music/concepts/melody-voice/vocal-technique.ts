@@ -26,7 +26,7 @@ export const vocalTechnique: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-diaphragmatic-breathing',
+      targetId: 'mb-breath-diaphragmatic',
       description: 'Diaphragmatic breathing is the physiological foundation of both vocal technique and mind-body breathing practices',
     },
   ],

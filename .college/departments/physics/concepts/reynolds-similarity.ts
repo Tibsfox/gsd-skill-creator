@@ -54,7 +54,7 @@ export const reynoldsSimilarity: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'math-ratios-proportions',
+      targetId: 'math-ratios',
       description: 'Reynolds number is a canonical dimensionless similarity ratio, the engineering workhorse of the ratios concept',
     },
     {

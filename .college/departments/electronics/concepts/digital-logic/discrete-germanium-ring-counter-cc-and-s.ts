@@ -43,7 +43,7 @@ export const discreteGermaniumRingCounterCcAndS: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-saturated-mode-bjt-switching',
+      targetId: 'elc-1.14-storage-time-bit-rate-limit',
       description:
         'The bistable flip-flop cell uses saturated-mode germanium NPN switching; the ' +
         'storage-time t_s of the saturated transistor is the dominant term in the cell\'s ' +

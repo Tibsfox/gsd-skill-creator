@@ -26,8 +26,8 @@ export const trigFunctions: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'culinary-periodic-processes',
-      description: 'Periodic flavor development in fermentation, oven temperature cycling',
+      targetId: 'phys-wave-properties',
+      description: 'Sine and cosine describe waves: amplitude, wavelength and frequency are read straight off a sinusoid.',
     },
     {
       type: 'cross-reference',

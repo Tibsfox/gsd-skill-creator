@@ -20,8 +20,8 @@ export const patternRecognition: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'log-pattern-recognition',
-      description: 'Pattern recognition is foundational to both coding and formal logic -- same cognitive skill, different domains',
+      targetId: 'math-pattern-recognition',
+      description: 'Pattern recognition is foundational to both coding and algebra: the same cognitive skill of finding the rule that generates repeated instances, in different domains.',
     },
   ],
   complexPlanePosition: {

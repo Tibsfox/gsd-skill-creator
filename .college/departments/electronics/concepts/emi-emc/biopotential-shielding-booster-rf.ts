@@ -67,7 +67,7 @@ export const biopotentialShieldingBoosterRf: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.23-legibility-against-dense-context',
+      targetId: 'music-ensemble-playing',
       description:
         'The bioinstrumentation chain asserting a 1 mV ECG signal against a 1 V common-mode ' +
         'background through the four-mechanism CMR stack is the structural rhyme of an ensemble ' +

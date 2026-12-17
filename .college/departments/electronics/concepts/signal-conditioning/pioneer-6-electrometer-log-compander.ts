@@ -57,7 +57,7 @@ export const pioneer6ElectrometerLogCompander: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-electrometer-amplifier',
+      targetId: 'elec-transimpedance-amplifier',
       description:
         'The keystone front-end stage is a femtoampere-input electrometer with shunt ' +
         'feedback through R_F = 10 GΩ and C_F = 0.5 pF, delivering V/I = R_F at DC and ' +
@@ -69,19 +69,7 @@ export const pioneer6ElectrometerLogCompander: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-diode-log-compander',
-      description:
-        'The compression stage is a diode-feedback log-compander whose Shockley-equation ' +
-        'output V_log = -V_T × ln(I_in / I_S) collapses six input-current decades into a ' +
-        '360 mV output swing at -59.5 mV/decade at 300 K. Matched-pair reference cell ' +
-        'cancels diode saturation current I_S to first order, leaving ~0.3%/°C residual ' +
-        'temperature drift. The compander-as-architectural-answer-to-science-requirements ' +
-        'principle is the right lens: solar-wind science wants log-space sensitivity, ' +
-        'so a 6-bit PCM word with 23%-relative-accuracy-per-LSB is the right tool.',
-    },
-    {
-      type: 'dependency',
-      targetId: 'elec-cherry-hooper-bandwidth-boost',
+      targetId: 'elec-miller-effect',
       description:
         'The Cherry-Hooper common-emitter bandwidth-boost stage extends chain bandwidth ' +
         'from 32 mHz at preamp_out to 1 kHz at boost_out via gm-cell + collector-resistor ' +
@@ -92,29 +80,10 @@ export const pioneer6ElectrometerLogCompander: RosettaConcept = {
         'which parameters need long-term stability and which do not.',
     },
     {
-      type: 'dependency',
-      targetId: 'elec-guard-ring-driver',
-      description:
-        'The PCB metallic guard-ring trace around the input pin is driven to within ' +
-        'microvolts of the gate node by a unity-gain buffer. Because guard-trace voltage ' +
-        '= gate voltage, the surface-leakage current driven by V_leak = V_trace - V_gate ' +
-        'is identically zero. Without an actively-driven guard ring the femtoampere ' +
-        'measurement is impossible; with one, only bulk leakage and FET intrinsic gate ' +
-        'current remain as residual sources. Era-original was a discrete unity-gain ' +
-        'buffer; modern ADA4530-1 has on-die co-compensated guard driver.',
-    },
-    {
       type: 'analogy',
-      targetId: 'mus-1.44-logarithmic-compression-law',
+      targetId: 'music-scales-intervals',
       description:
-        'The descending V_T × ln() compression law of the diode-feedback log-compander ' +
-        'is the structural rhyme of the music-theoretic gesture that the MUS 1.44 ' +
-        'degree catalogues — both are non-linear monotonic mappings that compress a ' +
-        'wide-dynamic-range input into a perceptually-uniform output range. Where the ' +
-        'log-compander serves a 6-bit telemetry word, the music-theoretic mapping serves ' +
-        'a perceptual-octave word; the structure is identical. Both are answers to the ' +
-        'question "how do you fit many orders of magnitude of stimulus into a ' +
-        'finite-resolution channel without losing the variations of interest?"',
+        'The log-compander maps six decades of current onto a uniform telemetry scale, as the equal-tempered octave maps each doubling of frequency onto twelve equal semitone steps.',
     },
     {
       type: 'cross-reference',

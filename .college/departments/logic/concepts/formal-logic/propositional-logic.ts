@@ -22,8 +22,8 @@ export const propositionalLogic: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'code-algorithms-efficiency',
-      description: 'SAT solving is a fundamental computational problem -- propositional logic is the core of automated reasoning systems',
+      targetId: 'code-big-o-notation',
+      description: 'Deciding satisfiability by truth table tries all 2^n truth assignments of n atoms, the exponential growth Big-O notation writes as O(2^n); SAT is NP-complete.',
     },
   ],
   complexPlanePosition: {

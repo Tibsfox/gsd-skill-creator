@@ -54,7 +54,7 @@ export const zhanZhuang: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-meditation-mindfulness',
+      targetId: 'mb-med-vipassana',
       description: 'Zhan Zhuang is standing meditation -- it develops the same attentional qualities as seated mindfulness but through a physically demanding posture',
     },
   ],

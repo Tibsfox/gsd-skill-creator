@@ -83,7 +83,7 @@ export const stuckActuatorSignInversion: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-power-electronics',
+      targetId: 'elec-bjt-switching',
       description:
         'The OAMS thruster-driver chain (2N1132 PNP common-emitter switch + 1N4148 freewheel diode + 8 mH solenoid ' +
         'coil) is a switched-power topology; the failure mode (collector-emitter short under inductive turn-off ' +
@@ -92,21 +92,15 @@ export const stuckActuatorSignInversion: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-frequency-response',
+      targetId: 'elec-feedback-stability',
       description:
-        'The Lyapunov-stability framework underlying the sign-of-loop-gain inequality requires the loop\'s ' +
-        'continuous-time pole-placement description (V(ω) = ½ J ω² as Lyapunov function; dV/dt sign determined ' +
-        'by loop sign). This concept depends on the frequency-response analysis primitives in Domain 3.',
+        'The sign-of-loop-gain inequality is a feedback-stability condition: a stuck actuator that flips the loop sign turns negative feedback positive, and dV/dt of V(ω) = ½ J ω² changes sign.',
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.45-sign-inverted-resolution',
+      targetId: 'mus-1.20-unfinished-cycle-interrupted-closure',
       description:
-        'The sign-of-loop-gain inequality is itself a sign gesture (the loop\'s polarity flips through a single ' +
-        'channel) — exactly analogous to the deceptive-cadence-as-failover gesture in MUS 1.45 (the chord that ' +
-        'should have resolved one way resolves the opposite way, recovered through a substitute-progression that ' +
-        'restores expected motion). Both are sign-of-resolution gestures recovered through a substitution that ' +
-        'restores expected directionality. The structural rhyme is exact.',
+        'A stuck actuator flips the loop\'s sign so it drives the wrong way until recovered, as MUS 1.20\'s deceptive cadence resolves V→vi instead of V→I and closure is recovered later.',
     },
   ],
   metadata: {

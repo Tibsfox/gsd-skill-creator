@@ -52,13 +52,13 @@ export const myofascialRelease: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-yoga-poses',
+      targetId: 'mb-yoga-styles-overview',
       description:
         'Myofascial release supports yoga and movement practices by improving tissue mobility before or after sessions',
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-pilates-foundation',
+      targetId: 'mb-pilates-six-principles',
       description:
         'Foam rolling is commonly paired with Pilates practice for pre-session tissue preparation',
     },

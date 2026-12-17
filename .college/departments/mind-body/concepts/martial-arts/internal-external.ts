@@ -49,7 +49,7 @@ export const internalExternal: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-meditation-mindfulness',
+      targetId: 'mb-med-vipassana',
       description: 'Internal arts training methods parallel meditation practices -- both cultivate sustained awareness and mental clarity',
     },
   ],

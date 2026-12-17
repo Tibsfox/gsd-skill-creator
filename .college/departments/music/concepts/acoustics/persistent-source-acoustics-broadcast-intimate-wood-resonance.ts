@@ -56,7 +56,7 @@ export const persistentSourceAcousticsBroadcastIntimateWoodResonance: RosettaCon
     },
     {
       type: 'analogy',
-      targetId: 'music-recording',
+      targetId: 'music-production',
       description: 'Late-1950s Mercury close-mic vocal-jazz recording aesthetic (Ernestine Anderson sessions 1958–1962) is the recording-domain instantiation of persistent-source acoustics — the singer-body-and-room composite-resonator persisted at the spectral-fingerprint level across 67+ years of reissues, parallel to a still-orbiting structural identity',
     },
     {

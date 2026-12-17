@@ -43,7 +43,7 @@ export const strainGaugeNoiseBudget: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-wheatstone-bridge',
+      targetId: 'elec-sensor-actuator-systems',
       description:
         'Quarter-bridge topology is a specialised case of the Wheatstone bridge: ' +
         'three fixed reference arms and one strain-active arm, with V_out = V_EXC * GF * e / 4 ' +
@@ -61,14 +61,9 @@ export const strainGaugeNoiseBudget: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.6-resonance-and-noise-floor',
+      targetId: 'mus-1.12-altitude-scan-production',
       description:
-        'The bridge-amplifier signal-to-noise margin is the structural rhyme of the dynamic- ' +
-        'range-floor that gates audibility of structural detail in early studio recording: ' +
-        'each is a margin gesture that resolves at a structurally weighted point — for the ' +
-        'noise budget, the SNR at which the anomaly signature exceeds the noise floor; for ' +
-        'the dynamic-range gesture, the level at which the inner-voice detail clears the ' +
-        'tape-hiss threshold',
+        'The bridge-amplifier noise budget sets the SNR at which the strain signature clears the noise floor, as MUS 1.12\'s capture pipeline holds only if its capture-stage signal-to-noise gate is met.',
     },
     {
       type: 'cross-reference',

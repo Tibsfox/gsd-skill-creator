@@ -59,7 +59,7 @@ export const manyValuedLogic: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'log-truth-tables',
+      targetId: 'log-propositions-truth-values',
       description: 'Many-valued logic generalises the two-row truth table to 3, 4, or more truth values, recomputing each connective as a lattice operation over the enlarged value set',
     },
     {

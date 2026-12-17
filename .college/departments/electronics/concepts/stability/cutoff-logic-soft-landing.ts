@@ -47,15 +47,13 @@ export const cutoffLogicSoftLanding: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-frequency-response',
+      targetId: 'elec-feedback-stability',
       description:
-        'The cutoff-margin inequality is the time-domain analog of phase-margin; the τ_latency RC dominant pole ' +
-        'sets the loop bandwidth and the threshold-margin inequality is its BIBO-stability statement. This ' +
-        'concept depends on the frequency-response analysis primitives in Domain 3.',
+        'The cutoff-margin inequality is the time-domain analog of phase margin: the τ_latency RC dominant pole sets the loop bandwidth, and the threshold margin is the loop\'s BIBO-stability statement.',
     },
     {
       type: 'dependency',
-      targetId: 'elec-power-electronics',
+      targetId: 'elec-bjt-switching',
       description:
         'The vernier-valve driver chain (drive transistor + free-wheel diode + solenoid coil) is a switched-power ' +
         'topology; the latency τ_latency is set by the coil + valve mechanical dynamics. This concept depends ' +
@@ -63,13 +61,9 @@ export const cutoffLogicSoftLanding: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'mus-1.56-balance-and-recovery',
+      targetId: 'mus-1.20-unfinished-cycle-interrupted-closure',
       description:
-        'The cutoff-margin inequality is itself a balance gesture that resolves at a structurally weighted point ' +
-        '(M_cutoff = 0, the BIBO boundary) — the moment where soft landing and bounce landing become ' +
-        'indistinguishable. The musical gesture resolves at the same kind of point: a delayed cadence whose ' +
-        'recovery depends on the listener\'s tolerance for the deferred resolution. Both are local-zero gestures ' +
-        'in a balance equation, structurally weighted by the underlying mathematics.',
+        'When the cutoff margin fails the lander bounces before it settles, as Surveyor 3 did: an interrupted then recovered arrival like MUS 1.20\'s closure deferred across a deceptive cadence.',
     },
   ],
   metadata: {

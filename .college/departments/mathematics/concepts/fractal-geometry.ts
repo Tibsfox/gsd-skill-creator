@@ -26,7 +26,7 @@ export const fractalGeometry: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'culinary-fractal-plating',
+      targetId: 'cook-plating-presentation',
       description: 'Fractal plating patterns -- self-similar garnish arrangements and branching herb structures',
     },
     {

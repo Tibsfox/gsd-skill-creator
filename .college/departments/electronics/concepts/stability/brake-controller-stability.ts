@@ -75,23 +75,12 @@ export const brakeControllerStability: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-power-electronics',
+      targetId: 'elec-bjt-switching',
       description:
         'The brake-motor solenoid driver chain (germanium NPN switch + freewheel diode + solenoid coil) ' +
         'is a switched-power topology; the rise-time tau_RISE is set by the storage-time + L/R + ' +
         'mechanical-settling cascade. This concept depends on the switched-actuator power primitives ' +
         'in Domain 6.',
-    },
-    {
-      type: 'analogy',
-      targetId: 'mus-1.9-threshold-tolerance-gesture',
-      description:
-        'The threshold-vs-rise-time inequality is itself a balance gesture that resolves at a ' +
-        'structurally weighted point — the threshold value at which the brake-pad torque has time to ' +
-        'fully develop within the firing window. The musical gesture resolves at a parallel ' +
-        'structurally weighted point: a threshold tolerance whose violation produces an over-active ' +
-        'or under-active gesture rather than the intended one. Both are local-balance gestures whose ' +
-        'effectiveness depends on parameter selection.',
     },
   ],
   metadata: {

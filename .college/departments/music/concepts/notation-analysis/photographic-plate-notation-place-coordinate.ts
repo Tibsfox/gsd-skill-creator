@@ -69,30 +69,6 @@ export const photographicPlateNotationPlaceCoordinate: RosettaConcept = {
         'analytic substrate, framed-coordinate notation reads only the labelled ' +
         'frame-points and treats the substrate between them as silent topology.',
     },
-    {
-      type: 'analogy',
-      targetId: 'photographic-plate-catalogue',
-      description:
-        'The Lunar Orbiter 1 mission (1966-08-10) returned a numbered catalogue ' +
-        'of Bimat-developed 70 mm photographic plates, each framed at one orbital ' +
-        'phase angle and one sub-spacecraft point, with the 23 August 1966 ' +
-        'first-Earthrise plate as the catalogue\'s most-cited frame. The plate ' +
-        'catalogue is the canonical engineering substrate for the framed- ' +
-        'coordinate primitive: each plate is independently a complete inscription ' +
-        'and the catalogue is open in principle but not closure-form thesis-shaped.',
-    },
-    {
-      type: 'analogy',
-      targetId: 'corvid-spatial-cognitive-map',
-      description:
-        'The Common Raven territorial home range is structured around a sparse ' +
-        'point-set of cache coordinates pinned in episodic-like spatial memory ' +
-        '(Heinrich 1989, Marzluff & Angell 2005, Boarman & Heinrich 2020) with ' +
-        'silent over-flight as the geodesic spanning subgraph and kraa contact ' +
-        'calls as the audible label subset. The behavioural realisation of the ' +
-        'framed-coordinate primitive: the territory is the union of inscribed ' +
-        'coordinates plus silent topology plus audible-label subset.',
-    },
   ],
   metadata: {
     musDegree: '1.49',

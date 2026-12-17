@@ -51,16 +51,6 @@ export const hParameterBjtSwitch: RosettaConcept = {
         'is the diode-equation slope at the bias-point emitter current, h_oe is the slope ' +
         'of the I_C-vs-V_CE Early-effect line.',
     },
-    {
-      type: 'analogy',
-      targetId: 'mus-1.2-structural-rhyme-partner',
-      description:
-        'The locality-and-limit pattern of the small-signal model — locally faithful, ' +
-        'globally limited, breaking down at the boundaries of the active region — is the ' +
-        'structural rhyme of the principle that local musical-harmonic analysis (e.g. a ' +
-        'Schenkerian middleground graph of a phrase) is faithful within a key but breaks ' +
-        'down across modulation boundaries; both are operating-point models.',
-    },
   ],
   metadata: {
     elcDegree: '1.2',

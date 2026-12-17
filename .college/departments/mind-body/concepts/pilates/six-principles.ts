@@ -45,7 +45,7 @@ export const sixPrinciples: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-meditation-concentration',
+      targetId: 'mb-med-samatha',
       description: 'The Concentration principle transforms physical exercise into a mind-body practice through focused attention',
     },
   ],
