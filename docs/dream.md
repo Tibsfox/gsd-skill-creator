@@ -124,7 +124,9 @@ Writes, only without `--dry-run`, and only under `--out`:
 
 Each record carries a `fingerprint` (hashes only: the memory store, the
 session streams except the live `current.*` files, repo HEAD, decisions,
-seeds and transcript facts) and `engineVersion` (`ENGINE_VERSION` in
+seeds and transcript facts, plus the verdict log line count and a digest of
+the verdict ledger, so a hand edit or a migrate of the ledger forces a full
+record) and `engineVersion` (`ENGINE_VERSION` in
 `src/dream/run.ts`; bump it whenever an engine change can change what a
 dream records). When both match the latest full record, the run saves a small
 stub (`stubOf: <dream-id>`) instead of another full record. Stubs are listed
@@ -442,7 +444,12 @@ npx tsx src/cli.ts dream render
   verdict it replaced, so successive judgments of one finding can be compared.
 - Verdicts recorded before identity v3 (2026-12-13) keep matching by their old
   key. `dream judge --migrate` re-keys them through the record each was judged
-  on, after copying the ledger to `findings-decisions.pre-v3.json`. Measured
+  on, after copying the ledger to a new `findings-decisions.pre-v3-<time>.json`
+  (each run keeps its own backup). A re-keyed entry keeps its old keys in
+  `formerKeys`, and verdict-integrity reads old-key log lines under the new
+  key, so a migrated verdict is counted once. When two old entries land on one
+  key with different verdicts, the later one wins and the CLI lists the
+  conflict. Measured
   over 554 finding-steps in 8 saved record pairs, the old key lost 17
   identities (3.07%) and identity v3 lost 5 (0.90%).
 - Checked on this store (2026-12-10): between two dreams with one memory body

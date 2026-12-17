@@ -9,7 +9,9 @@ import {
   bulkBursts, flipFlops, instrumentChanged, ledgerAsOf, parseVerdictLog, precisionWithAndWithout, reopened, unknownDreamLines,
   verdictIntegrityPhase, type VerdictLogLine,
 } from '../verdict-integrity.js';
-import { verdictLogLine, type FindingVerdict, type FindingVerdicts, type VerdictEntry } from '../verdicts.js';
+import { bodyHashOf, judgeFinding, migrateVerdicts, parseVerdicts, verdictLogLine, type FindingVerdict, type FindingVerdicts, type VerdictEntry } from '../verdicts.js';
+import { legacyFindingKey } from '../finding-identity.js';
+import type { DreamFinding, DreamSessionRecord, MemoryNote } from '../types.js';
 
 const T0 = Date.parse('2026-12-10T00:00:00.000Z');
 const SEC = 1_000;
@@ -510,5 +512,88 @@ describe('ledgerAsOf: each ledger key\'s verdict as it stood at nowMs', () => {
   it('leaves out a key with no verdict at nowMs, and never adds a key only the log holds', () => {
     const l = linesOf([[key(1), entry('real', NOW + HOUR)], [key(2), entry('real', T0)]]);
     expect(ledgerAsOf({ [key(1)]: entry('real', NOW + HOUR) }, l, NOW)).toEqual({});
+  });
+});
+
+
+describe('verdictIntegrityPhase: a re-keyed verdict is counted once (dream judge --migrate)', () => {
+  // Specification (release review): six verdicts logged under their finding/v2 keys, then the ledger migrated to
+  // identity v3 with no log line written. Each verdict is one verdict of one key: 6 verdicts, 6 keys, no burst
+  // (6 is under the minimum of 10) and 6 instrument-changed (dream d0 ran E1, the current engine is E2), both for a
+  // ledger migrated from now on and for one migrated before the old keys were recorded.
+  const NOW = T0 + DAY;
+  const memory = (id: string): MemoryNote => ({
+    id, name: id.replace(/\.md$/, ''), description: 'd', type: 'feedback', modifiedMs: 1, withheld: false, indexed: true, findingIds: [], links: [], bodyHash: bodyHashOf(id + ' body'),
+  });
+  // echo is a relation phase: its identity key is phase, rule and members, so every finding is re-keyed.
+  const findings: DreamFinding[] = Array.from({ length: 6 }, (_, i) => ({
+    id: 'echo/echo-' + i, title: 'Echo family ' + i, detail: 'd', memoryIds: ['m' + i + 'a.md', 'm' + i + 'b.md'], evidence: [], action: 'a', severity: 'review',
+  }));
+  const record: Pick<DreamSessionRecord, 'dreamId' | 'phases' | 'memories'> = {
+    dreamId: 'd0',
+    phases: [{ id: 'echo', title: 'Echo', stage: 's', summary: '', papers: [], findings, stats: {} }],
+    memories: findings.flatMap((f) => f.memoryIds).map(memory),
+  };
+  const oldKey = (i: number) => legacyFindingKey('echo', findings[i]!);
+  const v2 = (i: number) => entry(i % 2 === 0 ? 'real' : 'false-positive', T0 + i * MIN, { dreamId: 'd0', members: 2 });
+  const log = logText(findings.map((_, i) => [oldKey(i), v2(i)] as Row));
+  const migration = migrateVerdicts(parseVerdicts(Object.fromEntries(findings.map((_, i) => [oldKey(i), v2(i)]))), [record]);
+  // Through JSON and parseVerdicts, as the ledger file is read.
+  const migrated = parseVerdicts(JSON.parse(JSON.stringify(migration.verdicts)));
+  // The ledger migrated before the old keys were recorded: the same entries without formerKeys.
+  const migratedBare = parseVerdicts(JSON.parse(JSON.stringify(migration.verdicts, (k, v) => (k === 'formerKeys' ? undefined : v))));
+  const engines = new Map([['d0', 'E1']]);
+  const phaseOf = (logText: string, ledger: FindingVerdicts) => verdictIntegrityPhase({ logText, ledger, engineByDream: engines, currentEngine: 'E2', nowMs: NOW });
+
+  it('the fixture re-keys all six verdicts', () => {
+    expect(migration.migrated).toBe(6);
+    const old = new Set(findings.map((_, i) => oldKey(i)));
+    expect(Object.keys(migrated)).toHaveLength(6);
+    for (const k of Object.keys(migrated)) expect(old.has(k)).toBe(false);
+    expect(Object.values(migratedBare).every((e) => e.formerKeys === undefined)).toBe(true);
+  });
+
+  it.each([['with the old keys recorded', migrated], ['migrated before the old keys were recorded', migratedBare]] as const)('%s: 6 verdicts, 6 keys, no burst, 6 instrument-changed', (_label, ledger) => {
+    const s = phaseOf(log, ledger).stats;
+    expect(s.verdicts).toBe(6);
+    expect(s.keys).toBe(6);
+    expect(s.bursts).toBe(0);
+    expect(s['instrument-changed']).toBe(6);
+    expect(s['ledger-only verdicts']).toBe(0);
+  });
+
+  it.each([['with the old keys recorded', migrated], ['migrated before the old keys were recorded', migratedBare]] as const)('%s: a finding re-judged after the migrate is still one key', (_label, ledger) => {
+    const res = judgeFinding(record, 'echo/echo-0', 'stale', { nowMs: T0 + 2 * HOUR }, ledger);
+    if ('error' in res) throw new Error(res.error);
+    const s = phaseOf(log + verdictLogLine(res.key, res.entry, res.replaced) + '\n', parseVerdicts(JSON.parse(JSON.stringify(res.verdicts)))).stats;
+    // Six logged verdicts and the new one; one key per finding; one change of verdict on echo-0 is no flip-flop.
+    expect(s.verdicts).toBe(7);
+    expect(s.keys).toBe(6);
+    expect(s['instrument-changed']).toBe(6);
+    expect(s['flip-flops']).toBe(0);
+    expect(s['ledger-only verdicts']).toBe(0);
+  });
+
+  it('old keys recorded in formerKeys are read as the entry key even when no time matches (two verdicts merged by a migrate)', () => {
+    const K = key(0x501), X = key(0x502), Y = key(0x503);
+    // X: the earlier verdict the migrate dropped; Y: the old key of the verdict it kept under K.
+    const ledger: FindingVerdicts = { [K]: entry('false-positive', T0 + HOUR, { dreamId: 'd0', identity: 3, unit: 'whole', formerKeys: [X, Y] }) };
+    const twoLines = logText([[X, entry('real', T0, { dreamId: 'd0' })], [Y, entry('false-positive', T0 + HOUR, { dreamId: 'd0' })]]);
+    const s = phaseOf(twoLines, parseVerdicts(JSON.parse(JSON.stringify(ledger)))).stats;
+    expect(s.verdicts).toBe(2);
+    expect(s.keys).toBe(1);
+    expect(s['instrument-changed']).toBe(1);
+    expect(s['ledger-only verdicts']).toBe(0);
+  });
+
+  it('a logged line at the same time with a different verdict is not taken for the migrated verdict', () => {
+    const k0 = Object.keys(migratedBare).find((k) => migratedBare[k]!.judgedAt === iso(T0))!;
+    const other = logText(findings.map((_, i) => [oldKey(i), i === 0 ? entry('stale', T0, { dreamId: 'd0', members: 2 }) : v2(i)] as Row));
+    const s = phaseOf(other, migratedBare).stats;
+    // The stale line stays its own key, and the ledger's real verdict of echo-0 is a verdict the log does not hold.
+    expect(s.verdicts).toBe(7);
+    expect(s.keys).toBe(7);
+    expect(s['ledger-only verdicts']).toBe(1);
+    expect(k0).toBeDefined();
   });
 });

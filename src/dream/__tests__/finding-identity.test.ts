@@ -287,6 +287,77 @@ describe('no exit from review without a verdict', () => {
   });
 });
 
+
+describe('release review: collisions, shared relation verdicts and migration conflicts', () => {
+  it('a verdict judged while two list findings shared a typed key is found once the collision is gone', () => {
+    const title = '1 memory may be stale';
+    const r0 = rec('d0', bodiesOf(['a.md', 'b.md']), [phase('perishability', [finding('perish-0', title, ['a.md']), finding('perish-1', title, ['b.md'])])]);
+    const ledger = judge(r0, 'perish-0', 'real');
+    const legacyKey = legacyFindingKey('perishability', r0.phases[0]!.findings[0]!);
+    expect(Object.keys(ledger)).toEqual([legacyKey]);
+    const r1 = rec('d1', bodiesOf(['a.md']), [phase('perishability', [finding('perish-0', title, ['a.md'])])]);
+    const f1 = r1.phases[0]!.findings[0]!;
+    const typedKey = identityKeyOf(r1, 'perishability', f1);
+    expect(typedKey).not.toBe(legacyKey);
+    // Same member, same body: the verdict stands and the finding is not asked again.
+    const c = carryVerdicts(r1, ledger, T1).get('perish-0');
+    expect(c?.verdict).toBe('real');
+    expect(c?.state).toBe('carried');
+    expect(unjudgedFindings(r1, ledger, T1).map((u) => u.finding.id)).toEqual([]);
+    // A new verdict replaces it: one entry for the finding, the old key kept as a former key.
+    const next = judgeFinding(r1, 'perish-0', 'stale', { nowMs: T1 }, ledger);
+    if ('error' in next) throw new Error(next.error);
+    expect(Object.keys(next.verdicts)).toEqual([typedKey]);
+    expect(next.verdicts[typedKey]!.formerKeys).toEqual([legacyKey]);
+    expect(next.replaced?.verdict).toBe('real');
+  });
+
+  it('a v3 entry under the finding/v2 key with another unit type is not taken', () => {
+    const r0 = rec('d0', bodiesOf(['a.md']), [phase('perishability', [finding('perish-0', '1 memory may be stale', ['a.md'])])]);
+    const f = r0.phases[0]!.findings[0]!;
+    const legacyKey = legacyFindingKey('perishability', f);
+    const stored = parseVerdicts({ [legacyKey]: { verdict: 'real', judgedAt: '2026-12-10T00:00:00.000Z', digest: 'x', phase: 'perishability', rule: 'perish', members: 1, identity: 3, unit: 'statistic' } });
+    expect(carryVerdicts(r0, stored, T1).get('perish-0')).toBeUndefined();
+  });
+
+  it('one relation verdict is claimed by one finding of a record, the one whose members overlap it most', () => {
+    const judged = ['a.md', 'b.md', 'c.md', 'd.md'];
+    const all = bodiesOf([...judged, 'e.md', 'f.md']);
+    const ledger = judge(rec('d0', all, [phase('echo', [finding('echo-0', 'Echo family', judged)])]), 'echo-0', 'real');
+    // Jaccard against the judged group: {a,b,c,e} 3/5, {a,b,c,d,f} 4/5; both pass the minimum, the first comes first in the record.
+    const r1 = rec('d1', all, [phase('echo', [finding('echo-0', 'Echo family', ['a.md', 'b.md', 'c.md', 'e.md']), finding('echo-1', 'Echo family', ['a.md', 'b.md', 'c.md', 'd.md', 'f.md'])])]);
+    const c = carryVerdicts(r1, ledger, T1);
+    expect(c.get('echo-1')?.via).toBe('jaccard');
+    expect(c.get('echo-1')?.verdict).toBe('real');
+    expect(c.get('echo-0')).toBeUndefined();
+  });
+
+  it('migration keeps the later of two verdicts that land on one key, lists the conflict and keeps both old keys', () => {
+    const title = '1 memory may be stale';
+    const rA = rec('dA', bodiesOf(['a.md']), [phase('perishability', [finding('perish-0', title, ['a.md'])])]);
+    const rB = rec('dB', bodiesOf(['b.md']), [phase('perishability', [finding('perish-0', title, ['b.md'])])]);
+    const fA = rA.phases[0]!.findings[0]!;
+    const fB = rB.phases[0]!.findings[0]!;
+    const kA = legacyFindingKey('perishability', fA);
+    const kB = legacyFindingKey('perishability', fB);
+    const at = { A: '2026-12-10T00:00:00.000Z', B: '2026-12-11T00:00:00.000Z' };
+    const legacy = parseVerdicts({
+      [kA]: { verdict: 'real', judgedAt: at.A, digest: 'x', phase: 'perishability', rule: 'perish', members: 1, dreamId: 'dA' },
+      [kB]: { verdict: 'false-positive', judgedAt: at.B, digest: 'y', phase: 'perishability', rule: 'perish', members: 1, dreamId: 'dB' },
+    });
+    const key = identityKeyOf(rA, 'perishability', fA);
+    expect(identityKeyOf(rB, 'perishability', fB)).toBe(key);
+    const m = migrateVerdicts(legacy, [rA, rB]);
+    expect(Object.keys(m.verdicts)).toEqual([key]);
+    expect(m.verdicts[key]!.verdict).toBe('false-positive');
+    expect(m.superseded).toBe(1);
+    expect(m.conflicts).toEqual([{ key, phase: 'perishability', rule: 'perish', kept: { verdict: 'false-positive', judgedAt: at.B }, dropped: { verdict: 'real', judgedAt: at.A } }]);
+    expect([...m.verdicts[key]!.formerKeys!].sort()).toEqual([kA, kB].sort());
+    // The former keys survive a read of the ledger file.
+    expect(parseVerdicts(JSON.parse(JSON.stringify(m.verdicts)))[key]!.formerKeys).toEqual(m.verdicts[key]!.formerKeys);
+  });
+});
+
 function carryLegacyDigest(r: Rec, f: DreamFinding): string {
   const m = new Map(r.memories.map((n) => [n.id, n.bodyHash]));
   return evidenceDigestOf(f, (id) => m.get(id));

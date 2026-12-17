@@ -88,6 +88,14 @@ export interface VerdictEntry {
   unit?: UnitType;
   /** list and relation: one token per member (hashed id and body hash) when judged (identity v3). */
   units?: string[];
+  /**
+   * Keys this verdict was stored under before it was re-keyed: by
+   * `dream judge --migrate`, or by a new verdict that replaced an entry of the
+   * same finding under its finding/v2 key. The verdict history keeps the key
+   * each line was written under, so verdict-integrity.ts reads lines of these
+   * keys as lines of this one. Hashes only, like the key.
+   */
+  formerKeys?: string[];
 }
 
 /** The ledger: finding key to verdict. */
@@ -108,7 +116,7 @@ export interface CarriedVerdict {
   state: 'carried' | 'delta' | 'reopened' | 'expired';
   /** state delta: how many units a reviewer is asked about, of how many. */
   delta?: UnitDelta;
-  /** How the verdict was found: the identity key, the finding/v2 key of an entry recorded before identity v3, or a Jaccard match of a relation's members. */
+  /** How the verdict was found: the identity key, the finding/v2 key (an entry recorded before identity v3, or a v3 entry stored there while the typed key collided), or a Jaccard match of a relation's members. */
   via?: 'key' | 'legacy' | 'jaccard';
   /**
    * state reopened or delta, and a member of the finding was last written
@@ -168,13 +176,23 @@ export function evidenceDigest(
 }
 
 const UNIT_RE = /^[0-9a-f]{16}:(?:[0-9a-f]{16}|none)$/;
+const KEY_RE = /^fk-[0-9a-f]{20}$/;
+/** At most this many former keys are kept per entry (a finding re-keyed more often than this is not expected). */
+const MAX_FORMER_KEYS = 64;
+
+/** Former keys: well-formed, distinct, never the entry's own key, at most MAX_FORMER_KEYS (the newest kept). */
+function cleanFormerKeys(own: string, keys: readonly unknown[]): string[] {
+  const out: string[] = [];
+  for (const k of keys) if (typeof k === 'string' && KEY_RE.test(k) && k !== own && !out.includes(k)) out.push(k);
+  return out.slice(-MAX_FORMER_KEYS);
+}
 
 /** Tolerant parse of findings-decisions.json: anything malformed is skipped, never thrown on. */
 export function parseVerdicts(raw: unknown): FindingVerdicts {
   const out: FindingVerdicts = {};
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return out;
   for (const [key, v] of Object.entries(raw as Record<string, unknown>)) {
-    if (!/^fk-[0-9a-f]{20}$/.test(key) || v === null || typeof v !== 'object') continue;
+    if (!KEY_RE.test(key) || v === null || typeof v !== 'object') continue;
     const e = v as Record<string, unknown>;
     if (!FINDING_VERDICTS.includes(e.verdict as FindingVerdict)) continue;
     if (typeof e.judgedAt !== 'string' || Number.isNaN(Date.parse(e.judgedAt))) continue;
@@ -195,6 +213,10 @@ export function parseVerdicts(raw: unknown): FindingVerdicts {
         entry.unit = unit;
         if (units) entry.units = [...units];
       }
+    }
+    if (Array.isArray(e.formerKeys)) {
+      const former = cleanFormerKeys(key, e.formerKeys);
+      if (former.length > 0) entry.formerKeys = former;
     }
     out[key] = entry;
   }
@@ -226,25 +248,34 @@ function compareEntry(e: VerdictEntry, phaseId: string, f: DreamFinding, hashOf:
  * stored verdict are absent from the map.
  *
  * Lookup order: the identity key (an identity v3 entry is compared by its
- * unit type); then the finding/v2 key of an entry recorded before v3 (by its
- * digest, as before); then, for a relation finding only, the v3 relation
- * entry of the same phase and rule whose members overlap most, at Jaccard
+ * unit type); then the finding/v2 key, either for an entry recorded before
+ * v3 (by its digest, as before) or for a v3 entry of the finding's unit type
+ * stored there because the typed key collided within the record it was
+ * judged on (identityKeys), compared by its unit type (via 'legacy' when that
+ * key is not the finding's identity key); then, for a relation finding only, the v3 relation entry of
+ * the same phase and rule whose members overlap most, at Jaccard
  * MIN_RELATION_JACCARD or more, which comes back as a delta (not for a
  * directed relation: a reversed provenance edge has the same members and is
- * a different claim). An entry whose key belongs to a finding of this record
- * is not used for a Jaccard match.
+ * a different claim). An entry whose key belongs to a finding of this record,
+ * or that another finding of the record matched by key, is not used for a
+ * Jaccard match, and a Jaccard match uses an entry once: the pairs are taken
+ * by overlap, highest first (record order, then key, breaking ties), so one
+ * relation verdict is never claimed by two findings of a record.
  */
 export function carryVerdicts(record: RecordView, verdicts: FindingVerdicts, nowMs: number): Map<string, CarriedVerdict> {
-  const out = new Map<string, CarriedVerdict>();
+  type Hit = { key: string; entry: VerdictEntry; via: 'key' | 'legacy' | 'jaccard'; cmp: Pick<CarriedVerdict, 'state' | 'delta'> };
   const hashOf = bodyHashes(record);
   const keys = identityKeys(record);
   const ownKeys = new Set(keys.values());
-  const relationEntries = Object.entries(verdicts).filter(([k, e]) => e.identity === 3 && e.unit === 'relation' && e.units && !ownKeys.has(k));
   const bulkEdited = new Set(record.memories.filter((m) => m.bulkEdit).map((m) => m.id));
+  const order: { phaseId: string; f: DreamFinding }[] = [];
+  const hits = new Map<DreamFinding, Hit>();
+  const claimed = new Set<string>();
   for (const p of record.phases) {
     for (const f of p.findings) {
+      order.push({ phaseId: p.id, f });
       const key = keys.get(f) ?? legacyFindingKey(p.id, f);
-      let hit: { key: string; entry: VerdictEntry; via: 'key' | 'legacy' | 'jaccard'; cmp: Pick<CarriedVerdict, 'state' | 'delta'> } | undefined;
+      let hit: Hit | undefined;
       const own = verdicts[key];
       if (own && own.identity === 3) hit = { key, entry: own, via: 'key', cmp: compareEntry(own, p.id, f, hashOf) };
       else {
@@ -253,36 +284,50 @@ export function carryVerdicts(record: RecordView, verdicts: FindingVerdicts, now
         const oldKey = verdicts[legacyKey] ? legacyKey : key;
         if (old && old.identity !== 3) {
           hit = { key: oldKey, entry: old, via: key === oldKey ? 'key' : 'legacy', cmp: { state: old.digest === legacyEvidenceDigest(f, hashOf) ? 'carried' : 'reopened' } };
+        } else if (old && oldKey !== key && old.unit === unitTypeOf(p.id, f)) {
+          // A v3 verdict judged while this finding's typed key collided in its record sits under the finding/v2 key.
+          hit = { key: oldKey, entry: old, via: 'legacy', cmp: compareEntry(old, p.id, f, hashOf) };
         }
       }
-      // No fuzzy match for a directed relation: an edge reversed has the same members and is another claim.
-      if (!hit && unitTypeOf(p.id, f) === 'relation' && !ORDERED_RELATIONS.has(p.id)) {
-        const rule = findingRule(f.id);
-        const members = membersOfUnits(unitTokens(p.id, f, hashOf));
-        let best: [string, VerdictEntry] | undefined;
-        let bestJ = 0;
-        for (const [k, e] of relationEntries) {
-          if (e.phase !== p.id || e.rule !== rule) continue;
-          const j = jaccard(membersOfUnits(e.units!), members);
-          if (j > bestJ) { bestJ = j; best = [k, e]; }
-        }
-        if (best && bestJ >= MIN_RELATION_JACCARD) {
-          const d = compareUnits('relation', best[1].units!, unitTokens(p.id, f, hashOf));
-          // A matched group whose units are all unchanged would have had the same key; anything else is a delta.
-          hit = { key: best[0], entry: best[1], via: 'jaccard', cmp: { state: 'delta', delta: d.delta > 0 ? d : { ...d, delta: d.of } } };
-        }
-      }
-      if (!hit) continue;
-      const e = hit.entry;
-      const expired = e.expires !== undefined && Date.parse(e.expires) <= nowMs;
-      const bulk = !expired && hit.cmp.state !== 'carried' && f.memoryIds.some((id) => bulkEdited.has(id));
-      out.set(f.id, {
-        key: hit.key, verdict: e.verdict, judgedAt: e.judgedAt, via: hit.via,
-        ...(expired ? { state: 'expired' as const } : hit.cmp),
-        ...(bulk ? { bulkEdit: true as const } : {}),
-        ...(e.note ? { note: e.note } : {}),
-      });
+      if (hit) { hits.set(f, hit); claimed.add(hit.key); }
     }
+  }
+  // Jaccard: candidate pairs of an unmatched undirected relation finding and an unclaimed v3 relation entry of its phase and rule.
+  // No fuzzy match for a directed relation: an edge reversed has the same members and is another claim.
+  const relationEntries = Object.entries(verdicts).filter(([k, e]) => e.identity === 3 && e.unit === 'relation' && e.units && !ownKeys.has(k) && !claimed.has(k));
+  const pairs: { at: number; k: string; e: VerdictEntry; j: number }[] = [];
+  order.forEach(({ phaseId, f }, at) => {
+    if (hits.has(f) || unitTypeOf(phaseId, f) !== 'relation' || ORDERED_RELATIONS.has(phaseId)) return;
+    const rule = findingRule(f.id);
+    const members = membersOfUnits(unitTokens(phaseId, f, hashOf));
+    for (const [k, e] of relationEntries) {
+      if (e.phase !== phaseId || e.rule !== rule) continue;
+      const j = jaccard(membersOfUnits(e.units!), members);
+      if (j >= MIN_RELATION_JACCARD) pairs.push({ at, k, e, j });
+    }
+  });
+  pairs.sort((a, b) => b.j - a.j || a.at - b.at || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+  for (const { at, k, e } of pairs) {
+    const { phaseId, f } = order[at]!;
+    if (hits.has(f) || claimed.has(k)) continue;
+    const d = compareUnits('relation', e.units!, unitTokens(phaseId, f, hashOf));
+    // A matched group whose units are all unchanged would have had the same key; anything else is a delta.
+    hits.set(f, { key: k, entry: e, via: 'jaccard', cmp: { state: 'delta', delta: d.delta > 0 ? d : { ...d, delta: d.of } } });
+    claimed.add(k);
+  }
+  const out = new Map<string, CarriedVerdict>();
+  for (const { f } of order) {
+    const hit = hits.get(f);
+    if (!hit) continue;
+    const e = hit.entry;
+    const expired = e.expires !== undefined && Date.parse(e.expires) <= nowMs;
+    const bulk = !expired && hit.cmp.state !== 'carried' && f.memoryIds.some((id) => bulkEdited.has(id));
+    out.set(f.id, {
+      key: hit.key, verdict: e.verdict, judgedAt: e.judgedAt, via: hit.via,
+      ...(expired ? { state: 'expired' as const } : hit.cmp),
+      ...(bulk ? { bulkEdit: true as const } : {}),
+      ...(e.note ? { note: e.note } : {}),
+    });
   }
   return out;
 }
@@ -312,10 +357,14 @@ export function identityFields(record: RecordView, phaseId: string, finding: Dre
 
 /**
  * Record a verdict on a finding of a dream record. Returns a new ledger (the
- * input is not mutated) and the key written. A later verdict on the same key
- * replaces the earlier one (the history of verdicts is the append-only log,
- * verdictLogLine), and so does a verdict on a finding whose earlier verdict
- * sits under its finding/v2 key.
+ * input is not mutated), the key written and the entry it replaced, if any.
+ * A later verdict on the same key replaces the earlier one (the history of
+ * verdicts is the append-only log, verdictLogLine), and so does a verdict on
+ * a finding whose earlier verdict sits under its finding/v2 key (an entry
+ * recorded before identity v3, or a v3 entry of the finding's unit type
+ * recorded while its typed key collided); that key goes into formerKeys, with
+ * the former keys of the entries replaced, so the history stays readable
+ * under the new key.
  */
 export function judgeFinding(
   record: RecordView,
@@ -323,7 +372,7 @@ export function judgeFinding(
   verdict: FindingVerdict,
   opts: { nowMs: number; note?: string; expiresDays?: number },
   existing: FindingVerdicts = {},
-): { verdicts: FindingVerdicts; key: string; entry: VerdictEntry } | { error: string } {
+): { verdicts: FindingVerdicts; key: string; entry: VerdictEntry; replaced?: VerdictEntry } | { error: string } {
   if (!FINDING_VERDICTS.includes(verdict)) return { error: 'verdict must be one of ' + FINDING_VERDICTS.join(', ') };
   const hit = locateFinding(record, findingId);
   if ('error' in hit) return hit;
@@ -346,9 +395,16 @@ export function judgeFinding(
   };
   const next: FindingVerdicts = { ...existing };
   const legacyKey = legacyFindingKey(hit.phaseId, hit.finding);
-  if (legacyKey !== key && next[legacyKey] && next[legacyKey]!.identity !== 3) delete next[legacyKey];
+  const current = next[key];
+  const legacy = legacyKey !== key ? next[legacyKey] : undefined;
+  const legacyIsThis = legacy !== undefined && (legacy.identity !== 3 || legacy.unit === id.unit);
+  const former = cleanFormerKeys(key, [...(current?.formerKeys ?? []), ...(legacyIsThis ? [...(legacy.formerKeys ?? []), legacyKey] : [])]);
+  if (former.length > 0) entry.formerKeys = former;
+  if (legacyIsThis) delete next[legacyKey];
   next[key] = entry;
-  return { verdicts: next, key, entry };
+  // The entry replaced: the one under the key, else the finding's entry under its finding/v2 key.
+  const replaced = current ?? (legacyIsThis ? legacy : undefined);
+  return { verdicts: next, key, entry, ...(replaced ? { replaced } : {}) };
 }
 
 /**
@@ -365,6 +421,15 @@ export function verdictLogLine(key: string, entry: VerdictEntry, previous?: Verd
   });
 }
 
+/** Two entries that landed on one identity key with different verdicts: the later was kept. */
+export interface VerdictConflict {
+  key: string;
+  phase: string;
+  rule: string;
+  kept: { verdict: FindingVerdict; judgedAt: string };
+  dropped: { verdict: FindingVerdict; judgedAt: string };
+}
+
 /** What migrateVerdicts did. */
 export interface VerdictMigration {
   verdicts: FindingVerdicts;
@@ -376,6 +441,8 @@ export interface VerdictMigration {
   current: number;
   /** Entries dropped because a later verdict landed on the same identity key. */
   superseded: number;
+  /** The supersessions where the dropped verdict differed from the kept one, in the order met. */
+  conflicts: VerdictConflict[];
 }
 
 /**
@@ -384,17 +451,32 @@ export interface VerdictMigration {
  * its finding/v2 key, and rewritten with the identity key, unit type, units
  * and digest of that finding in that record: the evidence the verdict was
  * given on. An entry whose record or finding is not found is kept as it is
- * (carryVerdicts still matches it by its finding/v2 key). When two entries
- * land on one key, the later verdict wins. Pure; the input is not mutated.
+ * (carryVerdicts still matches it by its finding/v2 key). A re-keyed entry
+ * records its old key in formerKeys, so the verdict history (which keeps the
+ * old key) is read under the new one. When two entries land on one key, the
+ * later verdict wins and keeps the former keys of both; a pair whose verdicts
+ * differ is listed in conflicts. Pure; the input is not mutated.
  */
 export function migrateVerdicts(verdicts: FindingVerdicts, records: readonly (RecordView & { dreamId: string })[]): VerdictMigration {
   const byId = new Map(records.map((r) => [r.dreamId, r]));
   const out: FindingVerdicts = {};
+  const conflicts: VerdictConflict[] = [];
   let migrated = 0, unresolved = 0, current = 0, superseded = 0;
+  const withFormer = (k: string, e: VerdictEntry, keys: readonly string[]): VerdictEntry => {
+    const { formerKeys: _f, ...rest } = e;
+    const former = cleanFormerKeys(k, keys);
+    return former.length > 0 ? { ...rest, formerKeys: former } : rest;
+  };
   const put = (k: string, e: VerdictEntry) => {
     const prev = out[k];
-    if (prev) { superseded++; if (Date.parse(prev.judgedAt) >= Date.parse(e.judgedAt)) return; }
-    out[k] = e;
+    if (!prev) { out[k] = e; return; }
+    superseded++;
+    const later = Date.parse(prev.judgedAt) >= Date.parse(e.judgedAt) ? prev : e;
+    const earlier = later === prev ? e : prev;
+    if (later.verdict !== earlier.verdict) {
+      conflicts.push({ key: k, phase: later.phase, rule: later.rule, kept: { verdict: later.verdict, judgedAt: later.judgedAt }, dropped: { verdict: earlier.verdict, judgedAt: earlier.judgedAt } });
+    }
+    out[k] = withFormer(k, later, [...(earlier.formerKeys ?? []), ...(later.formerKeys ?? [])]);
   };
   for (const [k, e] of Object.entries(verdicts)) {
     if (e.identity === 3) { current++; put(k, e); continue; }
@@ -404,10 +486,10 @@ export function migrateVerdicts(verdicts: FindingVerdicts, records: readonly (Re
     if (!rec || !found) { unresolved++; put(k, e); continue; }
     const id = identityFields(rec, found.phaseId, found.finding);
     const { units: _u, unit: _t, identity: _i, ...rest } = e;
-    put(id.key, { ...rest, digest: id.digest, identity: 3, unit: id.unit, ...(id.units ? { units: id.units } : {}) });
+    put(id.key, withFormer(id.key, { ...rest, digest: id.digest, identity: 3, unit: id.unit, ...(id.units ? { units: id.units } : {}) }, [...(e.formerKeys ?? []), k]));
     migrated++;
   }
-  return { verdicts: out, migrated, unresolved, current, superseded };
+  return { verdicts: out, migrated, unresolved, current, superseded, conflicts };
 }
 
 /** Per-rule tallies over the whole ledger, sorted by phase then rule. Read-only: nothing is reordered by it. */

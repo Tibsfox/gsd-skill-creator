@@ -21,7 +21,8 @@ import { gatherCommits, gatherLedgerInputs, gatherCueInjections, gatherVerifierF
 import { runDreamSession, DEFAULT_SESSION_CONFIG, type DreamSessionConfig } from './session.js';
 import { renderDreamWiki, sessionSlug, type WikiOptions } from './wiki.js';
 import { scrubDecisionsWithheld, scrubDreamRecord, withheldMatcher } from './privacy.js';
-import { scrubVerdictNotes } from './verdicts.js';
+import { scrubVerdictNotes, type FindingVerdicts } from './verdicts.js';
+import { sha } from './finding-identity.js';
 import type { DreamSessionRecord, MemoryDoc, MemoryIndex } from './types.js';
 import { evaluateDreams, renderEvalPage } from './eval.js';
 import { brainstormIdeas, renderBrainstormMarkdown } from './brainstorm-bridge.js';
@@ -83,6 +84,8 @@ export function readSiSwitches(config?: Partial<DreamSessionConfig>): DreamSiSwi
 export interface SiFingerprintParts {
   /** Non-blank lines of findings-verdict-log.jsonl. */
   verdictLogLines?: number;
+  /** verdictLedgerDigest of findings-decisions.json; absent when the ledger is empty. */
+  verdictLedger?: string;
   /** Ids of the attempt ledger's records (content hashes), in file order. */
   attemptIds?: readonly string[];
   /** Attempt ledger lines that did not parse. */
@@ -98,8 +101,8 @@ export interface SiFingerprintParts {
  * turned off keeps the hash it had before this wiring. inputsFingerprint
  * takes a fixed set of parts, so the base hash and the extra parts go
  * through it once more as one tagged value rather than through a second
- * hash helper. Only counts, content-hash ids and flag names go in, and only
- * a digest comes out.
+ * hash helper. Only counts, content-hash ids, a ledger digest and flag names
+ * go in, and only a digest comes out.
  */
 export function inputsWithSelfImprovement(baseInputs: string, parts: SiFingerprintParts): string {
   const present = Object.entries(parts)
@@ -107,6 +110,19 @@ export function inputsWithSelfImprovement(baseInputs: string, parts: SiFingerpri
     .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
   if (present.length === 0) return baseInputs;
   return inputsFingerprint({ seeds: ['self-improvement/v1', baseInputs, Object.fromEntries(present)] });
+}
+
+/**
+ * Digest of the verdict ledger as parsed (parseVerdicts), keys sorted, or
+ * undefined for an empty ledger. The log line count alone misses a ledger
+ * that changes without a log line (`dream judge --migrate`, a hand edit),
+ * and verdict-integrity reads the ledger, so the ledger goes into the inputs
+ * fingerprint too. Formatting and key order in the file do not change it.
+ */
+export function verdictLedgerDigest(ledger: FindingVerdicts): string | undefined {
+  const keys = Object.keys(ledger).sort();
+  if (keys.length === 0) return undefined;
+  return sha(['verdict-ledger/v1', ...keys.map((k) => k + '\u0000' + JSON.stringify(ledger[k]))]);
 }
 
 export { withheldIdsOf };
@@ -390,12 +406,14 @@ export function runDream(opts: RunDreamOptions): RunDreamResult {
   // only `dream judge` writes the verdict ledger and log, and only the improvement tools append attempts.
   const si = readSiSwitches(opts.config);
   let verdictLogText = '';
+  let verdictLedger: FindingVerdicts = {};
   if (!si.disableVerdictIntegrity) {
     try { verdictLogText = readFileSync(join(opts.outDir, VERDICT_LOG), 'utf8'); } catch { /* no history yet */ }
+    verdictLedger = gatherVerdicts(opts.outDir);
   }
   const verdictIntegrity = si.disableVerdictIntegrity ? undefined : {
     logText: verdictLogText,
-    ledger: gatherVerdicts(opts.outDir),
+    ledger: verdictLedger,
     engineByDream: new Map(previous.filter((r) => typeof r.engineVersion === 'string').map((r) => [r.dreamId, r.engineVersion as string] as const)),
     currentEngine: ENGINE_VERSION,
   };
@@ -418,9 +436,11 @@ export function runDream(opts: RunDreamOptions): RunDreamResult {
     // rawSeeds, not seeds: git ages are relative to now, so they change every dream.
     inputs: inputsWithSelfImprovement(
       inputsFingerprint({ decisions, seeds: rawSeeds, srcTerms, full: opts.full, config: opts.config ?? null, ...(opts.sessionFacts?.length ? { transcripts: opts.sessionFacts.map((f) => [f.sessionId, f.turnsRead, f.memoryReads.length, f.memoryWrites.length, f.corrections.length]) } : {}), ...(runtimePasses.length ? { runtimePasses: runtimePasses.map((p) => [p.now, p.fired, p.committed, p.counts.merged, p.facts.refused]) } : {}) }),
-      // A new verdict (one more log line) or a new attempt changes the hash; absent parts leave it as it was.
+      // A new verdict (one more log line), a ledger change without one (a migrate, a hand edit) or a new attempt
+      // changes the hash; absent parts leave it as it was.
       {
         verdictLogLines: verdictLogText.split('\n').filter((l) => l.trim() !== '').length,
+        verdictLedger: verdictLedgerDigest(verdictLedger),
         attemptIds: attempts.map((a) => a.id),
         attemptParseErrors: attemptErrors,
         disabled: (Object.keys(DREAM_SI_FLAGS) as (keyof DreamSiSwitches)[]).filter((k) => si[k]).map((k) => DREAM_SI_FLAGS[k]),

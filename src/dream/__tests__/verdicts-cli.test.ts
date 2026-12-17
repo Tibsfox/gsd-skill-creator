@@ -26,7 +26,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { dreamCommand, formatJudgeListing, judgeListing, parseDreamArgs, readFindingVerdicts, recordFindingVerdict, type JudgeListing } from '../../cli/commands/dream.js';
 import { runDream } from '../run.js';
-import { evidenceDigest, findingKey } from '../verdicts.js';
+import { evidenceDigest, findingKey, parseVerdicts, verdictLogLine } from '../verdicts.js';
+import { verdictIntegrityPhase } from '../verdict-integrity.js';
 import { typedFindingKey, unitToken } from '../finding-identity.js';
 import type { DreamFinding, DreamPhase, DreamSessionRecord, MemoryNote } from '../types.js';
 
@@ -548,5 +549,77 @@ describe('a dream run and the ledger', () => {
     expect(listed((await run(['judge', '--out', out, '--memory-dir', mem], t0 + 1000)).out)).toBe(true);
     expect((await run(['judge', target, 'stale', '--note', 'checked by hand', '--out', out, '--memory-dir', mem], t0 + 2000)).code).toBe(0);
     expect(listed((await run(['judge', '--out', out, '--memory-dir', mem], t0 + 3000)).out)).toBe(false);
+  });
+});
+
+
+// ─── dream judge --migrate ──────────────────────────────────────────────────
+
+describe('dream judge --migrate', () => {
+  // A finding/v2 entry as recorded before identity v3: no identity, unit or units.
+  const v2 = (verdict: string, at: number, extra: Record<string, unknown> = {}) => ({ verdict, judgedAt: new Date(at).toISOString(), digest: 'x', phase: 'echo', rule: 'echo', members: 2, dreamId: 'dream-a', ...extra });
+  const echoV2Keys = () => { const f = phases()[0]!.findings; return [findingKey('echo', f[0]!), findingKey('echo', f[1]!)] as const; };
+  const migrate = (out: string, mem: string) => run(['judge', '--migrate', '--out', out, '--memory-dir', mem]);
+  const backupsOf = (out: string) => readdirSync(out).filter((f) => f.startsWith('findings-decisions.pre-v3')).sort();
+
+  it('keeps a backup per migrate and never overwrites an earlier one, even within one millisecond', async () => {
+    const { out, mem } = wiki([rec('dream-a', NOW)]);
+    const [k0, k1] = echoV2Keys();
+    const original = JSON.stringify({ [k0]: v2('real', NOW - DAY) }, null, 2) + '\n';
+    writeFileSync(join(out, LEDGER), original);
+    expect((await migrate(out, mem)).code).toBe(0);
+    // A second finding/v2 entry added by hand, then a second migrate at the same clock reading.
+    writeFileSync(join(out, LEDGER), JSON.stringify({ ...ledgerOf(out), [k1]: v2('stale', NOW - DAY + 1000) }, null, 2) + '\n');
+    const beforeSecond = readFileSync(join(out, LEDGER), 'utf8');
+    expect((await migrate(out, mem)).code).toBe(0);
+    const backups = backupsOf(out);
+    expect(backups).toHaveLength(2);
+    const contents = backups.map((f) => readFileSync(join(out, f), 'utf8'));
+    expect(contents).toContain(original);
+    expect(contents).toContain(beforeSecond);
+    for (const f of backups) expect(f).not.toMatch(/[:]/);
+  });
+
+  it('records the old key on each re-keyed entry, so the verdict log is read under the new key', async () => {
+    const { out, mem } = wiki([rec('dream-a', NOW)]);
+    const [k0, k1] = echoV2Keys();
+    const entries = { [k0]: v2('real', NOW - DAY), [k1]: v2('false-positive', NOW - DAY + 60_000) };
+    writeFileSync(join(out, LEDGER), JSON.stringify(entries, null, 2) + '\n');
+    const parsedV2 = parseVerdicts(entries);
+    writeFileSync(join(out, LOG), verdictLogLine(k0, parsedV2[k0]!) + '\n' + verdictLogLine(k1, parsedV2[k1]!) + '\n');
+    const logBefore = readFileSync(join(out, LOG), 'utf8');
+    const r = await migrate(out, mem);
+    expect(r.code).toBe(0);
+    // The log is history: the migrate leaves it as it was.
+    expect(readFileSync(join(out, LOG), 'utf8')).toBe(logBefore);
+    const led = readFindingVerdicts(out);
+    expect(led.error).toBeUndefined();
+    expect(led.verdicts[ECHO0_KEY]?.formerKeys).toEqual([k0]);
+    const stats = verdictIntegrityPhase({ logText: logBefore, ledger: led.verdicts, engineByDream: new Map([['dream-a', 'E1']]), currentEngine: 'E2', nowMs: NOW }).stats;
+    expect(stats.verdicts).toBe(2);
+    expect(stats.keys).toBe(2);
+    expect(stats['instrument-changed']).toBe(2);
+    expect(stats['ledger-only verdicts']).toBe(0);
+  });
+
+  it('lists two verdicts with different verdicts that land on one key, and keeps the later', async () => {
+    const title = '1 memory may be stale';
+    const perish = (member: string) => [phase('perishability', 'Perishability', [finding('perishability/perish-0', title, [member])])];
+    const { out, mem } = wiki([rec('dream-a', NOW - 2 * DAY, { phases: perish('widget-notes.md') }), rec('dream-b', NOW - DAY, { phases: perish('gadget-notes.md') })]);
+    const kA = findingKey('perishability', { title, memoryIds: ['widget-notes.md'] });
+    const kB = findingKey('perishability', { title, memoryIds: ['gadget-notes.md'] });
+    const p = { phase: 'perishability', rule: 'perish', members: 1 };
+    writeFileSync(join(out, LEDGER), JSON.stringify({
+      [kA]: v2('real', NOW - 2 * DAY, { ...p, dreamId: 'dream-a' }),
+      [kB]: v2('false-positive', NOW - DAY, { ...p, dreamId: 'dream-b' }),
+    }, null, 2) + '\n');
+    const r = await migrate(out, mem);
+    expect(r.code).toBe(0);
+    const led = ledgerOf(out);
+    expect(Object.values(led).map((e) => e.verdict)).toEqual(['false-positive']);
+    expect(r.out).toContain('1 of them with a different verdict');
+    expect(r.err).toContain('conflict on perishability/perish');
+    expect(r.err).toContain('kept false-positive (' + new Date(NOW - DAY).toISOString() + ')');
+    expect(r.err).toContain('dropped real (' + new Date(NOW - 2 * DAY).toISOString() + ')');
   });
 });

@@ -30,7 +30,7 @@
  *   session running alongside the sweep is marked too.
  *
  * Consumers: provenance reports the candidates that only write bursts support
- * apart from its headline (measured: precision 19.1% to 51.9%, F1 unchanged);
+ * apart from its headline (measured: precision 19.1% to 52.7%, F1 17.7% to 17.8%);
  * index promotion leaves out write bursts and read sweeps; the record carries
  * one deviations line. Re-stamp windows stay clock.ts's.
  *

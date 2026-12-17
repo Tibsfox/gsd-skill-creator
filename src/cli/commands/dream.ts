@@ -27,7 +27,7 @@
  * @module cli/commands/dream
  */
 
-import { appendFileSync, copyFileSync, existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, constants as fsConstants, copyFileSync, existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import pc from 'picocolors';
 import { defaultMemoryDir, gatherCommits, gatherDecisions, gatherMemory, gatherNotes, gatherRecords, gatherSessions } from '../../dream/gather.js';
@@ -223,7 +223,8 @@ function printDreamHelp(): void {
     '                           A findings item is done only when each finding it hands out has a verdict;',
     '                           --leave-open marks it done and leaves those findings in the review queue',
     '  dream judge --migrate    Re-key verdicts recorded before identity v3 through the record each was judged on',
-    '                           (writes findings-decisions.json, after a copy to findings-decisions.pre-v3.json)',
+    '                           (writes findings-decisions.json, after a copy to a new findings-decisions.pre-v3-<time>.json;',
+    '                           verdicts that collide on one key with different verdicts are listed)',
     '',
     'Options:',
     '  --memory-dir <d>   File-memory directory (default: the Claude Code project memory dir)',
@@ -347,6 +348,19 @@ export function readFindingVerdicts(outDir: string): { verdicts: FindingVerdicts
 }
 
 /**
+ * A backup path for `dream judge --migrate` that no file holds yet:
+ * findings-decisions.pre-v3-<time>.json (an ISO time with ':' and '.' made
+ * '-'), then -2, -3 and so on when two migrates fall in one millisecond. Each
+ * migrate keeps its own copy of the ledger it replaced.
+ */
+export function migrateBackupPath(outDir: string, nowMs: number): string {
+  const base = join(outDir, 'findings-decisions.pre-v3-' + new Date(nowMs).toISOString().replace(/[:.]/g, '-'));
+  let p = base + '.json';
+  for (let n = 2; existsSync(p); n++) p = base + '-' + n + '.json';
+  return p;
+}
+
+/**
  * Record one verdict in <outDir>/findings-decisions.json and write nothing
  * else. The finding is looked up in `record` (the caller reads it through
  * the withheld scrub, so a withheld finding is "not found"). Other entries
@@ -385,8 +399,9 @@ export function recordFindingVerdict(
     throw e;
   }
   // The history is append-only and best effort: the ledger above is the record the engine reads.
-  try { appendFileSync(join(outDir, VERDICT_LOG_FILE), verdictLogLine(res.key, res.entry, led.verdicts[res.key]) + '\n', 'utf8'); } catch { /* the ledger write stands */ }
-  const previous = led.verdicts[res.key]?.verdict;
+  // The replaced entry may sit under the finding's finding/v2 key (judgeFinding), so it is taken from the result.
+  try { appendFileSync(join(outDir, VERDICT_LOG_FILE), verdictLogLine(res.key, res.entry, res.replaced) + '\n', 'utf8'); } catch { /* the ledger write stands */ }
+  const previous = res.replaced?.verdict;
   return { path, findingId: 'error' in hit ? findingId : hit.finding.id, key: res.key, entry: res.entry, skipped: led.skipped, ...(previous !== undefined ? { previous } : {}) };
 }
 
@@ -586,14 +601,18 @@ export async function dreamCommand(args: string[]): Promise<number> {
       const m = migrateVerdicts(led.verdicts, records);
       if (m.migrated === 0 && m.superseded === 0) { console.log('Nothing to migrate: ' + m.current + ' verdict(s) already at identity v3, ' + m.unresolved + ' kept under their old key.'); return 0; }
       const path = join(outDir, VERDICTS_FILE);
-      const backup = join(outDir, 'findings-decisions.pre-v3.json');
-      if (!existsSync(backup)) copyFileSync(path, backup);
+      // Each migrate keeps its own backup; COPYFILE_EXCL makes sure none is ever overwritten.
+      const backup = migrateBackupPath(outDir, Date.now());
+      copyFileSync(path, backup, fsConstants.COPYFILE_EXCL);
       const sorted: FindingVerdicts = {};
       for (const k of Object.keys(m.verdicts).sort()) sorted[k] = m.verdicts[k]!;
       const tmp = path + '.tmp-' + process.pid + '-' + Date.now();
       try { writeFileSync(tmp, JSON.stringify(sorted, null, 2) + '\n', 'utf8'); renameSync(tmp, path); }
       catch (e) { try { if (existsSync(tmp)) unlinkSync(tmp); } catch { /* best effort */ } throw e; }
-      console.log('Migrated ' + m.migrated + ' verdict(s) to identity v3 (' + m.current + ' already there, ' + m.unresolved + ' not found in their record and kept under their old key, ' + m.superseded + ' replaced by a later verdict on the same key). Backup: ' + displayDir(backup, cwd));
+      console.log('Migrated ' + m.migrated + ' verdict(s) to identity v3 (' + m.current + ' already there, ' + m.unresolved + ' not found in their record and kept under their old key, ' + m.superseded + ' replaced by a later verdict on the same key, ' + m.conflicts.length + ' of them with a different verdict). Backup: ' + displayDir(backup, cwd));
+      for (const c of m.conflicts) {
+        console.error(pc.yellow('dream judge --migrate: conflict on ' + c.phase + '/' + c.rule + ' key ' + c.key + ': kept ' + c.kept.verdict + ' (' + c.kept.judgedAt + '), dropped ' + c.dropped.verdict + ' (' + c.dropped.judgedAt + '); the dropped verdict is in the backup'));
+      }
       return 0;
     }
     if (!parsed.findingId) {

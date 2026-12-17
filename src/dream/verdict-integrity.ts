@@ -68,6 +68,18 @@
  * and time to its timeline as a line without previous, so bursts and engine
  * versions are still seen in verdicts recorded before the log existed.
  *
+ * Re-keyed verdicts: a log line keeps the key it was written under, but the
+ * ledger re-keys an entry (`dream judge --migrate`, or a new verdict that
+ * replaces the finding's entry under its finding/v2 key). Before any check,
+ * keyAliases maps each old key to the ledger key that holds the verdict now
+ * and every line is read under that key, so a re-keyed verdict is one verdict
+ * of one key, not a logged line plus a ledger-only line. The map comes from
+ * the entries' formerKeys; for a ledger re-keyed before formerKeys was
+ * recorded, an old key is matched by the verdict itself: same judgment time,
+ * verdict, phase and rule (and dream when both name one) as a ledger entry
+ * or as the previous field of a line of the ledger key (that key re-judged
+ * since), counted only when the match is one-to-one.
+ *
  * Finding ids are short and stable: flip-<n> and reopen-<n> are numbered in
  * the time order of the line that made them (the second change, the in-burst
  * replacement), so appending to the log does not renumber earlier findings;
@@ -419,6 +431,79 @@ export function ledgerOnlyLines(ledger: FindingVerdicts, lines: readonly Verdict
   return out;
 }
 
+/**
+ * Old key to current ledger key, for log lines written under a key the ledger
+ * has since re-keyed. First the ledger entries' formerKeys (an old key that is
+ * still a ledger key, or that two entries claim, is not mapped). Then, for entries re-keyed before formerKeys was
+ * recorded: a claim is an identity v3 ledger entry, or the previous field of
+ * a log line of an identity v3 ledger key, whose key has no log line at that
+ * time; it matches a log line whose key is neither a ledger key nor mapped
+ * when time (to the millisecond), verdict, phase and rule are equal, and
+ * dreamId too when both have one. An old key is mapped only when exactly one
+ * ledger key's claims match it and one of those claims matches no other old
+ * key; anything ambiguous stays as it is. Pure.
+ */
+export function keyAliases(ledger: FindingVerdicts, lines: readonly VerdictLogLine[]): Map<string, string> {
+  const alias = new Map<string, string>();
+  const ledgerKeys = Object.keys(ledger).sort();
+  const inLedger = new Set(ledgerKeys);
+  const claimedBy = new Map<string, Set<string>>();
+  for (const k of ledgerKeys) {
+    for (const f of ledger[k]!.formerKeys ?? []) {
+      if (inLedger.has(f)) continue;
+      const s = claimedBy.get(f);
+      if (s) s.add(k); else claimedBy.set(f, new Set([k]));
+    }
+  }
+  for (const [f, by] of claimedBy) if (by.size === 1) alias.set(f, [...by][0]!);
+  const keyOf = (k: string) => alias.get(k) ?? k;
+  // Times at which each (current) key already has a line: a claim at such a time is held under its own key.
+  const heldAt = new Set<string>();
+  for (const l of lines) heldAt.add(keyOf(l.key) + '\u0000' + Date.parse(l.judgedAt));
+  const orphans = lines.filter((l) => !inLedger.has(l.key) && !alias.has(l.key));
+  if (orphans.length === 0) return alias;
+  type Claim = { key: string; t: number; verdict: FindingVerdict; phase: string; rule: string; dreamId?: string };
+  const claims: Claim[] = [];
+  for (const k of ledgerKeys) {
+    const e = ledger[k]!;
+    if (e.identity !== 3) continue;
+    claims.push({ key: k, t: Date.parse(e.judgedAt), verdict: e.verdict, phase: e.phase, rule: e.rule, ...(e.dreamId !== undefined ? { dreamId: e.dreamId } : {}) });
+  }
+  for (const l of lines) {
+    const k = keyOf(l.key);
+    if (!l.previous || !inLedger.has(k) || ledger[k]!.identity !== 3) continue;
+    claims.push({ key: k, t: Date.parse(l.previous.judgedAt), verdict: l.previous.verdict, phase: l.phase, rule: l.rule });
+  }
+  const matches = new Map<Claim, Set<string>>();
+  const ledgerKeysOf = new Map<string, Set<string>>();
+  for (const c of claims) {
+    if (!Number.isFinite(c.t) || heldAt.has(c.key + '\u0000' + c.t)) continue;
+    const olds = new Set<string>();
+    for (const o of orphans) {
+      if (Date.parse(o.judgedAt) !== c.t || o.verdict !== c.verdict || o.phase !== c.phase || o.rule !== c.rule) continue;
+      if (c.dreamId !== undefined && o.dreamId !== undefined && c.dreamId !== o.dreamId) continue;
+      olds.add(o.key);
+    }
+    if (olds.size === 0) continue;
+    matches.set(c, olds);
+    for (const o of olds) {
+      const s = ledgerKeysOf.get(o);
+      if (s) s.add(c.key); else ledgerKeysOf.set(o, new Set([c.key]));
+    }
+  }
+  for (const [c, olds] of matches) {
+    if (olds.size !== 1) continue;
+    const o = [...olds][0]!;
+    if (ledgerKeysOf.get(o)!.size === 1) alias.set(o, c.key);
+  }
+  return alias;
+}
+
+/** Lines with each key read through keyAliases (a line of an old key becomes a line of the ledger key that holds its verdict now). */
+export function canonicalLines(lines: readonly VerdictLogLine[], aliases: ReadonlyMap<string, string>): VerdictLogLine[] {
+  return lines.map((l) => { const k = aliases.get(l.key); return k === undefined ? l : { ...l, key: k }; });
+}
+
 /** Precision move in points, rounded to one decimal; null when either side is null. */
 export function precisionMovePoints(s: Pick<PrecisionShift, 'all' | 'withoutExcluded'>): number | null {
   if (s.all === null || s.withoutExcluded === null) return null;
@@ -465,14 +550,16 @@ function plural(n: number, one: string, many: string): string {
 /** Run the verdict-integrity checks and shape them as a dream phase. Pure. */
 export function verdictIntegrityPhase(input: VerdictIntegrityInput): DreamPhase {
   const parsed = parseVerdictLog(input.logText);
+  // Lines written under a key the ledger has since re-keyed are read under the current key (keyAliases).
+  const lines = canonicalLines(parsed.lines, keyAliases(input.ledger, parsed.lines));
   const inCut = (s: string) => { const t = Date.parse(s); return Number.isFinite(t) && t <= input.nowMs; };
   // The ledger as it stood at nowMs: a key re-judged after the cutoff is read with its verdict then.
-  const ledger = ledgerAsOf(input.ledger, parsed.lines, input.nowMs);
+  const ledger = ledgerAsOf(input.ledger, lines, input.nowMs);
   // Every as-of entry is judged at or before nowMs, so its ledger-only lines all fall inside the cutoff.
-  const extra = ledgerOnlyLines(ledger, parsed.lines);
-  const timeline = [...parsed.lines.filter((l) => inCut(l.judgedAt)), ...extra];
-  const afterCutoff = parsed.lines.filter((l) => !inCut(l.judgedAt)).length
-    + ledgerOnlyLines(input.ledger, parsed.lines).filter((l) => !inCut(l.judgedAt)).length;
+  const extra = ledgerOnlyLines(ledger, lines);
+  const timeline = [...lines.filter((l) => inCut(l.judgedAt)), ...extra];
+  const afterCutoff = lines.filter((l) => !inCut(l.judgedAt)).length
+    + ledgerOnlyLines(input.ledger, lines).filter((l) => !inCut(l.judgedAt)).length;
   const ledgerOnly = extra.length;
 
   const flips = flipFlops(timeline);

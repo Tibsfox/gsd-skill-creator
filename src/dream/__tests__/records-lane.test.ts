@@ -327,3 +327,30 @@ describe('readers never resolve latest to a stub', () => {
     expect(s.stubOf).toBe('dream-full');
   });
 });
+
+
+// ─── Release review: the verdict ledger is an input ─────────────────────────
+
+describe('runDream: the verdict ledger is part of the inputs fingerprint', () => {
+  // Specification: verdict-integrity reads the ledger, so a ledger changed without a new log line (a
+  // `dream judge --migrate` or a hand edit) must make the next dream over unchanged memory a full record;
+  // an unchanged ledger, or the same ledger written with other formatting, still gives a stub.
+  const KEY = 'fk-' + '0'.repeat(19) + '1';
+  const ledgerText = (verdict: string) => JSON.stringify({ [KEY]: { verdict, judgedAt: '2026-05-31T00:00:00.000Z', digest: 'd', phase: 'echo', rule: 'echo', members: 0 } }, null, 2) + '\n';
+
+  it('a ledger edit with no log line gives a full record; an unchanged or reformatted ledger a stub', () => withTmp((root) => {
+    const { mem, sessions, out } = store(root);
+    mkdirSync(out, { recursive: true });
+    const dream = (now: number) => { runDream({ memoryDir: mem, sessionsDir: sessions, outDir: out, now }); return readRecord(out, now); };
+    writeFileSync(join(out, 'findings-decisions.json'), ledgerText('real'));
+    expect(isStubRecord(dream(NOW))).toBe(false);
+    expect(isStubRecord(dream(NOW + DAY))).toBe(true);
+    writeFileSync(join(out, 'findings-decisions.json'), ledgerText('false-positive'));
+    const edited = dream(NOW + 2 * DAY);
+    expect(isStubRecord(edited)).toBe(false);
+    expect(edited.phases.some((p) => p.id === 'verdict-integrity')).toBe(true);
+    expect(existsSync(join(out, 'findings-verdict-log.jsonl'))).toBe(false);
+    writeFileSync(join(out, 'findings-decisions.json'), JSON.stringify(JSON.parse(ledgerText('false-positive'))));
+    expect(isStubRecord(dream(NOW + 3 * DAY))).toBe(true);
+  }));
+});
