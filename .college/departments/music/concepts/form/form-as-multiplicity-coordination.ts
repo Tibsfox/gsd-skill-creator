@@ -71,61 +71,77 @@ import type { RosettaConcept } from '../../../../rosetta-core/types.js';
  */
 export const formAsMultiplicityCoordination: RosettaConcept = {
   id: 'mus-1.66-form-as-multiplicity-coordination',
+  name: 'Form as multiplicity coordination',
   domain: 'music',
-  category: 'form',
-  title: 'Form as multiplicity coordination',
-  shortDescription:
+  description:
     'The structural decision to compose form via coordinated multiplicity — three orchestral choirs at three structurally-distinct temporal rates, an alpine marmot colony coordinating whistle-calls across a meadow-form, a four-platform spacecraft constellation deploying identical buses at staggered launch dates — where formal structure is the identity-bearer and individual elements are interchangeable.',
-
-  primary_artifact: 'John Luther Adams — *Become Ocean* (Cantaloupe Music CA21101, 2013)',
-  primary_artifact_personnel: [
-    'Composer: John Luther Adams (b. 1953; long-time Alaska resident 1978-2014)',
-    'Conductor: Ludovic Morlot (Seattle Symphony Music Director 2011-2018)',
-    'Performing ensemble: Seattle Symphony Orchestra',
-    'Premiere: 2013-06-20 at Benaroya Hall, Seattle WA',
-    'Recording: Cantaloupe Music CA21101 (2014)',
-    'Awards: Pulitzer Prize for Music 2014; Grammy for Best Contemporary Classical Composition 2015',
+  panels: new Map(),
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'mus-1.62-album-as-thesis-closure-form',
+      description: 'Both treat form as the identity-bearer: album-as-thesis closes a song cycle, multiplicity coordination holds form across interchangeable voices',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'mus-1.65-sustained-pitch-as-identity',
+      description: 'The v1.65 degree opened the persistent-constellation-listener thread that this degree extends with the same four-platform Pioneer constellation',
+    },
   ],
+  metadata: {
+    category: 'form',
+    title: 'Form as multiplicity coordination',
 
-  paired_organism: 'Olympic Marmot (Marmota olympus, Merriam 1898)',
-  organism_classification: 'family Sciuridae, order Rodentia',
-  organism_pnw_anchor:
-    'ENDEMIC to Olympic Peninsula of Washington — restricted to alpine and subalpine meadows of Olympic National Park between approximately 1500-2000 m elevation. Population ~2000-4000 individuals (declining from 1990s peak ~7000); IUCN Least Concern but flagged species of concern.',
+    primary_artifact: 'John Luther Adams — *Become Ocean* (Cantaloupe Music CA21101, 2013)',
+    primary_artifact_personnel: [
+      'Composer: John Luther Adams (b. 1953; long-time Alaska resident 1978-2014)',
+      'Conductor: Ludovic Morlot (Seattle Symphony Music Director 2011-2018)',
+      'Performing ensemble: Seattle Symphony Orchestra',
+      'Premiere: 2013-06-20 at Benaroya Hall, Seattle WA',
+      'Recording: Cantaloupe Music CA21101 (2014)',
+      'Awards: Pulitzer Prize for Music 2014; Grammy for Best Contemporary Classical Composition 2015',
+    ],
 
-  cross_track_resonance:
-    'Become Ocean coordinates three structurally-distinct orchestral choirs at three structurally-distinct temporal rates (strings ~6.25 min palindrome cycles; woodwinds-and-harps ~5.5 min; brass ~4 min) intersecting at structurally-determined nodes that produce three central climactic crests. Olympic Marmot colony alarm-chorus coordinates multiple individual whistle-calls (ascending whistle / trill / descending whistle types) at staggered intervals across colony pockets, propagating from initial-detector marmot through colony in a structurally-fixed pattern (within 1-3 seconds), creating colony-level chorus that establishes alarm-state meadow identity. Pioneer 6/7/8/9 four-platform constellation deploys four structurally-identical spacecraft buses at four structurally-distinct heliocentric vantages (Pioneer 6 + 7 + 8 near or just exterior to 1.0 AU; Pioneer 9 INNER at ~0.75 AU perihelion) — the constellation form is the irreducible scientific primitive. All three: form-as-coordination-across-multiplicity is the trans-domain primitive that links the orchestral work, the alpine marmot colony, and the Pioneer four-platform constellation.',
+    paired_organism: 'Olympic Marmot (Marmota olympus, Merriam 1898)',
+    organism_classification: 'family Sciuridae, order Rodentia',
+    organism_pnw_anchor:
+      'ENDEMIC to Olympic Peninsula of Washington — restricted to alpine and subalpine meadows of Olympic National Park between approximately 1500-2000 m elevation. Population ~2000-4000 individuals (declining from 1990s peak ~7000); IUCN Least Concern but flagged species of concern.',
 
-  domain_axes: {
-    formal_axis: 'multiplicity-coordination (vs strophic / sonata / rondo / through-composed / fugal)',
-    coordinator_count: 3,
-    temporal_rates: 'structurally-distinct (incommensurable) palindromic-cycle periods imposed on each coordinator',
-    intersection_structure: 'predetermined nodes at structurally-fixed temporal positions',
-    survival_mode: 'graceful-attrition (form persists with one coordinator failed; identity does not depend on any single voice)',
-  },
+    cross_track_resonance:
+      'Become Ocean coordinates three structurally-distinct orchestral choirs at three structurally-distinct temporal rates (strings ~6.25 min palindrome cycles; woodwinds-and-harps ~5.5 min; brass ~4 min) intersecting at structurally-determined nodes that produce three central climactic crests. Olympic Marmot colony alarm-chorus coordinates multiple individual whistle-calls (ascending whistle / trill / descending whistle types) at staggered intervals across colony pockets, propagating from initial-detector marmot through colony in a structurally-fixed pattern (within 1-3 seconds), creating colony-level chorus that establishes alarm-state meadow identity. Pioneer 6/7/8/9 four-platform constellation deploys four structurally-identical spacecraft buses at four structurally-distinct heliocentric vantages (Pioneer 6 + 7 + 8 near or just exterior to 1.0 AU; Pioneer 9 INNER at ~0.75 AU perihelion) — the constellation form is the irreducible scientific primitive. All three: form-as-coordination-across-multiplicity is the trans-domain primitive that links the orchestral work, the alpine marmot colony, and the Pioneer four-platform constellation.',
 
-  cross_corpus_anchors: [
-    'Adams, J. L. (2014) The Place Where You Go to Listen: In Search of an Ecology of Music (Wesleyan UP)',
-    'Cantaloupe Music CA21101 (2013) Become Ocean liner notes — three-choir palindromic structure documentation',
-    'Cogan, R. (1984) New Images of Musical Sound (Harvard UP) — sustained-tone analysis methodology',
-    'Schick, S. (2018) The Percussionist Art: Same Bed, Different Dreams (U Rochester P) — coordination-form composition theory',
-    'Reich, S. (1968) Music as a Gradual Process — process-based composition theory comparative anchor',
-    'Barash, D. P. (1989) Marmots: Social Behavior and Ecology (Stanford UP)',
-    'Bryant, A. A. (2005) Reproductive Biology of Olympic Marmot. J. Wildlife Mgmt. 69:1351-1360',
-    'Griffin, S. C. & Taper, M. L. (2008) Population persistence of Olympic Marmots in fragmented alpine habitat. Ecology 89:706-715',
-    'Blumstein, D. T. (multiple papers, 1995-present) — comparative bioacoustics of marmot whistle-calls across Marmota species',
-    'Olympic National Park / NPS Inventory & Monitoring Program — Olympic Marmot population trend data',
-  ],
+    domain_axes: {
+      formal_axis: 'multiplicity-coordination (vs strophic / sonata / rondo / through-composed / fugal)',
+      coordinator_count: 3,
+      temporal_rates: 'structurally-distinct (incommensurable) palindromic-cycle periods imposed on each coordinator',
+      intersection_structure: 'predetermined nodes at structurally-fixed temporal positions',
+      survival_mode: 'graceful-attrition (form persists with one coordinator failed; identity does not depend on any single voice)',
+    },
 
-  closes_pass_1: true,
-  pass_1_completion_note:
-    'MUS Pass-1 is COMPLETE at v1.66: Domain 1 Pitch (6/6 from v1.65 sustained-pitch-as-identity), Domain 2 Rhythm (8/8 from v1.64 all-up-first-take-recording-discipline), Domain 3 Harmony (6/6), Domain 4 Counterpoint (6/6), Domain 5 Form (6/6 from this v1.66 form-as-multiplicity-coordination — closes Pass-1), Domain 6 Timbre (6/6). Forward MUS degrees beyond v1.66 advance Pass-2 backfill or open Pass-3 frontier.',
+    cross_corpus_anchors: [
+      'Adams, J. L. (2014) The Place Where You Go to Listen: In Search of an Ecology of Music (Wesleyan UP)',
+      'Cantaloupe Music CA21101 (2013) Become Ocean liner notes — three-choir palindromic structure documentation',
+      'Cogan, R. (1984) New Images of Musical Sound (Harvard UP) — sustained-tone analysis methodology',
+      'Schick, S. (2018) The Percussionist Art: Same Bed, Different Dreams (U Rochester P) — coordination-form composition theory',
+      'Reich, S. (1968) Music as a Gradual Process — process-based composition theory comparative anchor',
+      'Barash, D. P. (1989) Marmots: Social Behavior and Ecology (Stanford UP)',
+      'Bryant, A. A. (2005) Reproductive Biology of Olympic Marmot. J. Wildlife Mgmt. 69:1351-1360',
+      'Griffin, S. C. & Taper, M. L. (2008) Population persistence of Olympic Marmots in fragmented alpine habitat. Ecology 89:706-715',
+      'Blumstein, D. T. (multiple papers, 1995-present) — comparative bioacoustics of marmot whistle-calls across Marmota species',
+      'Olympic National Park / NPS Inventory & Monitoring Program — Olympic Marmot population trend data',
+    ],
 
-  thread_state_after: {
-    persistent_constellation_listener: '2-exemplar (v1.65 + v1.66; same four-platform constellation; awaiting 3rd exemplar for §6.6 candidate amendment threshold)',
-    graceful_attrition: 'NEW single-exemplar origin candidate at v1.66 (Pioneer 9 1983 transmitter failure; Become Ocean three-choir robustness; Olympic Marmot colony tolerance)',
-    all_up_commitment: 'carry-forward single-exemplar from v1.64 (not extended)',
-    lift_and_reset: 'carry-forward single-exemplar from v1.63 (not extended)',
-    success_after_failure: 'CARRY-FORWARD as closed at v1.64 (not extended)',
-    register_count: '10 exemplars across 2 reproducibly-stable + 4 candidate variants (PRINCIPLE-TRINITY 3 + CHANNEL-PARALLELISM 3 + LIFT-AND-RESET 1 + ALL-UP COMMITMENT 1 + PERSISTENT-CONSTELLATION-LISTENER 2 + GRACEFUL-ATTRITION 1)',
+    closes_pass_1: true,
+    pass_1_completion_note:
+      'MUS Pass-1 is COMPLETE at v1.66: Domain 1 Pitch (6/6 from v1.65 sustained-pitch-as-identity), Domain 2 Rhythm (8/8 from v1.64 all-up-first-take-recording-discipline), Domain 3 Harmony (6/6), Domain 4 Counterpoint (6/6), Domain 5 Form (6/6 from this v1.66 form-as-multiplicity-coordination — closes Pass-1), Domain 6 Timbre (6/6). Forward MUS degrees beyond v1.66 advance Pass-2 backfill or open Pass-3 frontier.',
+
+    thread_state_after: {
+      persistent_constellation_listener: '2-exemplar (v1.65 + v1.66; same four-platform constellation; awaiting 3rd exemplar for §6.6 candidate amendment threshold)',
+      graceful_attrition: 'NEW single-exemplar origin candidate at v1.66 (Pioneer 9 1983 transmitter failure; Become Ocean three-choir robustness; Olympic Marmot colony tolerance)',
+      all_up_commitment: 'carry-forward single-exemplar from v1.64 (not extended)',
+      lift_and_reset: 'carry-forward single-exemplar from v1.63 (not extended)',
+      success_after_failure: 'CARRY-FORWARD as closed at v1.64 (not extended)',
+      register_count: '10 exemplars across 2 reproducibly-stable + 4 candidate variants (PRINCIPLE-TRINITY 3 + CHANNEL-PARALLELISM 3 + LIFT-AND-RESET 1 + ALL-UP COMMITMENT 1 + PERSISTENT-CONSTELLATION-LISTENER 2 + GRACEFUL-ATTRITION 1)',
+    },
   },
 };

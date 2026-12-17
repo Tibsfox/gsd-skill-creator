@@ -97,13 +97,8 @@ import {
   silentFailureTaxonomy,
   skillCoverageMetric,
 } from './index.js';
-import { memoryValidityGate } from './agent-memory/memory-validity-gate.js';
 import { runDependencyGraph } from './integration-evaluation/run-dependency-graph.js';
-import { governanceTaxonomy } from './multi-agent-orchestration/governance-taxonomy.js';
-import { planTensorRank } from './multi-agent-orchestration/plan-tensor-rank.js';
 import { heldOutEvolutionGate } from './skill-design/held-out-evolution-gate.js';
-import { multimodalSkillDistillation } from './skill-design/multimodal-skill-distillation.js';
-import { selfMutatingPoisoning } from './skill-design/self-mutating-poisoning.js';
 import { federatedSkillEvolution } from './skill-design/federated-skill-evolution.js';
 import { effectTypedAgentPrograms } from './agentic-code-generation/effect-typed-agent-programs.js';
 import { environmentIndexedConstrainedDecoding } from './agentic-code-generation/environment-indexed-constrained-decoding.js';

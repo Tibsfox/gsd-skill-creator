@@ -56,7 +56,7 @@ describe('AllergenManager', () => {
 
       for (const [ingredient, expectedAllergen] of allergenIngredients) {
         const flags = manager.flagAllergens(ingredient);
-        expect(flags.length).toBeGreaterThan(0, `Expected ${ingredient} to flag ${expectedAllergen}`);
+        expect(flags.length, `Expected ${ingredient} to flag ${expectedAllergen}`).toBeGreaterThan(0);
         expect(flags.some(f => f.allergen === expectedAllergen)).toBe(true);
       }
     });

@@ -44,9 +44,6 @@ import {
   dualSpaceInterpolation,
   transformUncertaintyPrinciple,
 } from './index.js';
-import { geometricGraphManifoldRecovery } from './geometric-graph-manifold-recovery.js';
-import { bregmanProjection } from './bregman-projection.js';
-import { cayleyGraphFourierEmbedding } from './cayley-graph-fourier-embedding.js';
 import { combinatorialDiscrepancy } from './combinatorial-discrepancy.js';
 import { bernsteinFunctionsHausdorffSequences } from './bernstein-functions-hausdorff-sequences.js';
 import { complexStepHarmonicReconstruction } from './complex-step-harmonic-reconstruction.js';

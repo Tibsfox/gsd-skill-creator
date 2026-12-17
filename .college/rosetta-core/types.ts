@@ -141,6 +141,13 @@ export interface RosettaConcept {
   /** Domain-specific calibration data (optional, populated after user interaction) */
   calibration?: CalibrationProfile;
 
+  /**
+   * Series-specific structured data (for example the ELC and MUS degree
+   * series' era, hardware and cross-track fields). Free-form and not read
+   * by the Rosetta engine.
+   */
+  metadata?: Record<string, unknown>;
+
   /** Position on the Complex Plane of Experience (optional) */
   complexPlanePosition?: ComplexPosition;
 }

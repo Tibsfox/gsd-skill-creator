@@ -42,6 +42,7 @@
     "version:bump": "node scripts/bump-version.mjs",
     "version": "node scripts/bump-version.mjs --from-npm && git add package.json package-lock.json src-tauri/Cargo.toml src-tauri/tauri.conf.json",
     "pre-tag-gate": "bash tools/pre-tag-gate.sh",
+    "typecheck:college": "tsc -p tsconfig.college.json",
     "adoption-report": "node tools/adoption-scan.mjs",
     "adoption-report:json": "node tools/adoption-scan.mjs --json",
     "adoption-report:refresh": "node tools/adoption-refresh.mjs",

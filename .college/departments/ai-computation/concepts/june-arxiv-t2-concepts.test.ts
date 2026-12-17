@@ -54,7 +54,6 @@ import { isotropicEmbedding } from './isotropic-embedding.js';
 import { jepaKernelPlanning } from './jepa-kernel-planning.js';
 import { latentWorldModel } from './latent-world-model.js';
 import { megakernelArchitectureRhyme } from './megakernel-architecture-rhyme.js';
-import { permutationInvariantEmbedding } from './permutation-invariant-embedding.js';
 import { matchedEvidenceUtilization } from './matched-evidence-utilization.js';
 import { taskSpecificKnowledgeLocalization } from './task-specific-knowledge-localization.js';
 import { unlearningSuppressionReversal } from './unlearning-suppression-reversal.js';

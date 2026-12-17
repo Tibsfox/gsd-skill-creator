@@ -14,7 +14,6 @@ import {
   aiVerifiedProof,
 } from './index.js';
 import { defeasibleDeonticCompilation } from './defeasible-deontic-compilation.js';
-import { instructionAutoformalization } from './instruction-autoformalization.js';
 import { temporalDeonticStitLogic } from './temporal-deontic-stit-logic.js';
 import { formalizationProofTransferGap } from './formalization-proof-transfer-gap.js';
 import type { RosettaConcept } from '../../../rosetta-core/types.js';

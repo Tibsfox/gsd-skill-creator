@@ -25,7 +25,6 @@ import {
   dSeparation,
   densityEvolution,
 } from './index.js';
-import { causalDensityRatio } from './causal-density-ratio.js';
 import { decisionInducedUncertaintyMeasures } from './decision-induced-uncertainty-measures.js';
 import { invalidInstrumentPluralityIdentification } from './invalid-instrument-plurality-identification.js';
 import { causalEstimandsUnstructuredData } from './causal-estimands-unstructured-data.js';

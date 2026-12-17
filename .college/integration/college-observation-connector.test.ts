@@ -75,7 +75,7 @@ describe('CollegeObservationConnector', () => {
   it('is a no-op on an empty buffer even when enabled', async () => {
     const bridge = makeBridge();
     const received: BridgeSessionObservation[] = [];
-    const connector = new CollegeObservationConnector(bridge, (o) => received.push(o), {
+    const connector = new CollegeObservationConnector(bridge, (o) => void received.push(o), {
       enabled: true,
     });
 

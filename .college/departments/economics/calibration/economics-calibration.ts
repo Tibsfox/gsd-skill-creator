@@ -1,4 +1,4 @@
-import type { CalibrationEngine } from '../../../rosetta-core/types.js';
+import type { CalibrationEngine } from '../../../calibration/engine.js';
 
 /**
  * Calibration stub for the Economics department.
