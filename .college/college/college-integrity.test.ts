@@ -237,14 +237,19 @@ describe('College concepts', () => {
   it("DEPARTMENT.md concept lists name concepts that exist", () => {
     // Authors link to the ids a department page lists, so a listed id nobody
     // wrote becomes a dangling relationship. Ids from a source outline that
-    // are not written yet go under '### Outline, not yet written'.
+    // are not written yet go under '### Outline, not yet written', and outline
+    // ids taught under another id go under '### Outline topics taught under
+    // other ids', where each line ends 'taught in <id>' and that id must exist.
     const ids = new Set(records.map((r) => r.concept.id));
     const unknown: string[] = [];
     for (const dept of departments) {
       const mdPath = join(DEPTS, dept, 'DEPARTMENT.md');
       if (!existsSync(mdPath)) continue;
       const section = readFileSync(mdPath, 'utf-8').match(/\n## Concepts\n([\s\S]*?)(?=\n## |$)/)?.[1] ?? '';
-      const listed = section.split(/\n### Outline, not yet written\n/)[0];
+      const [listed, ...outline] = section.split(/\n### Outline(?:, not yet written| topics taught under other ids)\n/);
+      for (const m of outline.join('\n').matchAll(/; taught in `?([a-z][a-z0-9]*(?:[-.][a-z0-9]+)+)`?\s*$/gm)) {
+        if (!ids.has(m[1])) unknown.push(`${dept}: taught in ${m[1]}`);
+      }
       for (const m of listed.matchAll(/^[-|]\s*`?([a-z][a-z0-9]*(?:[-.][a-z0-9]+)+)`?\s*(?:--|—|\||:)/gm)) {
         if (!ids.has(m[1])) unknown.push(`${dept}: ${m[1]}`);
       }
