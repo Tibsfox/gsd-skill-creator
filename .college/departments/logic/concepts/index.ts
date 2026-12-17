@@ -97,3 +97,4 @@ export { linearRegimeIntensionalSemantics } from './linear-regime-intensional-se
 export { vagueKnowledgeNontransitiveIndistinguishability } from './vague-knowledge-nontransitive-indistinguishability.js';
 export { computationAsSystemMachineMap } from './computation-as-system-machine-map.js';
 export { beliefVersusReasoningDepth } from './belief-versus-reasoning-depth.js';
+export { proofTechniques } from './proof-techniques.js';

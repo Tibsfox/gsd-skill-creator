@@ -5,3 +5,4 @@
  */
 export { wbfMixedPhase } from './wbf-mixed-phase.js';
 export { iceNucleationModes } from './ice-nucleation-modes.js';
+export { solidificationNucleation } from './solidification-nucleation.js';

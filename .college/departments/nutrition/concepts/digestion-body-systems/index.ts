@@ -5,3 +5,4 @@
 export { digestiveProcess } from './digestive-process.js';
 export { gutMicrobiome } from './gut-microbiome.js';
 export { metabolismEnergy } from './metabolism-energy.js';
+export { nutrientAbsorption } from './nutrient-absorption.js';

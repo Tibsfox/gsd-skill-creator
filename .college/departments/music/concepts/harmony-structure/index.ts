@@ -16,3 +16,4 @@ export { scheduleDrivenMultiSectionForm } from './schedule-driven-multi-section-
 export { missedTargetHarmonySecondaryDominantChains } from './missed-target-harmony-secondary-dominant-chains.js';
 export { landingAndRootingForm } from './landing-and-rooting-form.js';
 export { memorialHarmonyLamentReformCadence } from './memorial-harmony-lament-reform-cadence.js';
+export { tonality } from './tonality.js';

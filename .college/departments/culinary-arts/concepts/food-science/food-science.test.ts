@@ -42,10 +42,10 @@ describe('Food Science wing concepts', () => {
     }
   });
 
-  it('CollegeLoader.loadWing returns 6 concepts for food-science', async () => {
+  it('CollegeLoader.loadWing returns 7 concepts for food-science', async () => {
     const loader = new CollegeLoader(join(process.cwd(), '.college', 'departments'));
     const wing = await loader.loadWing('culinary-arts', 'food-science');
-    expect(wing.concepts.length).toBe(6);
+    expect(wing.concepts.length).toBe(7);
   });
 
   it('maillard reaction description includes temperature data (140C or 280F)', () => {

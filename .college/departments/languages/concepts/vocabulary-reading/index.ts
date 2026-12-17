@@ -6,3 +6,4 @@ export { lexicalAcquisition } from './lexical-acquisition.js';
 export { readingComprehension } from './reading-comprehension.js';
 export { collocationsChunks } from './collocations-chunks.js';
 export { registerStyle } from './register-style.js';
+export { cognatesWordFamilies } from './cognates-word-families.js';

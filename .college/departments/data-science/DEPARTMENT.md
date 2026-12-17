@@ -17,6 +17,7 @@
 - Error Guarantees and Uncertainty -- Conformal prediction and coverage, calibration, aleatoric and epistemic uncertainty, e-values, anytime-valid and sequential tests, multiple testing and false discovery rate, selective inference, severity
 - Measurement and Model Evaluation -- Benchmark reliability and validity, rater and judge agreement, intraclass correlation, evaluation estimands, drift monitoring, analytic robustness
 - Dynamical Systems and Forecasting -- Data assimilation, ML weather forecasting, emulator validation, density evolution, trajectory inference, diffusion tests
+- Information and Representation Learning -- Experience compression across memory types, self-supervised representation learning without anti-collapse heuristics, partial information decomposition
 
 ## Entry Point
 
@@ -42,11 +43,12 @@ data-data-sources
 - data-misleading-graphs -- Truncated axes, cherry-picking, dual axes -- recognizing manipulation
 - data-data-storytelling -- Narrative structure for findings: context, finding, implication, recommendation
 
-### Statistical Inference (4 concepts)
+### Statistical Inference (5 concepts)
 - data-probability-basics -- Sample spaces, events, conditional probability, independence
 - data-normal-distribution -- Z-scores, the 68-95-99.7 rule, central limit theorem
 - data-hypothesis-testing -- Null hypothesis, p-values, Type I/II errors, statistical significance
 - data-confidence-intervals -- Point estimates, margin of error, interpreting intervals
+- data-signal-detection-theory -- Signal Detection Theory
 
 ### Data Ethics (4 concepts)
 - data-privacy-consent -- Informed consent, anonymization, GDPR principles, data minimization

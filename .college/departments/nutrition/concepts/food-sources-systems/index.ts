@@ -5,3 +5,4 @@
 export { wholeFoodsProcessing } from './whole-foods-processing.js';
 export { foodSystemsSustainability } from './food-systems-sustainability.js';
 export { foodAccess } from './food-access.js';
+export { foodProcessing } from './food-processing.js';

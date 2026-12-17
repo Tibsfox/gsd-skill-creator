@@ -138,3 +138,4 @@ export { repeatedJudgmentIntraclassCorrelation } from './repeated-judgment-intra
 export { competingRisksKmOverestimation } from './competing-risks-km-overestimation.js';
 export { subjectiveNoiseAgreementCeiling } from './subjective-noise-agreement-ceiling.js';
 export { specificationAgreementBand } from './specification-agreement-band.js';
+export { signalDetectionTheory } from './signal-detection-theory.js';

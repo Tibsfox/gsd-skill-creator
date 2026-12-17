@@ -30,10 +30,10 @@ describe('Technique wing concepts', () => {
     }
   });
 
-  it('CollegeLoader.loadWing returns 3 concepts for technique', async () => {
+  it('CollegeLoader.loadWing returns 4 concepts for technique', async () => {
     const loader = new CollegeLoader(join(process.cwd(), '.college', 'departments'));
     const wing = await loader.loadWing('culinary-arts', 'technique');
-    expect(wing.concepts.length).toBe(3);
+    expect(wing.concepts.length).toBe(4);
   });
 
   it('dry-heat-methods description includes temperature ranges', () => {

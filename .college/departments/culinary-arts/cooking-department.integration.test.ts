@@ -42,10 +42,10 @@ describe('Cooking Department Integration', () => {
 
   describe('SC1: All 7 wings load with at least 3 concepts each', () => {
     const wings = [
-      { id: 'food-science', minConcepts: 6 },
+      { id: 'food-science', minConcepts: 7 },
       { id: 'thermodynamics', minConcepts: 4 },
       { id: 'nutrition', minConcepts: 3 },
-      { id: 'technique', minConcepts: 3 },
+      { id: 'technique', minConcepts: 4 },
       { id: 'baking-science', minConcepts: 4 },
       { id: 'food-safety', minConcepts: 4 },
       { id: 'home-economics', minConcepts: 4 },

@@ -6,3 +6,4 @@ export { culturalSchemas } from './cultural-schemas.js';
 export { linguisticRelativity } from './linguistic-relativity.js';
 export { bilingualismMultilingualism } from './bilingualism-multilingualism.js';
 export { languageChange } from './language-change.js';
+export { languageDiversity } from './language-diversity.js';

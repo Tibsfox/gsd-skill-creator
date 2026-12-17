@@ -1,0 +1,7 @@
+{
+  "files": {
+    "ice-nucleation-modes": "phase-transformations",
+    "solidification-nucleation": "phase-transformations",
+    "wbf-mixed-phase": "phase-transformations"
+  }
+}

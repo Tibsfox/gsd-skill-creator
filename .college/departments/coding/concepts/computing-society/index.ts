@@ -6,3 +6,4 @@ export { computingEthics } from './computing-ethics.js';
 export { cybersecurityBasics } from './cybersecurity-basics.js';
 export { aiMlFundamentals } from './ai-ml-fundamentals.js';
 export { openSource } from './open-source.js';
+export { capabilityBasedSecurity } from './capability-based-security.js';

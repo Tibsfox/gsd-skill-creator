@@ -5,3 +5,5 @@
 export { moneyFunctions } from './money-functions.js';
 export { bankingCredit } from './banking-credit.js';
 export { fiscalMonetaryPolicy } from './fiscal-monetary-policy.js';
+export { interestRates } from './interest-rates.js';
+export { inflation } from './inflation.js';

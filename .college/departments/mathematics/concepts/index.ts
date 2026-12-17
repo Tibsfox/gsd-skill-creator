@@ -125,3 +125,5 @@ export { discGameLatentEmbedding } from './disc-game-latent-embedding.js';
 export { essentialConvergenceRate } from './essential-convergence-rate.js';
 export { biorthogonalDirectedGraphFourier } from './biorthogonal-directed-graph-fourier.js';
 export { sharpPropagationOfChaos } from './sharp-propagation-of-chaos.js';
+export { goldenRatio } from './golden-ratio.js';
+export { derivativesCalculus } from './derivatives-calculus.js';

@@ -5,3 +5,5 @@
 export { renewableEnergy } from './renewable-energy.js';
 export { circularEconomy } from './circular-economy.js';
 export { conservationStrategies } from './conservation-strategies.js';
+export { sustainableAgriculture } from './sustainable-agriculture.js';
+export { lifecycleAnalysis } from './lifecycle-analysis.js';

@@ -14,3 +14,5 @@ export { monophonicDisplacementGesture } from './monophonic-displacement-gesture
 export { multiFrameAssemblyMultiMediumMix } from './multi-frame-assembly-multi-medium-mix.js';
 export { rendezvousProductionAesthetic } from './rendezvous-production-aesthetic.js';
 export { vocalRepertoireAsTimbralIdentity } from './vocal-repertoire-as-timbral-identity.js';
+export { production } from './production.js';
+export { performancePractice } from './performance-practice.js';
