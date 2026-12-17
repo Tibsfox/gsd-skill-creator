@@ -11,3 +11,13 @@ export { desaturationShortCircuitProtection } from './desaturation-short-circuit
 export { interfaceImpedanceInteractionStability } from './interface-impedance-interaction-stability.js';
 export { cycleAveragedConversionEfficiency } from './cycle-averaged-conversion-efficiency.js';
 export { powerDeliveryNetworkImpedance } from './power-delivery-network-impedance.js';
+export { shuntRegulatorTopology } from './shunt-regulator-topology.js';
+export { schmittTriggerHysteresis } from './schmitt-trigger-hysteresis.js';
+export { agcServoLoop } from './agc-servo-loop.js';
+export { transimpedanceAmplifier } from './transimpedance-amplifier.js';
+export { noiseFigure } from './noise-figure.js';
+export { friisTransmission } from './friis-transmission.js';
+export { phaseLockedLoop } from './phase-locked-loop.js';
+export { oscillators } from './oscillators.js';
+export { instrumentationAmplifier } from './instrumentation-amplifier.js';
+export { batteryChemistry } from './battery-chemistry.js';

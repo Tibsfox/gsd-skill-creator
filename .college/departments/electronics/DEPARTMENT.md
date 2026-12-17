@@ -19,30 +19,50 @@ elec-ohms-law-fundamentals
 
 ## Concepts
 
-### Circuit Foundations (3 concepts)
+### Circuit Foundations (5 concepts)
 - elec-ohms-law-fundamentals -- Voltage, current, resistance, Ohm's Law, KVL/KCL, series/parallel circuits
 - elec-passive-component-behavior -- Capacitors, inductors, RC/RL/RLC filters, impedance, Thevenin/Norton equivalents
 - elec-signal-ac-analysis -- AC signals, frequency response, Bode plots, decibels, noise, spectrum analysis
+- elec-saturating-core-magnetics -- Magnetic Cores, Saturation & Transformers
+- elec-mixers-detectors -- Mixers & Detectors
 
-### Active Devices (3 concepts)
+### Active Devices (8 concepts)
 - elec-diode-rectification -- Diode I-V characteristics, rectification, Zener regulation, LEDs, Shockley equation
 - elec-transistor-amplifiers -- BJT/MOSFET amplifiers, common-emitter, emitter-follower, current mirrors, gain
 - elec-semiconductor-physics -- Semiconductor junctions, carrier physics underlying diode and transistor behavior
+- elec-load-line-analysis -- Load-Line Analysis & BJT Bias Stability
+- elec-differential-pair -- Differential Pair & Common-Mode Rejection
+- elec-bjt-switching -- Transistor Switches & Inductive Loads
+- elec-solar-cell-iv-curve -- Solar Cells: I-V Curve & Maximum Power Point
+- elec-miller-effect -- Amplifier Frequency Response & the Miller Effect
 
-### Analog Systems (3 concepts)
+### Analog Systems (13 concepts)
 - elec-opamp-configurations -- Inverting/non-inverting amplifiers, integrator, differentiator, comparator, golden rules
 - elec-power-supply-design -- Linear and switching regulators, buck/boost, LDO, ripple, thermal management
 - elec-feedback-stability -- Negative feedback, loop gain, stability analysis, compensation techniques
+- elec-shunt-regulator-topology -- Shunt Regulators, Zener References & Supply Rejection
+- elec-schmitt-trigger-hysteresis -- Comparators & Schmitt-Trigger Hysteresis
+- elec-agc-servo-loop -- Automatic Gain Control & Variable-Gain Amplifiers
+- elec-transimpedance-amplifier -- Transimpedance, Electrometer & Logarithmic Amplifiers
+- elec-noise-figure -- Noise Figure, Noise Bandwidth & the Friis Cascade
+- elec-friis-transmission -- Link Budgets: Friis Transmission & Radar Equations
+- elec-phase-locked-loop -- Phase-Locked Loops
+- elec-oscillators -- Oscillators
+- elec-instrumentation-amplifier -- Instrumentation Amplifiers & Bridge and Shunt Sensing
+- elec-battery-chemistry -- Electrochemical Cells: Batteries & Fuel Cells
 
-### Digital & Mixed-Signal (3 concepts)
+### Digital & Mixed-Signal (5 concepts)
 - elec-combinational-logic -- Boolean algebra, CMOS logic gates, truth tables, K-maps, De Morgan's theorem
 - elec-sequential-logic-design -- Flip-flops, counters, registers, state machines, clocks, synchronous design
 - elec-data-conversion-dsp -- ADC/DAC architectures, Nyquist sampling, FIR/IIR filters, FFT, convolution
+- elec-modulation-multiplexing -- Modulation & Multiplexing: FM, PCM and TDM
+- elec-binary-weighted-capacitor-array-dac -- Capacitor-Array DACs & Sample-and-Hold
 
-### Applied Systems (3 concepts)
+### Applied Systems (4 concepts)
 - elec-microcontroller-interfacing -- MCU architecture, GPIO, UART/SPI/I2C, interrupts, PWM, Arduino/ESP32
 - elec-sensor-actuator-systems -- Wheatstone bridge, H-bridge, stepper motors, thermocouples, instrumentation amps
 - elec-industrial-embedded -- PLC/ladder logic, off-grid/solar MPPT, PCB layout, Gerber files, IEC 61131-3
+- elec-component-reliability -- Component Reliability & Failure Mechanisms
 
 ### June-2026 arXiv scan backfill (10 concepts)
 - elec-absolute-stability-circle-criterion -- Circle criterion generalizes Nyquist to certify a feedback loop stable for every sector-bounded nonlinearity; relaxed KYP/LMI inequality avoids strict P>0 definiteness (arXiv:2606.19311)

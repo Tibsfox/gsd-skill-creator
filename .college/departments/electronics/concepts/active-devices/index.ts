@@ -2,3 +2,8 @@ export { diodeRectification } from './diode-rectification.js';
 export { transistorAmplifiers } from './transistor-amplifiers.js';
 export { semiconductorPhysics } from './semiconductor-physics.js';
 export { breakdownVoltageCutoffFrequencyLimit } from './breakdown-voltage-cutoff-frequency-limit.js';
+export { loadLineAnalysis } from './load-line-analysis.js';
+export { differentialPair } from './differential-pair.js';
+export { bjtSwitching } from './bjt-switching.js';
+export { solarCellIvCurve } from './solar-cell-iv-curve.js';
+export { millerEffect } from './miller-effect.js';

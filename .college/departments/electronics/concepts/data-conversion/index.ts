@@ -10,3 +10,5 @@ export { timeInterleavedAdcTimingSkew } from './time-interleaved-adc-timing-skew
 export { integrateAndFireTimeEncoding } from './integrate-and-fire-time-encoding.js';
 export { cicDecimatorPassbandDroop } from './cic-decimator-passband-droop.js';
 export { moduloSamplingFoldingAdc } from './modulo-sampling-folding-adc.js';
+export { modulationMultiplexing } from './modulation-multiplexing.js';
+export { binaryWeightedCapacitorArrayDac } from './binary-weighted-capacitor-array-dac.js';

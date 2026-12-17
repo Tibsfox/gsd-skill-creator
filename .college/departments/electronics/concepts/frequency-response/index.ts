@@ -6,3 +6,5 @@ export { videoTelemetryBandwidthBudget } from './video-telemetry-bandwidth-budge
 export { analogFilterDiscretization } from './analog-filter-discretization.js';
 export { bodeFanoMatchingBound } from './bode-fano-matching-bound.js';
 export { mixerFirstReceiverFrequencyTranslation } from './mixer-first-receiver-frequency-translation.js';
+export { saturatingCoreMagnetics } from './saturating-core-magnetics.js';
+export { mixersDetectors } from './mixers-detectors.js';
