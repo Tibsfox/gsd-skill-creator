@@ -33,6 +33,9 @@ release-notes, release and post-ship commits. 1,708 files changed,
 `.college/departments/`, with 66 under `project-claude/skills/`, 40 under
 `docs/research/`, 24 under `src/dream/`, 15 under `src/self-improvement/`,
 11 under `src/cli/` and the rest in the College harness, tests and tools.
+The ship review added one docs commit and four fix commits (`78a33b059` to
+`a066f0a76`); with them and the two release-notes commits the shipped range
+is 76 commits before the release commit, 1,713 files, +73,490 / −5,683.
 
 The commits fall into five groups, in the order they landed:
 
@@ -365,4 +368,20 @@ The five open MINORs are listed under Still Open.
 
 ## Gate
 
-To be completed after the binding run.
+`TMPDIR=/tmp bash tools/pre-tag-gate.sh` on `8b7930648` (the pushed tip): all
+22 checks PASS on the first binding run, with step 12 (STORY drift) a warning
+until the story entry is appended in the release commit. Inside it:
+
+- Full vitest suite: 2,404 files passed, 8 skipped; 48,674 tests passed, 80
+  skipped, 7 todo.
+- Tools suite: 65 files, 1,017 tests passed.
+- Step 4: CI green on `8b7930648` (all nine jobs, Windows and macOS included,
+  on the first run).
+- Step 22: ship-review attestation valid (mode full, 35 confirmed, 30 fixed).
+
+Two rehearsals with the CI step bypassed ran first. The one before the review
+failed only step 22, because no attestation existed yet; the one after the
+fixes passed every check. During all three runs the working tree also held
+the operator's uncommitted dream-studio work (two source files, a test file
+and part of `docs/dream.md`), which is not in this release; CI on the pushed
+tip, which does not contain it, is the clean check.
