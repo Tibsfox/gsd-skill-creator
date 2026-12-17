@@ -223,3 +223,116 @@ describe('CollegeLoader department layout', () => {
     expect(result.wing.name).toBe('Not in a wing');
   });
 });
+
+
+describe('wing-map.json and wings past the token budget', () => {
+  function conceptWith(id: string, domain: string, description: string): string {
+    return [
+      'export const c = {',
+      "  id: '" + id + "',",
+      "  name: '" + id + "',",
+      "  domain: '" + domain + "',",
+      "  description: '" + description + "',",
+      '  panels: new Map(),',
+      '  relationships: [],',
+      '};',
+      '',
+    ].join('\n');
+  }
+
+  function department(id: string, wings: string[], entry: string): string {
+    return ['# ' + id, '', '**Domain:** ' + id, '', '## Wings', '', ...wings, '', '## Entry Point', '', entry, ''].join('\n');
+  }
+
+  beforeAll(() => {
+    // 'mapped': a directory named for a sub-topic, a flat root, and a map
+    // with entries that name nothing (ignored).
+    const mapped = join(root, 'mapped');
+    mkdirSync(join(mapped, 'concepts/dc-analysis'), { recursive: true });
+    writeFileSync(join(mapped, 'DEPARTMENT.md'), department('mapped', ['- Circuits -- basics', '- Systems -- applied'], 'mapped-flat-one'));
+    writeFileSync(join(mapped, 'concepts/dc-analysis/ohm.ts'), conceptWith('mapped-ohm', 'mapped', 'Ohm.'));
+    writeFileSync(join(mapped, 'concepts/dc-analysis/odd.ts'), conceptWith('mapped-odd', 'mapped', 'Odd one out.'));
+    writeFileSync(join(mapped, 'concepts/flat-one.ts'), conceptWith('mapped-flat-one', 'mapped', 'Flat one.'));
+    writeFileSync(join(mapped, 'concepts/flat-two.ts'), conceptWith('mapped-flat-two', 'mapped', 'Flat two.'));
+    writeFileSync(
+      join(mapped, 'wing-map.json'),
+      JSON.stringify({
+        directories: { 'dc-analysis': 'circuits', 'ghost-dir': 'circuits' },
+        files: { 'dc-analysis/odd': 'systems', 'flat-one': 'systems', 'missing-file': 'systems', 'flat-two': 'no-such-wing' },
+      }),
+    );
+
+    // 'long': one wing whose concepts exceed the 12K active-tier budget.
+    const long = join(root, 'long');
+    mkdirSync(join(long, 'concepts/everything'), { recursive: true });
+    writeFileSync(join(long, 'DEPARTMENT.md'), department('long', ['- Everything -- all of it'], 'long-c39'));
+    const text = 'Words about the concept. '.repeat(64);
+    for (let i = 0; i < 40; i++) {
+      const n = String(i).padStart(2, '0');
+      writeFileSync(join(long, 'concepts/everything/c' + n + '.ts'), conceptWith('long-c' + n, 'long', text));
+    }
+  });
+
+  it('assigns mapped directories and files to their declared wings', async () => {
+    const loader = new CollegeLoader(root);
+    const s = await loader.loadSummary('mapped');
+    expect(s.wings.map((w) => [w.id, w.conceptCount])).toEqual([['circuits', 1], ['systems', 2]]);
+    expect(s.unassignedConceptCount).toBe(1);
+    const members = loader.listWingMembers('mapped');
+    expect(members.get('circuits')).toEqual(['mapped-ohm']);
+    expect(members.get('systems')).toEqual(['mapped-odd', 'mapped-flat-one']);
+    const wing = await loader.loadWing('mapped', 'systems');
+    expect(wing.concepts.map((c) => c.id)).toEqual(['mapped-odd', 'mapped-flat-one']);
+  });
+
+  it('explores a mapped flat concept to its declared wing', async () => {
+    const loader = new CollegeLoader(root);
+    const registry = new ConceptRegistry();
+    loader.populateRegistry(registry);
+    const result = await new DepartmentExplorer(loader, registry).explore('mapped');
+    expect(result.concept.id).toBe('mapped-flat-one');
+    expect(result.wing.id).toBe('systems');
+  });
+
+  it('reads the fixture status from DEPARTMENT.md', () => {
+    const loader = new CollegeLoader(root);
+    writeFileSync(join(root, 'mapped', 'DEPARTMENT.md'), department('mapped', ['- Circuits -- basics', '- Systems -- applied'], 'mapped-flat-one').replace('**Domain:** mapped', '**Domain:** mapped\n**Status:** Fixture'));
+    expect(loader.isFixture('mapped')).toBe(true);
+    expect(loader.isFixture('long')).toBe(false);
+    expect(loader.isFixture('no-such-department')).toBe(false);
+  });
+
+  it('starts a wing at the entry point and reports the full wing when the entry is past the budget', async () => {
+    const loader = new CollegeLoader(root);
+    const registry = new ConceptRegistry();
+    loader.populateRegistry(registry);
+    // The entry point long-c39 is the last of 40 concepts, past the 12K budget.
+    const result = await new DepartmentExplorer(loader, registry).explore('long/everything');
+    expect(result.concept.id).toBe('long-c39');
+    expect(result.wing.id).toBe('everything');
+    expect(result.wing.concepts).toContain('long-c39');
+    expect(result.wing.concepts).toHaveLength(40);
+  });
+
+  it('truncates loadWing but keeps every concept in wing membership', async () => {
+    const loader = new CollegeLoader(root);
+    const wing = await loader.loadWing('long', 'everything');
+    expect(wing.truncated).toBe(true);
+    expect(wing.concepts.length).toBeLessThan(40);
+    expect(loader.listWingMembers('long').get('everything')).toHaveLength(40);
+  });
+
+  it('explores a concept past the budget to its wing, by department and by full path', async () => {
+    const loader = new CollegeLoader(root);
+    const registry = new ConceptRegistry();
+    loader.populateRegistry(registry);
+    const explorer = new DepartmentExplorer(loader, registry);
+    const entry = await explorer.explore('long');
+    expect(entry.concept.id).toBe('long-c39');
+    expect(entry.wing.id).toBe('everything');
+    expect(entry.wing.concepts).toHaveLength(40);
+    const full = await explorer.explore('long/everything/long-c39');
+    expect(full.wing.id).toBe('everything');
+    expect(await explorer.listExplorablePaths('long')).toHaveLength(40);
+  });
+});

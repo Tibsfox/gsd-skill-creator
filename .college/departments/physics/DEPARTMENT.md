@@ -12,6 +12,7 @@
 - Waves, Sound & Light -- Wave properties, sound propagation, the electromagnetic spectrum, optics
 - Electricity & Magnetism -- Charge, circuits, Ohm's law, magnetic fields, and electromagnetic induction
 - Modern Physics & Cosmology -- Special relativity, quantum mechanics, atomic structure, nuclear physics, cosmology
+- Fluid Dynamics & Atmosphere -- Reynolds similarity, turbulence and the energy cascade, vorticity, the primitive equations of atmospheric flow
 
 ## Entry Point
 

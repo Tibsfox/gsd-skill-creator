@@ -106,9 +106,12 @@ export class DepartmentExplorer {
       );
     }
 
-    // Wing-only path: return first concept in the wing
+    // Wing-only path: start at the department's entry point when this wing
+    // holds it, otherwise at the first concept in the wing.
     if (!conceptId) {
-      const firstConcept = wingContent.concepts[0];
+      const { entryPoint } = await this.loader.loadSummary(departmentId);
+      const holdsEntry = !!entryPoint && (this.loader.listWingMembers(departmentId).get(wingId) ?? []).includes(entryPoint);
+      const firstConcept = (holdsEntry && this.registry.get(entryPoint)) || wingContent.concepts[0];
       if (!firstConcept) {
         throw new ExplorationError(
           `Wing '${wingId}' in department '${departmentId}' has no concepts`,
@@ -118,10 +121,12 @@ export class DepartmentExplorer {
       // Prefer registry version if available (has full data)
       const registryConcept = this.registry.get(firstConcept.id) || firstConcept;
 
+      // A budgeted wing can stop before the entry point; report full membership then.
+      const inBudget = wingContent.concepts.some((c) => c.id === registryConcept.id);
       return {
         path,
         concept: registryConcept,
-        wing: wingContent.wing,
+        wing: inBudget ? wingContent.wing : await this.findWingForConcept(departmentId, registryConcept.id),
         departmentId,
         pedagogicalContext,
         relatedPaths: this.buildRelatedPaths(registryConcept),
@@ -131,7 +136,8 @@ export class DepartmentExplorer {
     // Full path: find specific concept
     const fileConcept = wingContent.concepts.find((c) => c.id === conceptId);
     if (!fileConcept) {
-      // Also check registry
+      // Past the wing's token budget, or not in this wing at all: report the
+      // wing that actually holds the concept.
       const regConcept = this.registry.get(conceptId);
       if (!regConcept) {
         throw new ExplorationError(
@@ -141,7 +147,7 @@ export class DepartmentExplorer {
       return {
         path,
         concept: regConcept,
-        wing: wingContent.wing,
+        wing: await this.findWingForConcept(departmentId, conceptId),
         departmentId,
         pedagogicalContext,
         relatedPaths: this.buildRelatedPaths(regConcept),
@@ -172,16 +178,12 @@ export class DepartmentExplorer {
    */
   async listExplorablePaths(departmentId: string): Promise<string[]> {
     const summary = await this.loader.loadSummary(departmentId);
+    const members = this.loader.listWingMembers(departmentId);
     const paths: string[] = [];
 
     for (const wing of summary.wings) {
-      try {
-        const wingContent = await this.loader.loadWing(departmentId, wing.id);
-        for (const concept of wingContent.concepts) {
-          paths.push(`${departmentId}/${wing.id}/${concept.id}`);
-        }
-      } catch {
-        // Skip wings that fail to load
+      for (const id of members.get(wing.id) ?? []) {
+        paths.push(`${departmentId}/${wing.id}/${id}`);
       }
     }
 
@@ -249,20 +251,17 @@ export class DepartmentExplorer {
     conceptId: string,
   ): Promise<DepartmentWing> {
     const summary = await this.loader.loadSummary(departmentId);
+    const members = this.loader.listWingMembers(departmentId);
 
     for (const wing of summary.wings) {
-      try {
-        const wingContent = await this.loader.loadWing(departmentId, wing.id);
-        if (wingContent.concepts.some((c) => c.id === conceptId)) {
-          return wingContent.wing;
-        }
-      } catch {
-        continue;
+      const ids = members.get(wing.id) ?? [];
+      if (ids.includes(conceptId)) {
+        return { id: wing.id, name: wing.name, description: wing.description, concepts: ids };
       }
     }
 
-    // Not in any wing: the concept sits in a directory no DEPARTMENT.md wing
-    // maps to (or past a wing's token budget). Say so rather than guess.
+    // Not in any wing: neither a wing directory nor wing-map.json places the
+    // concept. Say so rather than guess.
     return {
       id: 'unassigned',
       name: 'Not in a wing',

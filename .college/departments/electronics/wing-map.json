@@ -1,0 +1,17 @@
+{
+  "directories": {
+    "dc-analysis": "circuit-foundations",
+    "frequency-response": "circuit-foundations",
+    "small-signal": "active-devices",
+    "noise": "analog-systems",
+    "power": "analog-systems",
+    "signal-conditioning": "analog-systems",
+    "stability": "analog-systems",
+    "data-conversion": "digital-mixed-signal",
+    "digital-logic": "digital-mixed-signal",
+    "emi-emc": "applied-systems",
+    "radiation-hardening": "applied-systems",
+    "reliability": "applied-systems",
+    "test-measurement": "applied-systems"
+  }
+}

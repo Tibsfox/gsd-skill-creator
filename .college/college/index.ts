@@ -44,7 +44,8 @@ export type {
 // Static source reader (concept and try-session files read as text)
 export { readConceptSource, readTrySessionSource } from './source-reader.js';
 export type { ConceptSourceFields, TrySessionSourceFields } from './source-reader.js';
-export { resolveWingDirectories } from './college-loader.js';
+export { resolveWingDirectories, WING_MAP_FILE } from './college-loader.js';
+export type { WingMap } from './college-loader.js';
 
 // Types
 export type {

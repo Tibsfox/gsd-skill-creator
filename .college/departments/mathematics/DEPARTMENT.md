@@ -6,10 +6,10 @@
 
 ## Wings
 
-- Algebra - Ratios, proportions, logarithmic scales -- the language of quantity and relationship
-- Geometry - Trigonometric functions, transformations -- periodic patterns and spatial reasoning
-- Calculus - Exponential growth and decay -- rates of change and accumulation
-- Complex Analysis - Complex numbers, Euler's formula, fractal geometry -- the imaginary dimension
+- Algebra -- Ratios, proportions, logarithmic scales: the language of quantity and relationship
+- Geometry -- Trigonometric functions, transformations: periodic patterns and spatial reasoning
+- Calculus -- Exponential growth and decay: rates of change and accumulation
+- Complex Analysis -- Complex numbers, Euler's formula, fractal geometry: the imaginary dimension
 
 ## Concepts
 

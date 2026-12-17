@@ -10,6 +10,8 @@
 - Representation Probing — Internal activation analysis: layer-wise dynamics, activation-delta probes, intermediate-rep faithfulness audits
 - Alignment & Goal Stability — Instruction fidelity over time, BCI monitoring, goal-substitution detection, adversarial pressure response
 - Retrieval-Augmented Generation — RAG grounding faithfulness, response semantic drift, context-entropy dilution, index concept-drift
+- Agent Skill Systems -- Skill-library growth limits, capability versioning, skill conformance gates, evidence and experience memory, harness orchestration, information-theoretic channel and compression foundations
+- Compute and Predictive Architectures -- GPU kernel interpreters and megakernels, kernel-planning with predictive latent models, JEPA world models, SIGReg normality tests, Koopman views of state-space models, multi-tenant compute pricing
 
 ## Entry Point
 

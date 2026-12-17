@@ -12,6 +12,11 @@
 - Fallacies & Critical Thinking -- Common informal fallacies, propaganda techniques, cognitive biases, critical evaluation
 - Formal Logic -- Propositional logic, truth tables, predicates and quantifiers, symbolic notation, proof techniques
 - Applied Logic -- Logic in mathematics, programming, law, everyday decisions, paradoxes and their resolutions
+- Modal and Temporal Logic -- Modal, epistemic, deontic, temporal, dynamic and strategic logics, provability and justification logic, conditionals and belief revision
+- Model Theory and Finite Structures -- Compactness, types and ultraproducts, decidable fragments, zero-one laws, locality, finite model theory and descriptive complexity
+- Proof and Type Theory -- Normalization, cut elimination, proof nets, cyclic proofs, proof-theoretic semantics, substructural logics and type-theoretic systems
+- Computability and Information -- Computable and inseparable sets, Kolmogorov complexity, recursive functions, recognizability limits and computation as a map between systems
+- Logic for AI Systems -- Formal verification and autoformalization of AI outputs, policy-as-code, stochastic workflows, evidence and corroboration, tractable probabilistic inference and temporal retrieval
 
 ## Entry Point
 

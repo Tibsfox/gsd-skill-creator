@@ -67,6 +67,7 @@ interface WingContentLike {
 
 interface CollegeLoaderLike {
   listDepartments(): string[];
+  isFixture?(id: string): boolean;
   loadSummary(id: string): Promise<DepartmentSummaryLike>;
   loadWing(dept: string, wing: string): Promise<WingContentLike>;
   getDepartmentPath(id: string): string;
@@ -166,6 +167,10 @@ type TranslatePanelId =
   | 'perl'
   | 'algol'
   | 'unison'
+  | 'typescript'
+  | 'rust'
+  | 'lean4'
+  | 'vhdl'
   | 'natural';
 
 interface PanelInstanceLike {
@@ -445,7 +450,7 @@ async function loadXRefEdges(): Promise<XRefEdgesBarrel> {
   )) as unknown as XRefEdgesBarrel;
 }
 
-/** The nine language panels the Rosetta stack can render into. */
+/** The nine language panels with a dedicated class. */
 const PANEL_MODULES: ReadonlyArray<readonly [string, string]> = [
   ['python-panel', 'PythonPanel'],
   ['cpp-panel', 'CppPanel'],
@@ -460,8 +465,11 @@ const PANEL_MODULES: ReadonlyArray<readonly [string, string]> = [
 
 /**
  * Assemble the full Rosetta translation stack (registry + engine + router +
- * renderer + the nine panel instances) via computed dynamic imports, since the
- * concrete classes live outside src/ rootDir.
+ * renderer + panel instances) via computed dynamic imports, since the
+ * concrete classes live outside src/ rootDir. The nine dedicated panels are
+ * joined by an AuthoredPanel for each id with no class of its own
+ * (typescript, rust, lean4, vhdl), which prints the expression the concept's
+ * author wrote instead of falling back to the description.
  */
 async function loadTranslateStack(): Promise<TranslateStackBarrel> {
   const [reg, eng, rtr, rnd] = await Promise.all([
@@ -478,6 +486,11 @@ async function loadTranslateStack(): Promise<TranslateStackBarrel> {
     >;
     panels.push(new m[cls]!());
   }
+  const authored = (await import(moduleUrl('.college', 'panels', 'authored-panel'))) as {
+    AuthoredPanel: new (id: string) => PanelInstanceLike;
+    AUTHORED_PANEL_IDS: readonly string[];
+  };
+  for (const id of authored.AUTHORED_PANEL_IDS) panels.push(new authored.AuthoredPanel(id));
   return {
     ConceptRegistry: reg.ConceptRegistry,
     ConceptNotFoundError: reg.ConceptNotFoundError,
@@ -494,7 +507,8 @@ async function handleList(): Promise<number> {
   try {
     const { CollegeLoader } = await loadCollegeBarrel();
     const loader = new CollegeLoader(departmentsPath());
-    const ids = loader.listDepartments();
+    // Test-fixture departments stay loadable but are not listed.
+    const ids = loader.listDepartments().filter((id) => !loader.isFixture?.(id));
     const rows: DepartmentRow[] = [];
     for (const id of ids) {
       const s = await loader.loadSummary(id);
@@ -575,6 +589,10 @@ const VALID_TRANSLATE_PANELS: readonly string[] = [
   'perl',
   'algol',
   'unison',
+  'typescript',
+  'rust',
+  'lean4',
+  'vhdl',
   'natural',
 ];
 

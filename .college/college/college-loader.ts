@@ -167,6 +167,22 @@ function isConceptFileName(name: string): boolean {
   );
 }
 
+/** Name of the optional wing-assignment file beside DEPARTMENT.md. */
+export const WING_MAP_FILE = 'wing-map.json';
+
+/**
+ * Declared wing membership, read from `wing-map.json`. Values are wing ids
+ * (the slug of a `## Wings` entry). Use it where directory names cannot say
+ * which wing a concept belongs to: a flat `concepts/` root, or directories
+ * named for a sub-topic rather than a wing.
+ */
+export interface WingMap {
+  /** `concepts/` subdirectory -> wing id; overrides name matching. */
+  directories?: Record<string, string>;
+  /** Concept file path under `concepts/`, without `.ts` -> wing id; overrides its directory. */
+  files?: Record<string, string>;
+}
+
 /** Concept source files under `root`, recursively, sorted. */
 function walkConceptDir(root: string): string[] {
   const out: string[] = [];
@@ -382,15 +398,11 @@ export class CollegeLoader {
     const content = readFileSync(deptMdPath, 'utf-8');
     const parsed = parseDepartmentMd(content);
 
-    const wingDirs = this.resolveWings(deptPath, parsed.wings.map((w) => w.id));
-    const wingsWithCounts = parsed.wings.map((w) => {
-      const dirs = wingDirs.get(w.id) ?? [];
-      const conceptCount = dirs.reduce(
-        (acc, d) => acc + walkConceptDir(join(deptPath, 'concepts', d)).length,
-        0,
-      );
-      return { ...w, conceptCount };
-    });
+    const filesByWing = this.wingFiles(deptPath, parsed.wings.map((w) => w.id));
+    const wingsWithCounts = parsed.wings.map((w) => ({
+      ...w,
+      conceptCount: filesByWing.get(w.id)?.length ?? 0,
+    }));
     const conceptCount = walkConceptDir(join(deptPath, 'concepts')).length;
     const assigned = wingsWithCounts.reduce((acc, w) => acc + w.conceptCount, 0);
 
@@ -502,8 +514,7 @@ export class CollegeLoader {
       throw new WingNotFoundError(departmentId, wingId);
     }
 
-    const dirs = this.resolveWings(deptPath, parsed.wings.map((w) => w.id)).get(wingId) ?? [];
-    const files = dirs.flatMap((d) => walkConceptDir(join(deptPath, 'concepts', d)));
+    const files = this.wingFiles(deptPath, parsed.wings.map((w) => w.id)).get(wingId) ?? [];
 
     const limit = this.defaultBudget.activeLimit;
     const concepts: RosettaConcept[] = [];
@@ -540,6 +551,46 @@ export class CollegeLoader {
       truncated,
       tokenCost,
     };
+  }
+
+  /**
+   * Whether a department is a test fixture (`**Status:** Fixture` in its
+   * DEPARTMENT.md). Fixtures stay loadable for tests and exploration;
+   * `college list` and `college doctor` leave them out.
+   */
+  isFixture(departmentId: string): boolean {
+    const deptMdPath = join(this.basePath, departmentId, 'DEPARTMENT.md');
+    if (!existsSync(deptMdPath)) return false;
+    const status = readFileSync(deptMdPath, 'utf-8').match(/^\*\*Status:\*\*\s*(\S+)/m);
+    return status !== null && status[1].toLowerCase() === 'fixture';
+  }
+
+  /**
+   * Every concept id in each wing, in file order, with no token budget.
+   * loadWing stops at the active-tier budget, so ask this method, not
+   * loadWing, which wing holds a concept.
+   */
+  listWingMembers(departmentId: string): Map<string, string[]> {
+    const deptPath = join(this.basePath, departmentId);
+    const deptMdPath = join(deptPath, 'DEPARTMENT.md');
+    if (!existsSync(deptMdPath)) {
+      throw new DepartmentNotFoundError(departmentId);
+    }
+    const parsed = parseDepartmentMd(readFileSync(deptMdPath, 'utf-8'));
+    const members = new Map<string, string[]>();
+    for (const [wing, files] of this.wingFiles(deptPath, parsed.wings.map((w) => w.id))) {
+      const ids: string[] = [];
+      for (const f of files) {
+        try {
+          const c = this.parseConceptFile(readFileSync(f, 'utf-8'), basename(f));
+          if (c) ids.push(c.id);
+        } catch {
+          // Skip unreadable files
+        }
+      }
+      members.set(wing, ids);
+    }
+    return members;
   }
 
   /**
@@ -651,7 +702,66 @@ export class CollegeLoader {
         dirs = [];
       }
     }
-    return resolveWingDirectories(wingIds, dirs);
+    // Directories the wing map names go to that wing; the rest are matched
+    // by name.
+    const declared = this.readWingMap(deptPath).directories ?? {};
+    const wingSet = new Set(wingIds);
+    const mapped = dirs.filter((d) => wingSet.has(declared[d] ?? ''));
+    const result = resolveWingDirectories(
+      wingIds,
+      dirs.filter((d) => !mapped.includes(d)),
+    );
+    for (const d of mapped) result.get(declared[d]!)!.push(d);
+    return result;
+  }
+
+  /**
+   * Read the optional `wing-map.json` beside DEPARTMENT.md. A missing or
+   * malformed file yields an empty map; the integrity test reports entries
+   * that name a missing file, directory or wing.
+   */
+  private readWingMap(deptPath: string): WingMap {
+    const p = join(deptPath, WING_MAP_FILE);
+    if (!existsSync(p)) return {};
+    try {
+      const raw = JSON.parse(readFileSync(p, 'utf-8')) as Record<string, unknown>;
+      const strings = (v: unknown): Record<string, string> | undefined => {
+        if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+        return Object.fromEntries(
+          Object.entries(v as Record<string, unknown>).filter(
+            (e): e is [string, string] => typeof e[1] === 'string',
+          ),
+        );
+      };
+      return { directories: strings(raw.directories), files: strings(raw.files) };
+    } catch {
+      return {};
+    }
+  }
+
+  /**
+   * Concept files per wing id: the files under the wing's directories, with
+   * files the wing map assigns elsewhere moved to their declared wing.
+   */
+  private wingFiles(deptPath: string, wingIds: string[]): Map<string, string[]> {
+    const root = join(deptPath, 'concepts');
+    const out = new Map<string, string[]>(wingIds.map((id) => [id, []]));
+    const declared = new Map<string, string>();
+    for (const [rel, wing] of Object.entries(this.readWingMap(deptPath).files ?? {})) {
+      if (out.has(wing)) declared.set(join(root, `${rel}.ts`), wing);
+    }
+    for (const [wing, dirs] of this.resolveWings(deptPath, wingIds)) {
+      for (const d of dirs) {
+        for (const f of walkConceptDir(join(root, d))) {
+          if (!declared.has(f)) out.get(wing)!.push(f);
+        }
+      }
+    }
+    for (const [f, wing] of declared) {
+      if (existsSync(f)) out.get(wing)!.push(f);
+    }
+    for (const files of out.values()) files.sort();
+    return out;
   }
 
   /**

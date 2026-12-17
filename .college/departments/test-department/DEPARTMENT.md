@@ -1,6 +1,7 @@
 # Test Department
 
 **Domain:** test-department
+**Status:** Fixture
 **Purpose:** Proves that new departments can be added by creating files only -- no framework code changes needed (COLL-05)
 
 ## Wings

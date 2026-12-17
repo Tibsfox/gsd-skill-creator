@@ -311,6 +311,8 @@ export function readReferencesState(departmentPath: string): ReferencesState {
 
 interface DoctorLoader {
   listDepartments(): string[];
+  /** Test-fixture departments are left out of the audit. */
+  isFixture?(id: string): boolean;
   loadSummary(id: string): Promise<DepartmentSummary>;
   getDepartmentPath(id: string): string;
 }
@@ -323,6 +325,7 @@ interface DoctorLoader {
 export async function gatherAuditInputs(loader: DoctorLoader): Promise<DepartmentAuditInput[]> {
   const inputs: DepartmentAuditInput[] = [];
   for (const id of loader.listDepartments()) {
+    if (loader.isFixture?.(id)) continue;
     let summary: DepartmentSummary;
     try {
       summary = await loader.loadSummary(id);

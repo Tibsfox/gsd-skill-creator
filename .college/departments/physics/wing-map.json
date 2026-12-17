@@ -1,0 +1,8 @@
+{
+  "files": {
+    "k41-cascade": "fluid-dynamics-atmosphere",
+    "primitive-equations": "fluid-dynamics-atmosphere",
+    "reynolds-similarity": "fluid-dynamics-atmosphere",
+    "vorticity-stretching": "fluid-dynamics-atmosphere"
+  }
+}

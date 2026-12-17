@@ -158,6 +158,26 @@ describe('gatherAuditInputs (fs adapter)', () => {
     expect(inputs[0].referencesState).toBe('missing');
     expect(DEFAULT_THRESHOLDS.minConceptsPerWing).toBe(3);
   });
+
+  it('leaves fixture departments out of the audit', async () => {
+    const summary = (id: string) => ({
+      id,
+      name: id,
+      description: '',
+      wings: [{ id: 'w', name: 'W', description: '', conceptCount: 3 }],
+      entryPoint: '',
+      trySessions: [],
+      tokenCost: 0,
+    });
+    const loader = {
+      listDepartments: () => ['real', 'test-department'],
+      isFixture: (id: string) => id === 'test-department',
+      loadSummary: async (id: string) => summary(id),
+      getDepartmentPath: () => '/nonexistent/path/that/does/not/exist',
+    };
+    const inputs = await gatherAuditInputs(loader);
+    expect(inputs.map((i) => i.id)).toEqual(['real']);
+  });
 });
 
 describe('departments with concepts outside wing directories', () => {

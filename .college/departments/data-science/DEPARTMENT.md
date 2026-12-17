@@ -12,6 +12,11 @@
 - Visualization & Communication -- Chart types, visual design, misleading graphs, dashboards, data storytelling
 - Statistical Inference -- Probability, normal distribution, hypothesis testing, confidence intervals, sampling error
 - Data Ethics -- Privacy and consent, data ownership, algorithmic bias, transparency, and responsible practice
+- Causal Inference -- Identification and estimands, instrumental variables and proxies, causal graphs and d-separation, causal discovery, mediation, interference, difference-in-differences, partial identification
+- Bayesian Inference and Computation -- Priors and posteriors, empirical Bayes, variational inference, posterior asymptotics, Bayes factors, Hamiltonian and Markov-process samplers, belief updating and deletion
+- Error Guarantees and Uncertainty -- Conformal prediction and coverage, calibration, aleatoric and epistemic uncertainty, e-values, anytime-valid and sequential tests, multiple testing and false discovery rate, selective inference, severity
+- Measurement and Model Evaluation -- Benchmark reliability and validity, rater and judge agreement, intraclass correlation, evaluation estimands, drift monitoring, analytic robustness
+- Dynamical Systems and Forecasting -- Data assimilation, ML weather forecasting, emulator validation, density evolution, trajectory inference, diffusion tests
 
 ## Entry Point
 
