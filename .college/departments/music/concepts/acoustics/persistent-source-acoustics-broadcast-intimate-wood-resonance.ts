@@ -55,9 +55,9 @@ export const persistentSourceAcousticsBroadcastIntimateWoodResonance: RosettaCon
       description: 'Persistent-source-acoustics is the structural-resonance specialisation of musical-acoustics that foregrounds carrier-resonance over moment-to-moment radiated content — Fletcher-Rossing string-soundboard coupling + Eargle close-mic intimacy + the orbital-state-as-broadcast-record observational framing',
     },
     {
-      type: 'analogy',
+      type: 'cross-reference',
       targetId: 'music-production',
-      description: 'Late-1950s Mercury close-mic vocal-jazz recording aesthetic (Ernestine Anderson sessions 1958–1962) is the recording-domain instantiation of persistent-source acoustics — the singer-body-and-room composite-resonator persisted at the spectral-fingerprint level across 67+ years of reissues, parallel to a still-orbiting structural identity',
+      description: 'Late-1950s Mercury close-mic vocal-jazz recording aesthetic (Ernestine Anderson sessions 1958–1962) is the recording-domain instantiation of persistent-source acoustics — the singer-body-and-room composite-resonator persisted at the spectral-fingerprint level across more than 60 years of reissues, parallel to a still-orbiting structural identity',
     },
     {
       type: 'cross-reference',

@@ -59,13 +59,7 @@ export const sarAdcMultiOrbitCalibrationDrift: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-schmitt-trigger-hysteresis',
       description:
-        'Multi-orbit deskew depends on a comparator with input-referred offset that ' +
-        'is itself either drift-bounded or independently calibrated.  Era-original ' +
-        '2N697 hand-screened pair gives V_OS ≤ 1 mV at +25 °C; thermal drift ±2 mV ' +
-        'across +25 °C → +60 °C lunar-day / lunar-night cycle, which is ±0.21 LSB at ' +
-        '9 bits — within the ADC\'s intrinsic INL margin.  The reference-strip pickup ' +
-        'absorbs both V_REF drift and comparator-offset drift simultaneously into a ' +
-        'single gain_est + offset_est correction.',
+        'Multi-orbit deskew depends on a comparator with input-referred offset that is itself either drift-bounded or independently calibrated.  Era-original 2N697 hand-screened pair gives V_OS ≤ 1 mV at +25 °C; thermal drift ±2 mV across +25 °C → +60 °C orbital sunlight-to-shadow thermal cycle, which is ±0.21 LSB at 9 bits — within the ADC\'s intrinsic INL margin.  The reference-strip pickup absorbs both V_REF drift and comparator-offset drift simultaneously into a single gain_est + offset_est correction.',
     },
     {
       type: 'dependency',

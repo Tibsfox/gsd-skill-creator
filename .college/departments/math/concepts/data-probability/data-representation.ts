@@ -17,7 +17,7 @@ export const dataRepresentation: RosettaConcept = {
       description: 'Data collection connects to probability through experimental versus theoretical probability',
     },
     {
-      type: 'analogy',
+      type: 'cross-reference',
       targetId: 'data-chart-types',
       description: 'Matching the display to the data type is the principle chart-type selection applies: bar charts for categories, histograms for one quantitative variable, scatter plots for two.',
     },

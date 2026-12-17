@@ -66,7 +66,7 @@ export const rcsNoiseRadarEquation: RosettaConcept = {
       type: 'analogy',
       targetId: 'mus-1.12-altitude-scan-production',
       description:
-        'Both budget a signal-to-noise margin: the Gemini 9A radar\'s fell from 14 dB to 6 dB on approach, and MUS 1.12\'s capture pipeline is coherent only if its capture-stage signal-to-noise gate holds.',
+        'Both budget a signal-to-noise margin: the Gemini 9A radar had 6 dB on approach against a 14 dB nominal budget, and MUS 1.12\'s capture pipeline is coherent only if its capture-stage signal-to-noise gate holds.',
     },
   ],
   metadata: {

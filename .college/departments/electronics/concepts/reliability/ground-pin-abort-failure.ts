@@ -45,25 +45,19 @@ export const groundPinAbortFailure: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-bjt-switching',
       description:
-        'The abort-sense relay’s pickup current (~96 mA at 24 V) and drop-out ' +
-        'current (~30 mA) define the contact-resistance threshold at which the sense ' +
-        'circuit transitions; understanding the magnetic hysteresis of the relay’s ' +
-        'armature is prerequisite to analysing the marginal-mating failure mode',
+        'The abort-sense relay’s pickup current (~96 mA at 24 V) and drop-out current (~30 mA) define the contact-resistance threshold at which the sense circuit transitions; understanding the pull-in versus drop-out differential of the relay, set mainly by the smaller air gap once the armature has closed, is prerequisite to analysing the marginal-mating failure mode',
     },
     {
       type: 'dependency',
       targetId: 'elec-component-reliability',
       description:
-        'Connector-pin contact resistance does not stay at its nominal milliohm value ' +
-        'over life; fretting-corrosion under vibration, oxide-film growth, and gold-' +
-        'flash wear-through all elevate R_contact by orders of magnitude and produce ' +
-        'the kind of transient excursion the MR-1 fault represented',
+        'Connector-pin contact resistance does not stay at its nominal milliohm value over life; fretting-corrosion under vibration, oxide-film growth, and gold-flash wear-through all elevate R_contact by orders of magnitude and can open a single-routed sense circuit, the single-pin vulnerability the MR-1 fault exposed',
     },
     {
       type: 'analogy',
       targetId: 'mus-1.17-deceptive-signal-algorithm',
       description:
-        'The MR-1 booster responded correctly to a wrong abort-sense signal, the receiver-error case MUS 1.17 formalises: a signal read as meaning X while the true state is Y.',
+        'The MR-1 booster responded correctly to a wrong abort-sense signal, a receiver error like the one MUS 1.17 builds on, though MUS 1.17 studies deliberate deception and the MR-1 signal was an accidental fault: a signal read as meaning X while the true state is Y.',
     },
   ],
   metadata: {

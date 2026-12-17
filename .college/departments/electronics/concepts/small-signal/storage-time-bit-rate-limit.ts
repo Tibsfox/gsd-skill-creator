@@ -74,7 +74,7 @@ export const storageTimeBitRateLimit: RosettaConcept = {
       type: 'analogy',
       targetId: 'mus-1.14-multi-frame-rate-score-variable-resolution',
       description:
-        'Storage time caps a saturating BJT keyer\'s bit rate; MUS 1.14 reads one score at a resolution matched to the reader\'s channel capacity, so both bound the information rate by the channel.',
+        'Storage time caps a saturating BJT keyer\'s bit rate; MUS 1.14 reads one score at a resolution matched to the reader\'s channel capacity, so in both the information rate is chosen to fit the channel, with the keyer storage-time ceiling far above the commanded rates.',
     },
   ],
   metadata: {

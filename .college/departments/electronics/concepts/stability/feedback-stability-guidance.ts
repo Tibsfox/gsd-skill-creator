@@ -49,10 +49,7 @@ export const feedbackStabilityGuidance: RosettaConcept = {
       type: 'analogy',
       targetId: 'mus-1.4-resolution-from-tension-harmony-gospel-voicing',
       description:
-        'The smoothing-filter pole at 0.318 Hz is the system\'s cadence delay — the operation that defers the ' +
-        'rate command\'s response so the loop has time to settle before the next correction. Removing the ' +
-        'cadence delay collapses deferred resolution into immediate response (90° phase lead in the loop sense, ' +
-        'unresolved expressive arc in the music sense). Both are failure modes of timing.',
+        'The smoothing-filter pole at 0.318 Hz is the system\'s cadence delay — the operation that defers the rate command\'s response so the loop has time to settle before the next correction. Removing the cadence delay collapses deferred resolution into immediate response (unsmoothed rate noise driving the guidance in the loop sense, unresolved expressive arc in the music sense). Both are failure modes of timing.',
     },
     {
       type: 'cross-reference',

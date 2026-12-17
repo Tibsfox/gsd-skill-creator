@@ -58,9 +58,9 @@ export const aerosolIndirectErf: RosettaConcept = {
       description: 'ERF_aci is a macroscopic average over Köhler-activated droplet populations',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'math-ratios',
-      description: 'ERF is expressed as a ratio (W per m²); the indirect effect scales with CCN concentration ratios',
+      description: 'ERF is a flux per unit area (W per m²); the Twomey brightening scales roughly with the logarithm of the ratio of perturbed to background droplet number',
     },
   ],
   complexPlanePosition: {

@@ -58,10 +58,7 @@ export const squibCduVernierGmkPowerChain: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-passive-component-behavior',
       description:
-        'The leading-edge firing-pulse energy is stored in C_FIRE; total stored ' +
-        'energy E_C = ½ C V² (= 42 mJ at 100 µF / 29 V) is the bus-impedance-' +
-        'independent energy reservoir that enables high peak current independent ' +
-        'of source ESR',
+        'The leading-edge firing-pulse energy is stored in C_FIRE; total stored energy E_C = ½ C V² (= 42 mJ at 100 µF / 29 V) supplies the fast leading-edge current, but it is below the 50 mJ all-fire threshold, so the bus must supply the rest of the firing energy',
     },
     {
       type: 'dependency',
@@ -76,7 +73,7 @@ export const squibCduVernierGmkPowerChain: RosettaConcept = {
       type: 'analogy',
       targetId: 'mus-1.13-keystone-harmony-tritone-substitution',
       description:
-        'The welding-bead resistance R_WELD is a keystone element in the MUS 1.13 sense: a small part with disproportionate effect, shifting the energy partition into the bridgewire.',
+        'The welding-bead resistance R_WELD is a keystone element in the MUS 1.13 sense: a small part with disproportionate effect, shifting energy away from the bridgewire as it rises.',
     },
   ],
   metadata: {

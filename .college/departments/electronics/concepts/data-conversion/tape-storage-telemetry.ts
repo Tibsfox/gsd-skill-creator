@@ -48,19 +48,13 @@ export const tapeStorageTelemetry: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-transistor-amplifiers',
       description:
-        'Record amplifier and playback pre-amplifier are 2N1308-class germanium ' +
-        'common-emitter audio-band stages with A_v ≈ 50; the pair is matched by ' +
-        'symmetric topology so the input-to-output gain ratio of the entire chain ' +
-        'equals exactly K_pb with no per-stage offset',
+        'Record amplifier and playback pre-amplifier are 2N1308-class germanium NPN audio-band stages; the pair is matched by symmetric topology so the chain gain follows the playback-to-record speed ratio K_pb once the two amplifier gains are matched',
     },
     {
       type: 'dependency',
       targetId: 'phys-electromagnetic-induction',
       description:
-        'The data-conversion mechanism is Faraday induction: V_play = N × dΦ/dt = ' +
-        'N × v_p × dΦ/dx, where the recorded flux pattern Φ(x) is inscribed by ' +
-        'V_rec = N × v_w × dΦ/dx. Dividing gives the speed-up identity ' +
-        'V_play / V_rec = v_p / v_w when the head-tape coupling is band-flat',
+        'The data-conversion mechanism is Faraday induction: V_play = N × dΦ/dt = N × v_p × dΦ/dx, where V_rec = N × v_w × dΦ/dx is the EMF that the same recorded flux pattern Φ(x) would induce if played back at the record speed v_w (recording itself is set by the record-head current, not by induction). Dividing gives the speed-up identity V_play / V_rec = v_p / v_w when the head-tape coupling is band-flat',
     },
     {
       type: 'dependency',

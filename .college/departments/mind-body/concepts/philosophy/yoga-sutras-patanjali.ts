@@ -42,7 +42,7 @@ export const yogaSutrasPatanjali: RosettaConcept = {
       type: 'cross-reference',
       targetId: 'mb-yoga-styles-overview',
       description:
-        'Asana, the third of the Sutras\' eight limbs, is the posture practice that modern styles from Hatha to Yin each pace and hold differently.',
+        'Asana, the third of the Sutras\' eight limbs, is defined in the Sutras as a steady, comfortable seat (sthira sukham asanam, 2.46), which modern posture styles from Hatha to Yin expand into many poses that each pace and hold differently.',
     },
     {
       type: 'cross-reference',

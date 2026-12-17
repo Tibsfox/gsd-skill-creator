@@ -66,12 +66,7 @@ export const agcLoopBandwidthObliqueAngleImaging: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-feedback-stability',
       description:
-        'The closed-loop Bode response is the textbook diagnostic for AGC-loop ' +
-        'stability. f_loop = 1/(2*pi*tau_AGC) is the unity-gain crossover; phase ' +
-        'margin at crossover is set by the second-pole spacing (envelope-detector ' +
-        'pole at f_env = 1/(2*pi*R_ENV*C_ENV)). At a decade pole separation the ' +
-        'margin is comfortably > 60 degrees; collapsing the separation collapses ' +
-        'the margin and the loop oscillates.',
+        'The open-loop (loop-gain) Bode plot is the textbook diagnostic for AGC-loop stability. f_loop = 1/(2*pi*tau_AGC) is the unity-gain crossover; phase margin at crossover is set by the second-pole spacing (envelope-detector pole at f_env = 1/(2*pi*R_ENV*C_ENV)). At a decade pole separation the margin is comfortably > 60 degrees; collapsing the separation shrinks the margin and the loop rings with growing overshoot; sustained oscillation needs further lag beyond the integrator and one real pole.',
     },
     {
       type: 'dependency',

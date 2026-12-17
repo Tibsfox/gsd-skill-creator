@@ -67,18 +67,13 @@ export const deepSpaceEclipseDcBias: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-shunt-regulator-topology',
       description:
-        'PSRR — Power-Supply Rejection Ratio — is the first-order analytical machinery ' +
-        'for the multi-rail Domain-1 problem. Topology choice (divider tied to V_CC, not ' +
-        'V_BB) gives PSRR_VBB → IC ≈ 0 at zeroth order; the second-order residual is bounded ' +
-        'by emitter degeneration. This is the analytical hook that distinguishes ELC 1.11 ' +
-        'from ELC 1.1: the static plateau-bias problem does not need PSRR analysis, but the ' +
-        'multi-rail charge-sensing problem does',
+        'PSRR — Power-Supply Rejection Ratio — is the first-order analytical machinery for the multi-rail Domain-1 problem. Topology choice (divider tied to V_CC, not V_BB) makes the V_BB-to-I_C coupling ≈ 0 at first order (PSRR effectively infinite); the second-order residual is bounded by emitter degeneration. This is the analytical hook that distinguishes ELC 1.11 from ELC 1.1: the static plateau-bias problem does not need PSRR analysis, but the multi-rail charge-sensing problem does',
     },
     {
       type: 'dependency',
       targetId: 'elec-passive-component-behavior',
       description:
-        'The hold-up reservoir sizing C_HOLDUP × ΔV_droop = I_load × Δt applies the capacitor relation V = Q/C; Pioneer 4 holds a 1% droop budget over a 60-minute eclipse transient with a 47 µF capacitor.',
+        'The hold-up reservoir sizing C_HOLDUP × ΔV_droop = I_load × Δt applies the capacitor relation V = Q/C; the capacitor must be large enough that I_load × Δt / C stays within the 1% droop budget.',
     },
     {
       type: 'analogy',

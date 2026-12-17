@@ -45,10 +45,7 @@ export const strainGaugeNoiseBudget: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-sensor-actuator-systems',
       description:
-        'Quarter-bridge topology is a specialised case of the Wheatstone bridge: ' +
-        'three fixed reference arms and one strain-active arm, with V_out = V_EXC * GF * e / 4 ' +
-        'where e is micro-strain and GF is the gauge factor; the bridge null voltage at zero ' +
-        'strain is the precision-limit floor of the measurement',
+        'Quarter-bridge topology is a specialised case of the Wheatstone bridge: three fixed reference arms and one strain-active arm, with V_out = V_EXC * GF * e / 4 where e is strain (dimensionless; a micro-strain value must be multiplied by 10^-6) and GF is the gauge factor; the bridge null voltage at zero strain is the precision-limit floor of the measurement',
     },
     {
       type: 'analogy',

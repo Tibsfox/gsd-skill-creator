@@ -53,10 +53,7 @@ export const emiCommandReceiverShielding: RosettaConcept = {
       type: 'analogy',
       targetId: 'music-tonality',
       description:
-        'The IRIG receiver asserting a legible audio signal against an unstable EMI background ' +
-        'is the structural rhyme of an ambiguous-tonal-centre composition asserting legibility ' +
-        'against an unstable harmonic background. Both are scored by the difference between ' +
-        'desired signal and surrounding noise floor, not by absolute signal level',
+        'The IRIG receiver asserting a legible audio signal against an unstable EMI background is the structural rhyme of an ambiguous-tonal-centre composition asserting legibility against an unstable harmonic background. Both depend on a stable reference staying recognisable against a disturbing background',
     },
   ],
   metadata: {

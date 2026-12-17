@@ -17,7 +17,7 @@ export const descriptiveStatistics: RosettaConcept = {
       description: 'Descriptive statistics summarize the datasets organized through data collection and display',
     },
     {
-      type: 'analogy',
+      type: 'cross-reference',
       targetId: 'stat-descriptive-stats',
       description: 'Applied statistics uses these same measures for real-world datasets and decision-making',
     },

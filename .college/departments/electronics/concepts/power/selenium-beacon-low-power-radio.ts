@@ -63,7 +63,7 @@ export const seleniumBeaconLowPowerRadio: RosettaConcept = {
       type: 'analogy',
       targetId: 'mus-1.3-persistent-source-acoustics-broadcast-intimate-wood-resonance',
       description:
-        'The selenium beacon\'s carrier persists through eclipse by holding its bus at V_BE_min, as MUS 1.3 lodges an acoustic identity in a carrier\'s structure so it outlasts the active signal.',
+        'The beacon\'s low-power carrier kept transmitting for years on solar power alone, as MUS 1.3 lodges an acoustic identity in a carrier\'s structure so it outlasts the active signal.',
     },
   ],
   metadata: {

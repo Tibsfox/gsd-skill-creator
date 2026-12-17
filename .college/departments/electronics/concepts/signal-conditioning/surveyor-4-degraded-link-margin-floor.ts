@@ -50,21 +50,13 @@ export const surveyor4DegradedLinkMarginFloor: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-agc-servo-loop',
       description:
-        'The keystone IF stage is a limiting amplifier with soft-clipped saturation. A 60 dB ' +
-        'input dynamic range maps to a sub-3 dB output dynamic range at the limiter; the ' +
-        'limiting topology gives constant output amplitude across the wide input range that ' +
-        'protects the envelope detector and threshold detector from overdrive-induced offset ' +
-        'shifts. Cost: small-signal amplitude information is no longer recoverable, but for ' +
-        'PCM/FSK formats this is irrelevant.',
+        'The keystone IF stage is a limiting amplifier with soft-clipped saturation. A 60 dB input dynamic range maps to a sub-3 dB output dynamic range at the limiter, so the frequency discriminator and threshold detector receive a constant-amplitude signal across the wide input range. Cost: small-signal amplitude information is no longer recoverable, but for PCM/FSK formats this is irrelevant.',
     },
     {
       type: 'dependency',
       targetId: 'elec-modulation-multiplexing',
       description:
-        'The post-detection low-pass filter at f_3dB = 0.7 × R_b implements the matched-filter ' +
-        'approximation: maximises post-detection SNR for rectangular bit pulses; tighter LPF ' +
-        'loses signal energy faster than noise (raises BER); wider LPF lets in inter-symbol ' +
-        'interference. Pole-placement is a single-degree-of-freedom optimisation.',
+        'The post-detection low-pass filter at f_3dB = 0.7 × R_b implements the matched-filter approximation: comes within about 1 dB of the matched-filter SNR for rectangular bit pulses; tighter LPF spreads each bit into its neighbours (inter-symbol interference) and loses signal energy; wider LPF admits more noise. Pole-placement is a single-degree-of-freedom optimisation.',
     },
     {
       type: 'dependency',

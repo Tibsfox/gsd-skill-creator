@@ -26,14 +26,14 @@ export const complexNumbers: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'cross-reference',
-      targetId: 'cook-flavor-pairing',
-      description: 'Flavor pairing as complex mapping -- balancing real (taste) and imaginary (aroma) dimensions',
-    },
-    {
       type: 'dependency',
       targetId: 'math-trig-functions',
       description: 'Complex numbers on the unit circle are expressed through trig functions',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'math-euler-formula',
+      description: 'Euler\'s formula writes a complex number in polar form, r times e to the i theta, turning multiplication into rotation and scaling.',
     },
   ],
   complexPlanePosition: {

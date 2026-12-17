@@ -42,9 +42,9 @@ export const cryptobioticEncore: RosettaConcept = {
       description: 'Cryptobiotic encore extends performance-practice into the across-decade temporal frame; only domain 12 admits the across-revival scale, which is why this concept lives here rather than under form, harmony, or rhythm.',
     },
     {
-      type: 'analogy',
+      type: 'cross-reference',
       targetId: 'mus-1.62-album-as-thesis-closure-form',
-      description: 'Mirror complement of MUS 1.62 album-as-thesis closure-form: where 1.62 treats the silence after the catalog as the closure marker (closed-catalog SOC instance), 1.5 treats the silence INSIDE the catalog as the suspension marker (open-catalog-with-quiescence-intervals SOC instance). The same silence is doing different structural work.',
+      description: 'Mirror complement of MUS 1.62 album-as-thesis closure-form: where 1.62 treats the silence after the catalog as the closure marker (closed-catalog instance), 1.5 treats the silence INSIDE the catalog as the suspension marker (open-catalog-with-quiescence-intervals instance). The same silence is doing different structural work.',
     },
     {
       type: 'cross-reference',

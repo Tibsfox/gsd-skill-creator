@@ -77,10 +77,7 @@ export const brakeControllerStability: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-bjt-switching',
       description:
-        'The brake-motor solenoid driver chain (germanium NPN switch + freewheel diode + solenoid coil) ' +
-        'is a switched-power topology; the rise-time tau_RISE is set by the storage-time + L/R + ' +
-        'mechanical-settling cascade. This concept depends on the switched-actuator power primitives ' +
-        'in Domain 6.',
+        'The brake-motor solenoid driver chain (germanium NPN switch + freewheel diode + solenoid coil) is a switched-power topology; the rise-time tau_RISE is set by the L/R current rise plus armature travel, while storage time delays release. This concept depends on the switched-actuator power primitives in Domain 6.',
     },
   ],
   metadata: {

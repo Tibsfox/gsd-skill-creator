@@ -31,7 +31,7 @@ export const pioneer6ElectrometerLogCompander: RosettaConcept = {
     'electrometer amplifier with R_F = 10 GΩ feedback transimpedance and C_F = ' +
     '0.5 pF polystyrene feedback capacitor, driving a guard-ring buffer that ' +
     'clamps PCB surface leakage to zero; (3) Cherry-Hooper common-emitter ' +
-    'bandwidth-boost stage extending the chain bandwidth from 32 mHz at the ' +
+    'bandwidth-boost stage extending the chain bandwidth from 32 Hz at the ' +
     'preamp output to 1 kHz at the boost output via a gm-cell + collector-resistor ' +
     'topology; (4) diode-feedback log-compander with V_log = -V_T × ln(I_in / I_S) ' +
     'compressing six input decades into a 360 mV output swing at -59.5 mV/decade ' +
@@ -59,25 +59,13 @@ export const pioneer6ElectrometerLogCompander: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-transimpedance-amplifier',
       description:
-        'The keystone front-end stage is a femtoampere-input electrometer with shunt ' +
-        'feedback through R_F = 10 GΩ and C_F = 0.5 pF, delivering V/I = R_F at DC and ' +
-        '1/(s × C_F) above the pole at f = 1/(2π × R_F × C_F) = 32 mHz. The summing node ' +
-        'is the highest-impedance node in the spacecraft (>10^14 ohm); a guard-ring ' +
-        'buffer driven to within microvolts of the gate node suppresses surface leakage. ' +
-        'Era-original 2N4117A pair was hand-selected to 200-400 fA leakage; modern ' +
-        'ADA4530-1 delivers <20 fA without screening.',
+        'The keystone front-end stage is a femtoampere-input electrometer with shunt feedback through R_F = 10 GΩ and C_F = 0.5 pF, delivering V/I = R_F at DC and 1/(s × C_F) above the pole at f = 1/(2π × R_F × C_F) = 32 Hz. The summing node is the highest-impedance node in the spacecraft (>10^14 ohm); a guard-ring buffer driven to within microvolts of the gate node suppresses surface leakage. Era-original 2N4117A pair was hand-selected to 200-400 fA leakage; modern ADA4530-1 delivers <20 fA without screening.',
     },
     {
       type: 'dependency',
       targetId: 'elec-miller-effect',
       description:
-        'The Cherry-Hooper common-emitter bandwidth-boost stage extends chain bandwidth ' +
-        'from 32 mHz at preamp_out to 1 kHz at boost_out via gm-cell + collector-resistor ' +
-        'topology with explicit pole compensation. The crucial structural property is that ' +
-        'the boost gain factor g_boost CANCELS exactly when it propagates into the ' +
-        'log-compander argument, because it appears in both numerator and denominator. ' +
-        'Identifying this kind of cross-stage cancellation is the right way to prove ' +
-        'which parameters need long-term stability and which do not.',
+        'The Cherry-Hooper common-emitter bandwidth-boost stage extends chain bandwidth from about 32 Hz at preamp_out to 1 kHz at boost_out via a transconductance stage driving a shunt-feedback transimpedance stage with explicit pole compensation. The crucial structural property is that the boost gain factor g_boost CANCELS exactly when it propagates into the log-compander argument, because it appears in both numerator and denominator. Identifying this kind of cross-stage cancellation is the right way to prove which parameters need long-term stability and which do not.',
     },
     {
       type: 'analogy',

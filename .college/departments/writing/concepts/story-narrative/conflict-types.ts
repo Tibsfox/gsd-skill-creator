@@ -18,7 +18,7 @@ export const conflictTypes: RosettaConcept = {
     {
       type: 'cross-reference',
       targetId: 'psych-stress-coping',
-      description: 'Narrative conflict mirrors real psychological stress -- both reveal character under pressure',
+      description: 'Narrative conflict mirrors real psychological stress -- the appraisal and coping responses psychology describes give a way to read how characters respond to conflict',
     },
     {
       type: 'cross-reference',

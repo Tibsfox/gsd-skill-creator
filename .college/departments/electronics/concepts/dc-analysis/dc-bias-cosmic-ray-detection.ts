@@ -48,11 +48,7 @@ export const dcBiasCosmicRayDetection: RosettaConcept = {
       type: 'analogy',
       targetId: 'music-tonality',
       description:
-        'The DC operating point of an amplifier is structurally analogous to the tonic of a tonal ' +
-        'composition: both are the stable centre against which all subsequent linear-amplification ' +
-        '(small-signal swings) or harmonic motion is referenced. A musical work without an ' +
-        'established tonic has no anchor for its motion; an amplifier without a stable Q-point ' +
-        'has no anchor for its gain. Both are Domain-1 primitives in their respective fields',
+        'The DC operating point of an amplifier is structurally analogous to the tonic of a tonal composition: both are the stable centre against which all subsequent linear-amplification (small-signal swings) or harmonic motion is referenced. A musical work without an established tonic has no anchor for its motion; an amplifier without a stable Q-point has no anchor for its gain. The DC operating point is a Domain-1 primitive in the electronics curriculum',
     },
   ],
   metadata: {

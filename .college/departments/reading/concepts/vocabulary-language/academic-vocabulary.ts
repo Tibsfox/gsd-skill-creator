@@ -7,7 +7,7 @@ export const academicVocabulary: RosettaConcept = {
   panels: new Map(),
   relationships: [
     { type: 'dependency', targetId: 'read-morphology', description: 'Academic vocabulary often has Latin/Greek origins accessible through morphological analysis' },
-    { type: 'analogy', targetId: 'read-informational-text', description: 'Academic vocabulary bridges content areas, and informational texts are where that discipline-specific language appears, with glossaries among the text features a reader previews.' },
+    { type: 'cross-reference', targetId: 'read-informational-text', description: 'Academic vocabulary bridges content areas, and informational texts are where that discipline-specific language appears, with glossaries among the text features a reader previews.' },
   ],
   complexPlanePosition: { real: 0.6, imaginary: 0.5, magnitude: Math.sqrt(0.36 + 0.25), angle: Math.atan2(0.5, 0.6) },
 };

@@ -46,22 +46,13 @@ export const fairingPatternNoise: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-noise-figure',
       description:
-        'Antenna-pattern-coupling-as-noise depends on the Friis cascade noise-figure equation ' +
-        'as the foundational receiver-side noise-budget formula; the cascaded F_total = F_LNA ' +
-        '+ (F_MIX - 1)/G_LNA + (F_IF - 1)/(G_LNA * G_MIX) is the structural reason the paramp ' +
-        'NF dominates the chain (60 dB of paramp gain renders later-stage NF contributions ' +
-        'sub-dominant), and the multiplicative-numerator placement of G_ant is the structural ' +
-        'reason substitution-invariance holds at the SNR-ratio level',
+        'Antenna-pattern-coupling-as-noise depends on the Friis cascade noise-figure equation as the foundational receiver-side noise-budget formula; the cascaded F_total = F_LNA + (F_MIX - 1)/G_LNA + (F_IF - 1)/(G_LNA * G_MIX) is the structural reason the paramp NF dominates the chain (high paramp gain (typically 15 to 30 dB per stage) renders later-stage NF contributions sub-dominant), and the multiplicative-numerator placement of G_ant is the structural reason substitution-invariance holds at the SNR-ratio level',
     },
     {
       type: 'dependency',
       targetId: 'elec-phase-locked-loop',
       description:
-        'The Costas-loop PLL is the carrier-tracking process that turns instantaneous SNR ' +
-        'into integrated SNR via process gain (B_NEB / B_information). Antenna-pattern dropout ' +
-        'reduces instantaneous SNR by the dB amount of the coupling change; the ground-side ' +
-        'flexibility on B_NEB and integration time is the recovery resource that allowed ' +
-        'partial telemetry recovery despite the 30 dB Mariner 3 pattern loss',
+        'The carrier-tracking phase-locked loop is the process that turns instantaneous SNR into integrated SNR via process gain (B_NEB / B_information). Antenna-pattern dropout reduces instantaneous SNR by the dB amount of the coupling change; the ground-side flexibility on B_NEB and integration time is the recovery resource that allowed partial telemetry recovery despite the 30 dB Mariner 3 pattern loss',
     },
     {
       type: 'analogy',

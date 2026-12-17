@@ -20,8 +20,7 @@ import type { RosettaConcept } from '../../../../rosetta-core/types.js';
  * conditioning chain (Domain 7); this degree treats the ground-side
  * GRE digital-logic frame-buffer at NASA Langley.
  *
- * Cross-references: NASA 1.57 (Lunar Orbiter 4, 1967, Picture of the
- * Century); MUS 1.57 (mosaic-stitching structural rhyme).
+ * Cross-references: NASA 1.57 (Lunar Orbiter 4, 1967); MUS 1.57 (mosaic-stitching structural rhyme).
  *
  * Subject derivation rubric: .planning/missions/v1-49-581-bundle/ELC-subject-derivation.md §5
  * Authoring template:        .planning/missions/v1-49-581-bundle/ELC-infra-spec.md §3
@@ -50,9 +49,8 @@ export const greFrameBufferPllClockRecovery: RosettaConcept = {
     't_lock = 26.8 ms (margin against the 150 ms line-period) and 40 dB jitter ' +
     'rejection at 60 Hz (margin against the worst-case S-band Doppler ripple). The ' +
     'flight outcome was the assembled NASA SP-206 Lunar Orbiter Photographic Atlas ' +
-    'of the Moon and Frame H162 — the Picture of the Century, an obliquely-illuminated ' +
-    'view of Copernicus crater taken from the south rim of the Carpathian Mountains ' +
-    'on 1967-05-24.',
+    'of the Moon. (Frame H162, the oblique view of Copernicus crater called the Picture ' +
+    'of the Century, came from the earlier Lunar Orbiter 2 mission, on 1966-11-23.)',
   panels: new Map(),
   relationships: [
     {
@@ -99,7 +97,7 @@ export const greFrameBufferPllClockRecovery: RosettaConcept = {
       type: 'analogy',
       targetId: 'mus-1.57-mosaic-assembly-computation',
       description:
-        'The GRE stitches 286 lines × 14 framelets into one image through precise alignment registers, as MUS 1.57 concatenates coherent units into one piece through an assembly rule and seam operator.',
+        'The GRE stitches buffered 286-sample lines into frames and frames into a per-orbit photo mosaic, as MUS 1.57 concatenates coherent units into one piece through an assembly rule and seam operator.',
     },
   ],
   metadata: {
@@ -114,7 +112,7 @@ export const greFrameBufferPllClockRecovery: RosettaConcept = {
       'bipolar VCO at f0=100 kHz + 4-stage SN7493-class ripple divider + SN7474-class D-flip-flop sample-' +
       'latch + Bryant Computer 4 kbit ferrite-core line buffer + 286-line frame-sync rollover counter + ' +
       '70 mm Kodak film recorder; assembled the LO4 1967-05-04 polar-orbit imagery into NASA SP-206 ' +
-      'Lunar Orbiter Photographic Atlas including Frame H162 Picture of the Century',
+      'Lunar Orbiter Photographic Atlas',
     keyEquation:
       't_lock_PLL + N_stages * t_PD,max + t_setup + t_hold + t_skew < t_line_period_GRE,  ' +
       'with t_lock_PLL = 4 / (zeta * omega_loop) dominating',

@@ -85,10 +85,7 @@ export const stuckActuatorSignInversion: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-bjt-switching',
       description:
-        'The OAMS thruster-driver chain (2N1132 PNP common-emitter switch + 1N4148 freewheel diode + 8 mH solenoid ' +
-        'coil) is a switched-power topology; the failure mode (collector-emitter short under inductive turn-off ' +
-        'transient) is itself a power-electronics failure. The sign-inversion concept depends on the switched-' +
-        'actuator power-driver primitives in Domain 6.',
+        'The OAMS thruster-driver chain (2N1132 PNP common-emitter switch + silicon freewheel diode + 8 mH solenoid coil) is a switched-power topology; the failure mode (collector-emitter short under inductive turn-off transient) is itself a power-electronics failure. The sign-inversion concept depends on the switched-actuator power-driver primitives in Domain 6.',
     },
     {
       type: 'dependency',
@@ -100,7 +97,7 @@ export const stuckActuatorSignInversion: RosettaConcept = {
       type: 'analogy',
       targetId: 'mus-1.20-unfinished-cycle-interrupted-closure',
       description:
-        'A stuck actuator flips the loop\'s sign so it drives the wrong way until recovered, as MUS 1.20\'s deceptive cadence resolves V→vi instead of V→I and closure is recovered later.',
+        'A stuck actuator drives the vehicle away from the commanded state until the fault is isolated, as MUS 1.20\'s deceptive cadence resolves V→vi instead of V→I and closure is recovered later.',
     },
   ],
   metadata: {
@@ -128,7 +125,7 @@ export const stuckActuatorSignInversion: RosettaConcept = {
         'failure mode)',
       eraOriginal:
         '2N1132 silicon-PNP common-emitter switching transistor (TI / Fairchild 1962-65) in TO-5 hermetic can + ' +
-        '1N4148 silicon switching diode (freewheel) + 33 Ω collector resistor + 10 kΩ base resistor; hand-screened ' +
+        'silicon switching diode (freewheel) + 33 Ω collector resistor + 10 kΩ base resistor; hand-screened ' +
         'flight transistors with 1000-cycle 80%-rated-current pulse-test',
       activeComparator:
         'LM311 (Texas Instruments) with feedback-resistor hysteresis — Schmitt summing-junction; LM393 dual ' +

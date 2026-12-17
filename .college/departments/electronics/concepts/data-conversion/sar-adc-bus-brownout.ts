@@ -56,11 +56,7 @@ export const sarAdcBusBrownout: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-schmitt-trigger-hysteresis',
       description:
-        'SAR conversion depends on a comparator with input-referred offset ≤1 LSB across ' +
-        'the operating temperature range. Era-original 2N697 hand-screened pair gives ' +
-        'V_OS ≤ 1 mV after screening at +25 °C; thermal drift consumes ~±0.21 LSB across ' +
-        '+25 °C → +60 °C. Modern monolithic comparators (LM393) match this via internal ' +
-        'V_OS specification.',
+        'SAR conversion depends on a comparator with input-referred offset ≤1 LSB across the operating temperature range. Era-original 2N697 hand-screened pair gives V_OS ≤ 1 mV after screening at +25 °C; thermal drift consumes ~±0.21 LSB across +25 °C → +60 °C. A modern monolithic comparator such as the LM393 (V_OS 5 mV max at 25 °C, 9 mV over temperature) meets the 1 LSB budget of a 9-bit, 5 V converter only marginally; a low-offset comparator is needed to match the screened pair.',
     },
     {
       type: 'dependency',
@@ -97,13 +93,13 @@ export const sarAdcBusBrownout: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-ohms-law-fundamentals',
       description:
-        'V_REF is a passive-divider fraction (alpha = 0.1723) of the +29.5 V main bus; the series-resistance and KVL analysis of a divider explains why V_REF tracks bus droop.',
+        'V_REF is a passive-divider fraction of the +29.5 V main bus; the series-resistance and KVL analysis of a divider explains why V_REF tracks bus droop.',
     },
     {
       type: 'analogy',
       targetId: 'music-ensemble-playing',
       description:
-        'A SAR ADC under V_REF collapse returns in-range but wrong codes, as a drifted instrument plays in-key but wrong notes, the fault ensemble intonation catches by tuning to other players.',
+        'A SAR ADC under V_REF collapse returns wrong codes with no error flag, as a drifted instrument plays in-key but wrong notes, the fault ensemble intonation catches by tuning to other players.',
     },
     {
       type: 'cross-reference',

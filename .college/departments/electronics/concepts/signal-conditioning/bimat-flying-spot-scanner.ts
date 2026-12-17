@@ -64,10 +64,10 @@ export const bimatFlyingSpotScanner: RosettaConcept = {
         'switches; the bench substitute uses a CD4066BE driven by a NE555 one-shot.',
     },
     {
-      type: 'analogy',
+      type: 'cross-reference',
       targetId: 'mus-1.49-photographic-plate-notation-place-coordinate',
       description:
-        'The flying-spot scanner read framed photographic images line by line; MUS 1.49 treats the framed photographic plate as the unit of analytic notation.',
+        'The flying-spot scanner read framed photographic images line by line; MUS 1.49 takes the numbered frames of the same Lunar Orbiter photographic catalogue as labelled coordinates in its framed-coordinate notation.',
     },
   ],
   metadata: {

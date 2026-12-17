@@ -36,9 +36,7 @@ export const videoTelemetryBandwidthBudget: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-miller-effect',
       description:
-        'The transmit chain is a cascade of two RF amplifier stages (driver 1 + driver 2 + cavity ' +
-        'PA); the cascade gain and bandwidth are the product of the per-stage values, and the cascade ' +
-        'bandwidth must support the full Carson-rule signal envelope to avoid sideband clipping.',
+        'The transmit chain is a cascade of three RF amplifier stages (driver 1 + driver 2 + cavity PA); the cascade gain is the product of the per-stage gains, while the cascade bandwidth is narrower than that of any single stage, and the cascade bandwidth must support the full Carson-rule signal envelope to avoid sideband clipping.',
     },
     {
       type: 'dependency',
@@ -53,9 +51,7 @@ export const videoTelemetryBandwidthBudget: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-modulation-multiplexing',
       description:
-        'Carsons rule B = 2(Df + f_m) is the FM-modulation bandwidth equation; the FM threshold ' +
-        'improvement equation SNR_audio = 3 beta^2 (beta+1) CNR ties the modulation-domain primitive ' +
-        'to the post-detection signal-to-noise.',
+        'Carsons rule B = 2(Df + f_m) is the FM-modulation bandwidth equation; the above-threshold FM improvement equation SNR_audio = 3 beta^2 (beta+1) CNR ties the modulation-domain primitive to the post-detection signal-to-noise.',
     },
     {
       type: 'analogy',
@@ -77,7 +73,7 @@ export const videoTelemetryBandwidthBudget: RosettaConcept = {
         'the pedagogical primitive and both anchor to the Si-discrete era.',
     },
     {
-      type: 'analogy',
+      type: 'cross-reference',
       targetId: 'mus-1.38-live-broadcast-historical-inscription',
       description:
         'The Ranger 9 video link\'s bandwidth budget is what carried its terminal descent to live television, the broadcast MUS 1.38 reads as turning a mission event into inscribed cultural memory.',

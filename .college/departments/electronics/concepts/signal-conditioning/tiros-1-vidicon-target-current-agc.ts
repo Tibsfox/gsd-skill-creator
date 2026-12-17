@@ -35,7 +35,7 @@ export const tiros1VidiconTargetCurrentAgc: RosettaConcept = {
     'impedance; (3) germanium-NPN (2N1308-class) transconductance variable-gain video ' +
     'amplifier whose small-signal gain follows A_v = G0/(1 + K·V_AGC), swept 1× to 100× ' +
     'by the AGC error-amp output; (4) back-porch keyed peak-detector with 1N34A ' +
-    'germanium-point-contact diode + 1 µF mica hold capacitor + 100 kΩ charge / 1 MΩ ' +
+    'germanium-point-contact diode + 1 µF hold capacitor + 100 kΩ charge / 1 MΩ ' +
     'release giving τ_attack = 100 ms / τ_release = 1 s — fast versus orbital-illumination ' +
     'minute-scale changes, slow versus 60 Hz field rate, asymmetry ratio 10:1 chosen ' +
     'empirically to avoid AGC squegging; (5) AGC error amplifier with gain 10 closing ' +
@@ -58,11 +58,7 @@ export const tiros1VidiconTargetCurrentAgc: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-agc-servo-loop',
       description:
-        'The keystone AGC stage is a back-porch keyed peak-detector first-order ODE with ' +
-        'asymmetric attack/release time constants: τ_charge × dV_AGC/dt = V_in_peak − V_AGC ' +
-        'during rising illumination; τ_discharge × dV_AGC/dt = −V_AGC during falling. The ' +
-        'τ_release/τ_attack ratio (10:1 in the TIROS-1 flight build) determines loop ' +
-        'stability; values below ~3:1 lead to AGC squegging (Pease 1991 §11).',
+        'The keystone AGC stage is a back-porch keyed peak-detector first-order ODE with asymmetric attack/release time constants: τ_charge × dV_AGC/dt = V_in_peak − V_AGC during rising illumination; τ_discharge × dV_AGC/dt = −V_AGC during falling. The τ_release/τ_attack ratio (10:1 in the TIROS-1 flight build) determines loop stability; too small a ratio lets the gain pump with scene content.',
     },
     {
       type: 'dependency',
@@ -78,11 +74,7 @@ export const tiros1VidiconTargetCurrentAgc: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-diode-rectification',
       description:
-        'The back-porch keyed-clamp is a DC-restorer / clamp circuit that re-samples the ' +
-        'video signal at every horizontal-sync interval to extract a known dark-reference ' +
-        'pedestal. Pease 1991 §15 documents the canonical clamp topology; the TIROS-1 ' +
-        'flight build uses a 1N34A germanium-point-contact diode + 1 µF mica hold cap ' +
-        'as the practical realisation.',
+        'The back-porch keyed-clamp is a DC-restorer / clamp circuit that re-samples the video signal at every horizontal-sync interval to extract a known dark-reference pedestal. Standard video-circuit references document the keyed-clamp topology; this concept\'s chain realises it with a 1N34A germanium point-contact diode and a hold capacitor.',
     },
     {
       type: 'analogy',
@@ -113,7 +105,7 @@ export const tiros1VidiconTargetCurrentAgc: RosettaConcept = {
       preampOpAmp: 'Texas Instruments OPA827AID (4 nV/√Hz, 2.2 fA/√Hz) for solid-state preamp substitute',
       agcStage: 'ON Semi 2N3904 silicon-NPN transconductance-modulated common-emitter (era-faithful 2N1308 from boutique distributors)',
       peakDetectorDiode: '1N4148 silicon (era-faithful 1N34A point-contact germanium from Vishay 78-1N34A; +0.4 V V_REF compensation if substituting silicon)',
-      agcHoldCap: '1 µF / 100 V silver-mica (AVX SR series, low dielectric absorption)',
+      agcHoldCap: '1 µF / 100 V polypropylene film (low dielectric absorption)',
       videoFormatter: 'Maxim/ADI MAX9526 video amplifier with integrated CCIR 525-line sync separator',
       vco: 'NSC LM566CN (235 MHz FM downlink simulator at low-RF baseband)',
       agcTimeConstants: '(τ_attack, τ_release) = (100 ms, 1 s) — 100 kΩ × 1 µF / 1 MΩ × 1 µF',

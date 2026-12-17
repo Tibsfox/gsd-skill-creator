@@ -35,17 +35,13 @@ export const mtbfDeratingLongDuration: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-load-line-analysis',
       description:
-        'The derating equation operates on the BJT bias point (I_C, V_CE, T_J) directly; ' +
-        'understanding common-emitter biasing and the SOA quarter-circle is prerequisite to ' +
-        'applying the MIL-HDBK-217 acceleration factors',
+        'The derating equation operates on the BJT bias point (I_C, V_CE, T_J) directly; understanding common-emitter biasing and the safe operating area bounded by the maximum-dissipation hyperbola P = I_C*V_CE is prerequisite to applying the MIL-HDBK-217 acceleration factors',
     },
     {
       type: 'dependency',
       targetId: 'elec-component-reliability',
       description:
-        'Burn-in screening (the π_Q quality factor) operates on the infant-mortality region ' +
-        'of the bathtub-curve reliability model; the derated flight bias point places the part ' +
-        'in the flat middle region after screening removes early-life failures',
+        'Burn-in screening (the π_Q quality factor) operates on the infant-mortality region of the bathtub-curve reliability model; screening moves the part into the flat middle region before flight, and the derated flight bias point lowers the constant failure rate there',
     },
     {
       type: 'analogy',

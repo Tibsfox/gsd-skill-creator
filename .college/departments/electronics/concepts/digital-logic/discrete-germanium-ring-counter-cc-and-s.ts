@@ -45,10 +45,7 @@ export const discreteGermaniumRingCounterCcAndS: RosettaConcept = {
       type: 'dependency',
       targetId: 'elc-1.14-storage-time-bit-rate-limit',
       description:
-        'The bistable flip-flop cell uses saturated-mode germanium NPN switching; the ' +
-        'storage-time t_s of the saturated transistor is the dominant term in the cell\'s ' +
-        'propagation delay and the device-physics-bound parameter that drives corner-case ' +
-        'spread (Millman & Taub 1965 ch. 17-18; GE Transistor Manual 1964 ch. 6)',
+        'The bistable flip-flop cell uses saturated-mode germanium NPN switching; the storage-time t_s of the saturated transistor is the dominant term in the cell\'s propagation delay and the device-physics-bound parameter that drives corner-case spread (Millman and Taub 1965; GE Transistor Manual)',
     },
     {
       type: 'dependency',

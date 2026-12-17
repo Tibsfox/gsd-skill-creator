@@ -64,10 +64,7 @@ export const redundantInstrumentationEngineeringTest: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-schmitt-trigger-hysteresis',
       description:
-        'The pulse-counter\'s integrator increment detector is a hysteretic ' +
-        'comparator (LM311 with 50 mV hysteresis); the Schmitt-trigger / hysteretic-' +
-        'comparator topology is the structural building block of the discrete-actuation ' +
-        'counting discipline that the RCS branch of the cross-check requires.',
+        'The pulse-counter\'s integrator increment detector is a hysteretic comparator (an LM311 with 50 mV hysteresis in a modern bench build); the Schmitt-trigger / hysteretic-comparator topology is the structural building block of the discrete-actuation counting discipline that the RCS branch of the cross-check requires.',
     },
     {
       type: 'dependency',

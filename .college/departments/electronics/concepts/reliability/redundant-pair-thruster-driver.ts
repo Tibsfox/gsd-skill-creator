@@ -53,11 +53,7 @@ export const redundantPairThrusterDriver: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-bjt-switching',
       description:
-        'The redundant-pair driver operates each BJT in low-side saturation at 4 A peak ' +
-        'coil current and ~0.7 V V_CE_sat; understanding common-emitter saturation, the ' +
-        'I_C/I_B knee, and SOA quarter-circle is prerequisite to applying the per-driver ' +
-        'derating that drops the single-channel failure rate to the level where pair ' +
-        'redundancy provides meaningful margin',
+        'The redundant-pair driver operates each BJT in low-side saturation at 4 A peak coil current and ~0.7 V V_CE_sat; understanding common-emitter saturation, the I_C/I_B knee, and the safe-operating-area boundary is prerequisite to applying the per-driver derating that drops the single-channel failure rate to the level where pair redundancy provides meaningful margin',
     },
     {
       type: 'dependency',

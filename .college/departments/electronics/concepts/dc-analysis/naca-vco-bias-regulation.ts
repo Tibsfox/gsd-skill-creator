@@ -79,25 +79,13 @@ export const nacaVcoBiasRegulation: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-shunt-regulator-topology',
       description:
-        'The Zener-anchored reference primitive is the central new analytical hook ' +
-        'this degree introduces. V_ref = V_Z + r_z × (I_Z - I_Z,test); Zener-rail ' +
-        'PSRR ≈ r_z / R_B for r_z « R_B. Choice of 6.2 V breakdown sits at the zero-' +
-        'TC corner where Zener (negative TC) and avalanche (positive TC) mechanisms ' +
-        'cancel — the engineering-anchor reason for the part choice',
+        'The Zener-anchored reference primitive is the central new analytical hook this degree introduces. V_ref = V_Z + r_z × (I_Z - I_Z,test); Zener-rail line regulation ∂V_ref/∂V_BAT ≈ r_z / R_B for r_z « R_B (a PSRR of about R_B / r_z). A 6.2 V breakdown sits just above the zero-TC region of about 5-6 V where Zener (negative TC) and avalanche (positive TC) mechanisms cancel — the engineering-anchor reason for the part choice',
     },
     {
       type: 'analogy',
       targetId: 'music-tonality',
       description:
-        'The Zener-knee voltage and the tonic centre play structurally parallel ' +
-        'roles: both are referential anchors that downstream operations inherit ' +
-        'by reference rather than by re-derivation. Where ELC 1.1 / MUS 1.1 framed ' +
-        'the establishment of the centre via a passive load-line construction, ' +
-        'ELC 1.0 / MUS 1.0 frame the establishment via an active reference anchor. ' +
-        'The institution-founding framing of NASA\'s NACA-inherited electronics ' +
-        'maps to the harmonic-establishment framing of a tonal work\'s opening ' +
-        'gesture: both are referential anchor moments from which all subsequent ' +
-        'motion / operation inherits a centre',
+        'The Zener-knee voltage and the tonic centre play structurally parallel roles: both are referential anchors that downstream operations inherit by reference rather than by re-derivation. A Zener holds its voltage by device physics, while a key establishes its tonic through the dominant-to-tonic cadence, so the parallel is one of role, not mechanism. The institution-founding framing of NASA\'s NACA-inherited electronics maps to the harmonic-establishment framing of a tonal work\'s opening gesture: both are referential anchor moments from which all subsequent motion / operation inherits a centre',
     },
     {
       type: 'cross-reference',

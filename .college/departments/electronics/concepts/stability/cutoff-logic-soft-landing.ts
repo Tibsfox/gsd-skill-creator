@@ -49,15 +49,13 @@ export const cutoffLogicSoftLanding: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-feedback-stability',
       description:
-        'The cutoff-margin inequality is the time-domain analog of phase margin: the τ_latency RC dominant pole sets the loop bandwidth, and the threshold margin is the loop\'s BIBO-stability statement.',
+        'The cutoff-margin inequality is the time-domain analog of phase margin: the actuator latency τ_latency acts as a loop delay that eats margin, as delay eats phase margin, and the threshold margin is the loop\'s BIBO-stability statement.',
     },
     {
       type: 'dependency',
       targetId: 'elec-bjt-switching',
       description:
-        'The vernier-valve driver chain (drive transistor + free-wheel diode + solenoid coil) is a switched-power ' +
-        'topology; the latency τ_latency is set by the coil + valve mechanical dynamics. This concept depends ' +
-        'on the switched-actuator power primitives in Domain 6.',
+        'The vernier-valve driver chain (drive transistor + free-wheel diode + solenoid coil) is a switched-power topology; the latency τ_latency is set by the coil + valve mechanical dynamics. This concept depends on the transistor-switch and inductive-load primitives taught in elec-bjt-switching.',
     },
     {
       type: 'analogy',

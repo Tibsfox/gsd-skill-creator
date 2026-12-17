@@ -90,12 +90,7 @@ export const pressurePcmTelemetry: RosettaConcept = {
       type: 'analogy',
       targetId: 'mus-1.35-counterpoint-as-redundancy',
       description:
-        'Two-of-three voting decouples false-alarm probability from missed-detection ' +
-        'probability in the data-converter; chord-voicing redundancy decouples ' +
-        'pitch-perception from any single voice in music. Both are consensus ' +
-        'gestures that survive single-channel corruption: a Mercury cabin abort ' +
-        'survives a single switch failure, and a sustained chord survives a single ' +
-        'voice dropping out',
+        'Two-of-three voting decouples false-alarm probability from missed-detection probability in the data-converter; contrapuntal redundancy keeps the musical texture meaningful when any single voice drops out. Both are consensus gestures that survive single-channel corruption: a Mercury cabin abort survives a single switch failure, and a contrapuntal texture survives a single voice dropping out',
     },
   ],
   metadata: {

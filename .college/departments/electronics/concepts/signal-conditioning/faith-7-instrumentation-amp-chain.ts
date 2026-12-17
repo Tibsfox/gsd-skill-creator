@@ -32,8 +32,9 @@ export const faith7InstrumentationAmpChain: RosettaConcept = {
     'emitter-degenerated current source presenting r_o_tail ≈ 50 kΩ; (3) differential-to- ' +
     'single-ended converter (in flight a second matched pair plus current-mirror load); ' +
     '(4) first-pole anti-alias network at f_3dB = 1 kHz (R_AA = 100 kΩ + C_AA = 1.6 nF) ' +
-    'sized to give 200× margin over the 5 sps × 50-channel commutator Nyquist limit of ' +
-    '2.5 Hz per channel; (5) sample-and-hold aperture τ_S = 1 µs feeding the Mercury PCM ' +
+    'sized to settle within the 4 ms inter-channel interval; it sits 400× above the ' +
+    '2.5 Hz per-channel Nyquist limit of the 5 sps × 50-channel commutator, so it gives little ' +
+    'anti-alias attenuation there; (5) sample-and-hold aperture τ_S = 1 µs feeding the Mercury PCM ' +
     'commutator and the IRIG-FM 259.7 MHz airborne transmitter. The keystone observation ' +
     'is that CMRR = A_diff / A_cm = (gm × R_C) / (R_C / (2 × r_o_tail)) ≈ 2 × gm × r_o_tail, ' +
     'so the lever for CMRR is the tail-source impedance (R_E1 emitter-degeneration in the ' +
@@ -64,11 +65,7 @@ export const faith7InstrumentationAmpChain: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-data-conversion-dsp',
       description:
-        'The first-pole anti-alias network is sized to two coupled constraints: per-channel ' +
-        'Nyquist (f_Nyquist = f_sample / 2 = 2.5 Hz) and crosstalk-free aperture (must clear ' +
-        'residual signal from the previous channel before reading the current one within ' +
-        'the 4 ms inter-channel interval). The 1 kHz first-pole satisfies the second ' +
-        'constraint (5 RC = 800 µs settling within 4 ms) with 200× margin on the first.',
+        'The first-pole anti-alias network is sized to two coupled constraints: per-channel Nyquist (f_Nyquist = f_sample / 2 = 2.5 Hz) and crosstalk-free aperture (must clear residual signal from the previous channel before reading the current one within the 4 ms inter-channel interval). The 1 kHz first-pole satisfies the second constraint (5 RC = 800 µs settling within 4 ms) but sits 400× above the 2.5 Hz Nyquist frequency, so it gives almost no anti-alias attenuation there.',
     },
     {
       type: 'dependency',
@@ -81,10 +78,10 @@ export const faith7InstrumentationAmpChain: RosettaConcept = {
         'is gated onto the IRIG-FM 259.7 MHz airborne transmitter.',
     },
     {
-      type: 'analogy',
+      type: 'cross-reference',
       targetId: 'mus-1.32-manual-fallback-rehearsed-redundancy',
       description:
-        'Faith 7\'s instrumentation chain kept delivering readings after the Orbit 19 telemetry-bus failure, the degraded-primary case MUS 1.32 meets with Cooper\'s rehearsed, warm-kept manual retrofire.',
+        'Faith 7\'s instrumentation chain kept delivering readings after the Orbit 19 telemetry-bus failure, the degraded-primary case that MUS 1.32 meets with the rehearsed, warm-kept manual retrofire Cooper flew.',
     },
   ],
   metadata: {

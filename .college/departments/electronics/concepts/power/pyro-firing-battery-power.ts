@@ -44,8 +44,7 @@ export const pyroFiringBatteryPower: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-combinational-logic',
       description:
-        'Safe/arm interlock depends on the AND-gate topology of the dual-key chain; the temporal ' +
-        'protection of the AND is the safety mechanism, not the bridgewire energy threshold itself',
+        'Safe/arm interlock depends on the AND-gate topology of the dual-key chain; the requirement that both keys be closed is the safety mechanism, not the bridgewire energy threshold itself',
     },
     {
       type: 'analogy',

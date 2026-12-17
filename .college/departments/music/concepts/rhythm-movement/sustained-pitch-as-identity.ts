@@ -97,11 +97,7 @@ export const sustainedPitchAsIdentity: RosettaConcept = {
       type: 'dependency',
       targetId: 'music-production',
       description:
-        'The whole-LP sustained-pitch case depends on the recording-as- ' +
-        'artifact ontology: the held tone over multi-minute durations must ' +
-        'be honored in the production and playback chain (no compression ' +
-        'side-chained to amplitude variation, no noise-gate truncating the ' +
-        'sustain) for the primitive to obtain.',
+        'The whole-LP sustained-pitch case depends on the recording-as-artifact ontology: the held tone over multi-minute durations must be honored in the production and playback chain (no compressor pumping on the sustain, no noise-gate truncating the sustain) for the primitive to obtain.',
     },
     {
       type: 'analogy',
@@ -120,29 +116,16 @@ export const sustainedPitchAsIdentity: RosettaConcept = {
         'the temporal complement, the holding that follows.',
     },
     {
-      type: 'analogy',
+      type: 'cross-reference',
       targetId: 'mus-1.50-microtonal-dialect-just-intonation',
       description:
-        'MUS 1.50 framed pitch as a population-level deviation from 12-TET ' +
-        '(identity in the cents-level offsets between notional pitches ' +
-        'across many notes). MUS 1.65 reframes a complementary pitch-as- ' +
-        'identity pattern at a different scale: the sustained-pitch ' +
-        'primitive holds a single pitch unbroken across multi-minute ' +
-        'durations as the carrier of identity. Both are pitch-as-identity ' +
-        'on Domain 1; the difference is the temporal grain (between-note ' +
-        'cents-offsets vs single-note multi-minute hold).',
+        'MUS 1.50 framed pitch as a population-level deviation from 12-TET (identity in the cents-level offsets between notional pitches across many notes). MUS 1.65 reframes a complementary pitch-as- identity pattern at a different scale: the sustained-pitch primitive holds a single pitch unbroken across multi-minute durations as the carrier of identity. Both are pitch-as-identity on Domain 1; the difference is the temporal grain (between-note cents-offsets vs single-note multi-minute hold).',
     },
     {
-      type: 'analogy',
+      type: 'cross-reference',
       targetId: 'mus-1.47-infrasonic-floor-pitch-substrate',
       description:
-        'MUS 1.47 framed pitch as a sub-audible 7-10 Hz substrate ' +
-        'underneath the audible event (identity in the inaudible carrier). ' +
-        'MUS 1.65 reframes the complementary pitch-as-identity pattern at ' +
-        'the audible scale: the sustained pitch IS the audible work, held ' +
-        'unbroken across multi-minute durations. Both are pitch-as-' +
-        'identity-via-sustain; 1.47 is sub-audible substrate, 1.65 is ' +
-        'audible held tone.',
+        'MUS 1.47 framed pitch as a sub-audible 7-10 Hz substrate underneath the audible event (identity in the inaudible carrier). MUS 1.65 reframes the complementary pitch-as-identity pattern at the audible scale: the sustained pitch IS the audible work, held unbroken across multi-minute durations. Both place a work identity in pitch; 1.47 is sub-audible substrate, 1.65 is audible held tone.',
     },
   ],
   metadata: {

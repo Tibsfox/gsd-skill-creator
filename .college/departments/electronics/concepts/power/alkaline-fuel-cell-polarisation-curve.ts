@@ -46,19 +46,13 @@ export const alkalineFuelCellPolarisationCurve: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-battery-chemistry',
       description:
-        'The polarisation-curve operating point depends on the cell electrochemistry ' +
-        '(Bagotsky 2012 ch. 17): activation overpotential (Tafel slope A), ohmic ' +
-        'loss (electrolyte resistance R_INT), and mass-transport limit (reactant ' +
-        'diffusion-limited I_LIMIT) jointly set V_FC versus I_FC',
+        'The polarisation-curve operating point depends on the cell electrochemistry (Bagotsky, Fundamentals of Electrochemistry, 2nd ed., Wiley 2006): activation overpotential (Tafel slope A), ohmic loss (electrolyte resistance R_INT), and mass-transport limit (reactant diffusion-limited I_LIMIT) jointly set V_FC versus I_FC',
     },
     {
       type: 'dependency',
       targetId: 'elec-power-supply-design',
       description:
-        'Bus regulation depends on the series-pass dropout margin V_DROPOUT; the ' +
-        'regulator can clamp V_BUS to its setpoint only while V_FC exceeds V_REG ' +
-        'by at least V_DROPOUT volts. Below this margin the regulator enters its ' +
-        'linear region and V_BUS becomes a linear function of V_FC',
+        'Bus regulation depends on the series-pass dropout margin V_DROPOUT; the regulator can clamp V_BUS to its setpoint only while V_FC exceeds V_REG by at least V_DROPOUT volts. Below this margin the pass transistor saturates (dropout) and V_BUS simply follows V_FC minus the dropout voltage',
     },
     {
       type: 'dependency',
@@ -78,14 +72,7 @@ export const alkalineFuelCellPolarisationCurve: RosettaConcept = {
       type: 'cross-reference',
       targetId: 'elc-1.31-sar-adc-bus-brownout',
       description:
-        'The cross-domain predecessor at ELC 1.31 (Ranger 5 SAR-ADC + V_REF ' +
-        'brownout, Domain 8 Data conversion) demonstrated the same "corner-clamp" ' +
-        'structural primitive: a system that is well-behaved while a regulated ' +
-        'rail stays above a corner threshold becomes catastrophic out of regulation. ' +
-        'ELC 1.31 V_REF coupling to V_BUS and ELC 1.41 V_FC vs V_REG dropout are ' +
-        'the same shape — divider/regulator output bounded only while source ' +
-        'stays above corner — applied to different domains. Cross-domain primitive ' +
-        'taxonomy class: corner-clamp',
+        'The cross-domain predecessor at ELC 1.31 (Ranger 5 SAR-ADC + V_REF brownout, Domain 8 Data conversion) demonstrated the same "corner-clamp" structural primitive: a system that is well-behaved while a regulated rail stays above a corner threshold becomes catastrophic out of regulation. ELC 1.31 V_REF coupling to V_BUS and ELC 1.41 V_FC vs V_REG dropout are the same shape — regulator output held only while its source stays above the dropout corner, after which the downstream rail (in ELC 1.31 the divider-fed V_REF) follows the source down — applied to different domains. Cross-domain primitive taxonomy class: corner-clamp',
     },
     {
       type: 'analogy',
@@ -142,7 +129,7 @@ export const alkalineFuelCellPolarisationCurve: RosettaConcept = {
         '= 25 + 0.6 = +25.6 V (Path B) or +26.2 V (Path A LT3081)',
     },
     references: [
-      'Bagotsky, V. S. (2012). Fundamentals of Electrochemistry (2e, Wiley). Ch. 17',
+      'Bagotsky, V. S. (2006). Fundamentals of Electrochemistry (2e, Wiley)',
       "O'Hayre, R., Cha, S.-W., Colella, W., & Prinz, F. B. (2016). Fuel Cell Fundamentals (3e, Wiley). Ch. 3-6",
       'Larminie, J., & Dicks, A. (2003). Fuel Cell Systems Explained (2e, Wiley). Ch. 3',
       'Hacker, B. C., & Grimwood, J. M. (1977). On the Shoulders of Titans: A History of Project Gemini. NASA SP-4203, ch. 12. https://history.nasa.gov/SP-4203/ch12-7.htm',

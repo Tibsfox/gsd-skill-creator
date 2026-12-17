@@ -71,7 +71,7 @@ export const deceptiveSignalAlgorithm: RosettaConcept = {
         'algorithmically formalizes. Without a working theory of cadential expectation, the deception is invisible.',
     },
     {
-      type: 'analogy',
+      type: 'cross-reference',
       targetId: 'mus-1.20-unfinished-cycle-interrupted-closure',
       description:
         'Deceptive signalling at the chord-progression scale is the computational side of MUS 1.20\'s interrupted closure: the surface signals an imminent arrival, as V before vi does, and it is withheld.',

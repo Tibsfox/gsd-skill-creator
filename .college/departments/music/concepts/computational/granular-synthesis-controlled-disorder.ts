@@ -32,11 +32,10 @@ export const granularSynthesisControlledDisorder: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'music-instrument-families',
       description:
-        'Granular synthesis is a constructive technique within timbre/orchestration; it manipulates ' +
-        'spectral content at the micro-event scale rather than the note scale.',
+        'Granular synthesis is a constructive technique related to timbre and orchestration; it manipulates spectral content at the micro-event scale rather than the note scale.',
     },
     {
       type: 'analogy',

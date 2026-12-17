@@ -51,7 +51,7 @@ export const behavioralTaskStateMachine: RosettaConcept = {
         'combinational-logic provides the V_IH threshold the state-machine output must clear.',
     },
     {
-      type: 'analogy',
+      type: 'cross-reference',
       targetId: 'mus-1.18-operant-conditioning-algorithm',
       description:
         'Enos\'s reward/shock decoder is the hardware side of the reinforcement loop MUS 1.18 formalises; the thermal gradient that inverted the decoder flipped the reward signal the policy update relies on.',

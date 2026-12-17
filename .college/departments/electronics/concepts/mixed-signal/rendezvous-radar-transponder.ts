@@ -39,28 +39,19 @@ export const rendezvousRadarTransponder: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-oscillators',
       description:
-        'The S-band telemetry transmitter and the radar interrogator both depend on a ' +
-        'multiplier chain to scale a stable low-frequency crystal reference up to GHz ' +
-        'output frequencies. Phase noise grows as N² with the multiplier ratio N, so the ' +
-        'chain selection is itself a tradeoff between crystal quality (1965-era OCXO at ' +
-        '−150 dBc/Hz at 10 kHz offset) and chain length (×120 from a 19.0625 MHz reference ' +
-        'to 2287.5 MHz at S-band).',
+        'The S-band telemetry transmitter and the radar interrogator both depend on a multiplier chain to scale a stable low-frequency crystal reference up to GHz output frequencies. Phase noise grows as N² with the multiplier ratio N, so the chain selection is itself a tradeoff between crystal quality (1965-era OCXO at −150 dBc/Hz at 10 kHz offset) and chain length (the ×3 tripler and ×2 doubler chain that drives the klystron PA).',
     },
     {
       type: 'dependency',
       targetId: 'elec-phase-locked-loop',
       description:
-        'The coherent-transponder turn-around is closed in a phase-locked loop that pulls ' +
-        'a local cavity oscillator (Agena-side) into phase coherence with the recovered ' +
-        'interrogator pulse-train. The type-II charge-pump loop filter at the IF stage is ' +
-        'the canonical realisation; lock-in time τ_lock = 4 / (K_pd × K_vco / N) is the ' +
-        'bench-visible signature on the loop-filter output.',
+        'The coherent-transponder turn-around is closed in a phase-locked loop that pulls a local cavity oscillator (Agena-side) into phase coherence with the recovered interrogator pulse-train. An active proportional-integral (type-II) loop filter is the canonical realisation; settling time τ_lock ≈ 4 / (ζ ω_n) is the bench-visible signature on the loop-filter output.',
     },
     {
       type: 'analogy',
       targetId: 'mus-1.48-modal-vocabulary-orbital-resonance',
       description:
-        'The transponder replies at the fixed rational ratio 240/241, a choice like the Gemini 10 phasing ratios that MUS 1.48 pairs with the pugetensis sparrow\'s terminal-trill dialect.',
+        'The transponder replies at a fixed rational ratio, as coherent transponders do (240/221 is the standard S-band turnaround ratio), a choice like the Gemini 10 phasing ratios that MUS 1.48 pairs with the pugetensis sparrow\'s terminal-trill dialect.',
     },
   ],
   metadata: {

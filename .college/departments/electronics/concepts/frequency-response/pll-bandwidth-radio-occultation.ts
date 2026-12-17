@@ -52,10 +52,7 @@ export const pllBandwidthRadioOccultation: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-noise-figure',
       description:
-        'The loop-bandwidth formula B_L = (omega_n/2)(zeta + 1/(4 zeta)) is the noise-equivalent ' +
-        'bandwidth of the closed-loop transfer function H(s); it is the integral over [0, infinity) ' +
-        'of |H(j omega)|^2 d omega / pi. This is the same construction as the noise bandwidth of ' +
-        'a low-pass filter generalised to bandpass / closed-loop systems.',
+        'The loop-bandwidth formula B_L = (omega_n/2)(zeta + 1/(4 zeta)) is the noise-equivalent bandwidth of the closed-loop transfer function H(s); it is the integral over [0, infinity) of |H(j omega)|^2 d omega / (2 pi). This is the same construction as the noise bandwidth of a low-pass filter generalised to bandpass / closed-loop systems.',
     },
     {
       type: 'analogy',
@@ -71,7 +68,7 @@ export const pllBandwidthRadioOccultation: RosettaConcept = {
       type: 'analogy',
       targetId: 'mus-1.21-recursive-return-pid-feedback',
       description:
-        'The PLL\'s loop bandwidth trades tracking against noise; MUS 1.21 formalizes a musical return to a reference state as a closed feedback loop with the same kind of trade-off.',
+        'The PLL\'s loop bandwidth trades tracking against noise; MUS 1.21 formalizes a musical return to a reference state as a closed feedback loop whose feedback gain sets how fast and how smoothly the return converges.',
     },
   ],
   metadata: {

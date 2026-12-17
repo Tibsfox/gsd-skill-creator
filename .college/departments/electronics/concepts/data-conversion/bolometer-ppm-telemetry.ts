@@ -69,7 +69,7 @@ export const bolometerPpmTelemetry: RosettaConcept = {
       type: 'analogy',
       targetId: 'mus-1.51-information-theoretic-pulse-count-encoding',
       description:
-        'The PPM link carries the bolometer reading in pulse timing rather than amplitude, as MUS 1.51 carries a message in the count of repeated rhythmic units: both put the information in the time domain.',
+        'The PPM link carries the bolometer reading in pulse timing rather than amplitude, as MUS 1.51 carries a message in the count of repeated rhythmic units: both carry the information in something other than signal amplitude.',
     },
     {
       type: 'cross-reference',

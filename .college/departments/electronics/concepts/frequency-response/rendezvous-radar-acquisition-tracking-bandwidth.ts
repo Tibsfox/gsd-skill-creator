@@ -27,7 +27,7 @@ export const rendezvousRadarAcquisitionTrackingBandwidth: RosettaConcept = {
     'SNR rises 12 dB per range-halving, which is what permits the bandwidth narrowing without ' +
     'losing lock. The two-axis tradeoff is governed by the IF noise N = k_B T_0 F B_IF and the ' +
     'second-order PLL noise-bandwidth B_L = (omega_n / 2)(zeta + 1/(4 zeta)), with a tracking-' +
-    'rate threshold omega_dot_max = zeta omega_n^2 / pi setting the lower limit on B_L admissible ' +
+    'rate limit of order omega_n^2 (ramp error = Doppler rate / omega_n^2) setting the lower limit on B_L admissible ' +
     'under a given Doppler-rate dynamics. The canonical flight exemplar is the Westinghouse ' +
     'Aerospace Division Gemini Rendezvous Radar Set (interrogator on Gemini 6A, transponder on ' +
     'Gemini 7, 1965-12-15 stationkeeping over Mauritius), with two-mode IF strip (~5 MHz wide / ' +
@@ -40,29 +40,19 @@ export const rendezvousRadarAcquisitionTrackingBandwidth: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-phase-locked-loop',
       description:
-        'The Doppler-tracking PLLs tracking-rate threshold omega_dot_max = zeta omega_n^2 / pi ' +
-        'sets the maximum smooth Doppler-rate the loop can follow without losing lock. Westinghouse ' +
-        'narrow-track loop (zeta=0.28, omega_n=56 rad/s) gives omega_dot_max ~ 280 rad/s^2, ' +
-        'comfortably above the Gemini terminal-closure thruster-firing transient.',
+        'The Doppler-tracking PLL\'s tracking-rate limit, of order omega_n^2 because the steady-state phase error equals the Doppler rate divided by omega_n^2, sets the maximum smooth Doppler rate the loop can follow without losing lock. The Westinghouse narrow-track loop (zeta=0.28, omega_n=56 rad/s) gives a trackable rate of order omega_n^2, about 3100 rad/s^2, comfortably above the Gemini terminal-closure thruster-firing transient.',
     },
     {
       type: 'dependency',
       targetId: 'elec-noise-figure',
       description:
-        'The loop-bandwidth formula B_L = (omega_n/2)(zeta + 1/(4 zeta)) is the noise-equivalent ' +
-        'bandwidth of the closed-loop transfer function H(s); it is the integral of |H(j omega)|^2 ' +
-        'd omega / pi over [0, infinity). The IF-strip noise-equivalent bandwidth follows the same ' +
-        'construction generalised to bandpass: a synchronously-tuned LC cascade with shape factor ' +
-        'B_NEQ / B_3dB = 1.10 (4-stage) drops to 1.04 (8-stage).',
+        'The loop-bandwidth formula B_L = (omega_n/2)(zeta + 1/(4 zeta)) is the noise-equivalent bandwidth of the closed-loop transfer function H(s); it is the integral of |H(j omega)|^2 d omega / (2 pi) over [0, infinity). The IF-strip noise-equivalent bandwidth follows the same construction generalised to bandpass: a synchronously-tuned LC cascade with shape factor B_NEQ / B_3dB = 1.13 (4-stage) drops to 1.09 (8-stage), approaching the Gaussian limit of about 1.065.',
     },
     {
       type: 'dependency',
       targetId: 'elec-friis-transmission',
       description:
-        'The radar equation SNR ~ P_t G_t G_r lambda^2 G_p / [(4 pi)^3 R^4 k_B T_0 F B_IF L] sets ' +
-        'the closure-phase SNR-vs-range function: 12 dB SNR rise per range-halving. This is the ' +
-        'driver for the bandwidth-narrowing program -- as SNR rises, B_IF and B_L narrow, dropping ' +
-        'integrated noise without losing lock.',
+        'The link equation sets the closure-phase SNR-vs-range function: a skin return follows the R^4 radar equation, SNR ~ P_t G_t G_r lambda^2 sigma / [(4 pi)^3 R^4 k_B T_0 F B_IF L], and gains 12 dB per range-halving, while a one-way transponder link follows the Friis equation and gains 6 dB. This is the driver for the bandwidth-narrowing program -- as SNR rises, B_IF and B_L narrow, dropping integrated noise without losing lock.',
     },
     {
       type: 'analogy',

@@ -42,19 +42,13 @@ export const radvsXBandCwDopplerVelocity: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-mixers-detectors',
       description:
-        'The Janus 4-beam Doppler decomposition depends on a square-law mixer per beam: the ' +
-        'mixer\'s output v_if = K * v_rf * v_lo extracts the audio-band Doppler-difference ' +
-        'frequency from the X-band carrier. Conversion loss at the silicon point-contact mixer ' +
-        '(1N23WE class) is ~6.5 dB at 9.375 GHz; LO drive sensitivity is ~1 dB conversion-loss ' +
-        'change per dB LO-drive change near the optimum drive level.',
+        'The Janus-configuration Doppler decomposition depends on a square-law mixer per beam: the mixer\'s output v_if = K * v_rf * v_lo extracts the audio-band Doppler-difference frequency from the microwave carrier. The 1N23WE silicon point-contact mixer is rated at about 7 dB maximum conversion loss at its 9.375 GHz test frequency; conversion loss is flattest near the optimum LO drive level and rises as the drive falls below it.',
     },
     {
       type: 'dependency',
       targetId: 'elec-agc-servo-loop',
       description:
-        'The 60 dB AGC range is set by a peak-detector loop with τ_attack ≈ 1 ms and τ_release ≈ 1 s. ' +
-        'The AGC must hold the post-IF-cascade envelope within ±1 dB across the 1000-fold lunar ' +
-        'mare/highland reflectivity excursion that the Surveyor 1 RADVS specification anticipates.',
+        'The 60 dB AGC range is set by a peak-detector loop with τ_attack ≈ 1 ms and τ_release ≈ 1 s. The AGC must hold the post-IF-cascade envelope within ±1 dB across the wide excursion in return-signal level, from changing altitude and terrain, that the RADVS must handle.',
     },
     {
       type: 'dependency',
@@ -71,7 +65,7 @@ export const radvsXBandCwDopplerVelocity: RosettaConcept = {
       type: 'analogy',
       targetId: 'mus-1.31-species-discriminative-natal-stream-psychoacoustics',
       description:
-        'RADVS recovers three velocity components from four redundant Doppler beams, as MUS 1.31\'s receiver recovers a source\'s identity by fusing redundant cue channels rather than improving any one.',
+        'RADVS recovers three velocity components by combining its Doppler beams, as MUS 1.31\'s receiver recovers a source\'s identity by fusing several cue channels rather than improving any one.',
     },
   ],
   metadata: {

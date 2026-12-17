@@ -40,9 +40,7 @@ export const attitudeSystemSelfTest: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-instrumentation-amplifier',
       description:
-        'BIT covariance checks operate on differential-amplifier outputs (err_x, err_y, ' +
-        'null_serv, loop_err); understanding instrumentation-amplifier topology is ' +
-        'prerequisite to applying the BIT covariance equation across a multi-subsystem chain',
+        'BIT covariance checks operate on differential-amplifier outputs (Sun-tracker differential preamp, Earth-tracker null servo, wheel-loop error); understanding instrumentation-amplifier topology is prerequisite to applying the BIT covariance equation across a multi-subsystem chain',
     },
     {
       type: 'dependency',

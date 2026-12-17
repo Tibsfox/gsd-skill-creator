@@ -45,13 +45,10 @@ export const paschenCoronaVacuumTransition: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'elec-load-line-analysis',
       description:
-        'Royer-class push-pull self-oscillating inverter topology (Royer 1955) is the era-canonical ' +
-        'DC-AC conversion technique for the Ranger 6 camera HV supply; bias-stability of the ' +
-        'germanium-NPN switching transistors against thermal runaway is the design-margin guarantee ' +
-        'that the inverter operates inside the SOA boundary at the 3 A peak switching point',
+        'Royer-class push-pull self-oscillating inverter topology (Royer 1955) is the era-canonical DC-AC conversion technique for the Ranger 6 camera HV supply; bias-stability of the germanium-NPN switching transistors against thermal runaway is the design-margin guarantee that the inverter operates inside the SOA boundary at the 3 A peak switching point',
     },
     {
       type: 'dependency',

@@ -60,7 +60,7 @@ export const myofascialRelease: RosettaConcept = {
       type: 'cross-reference',
       targetId: 'mb-pilates-six-principles',
       description:
-        'Foam rolling is commonly paired with Pilates practice for pre-session tissue preparation',
+        'Foam rolling can prepare tissue before a Pilates session',
     },
   ],
   complexPlanePosition: {

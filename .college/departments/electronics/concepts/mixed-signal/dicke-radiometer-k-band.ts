@@ -44,12 +44,7 @@ export const dickeRadiometerKBand: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-mixers-detectors',
       description:
-        'The radiometer T_sys budget is dominated by the mixer conversion loss L_mix because ' +
-        'the Friis cascade T_sys = T_mixer + L_mix × T_IF means the first lossy stage ' +
-        'multiplies all subsequent noise contributions upward. A 7 dB K-band crystal mixer ' +
-        '(Sylvania 1N21F-class, 1962-era) with T_mixer ≈ 3000 K dominates the Mariner 2 ' +
-        'system noise budget; modern Schottky-barrier mixers (HSMS-2820 family) reduce ' +
-        'T_mixer to ≈ 800 K and the system budget improves accordingly.',
+        'The radiometer T_sys budget is dominated by the mixer conversion loss L_mix because the Friis cascade T_sys = T_mixer + L_mix × T_IF means the first lossy stage multiplies all subsequent noise contributions upward. In a superheterodyne radiometer a 7 dB K-band crystal mixer with T_mixer ≈ 3000 K dominates the system noise budget; modern Schottky-barrier mixers (HSMS-2820 family) reduce T_mixer to ≈ 800 K and the system budget improves accordingly.',
     },
     {
       type: 'analogy',

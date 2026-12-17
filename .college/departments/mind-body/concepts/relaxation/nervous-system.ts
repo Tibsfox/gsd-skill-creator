@@ -62,7 +62,7 @@ export const nervousSystem: RosettaConcept = {
       type: 'cross-reference',
       targetId: 'mb-med-vipassana',
       description:
-        'Meditation practices shift autonomic balance toward parasympathetic dominance over time',
+        'Meditation shifts autonomic balance toward parasympathetic activity during practice, though meta-analyses find no clear lasting rise in resting vagal heart-rate variability',
     },
     {
       type: 'cross-reference',

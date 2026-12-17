@@ -22,7 +22,7 @@ export const earlyIcDigitalLogicSequencer: RosettaConcept = {
     't_PD_max is the gate family worst-case propagation delay. The pedagogical anchor is the IBM ' +
     'Federal Systems Gemini Guidance Computer (Owego, NY, 1965-1966), which used DTL Solid Logic ' +
     'Technology hybrid modules running with ~12 ns t_PD against a 7.143 kHz / 140 µs major-cycle ' +
-    'clock. The 1500x slack between gate speed and clock period was intentionally absorbed into ' +
+    'clock. The roughly 10,000x slack between gate delay and the major-cycle clock period was intentionally absorbed into ' +
     'core-memory cycle time, power-dissipation budget, clean clock-subdivision arithmetic, ' +
     'temperature margin, voltage margin, aging margin, and noise margin. The flight outcome was ' +
     'Aldrin\'s manual rendezvous on Gemini 12 (1966-11-11) after the rendezvous radar failed: the ' +
@@ -50,11 +50,7 @@ export const earlyIcDigitalLogicSequencer: RosettaConcept = {
       type: 'analogy',
       targetId: 'mus-1.20-unfinished-cycle-interrupted-closure',
       description:
-        'The 1500x slack between gate speed and clock period in the Gemini computer is the ' +
-        'structural rhyme of the cadence-after-deceptive-resolution pattern: each is a margin ' +
-        'absorbed for resilience rather than for performance, and each is what allows the system ' +
-        'to recover from an unexpected event (Gemini\'s rendezvous-radar failure; the song\'s ' +
-        'deceptive cadence) without violating the underlying form',
+        'The roughly 10,000x slack between gate delay (about 12 ns) and the 140 µs major cycle of the Gemini computer is the structural rhyme of the cadence-after-deceptive-resolution pattern: each is a margin absorbed for resilience rather than for performance, and each is a reserve the system leaves unspent in nominal operation',
     },
   ],
   metadata: {

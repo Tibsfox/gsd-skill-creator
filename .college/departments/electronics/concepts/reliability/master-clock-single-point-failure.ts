@@ -42,10 +42,7 @@ export const masterClockSinglePointFailure: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-oscillators',
       description:
-        'The master-clock chain begins with a Pierce-topology quartz oscillator; ' +
-        'understanding the Butterworth-Van Dyke crystal model and the loop-gain ' +
-        'condition |A × β| > 1 at series resonance is prerequisite to analysing ' +
-        'the cold-start transient and the marginal-supply failure mode',
+        'The master-clock chain begins with a Pierce-topology quartz oscillator; understanding the Butterworth-Van Dyke crystal model and the start-up condition |A × β| > 1 at the oscillation frequency, just above series resonance where the crystal looks inductive, is prerequisite to analysing the cold-start transient and the marginal-supply failure mode',
     },
     {
       type: 'dependency',

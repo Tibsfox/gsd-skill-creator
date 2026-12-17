@@ -38,7 +38,7 @@ export const lowSideCurrentShuntTelemetry: RosettaConcept = {
     'shunt sized for 1 V/A measurement and < 5 °C transient self-heating across ' +
     'the 2.5-second relight burn, (3) µA709-class differential amplifier with ' +
     'gain 50 and CMRR 80 dB DC (era-original) replaced by INA240 with CMRR 132 dB ' +
-    'DC and >120 dB at PWM-edge harmonics for modern bench reproduction, ' +
+    'DC and 93 dB typical at 50 kHz for modern bench reproduction, ' +
     '(4) 200 mV threshold comparator emitting the discrete "valve-open-confirmed" ' +
     'telemetry word, and (5) PCM analog commutator at 64 sps gating the threshold ' +
     'crossing into the spacecraft data system. The keystone observation is that ' +
@@ -72,20 +72,13 @@ export const lowSideCurrentShuntTelemetry: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-differential-pair',
       description:
-        'The CMRR-limited differential amplifier converts the floating shunt voltage ' +
-        'into a ground-referenced output. Era-original µA709 + matched 2N2222 LTP at ' +
-        'CMRR 80 dB DC + ~1 kHz corner; modern INA240 at CMRR 132 dB DC + >120 dB at ' +
-        '100 kHz PWM-edge harmonics. The CMRR-vs-frequency curve sets the bandwidth ' +
-        'over which the diff-amp can reject PWM-edge common-mode spikes.',
+        'The CMRR-limited differential amplifier converts the floating shunt voltage into a ground-referenced output. Era-original µA709 + matched 2N2222 LTP at CMRR 80 dB DC + ~1 kHz corner; modern INA240 at CMRR 132 dB DC + 93 dB AC CMRR at 50 kHz. The CMRR-vs-frequency curve sets the bandwidth over which the diff-amp can reject PWM-edge common-mode spikes.',
     },
     {
       type: 'dependency',
       targetId: 'elec-schmitt-trigger-hysteresis',
       description:
-        'The 200 mV threshold comparator emits the discrete "valve-open" telemetry ' +
-        'word. Hysteresis (~50 mV) is set by a positive-feedback resistor pair to ' +
-        'reject noise on the falling edge. The comparator output drives the analog ' +
-        'commutator at 64 sps, gating the bit into the PCM frame.',
+        'The 200 mV threshold comparator emits the discrete "valve-open" telemetry word. Hysteresis (~50 mV) is set by a positive-feedback resistor pair to reject noise-induced chatter at both threshold crossings. The comparator output drives the analog commutator at 64 sps, gating the bit into the PCM frame.',
     },
     {
       type: 'analogy',
@@ -121,7 +114,7 @@ export const lowSideCurrentShuntTelemetry: RosettaConcept = {
     keyEquation:
       'ε_meas = (V_cm / V_shunt) × 10^(-CMRR_dB/20) ; with CMRR_dB rolling off above the diff-amp CMRR corner f_corner per CMRR(f) = CMRR_DC × 1/(1 + j × f/f_corner)',
     benchReplication: {
-      diffAmp: 'Texas Instruments INA240A2 (132 dB CMRR DC, >120 dB at 100 kHz PWM, 5 µV/°C drift, gain 50 V/V)',
+      diffAmp: 'Texas Instruments INA240A2 (132 dB CMRR DC, 93 dB typical at 50 kHz, 5 µV/°C drift, gain 50 V/V)',
       eraOriginal: 'Fairchild µA709 IC + matched 2N2222 LTP front-end + hand-trimmed external resistor network',
       shunt: 'Vishay WSL2010R1000FEA 100 mΩ 1% precision SMT shunt (75 ppm/°C)',
       eraFaithfulShunt: 'Manganin wire-wound 100 mΩ 15 ppm/°C with hermetic glass envelope',

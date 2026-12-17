@@ -39,18 +39,13 @@ export const tidSeuGermanium: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-load-line-analysis',
       description:
-        'Emitter-resistor DC negative-feedback degeneration is the era-universal anti-drift technique that ' +
-        'Pioneer 3 used against TID-driven I_CBO rise; the same topology is the structural foundation of ' +
-        'modern rad-hard bipolar bias schemes',
+        'Emitter-resistor DC negative-feedback degeneration is the standard anti-drift bias technique against TID-driven I_CBO rise, quantified by the stability factor S; the same topology is the structural foundation of modern rad-hard bipolar bias schemes',
     },
     {
       type: 'dependency',
       targetId: 'elec-schmitt-trigger-hysteresis',
       description:
-        'Diode-coupled discriminator threshold defines the SEU false-count cross-section: as cumulative TID ' +
-        'degrades preamp gain, the SEU-induced ΔV_BE transient that does not exceed threshold at nominal ' +
-        'bias may exceed it after dose accumulation, making the SEU cross-section an emergent function of ' +
-        'mission duration',
+        'Diode-coupled discriminator threshold defines the SEU false-count cross-section: as cumulative dose raises I_CBO and shifts the preamp baseline toward the threshold, a single-event transient that stays below threshold at nominal bias may exceed it after dose accumulation, making the SEU cross-section an emergent function of mission duration',
     },
   ],
   metadata: {

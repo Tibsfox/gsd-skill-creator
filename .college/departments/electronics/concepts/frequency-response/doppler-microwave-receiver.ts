@@ -46,11 +46,7 @@ export const dopplerMicrowaveReceiver: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-phase-locked-loop',
       description:
-        'The Doppler-tracking PLL\'s tracking-rate limit, of order omega_n^2 (the ramp error is the Doppler rate divided by omega_n^2, and lock is lost as it nears the phase detector range), ' +
-        'sets the maximum smooth Doppler-rate the loop can follow without losing lock. ' +
-        'For Echo 1\'s worst-case 50 Hz/s Doppler slew rate at closest approach, the 1960 ' +
-        'open-loop bias scheme combined with closed-loop residual correction kept the loop ' +
-        'within tracking specification across each pass.',
+        'A Doppler-tracking PLL can follow a frequency ramp of order omega_n^2: the ramp error is the Doppler rate divided by omega_n^2, and lock is lost as it nears the phase detector range, so the peak Doppler rate of a pass at closest approach sets the loop bandwidth a tracking receiver needs.',
     },
     {
       type: 'analogy',

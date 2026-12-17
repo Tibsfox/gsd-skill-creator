@@ -46,20 +46,13 @@ export const mosaicAssemblyComputation: RosettaConcept = {
       type: 'dependency',
       targetId: 'music-song-form',
       description:
-        'Mosaic-assembly is a generative form-substrate; the assembly rule operates on form-domain ' +
-        'prerequisites (verse/chorus, theme-and-variation, song-cycle templates) by treating each ' +
-        'formal section as a tile in the unit database. Without form-domain prerequisites the ' +
-        'assembly rule has no listener-side template against which the mosaic resolves.',
+        'Mosaic-assembly is a generative form-substrate; the assembly rule operates on form-domain prerequisites (verse/chorus, theme-and-variation, song-cycle templates) by assembling 1 to 30 s tiles into larger formal sections. Without form-domain prerequisites the assembly rule has no listener-side template against which the mosaic resolves.',
     },
     {
       type: 'analogy',
       targetId: 'music-instrument-families',
       description:
-        'The seam operator σ in mosaic-assembly composition is structurally analogous to the ' +
-        'cross-fade-and-EQ-match decisions that timbral orchestration treats as smoothing operations ' +
-        'between voices. Both are decisions about how to glue adjacent independent components into ' +
-        'a continuous audible surface; mosaic-assembly applies the operation to musical fragments, ' +
-        'orchestration applies it to voices.',
+        'The seam operator σ in mosaic-assembly composition is structurally analogous to the blend decisions orchestration makes when it combines instrument timbres into one sound. Both are decisions about how to glue adjacent independent components into a continuous audible surface; mosaic-assembly applies the operation to musical fragments, orchestration applies it to voices.',
     },
   ],
   metadata: {

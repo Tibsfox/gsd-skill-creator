@@ -30,7 +30,7 @@ export const coordinationSurface: RosettaConcept = {
       description: 'Constraint drift is measured along the surfaces of coordination — delegation, memory, tool use, audit',
     },
     {
-      type: 'cross-reference',
+      type: 'analogy',
       targetId: 'code-code-organization',
       description: 'Coordination surface is the agent-systems analogue of code organization: a configurable layer that separates agent logic from information access, as modules separate concerns in code.',
     },

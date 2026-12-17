@@ -72,13 +72,7 @@ export const singleSensorSegment51FalseAlarm: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-bjt-switching',
       description:
-        'The driver in the Segment-51 chain operates as a saturated common- ' +
-        'emitter level translator (V_BE(on) ~ 0.65 V silicon / 0.30 V ' +
-        'germanium, V_CE(sat) ~ 0.2 V); understanding common-emitter ' +
-        'saturation, the I_C/I_B knee, and SOA quarter-circle is prerequisite ' +
-        'to recognising why the driver itself is reliable while the chain as ' +
-        'a whole is not — the failure mode is upstream of the driver and the ' +
-        'driver faithfully reports whatever the sense node says.',
+        'The driver in the Segment-51 chain operates as a saturated common- emitter level translator (V_BE(on) ~ 0.65 V silicon / 0.30 V germanium, V_CE(sat) ~ 0.2 V); understanding common-emitter saturation, the I_C/I_B knee, and SOA boundary (I_C max, the power-dissipation hyperbola, the second-breakdown limit and V_CEO) is prerequisite to recognising why the driver itself is reliable while the chain as a whole is not — the failure mode is upstream of the driver and the driver faithfully reports whatever the sense node says.',
     },
     {
       type: 'dependency',

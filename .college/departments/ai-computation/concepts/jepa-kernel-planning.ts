@@ -82,7 +82,7 @@ export const jepaKernelPlanning: RosettaConcept = {
     {
       type: 'cross-reference',
       targetId: 'ai-computation-local-linearity-steering',
-      description: 'Local-linearity-of-LLMs (v1.49.573 Activation Steering) operates in activation space; JEPA-kernel-planning operates in learned latent space; both are no-fine-tune steering disciplines that apply linear operators in a learned space rather than retraining the model',
+      description: 'Local-linearity-of-LLMs (v1.49.573 Activation Steering) operates in activation space; JEPA-kernel-planning operates in learned latent space; both act on a learned representation at inference time rather than retraining the model: steering adds analytically computed vectors to activations, while JEPA planning searches candidate actions with the Cross-Entropy Method over a learned latent predictor',
     },
   ],
   complexPlanePosition: {

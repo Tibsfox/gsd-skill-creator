@@ -42,9 +42,9 @@ export const locatingTheSourcePsychoacoustics: RosettaConcept = {
       description: "Localization-by-indirect-cue is the receiver-side specialisation of musical-acoustics that foregrounds the listener's reconstruction of source position from spectral/temporal evidence",
     },
     {
-      type: 'analogy',
+      type: 'cross-reference',
       targetId: 'music-vocal-technique',
-      description: "Register-shift across the passaggio drives the listener's HRTF interpretation as apparent-source-elevation movement; functional vocal-pedagogy describes the production mechanics, MUS 1.27 names the perceptual-staging effect",
+      description: 'Register-shift across the passaggio drives the listener\'s HRTF interpretation as apparent-source-elevation movement; functional vocal-pedagogy describes the production mechanics, MUS 1.27 names the perceptual-staging effect',
     },
     {
       type: 'cross-reference',

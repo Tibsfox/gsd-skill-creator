@@ -42,8 +42,7 @@ export const squarewaveInverterVacuumTube: RosettaConcept = {
       type: 'dependency',
       targetId: 'elec-oscillators',
       description:
-        'Self-oscillation depends on a cross-coupled positive-feedback path between the two ' +
-        'switch bases through the opposite primary half; remove either path and the topology dies',
+        'Self-oscillation depends on positive feedback from base windings on the saturating transformer core, which switch the two transistors alternately each time the core saturates; remove either path and the topology dies',
     },
     {
       type: 'analogy',
