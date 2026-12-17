@@ -16,7 +16,7 @@ export const measuresOfCenter: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'data-measures-of-spread',
       description: 'Center alone is incomplete -- a distribution needs both center and spread to be described',
     },

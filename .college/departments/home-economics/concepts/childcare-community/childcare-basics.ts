@@ -23,6 +23,11 @@ export const childcareBasics: RosettaConcept = {
       targetId: 'domestic-home-management',
       description: 'Childcare requires the same systematic planning and routine-building as home management',
     },
+    {
+      type: 'dependency',
+      targetId: 'psych-developmental-stages',
+      description: 'Childcare builds on Erikson\'s developmental stages, such as trust vs. mistrust in infancy and autonomy vs. shame in toddlers, which developmental psychology explains.',
+    },
   ],
   complexPlanePosition: {
     real: 0.3,

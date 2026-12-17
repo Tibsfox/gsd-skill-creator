@@ -21,7 +21,7 @@ export const runbookStructure: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'cloud-procedure-execution',
       description: 'Runbook structure defines the container; ProcedureStep is the unit of execution within it',
     },

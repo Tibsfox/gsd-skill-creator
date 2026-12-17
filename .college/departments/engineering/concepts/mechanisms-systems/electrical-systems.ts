@@ -18,6 +18,11 @@ export const electricalSystems: RosettaConcept = {
       targetId: 'phys-ohms-law-circuits',
       description: 'Electrical engineering applies Ohm\'s law and circuit analysis at the systems and design level',
     },
+    {
+      type: 'dependency',
+      targetId: 'elec-passive-component-behavior',
+      description: 'System-level circuit design builds on how resistors, capacitors and inductors behave individually, as covered in passive component behavior.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

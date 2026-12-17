@@ -17,6 +17,11 @@ export const patternRecognition: RosettaConcept = {
       targetId: 'prob-decomposition',
       description: 'Decomposed sub-problems are often easier to match to known patterns than the original complex problem',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'code-pattern-recognition',
+      description: 'In programming, pattern recognition appears as design patterns and algorithm patterns that let a developer reuse a known solution instead of solving each problem from scratch.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

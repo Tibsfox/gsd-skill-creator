@@ -30,7 +30,7 @@ export const downwardDog: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'mb-yoga-sun-salutation',
       description: 'Downward Dog appears as position 8 in the Sun Salutation and is held for 5 breaths',
     },

@@ -23,6 +23,11 @@ export const worldReligions: RosettaConcept = {
       targetId: 'theo-sacred-stories',
       description: 'Each world religion is transmitted partly through its sacred narrative tradition',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'theo-abrahamic-faiths',
+      description: 'Judaism, Christianity and Islam are examined in depth as one family of traditions sharing Abraham, monotheism and scriptural revelation',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

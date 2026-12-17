@@ -26,7 +26,7 @@ export const hvacBasics: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'phys-waves-sound-light',
+      targetId: 'phys-thermodynamics',
       description: 'Heat transfer principles (conduction, convection, radiation) from physics underlie HVAC thermal dynamics',
     },
   ],

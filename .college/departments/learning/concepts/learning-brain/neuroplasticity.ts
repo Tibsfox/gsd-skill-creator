@@ -25,6 +25,11 @@ export const neuroplasticity: RosettaConcept = {
       targetId: 'learn-memory-science',
       description: 'Neuroplasticity is the biological mechanism underlying memory formation and consolidation',
     },
+    {
+      type: 'dependency',
+      targetId: 'psych-neurons-brain-structure',
+      description: 'Synaptic plasticity, the strengthening or weakening of connections, presupposes knowing what neurons, synapses and the main brain structures are.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

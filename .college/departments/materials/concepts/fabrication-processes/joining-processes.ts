@@ -18,6 +18,11 @@ export const joiningProcesses: RosettaConcept = {
       targetId: 'mfab-metals-alloys',
       description: 'Welding metallurgy requires understanding how heat affects microstructure in the heat-affected zone',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-thermal-properties',
+      description: 'Welding, brazing and soldering are chosen by melting point, and thermal expansion and conductivity govern distortion and heat spread around a joint.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

@@ -17,6 +17,11 @@ export const requirementsSpecifications: RosettaConcept = {
       targetId: 'engr-engineering-design-process',
       description: 'Requirements and specifications are created in the Define phase and guide all subsequent design decisions',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'engr-testing-validation',
+      description: 'Specifications are written to be quantitative and testable, and testing and validation is where each one is checked against the built design.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

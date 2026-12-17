@@ -18,6 +18,11 @@ export const emulsification: RosettaConcept = {
       targetId: 'cook-protein-denaturation',
       description: 'Proteins serve as structural agents in both processes -- emulsifiers are proteins that stabilize interfaces',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'cook-starch-gelatinization',
+      description: 'Emulsions and starch are two ways to give a sauce body: suspended droplets in mayonnaise or vinaigrette, swollen starch granules in a roux or slurry',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

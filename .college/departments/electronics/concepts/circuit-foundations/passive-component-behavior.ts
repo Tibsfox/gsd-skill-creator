@@ -20,7 +20,7 @@ export const passiveComponentBehavior: RosettaConcept = {
       description: "Ohm's Law is the prerequisite; capacitors and inductors generalize it to frequency-dependent impedance",
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'elec-signal-ac-analysis',
       description: 'Frequency response and Bode plots require understanding RC/RL/RLC filter behavior',
     },

@@ -25,6 +25,11 @@ export const theodicy: RosettaConcept = {
       targetId: 'philo-applied-ethics',
       description: 'Theodicy connects to applied ethics in questions of suffering, justice, and the meaning of tragedy',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'theo-afterlife-beliefs',
+      description: 'Many theodicies appeal to final judgment or eventual universal salvation, afterlife beliefs in which present suffering and injustice are set right',
+    },
   ],
   complexPlanePosition: {
     real: 0.2,

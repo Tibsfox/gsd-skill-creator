@@ -18,6 +18,11 @@ export const corporateGovernance: RosettaConcept = {
       targetId: 'bus-business-ethics',
       description: 'Governance structures institutionalize ethical commitments — they make ethical behavior more likely',
     },
+    {
+      type: 'dependency',
+      targetId: 'bus-corporations-llcs',
+      description: 'Board oversight on behalf of shareholders presupposes the corporate form, in which shareholders own the firm but do not run it',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

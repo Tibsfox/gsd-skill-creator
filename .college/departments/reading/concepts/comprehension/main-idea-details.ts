@@ -7,7 +7,7 @@ export const mainIdeaDetails: RosettaConcept = {
   panels: new Map(),
   relationships: [
     { type: 'dependency', targetId: 'read-reading-fluency', description: 'Comprehension of main idea requires fluent decoding to free cognitive resources' },
-    { type: 'dependency', targetId: 'read-summarizing', description: 'Identifying main ideas is the prerequisite for effective summarizing' },
+    { type: 'cross-reference', targetId: 'read-summarizing', description: 'Identifying main ideas is the prerequisite for effective summarizing' },
   ],
   complexPlanePosition: { real: 0.75, imaginary: 0.25, magnitude: Math.sqrt(0.5625 + 0.0625), angle: Math.atan2(0.25, 0.75) },
 };

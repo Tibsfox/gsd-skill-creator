@@ -17,6 +17,11 @@ export const creditDebt: RosettaConcept = {
       targetId: 'stat-compound-interest',
       description: 'Credit card debt compounds against the borrower — understanding compound interest shows how debt grows',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'stat-budgeting',
+      description: 'Budgeting sets aside part of income for debt payments, as in the 50/30/20 rule, keeping balances and credit utilization low enough to protect a credit score.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

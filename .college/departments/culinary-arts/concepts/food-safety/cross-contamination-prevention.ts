@@ -15,9 +15,14 @@ export const crossContamination: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'cook-temperature-danger-zone',
       description: 'Proper temperature control prevents pathogen growth that makes cross-contamination dangerous',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'cook-allergen-management',
+      description: 'The separate boards, cleaning and physical separation that stop pathogen transfer also prevent allergen cross-contact, where trace amounts can trigger anaphylaxis',
     },
   ],
   complexPlanePosition: {

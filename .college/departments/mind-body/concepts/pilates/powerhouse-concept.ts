@@ -30,7 +30,7 @@ export const powerhouseConcept: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'mb-pilates-six-principles',
       description: 'Centering -- the third of the six Pilates principles -- directs all movement to originate from the Powerhouse',
     },

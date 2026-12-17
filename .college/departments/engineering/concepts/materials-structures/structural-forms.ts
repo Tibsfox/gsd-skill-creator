@@ -16,6 +16,11 @@ export const structuralForms: RosettaConcept = {
       targetId: 'engr-structural-loads',
       description: 'The appropriate structural form depends on the type and magnitude of loads to be carried',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'engr-material-properties',
+      description: 'Forms carry loads in tension or compression, so matching a form to a material strong in that mode, like masonry arches or steel cables, relies on material properties.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

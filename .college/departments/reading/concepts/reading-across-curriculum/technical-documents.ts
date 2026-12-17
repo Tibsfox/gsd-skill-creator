@@ -7,6 +7,11 @@ export const technicalDocuments: RosettaConcept = {
   panels: new Map(),
   relationships: [
     { type: 'dependency', targetId: 'read-informational-text', description: 'Technical documents are a specialized form of informational text with high precision requirements' },
+    {
+      type: 'cross-reference',
+      targetId: 'sci-lab-reports',
+      description: 'Lab reports are a technical genre that rewards these strategies: a procedure written so others can replicate the experiment must be followed step by step, in order.',
+    },
   ],
   complexPlanePosition: { real: 0.7, imaginary: 0.3, magnitude: Math.sqrt(0.49 + 0.09), angle: Math.atan2(0.3, 0.7) },
 };

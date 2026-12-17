@@ -18,6 +18,11 @@ export const starchGelatinization: RosettaConcept = {
       targetId: 'cook-protein-denaturation',
       description: 'Both are heat-triggered structural transformations -- starch swells while proteins unfold',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'cook-gluten-development',
+      description: 'Wheat flour supplies both: its glutenin and gliadin form the gluten network that structures baked goods, while its starch gelatinizes at 58-64C',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

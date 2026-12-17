@@ -22,7 +22,7 @@ export const structuralPrinciples: RosettaConcept = {
       description: 'Structural principles require knowing which blocks provide visual weight and texture contrast',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'spatial-blueprint-design',
       description: 'Structural decisions should be planned in the blueprint before committing blocks',
     },

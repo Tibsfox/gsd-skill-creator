@@ -20,12 +20,12 @@ export const retrievalPractice: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'learn-memory-science',
       description: 'Retrieval practice works because of how memory encoding and consolidation function',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'learn-spaced-repetition',
       description: 'Retrieval practice combined with spaced repetition is the most powerful study system',
     },

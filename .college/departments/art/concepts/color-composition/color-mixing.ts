@@ -22,6 +22,11 @@ export const colorMixing: RosettaConcept = {
       targetId: 'art-color-theory',
       description: 'Color mixing is grounded in color theory principles',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'art-painting-media',
+      description: 'Subtractive mixing plays out differently in each medium: binders and transparency decide whether colors mix on the palette or build up as watercolor glazes.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

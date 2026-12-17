@@ -23,6 +23,11 @@ export const electricalBasics: RosettaConcept = {
       targetId: 'trade-tool-safety',
       description: 'Electrical safety extends tool safety principles to the hazards of live electrical systems',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'phys-ohms-law-circuits',
+      description: 'Physics develops the same V = IR into full circuit analysis, with series and parallel rules and Kirchhoff\'s laws for complex networks',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

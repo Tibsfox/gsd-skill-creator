@@ -17,6 +17,11 @@ export const tolerancesFits: RosettaConcept = {
       targetId: 'mfab-dfm',
       description: 'Tolerance analysis is a core component of DFM — poorly specified tolerances cause assembly problems',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'engr-cad-technical-drawing',
+      description: 'Tolerances and GD&T callouts are specified on technical drawings and CAD models, the documents that tell manufacturers what variation is acceptable.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

@@ -31,7 +31,7 @@ export const mountainTadasana: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'mb-yoga-sun-salutation',
       description: 'Mountain pose is the starting and ending position of the Sun Salutation sequence',
     },

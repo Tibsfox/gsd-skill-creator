@@ -16,6 +16,11 @@ export const balanceSheet: RosettaConcept = {
       targetId: 'stat-accounting-cycle',
       description: 'The balance sheet is produced at the end of the accounting cycle from ledger account balances',
     },
+    {
+      type: 'dependency',
+      targetId: 'stat-double-entry',
+      description: 'Double-entry keeps Assets = Liabilities + Equity true after every transaction, which is why the balance sheet always balances.',
+    },
   ],
   complexPlanePosition: {
     real: 0.75,

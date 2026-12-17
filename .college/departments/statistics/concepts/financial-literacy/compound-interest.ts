@@ -16,6 +16,11 @@ export const compoundInterest: RosettaConcept = {
       targetId: 'stat-budgeting',
       description: 'Budgeting generates savings that can be invested to benefit from compound interest',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'stat-investing-basics',
+      description: 'Compounding is why time horizon matters so much in investing: reinvested returns earn returns of their own, so long-horizon investors gain the most.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

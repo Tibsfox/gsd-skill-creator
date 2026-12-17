@@ -16,6 +16,11 @@ export const topographicReading: RosettaConcept = {
       targetId: 'geo-map-types-projections',
       description: 'Topographic maps are a specialized map type requiring understanding of scale and symbology',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'pe-hiking-navigation',
+      description: 'Reading contour lines, where closer lines mean steeper ground, is a core map skill hikers use with a compass to plan routes and find their way',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

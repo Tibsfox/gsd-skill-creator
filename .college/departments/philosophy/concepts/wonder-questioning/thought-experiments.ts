@@ -23,6 +23,11 @@ export const thoughtExperiments: RosettaConcept = {
       targetId: 'philo-socratic-method',
       description: 'Thought experiments extend Socratic questioning by constructing hypothetical cases rather than interrogating actual beliefs',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'philo-applied-ethics',
+      description: 'Hypothetical cases such as the Ring of Gyges test moral intuitions that applied ethics then brings to real dilemmas in medicine and other domains.',
+    },
   ],
   complexPlanePosition: {
     real: 0.35,

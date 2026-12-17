@@ -23,6 +23,11 @@ export const socialJustice: RosettaConcept = {
       targetId: 'theo-religious-ethics',
       description: 'Social justice applies the ethical principles of religious traditions to structural inequalities',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'theo-prophetic-tradition',
+      description: 'Prophets who challenge injustice, such as Amos denouncing worship cut off from justice, are a scriptural root of faith-based social justice',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

@@ -19,7 +19,7 @@ export const knowledgeJustification: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'philo-epistemology-basics',
+      targetId: 'philo-epistemology',
       description: 'Justified true belief and Gettier problems are core topics within the study of epistemology',
     },
   ],

@@ -17,6 +17,11 @@ export const conditionalProbability: RosettaConcept = {
       targetId: 'stat-basic-probability',
       description: 'Conditional probability extends basic probability to account for dependence between events',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'stat-hypothesis-testing',
+      description: 'A p-value is the probability of the data given the null hypothesis, not of the null given the data; Bayes\' theorem shows why confusing the two misreads a test.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

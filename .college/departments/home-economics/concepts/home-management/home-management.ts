@@ -23,6 +23,11 @@ export const homeManagement: RosettaConcept = {
       targetId: 'domestic-budgeting',
       description: 'Home management requires budgeting for maintenance and operational costs',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'domestic-home-maintenance',
+      description: 'Keeping a living space functional takes more than the daily-to-monthly cleaning systems described here; home maintenance is the upkeep side of the same plan.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

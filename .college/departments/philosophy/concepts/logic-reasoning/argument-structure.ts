@@ -24,7 +24,7 @@ export const argumentStructure: RosettaConcept = {
       description: 'Propositional logic formalizes argument structure with symbolic notation',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'philo-logical-fallacies',
       description: 'Understanding valid structure helps identify invalid fallacious arguments',
     },

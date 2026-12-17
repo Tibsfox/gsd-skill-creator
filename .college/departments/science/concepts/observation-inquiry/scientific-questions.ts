@@ -17,7 +17,7 @@ export const scientificQuestions: RosettaConcept = {
       description: 'Scientific questions arise from careful observation of phenomena',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'sci-hypothesis-formation',
       description: 'A testable question is refined into a hypothesis that can be experimentally evaluated',
     },

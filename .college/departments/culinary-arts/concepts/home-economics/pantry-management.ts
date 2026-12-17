@@ -19,6 +19,11 @@ export const pantryManagement: RosettaConcept = {
       targetId: 'cook-safe-storage-times',
       description: 'Knowledge of safe storage times determines pantry rotation schedule and discard decisions',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'cook-meal-planning',
+      description: 'Planning meals around what the pantry holds uses older stock first under FIFO, and weekly planning cuts food waste and impulse grocery buying',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

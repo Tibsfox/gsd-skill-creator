@@ -22,6 +22,11 @@ export const dataCollection: RosettaConcept = {
       targetId: 'nature-citizen-science',
       description: 'Citizen science projects require standardized data collection methods to produce usable scientific data',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'sci-claims-evidence-reasoning',
+      description: 'Rigorously collected field data supplies the evidence step of Claims-Evidence-Reasoning, linking standardized observations to a scientific claim.',
+    },
   ],
   complexPlanePosition: {
     real: 0.75,

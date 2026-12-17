@@ -26,7 +26,7 @@ export const requirementsTracing: RosettaConcept = {
       description: 'Each requirement in the trace matrix must have a TAID verification method assigned',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'cloud-se-phase-reviews',
       description: 'Requirements tracing is the primary artifact reviewed at each NASA SE phase gate',
     },

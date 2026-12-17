@@ -17,7 +17,7 @@ export const newtonsLaws: RosettaConcept = {
       description: 'Newton\'s laws explain the accelerations that kinematics measures and describes',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'phys-work-power',
       description: 'Work and energy concepts build directly on the force-displacement relationship from Newton\'s second law',
     },

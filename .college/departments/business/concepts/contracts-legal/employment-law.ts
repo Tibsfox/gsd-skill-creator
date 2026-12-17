@@ -17,6 +17,11 @@ export const employmentLaw: RosettaConcept = {
       targetId: 'bus-contract-basics',
       description: 'Employment agreements are a specialized form of contract with additional statutory overlay',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-regulation-compliance',
+      description: 'Anti-discrimination and wage-and-hour duties need the same internal compliance programs that firms use for other regulations, to avoid fines and litigation',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

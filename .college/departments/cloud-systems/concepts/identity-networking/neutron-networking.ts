@@ -23,7 +23,7 @@ export const neutronNetworking: RosettaConcept = {
       description: 'Neutron API calls require Keystone authentication tokens and use the catalog endpoint',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'cloud-security-groups-policies',
       description: 'Networks alone are not sufficient -- security groups control which traffic is permitted',
     },

@@ -17,6 +17,11 @@ export const digitalCitizenship: RosettaConcept = {
       targetId: 'tech-cybersecurity-basics',
       description: 'Personal cybersecurity is one component of responsible digital citizenship',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'code-computing-ethics',
+      description: 'Digital citizenship covers the responsibilities of users; computing ethics covers the responsibilities of the people who build the systems users rely on.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

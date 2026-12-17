@@ -16,6 +16,11 @@ export const constraintsResources: RosettaConcept = {
       targetId: 'prob-problem-definition',
       description: 'Constraints and resources are clarified as part of thorough problem definition',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'econ-scarcity-tradeoffs',
+      description: 'Economics\' scarcity and trade-offs states the same principle: limited resources force choices, so mapping constraints shows which trade-offs a solution must make.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

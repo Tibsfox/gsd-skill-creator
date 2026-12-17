@@ -17,6 +17,11 @@ export const politicalGeography: RosettaConcept = {
       targetId: 'geo-culture-regions',
       description: 'Political borders often do (or do not) align with cultural regions, creating stability or tension',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'hist-historical-legacy',
+      description: 'Borders drawn by colonial powers are a historical legacy whose consequences still drive territorial disputes and shape how groups remember that past',
+    },
   ],
   complexPlanePosition: {
     real: 0.45,

@@ -24,6 +24,11 @@ export const circuitTypes: RosettaConcept = {
       targetId: 'trade-electrical-basics',
       description: 'Circuit types build on the foundational electrical concepts of voltage, current, and resistance',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'trade-electrical-codes',
+      description: 'Electrical codes set how each residential circuit must be built, such as #14 AWG wire for 15A and #12 AWG for 20A circuits, plus grounding and box fill',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

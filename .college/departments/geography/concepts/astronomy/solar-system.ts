@@ -16,6 +16,11 @@ export const solarSystem: RosettaConcept = {
       targetId: 'geo-earth-moon-sun',
       description: 'Earth-Moon-Sun relationships are the most geographically relevant subset of solar system knowledge',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'astro-planetary-geology',
+      description: 'Planetary geology reads the histories of the rocky inner planets and other bodies from their craters, volcanoes and tectonic features',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

@@ -23,6 +23,11 @@ export const teamSports: RosettaConcept = {
       targetId: 'pe-sport-strategy',
       description: 'Team sports require applying sport strategy concepts to coordinated multi-player scenarios',
     },
+    {
+      type: 'dependency',
+      targetId: 'pe-locomotor-skills',
+      description: 'Invasion games demand moving through space while attacking and defending, which builds on locomotor skills such as running, sliding and leaping.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

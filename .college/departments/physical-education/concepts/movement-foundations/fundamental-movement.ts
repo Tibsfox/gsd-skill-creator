@@ -23,6 +23,11 @@ export const fundamentalMovement: RosettaConcept = {
       targetId: 'pe-fitness-training',
       description: 'Fundamental movement skills are the prerequisite for sport and fitness training',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'pe-locomotor-skills',
+      description: 'Locomotor skills such as running, hopping and skipping form one of the FMS categories and are developed in detail as their own concept.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

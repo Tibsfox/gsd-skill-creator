@@ -19,7 +19,7 @@ export const signalPropagation: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'spatial-logic-gates-redstone',
       description: 'Gate reliability depends on signal strength reaching all inputs with sufficient strength',
     },

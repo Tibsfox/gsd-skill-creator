@@ -18,6 +18,11 @@ export const polymers: RosettaConcept = {
       targetId: 'mfab-mechanical-properties',
       description: 'Polymer selection requires comparing mechanical properties against metals and ceramics for the application',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'chem-polymers',
+      description: 'Chemistry explains how addition and condensation polymerization link monomers, and how chain length and branching set the properties that materials selection relies on.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

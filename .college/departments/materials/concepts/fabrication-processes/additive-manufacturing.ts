@@ -18,6 +18,11 @@ export const additiveManufacturing: RosettaConcept = {
       targetId: 'mfab-polymers',
       description: 'The most accessible additive manufacturing processes (FDM, SLA) use polymer materials',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-machining',
+      description: 'Additive builds parts up while machining cuts material away; machining gives tighter tolerances and smoother finish, additive freer geometry with less waste.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

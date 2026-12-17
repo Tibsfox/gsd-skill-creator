@@ -17,7 +17,7 @@ export const kineticPotentialEnergy: RosettaConcept = {
       description: 'Work is the mechanism by which energy is transferred to or from an object',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'phys-conservation-of-energy',
       description: 'KE-PE interconversion is the most common application of energy conservation',
     },

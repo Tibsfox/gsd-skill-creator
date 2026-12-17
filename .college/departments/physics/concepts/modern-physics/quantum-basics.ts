@@ -17,7 +17,7 @@ export const quantumBasics: RosettaConcept = {
       description: 'Wave-particle duality connects quantum mechanics to classical wave physics',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'phys-nuclear-physics',
       description: 'Nuclear structure and radioactive decay are explained by quantum mechanical models of the nucleus',
     },

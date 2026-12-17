@@ -17,7 +17,7 @@ export const equationsExpressions: RosettaConcept = {
       description: 'Equations and expressions use variables to represent quantities',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'math-functions',
       description: 'Functions are relationships between variables expressed through equations',
     },

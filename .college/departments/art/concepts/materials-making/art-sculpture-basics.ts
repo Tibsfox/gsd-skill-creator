@@ -21,6 +21,11 @@ export const artSculptureBasics: RosettaConcept = {
       targetId: 'art-painting-media',
       description: 'Understanding material properties in painting (viscosity, surface, transparency) transfers to understanding sculptural materials',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-casting-molding',
+      description: 'Sculptural casting, pouring liquid material into a mold, is the same process manufacturing uses at scale in casting and molding.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

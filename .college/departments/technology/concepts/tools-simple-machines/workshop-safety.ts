@@ -17,6 +17,11 @@ export const workshopSafety: RosettaConcept = {
       targetId: 'tech-power-tools',
       description: 'Power tool use is the highest-risk activity in most workshops — safety protocols are most critical here',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'tech-hand-tools',
+      description: 'Safe hand-tool use is where workshop safety habits start: the hand-tools concept ties safety to understanding force, leverage, cutting geometry and grain direction.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

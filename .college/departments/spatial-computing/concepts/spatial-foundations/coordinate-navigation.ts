@@ -11,12 +11,12 @@ export const coordinateNavigation: RosettaConcept = {
     'Cardinal direction navigation: pressing F3 shows facing direction (north/south/east/west). ' +
     'Nether coordinates are 1:8 scale -- traveling 1 block in the Nether equals 8 blocks in the Overworld. ' +
     'Waypoint systems use coordinate bookmarks (e.g., "iron mine at -234, 12, 891"). ' +
-    'Height matters: Y=64 is sea level; diamond ore spawns most frequently at Y=5-12; ' +
+    'Height matters: Y=64 is sea level; diamond ore is most common deep underground, near the bottom of the world (the exact levels changed with the 1.18 terrain update); ' +
     'clouds appear at Y=192. Understanding coordinates enables precise builds and reliable navigation.',
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'spatial-reasoning-3d',
       description: '3D spatial reasoning requires an internalized understanding of the X/Y/Z coordinate frame',
     },

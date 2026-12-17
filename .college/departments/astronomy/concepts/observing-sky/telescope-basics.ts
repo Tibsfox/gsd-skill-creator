@@ -25,7 +25,7 @@ export const telescopeBasics: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'phys-waves-sound-light',
+      targetId: 'phys-optics',
       description: 'Telescope optics apply the physics of light refraction, reflection, and diffraction',
     },
   ],

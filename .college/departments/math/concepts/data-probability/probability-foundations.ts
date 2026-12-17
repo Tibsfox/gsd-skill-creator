@@ -17,7 +17,7 @@ export const probabilityFoundations: RosettaConcept = {
       description: 'Probability is expressed as a fraction (favorable outcomes / total outcomes)',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'math-experimental-probability',
       description: 'Theoretical probability is compared to experimental results to build intuition',
     },

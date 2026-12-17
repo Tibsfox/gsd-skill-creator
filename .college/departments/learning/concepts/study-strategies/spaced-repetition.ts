@@ -24,6 +24,11 @@ export const spacedRepetition: RosettaConcept = {
       targetId: 'learn-retrieval-practice',
       description: 'Spaced repetition schedules when to do retrieval practice for maximum efficiency',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'math-exponential-decay',
+      description: 'The forgetting curve is exponential decay, the same math as cooling: loss is proportional to what remains, which is why spaced reviews must start early.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

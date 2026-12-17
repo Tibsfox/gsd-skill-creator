@@ -17,6 +17,11 @@ export const chartOfAccounts: RosettaConcept = {
       targetId: 'stat-double-entry',
       description: 'The chart of accounts defines the accounts that receive debits and credits in double-entry bookkeeping',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'stat-balance-sheet',
+      description: 'Asset, liability and equity accounts in the chart roll up into the balance sheet, so the chart\'s account groups mirror the statement\'s layout.',
+    },
   ],
   complexPlanePosition: {
     real: 0.85,

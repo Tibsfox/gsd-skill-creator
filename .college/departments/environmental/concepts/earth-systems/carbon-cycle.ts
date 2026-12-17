@@ -22,7 +22,7 @@ export const carbonCycle: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'envr-climate-science',
+      targetId: 'envr-climate-change-evidence',
       description: 'Carbon cycle disruption drives climate change -- atmospheric CO₂ concentration is the primary driver of the greenhouse effect',
     },
   ],

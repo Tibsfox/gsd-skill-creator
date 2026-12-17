@@ -16,6 +16,11 @@ export const accountingCycle: RosettaConcept = {
       targetId: 'stat-double-entry',
       description: 'The accounting cycle is built on double-entry transactions recorded throughout the period',
     },
+    {
+      type: 'dependency',
+      targetId: 'stat-chart-of-accounts',
+      description: 'Journal entries and ledger postings in each cycle go to accounts defined in the chart of accounts, so the chart must exist before the cycle can run.',
+    },
   ],
   complexPlanePosition: {
     real: 0.75,

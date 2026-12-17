@@ -17,6 +17,11 @@ export const globalTrade: RosettaConcept = {
       targetId: 'bus-market-structures',
       description: 'Global trade creates international competition that alters domestic market structures',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'econ-globalization-trade',
+      description: 'Comparative advantage is the case for trade that globalization builds on; that concept adds who loses from trade, tariffs and global value chains',
+    },
   ],
   complexPlanePosition: {
     real: 0.45,

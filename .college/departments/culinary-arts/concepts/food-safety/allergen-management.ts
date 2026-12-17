@@ -19,6 +19,11 @@ export const allergenManagement: RosettaConcept = {
       targetId: 'cook-cross-contamination',
       description: 'Same hygiene principles apply to allergen isolation as to pathogen prevention',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'cook-gluten-development',
+      description: 'Substituting rice flour for wheat removes the glutenin and gliadin that form gluten, so wheat-free baking loses the network that gives baked goods structure',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

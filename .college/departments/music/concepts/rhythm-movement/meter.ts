@@ -23,6 +23,11 @@ export const meter: RosettaConcept = {
       targetId: 'music-rhythm',
       description: 'Meter provides the organizing framework within which rhythmic patterns function',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'music-syncopation',
+      description: 'Meter sets which beats are strong; syncopation shifts accents off those beats, so it is heard only against a clear sense of meter.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

@@ -19,6 +19,11 @@ export const ecosystemStructure: RosettaConcept = {
       targetId: 'envr-biodiversity-loss',
       description: 'Biodiversity loss degrades ecosystem function -- species loss disrupts energy flow and nutrient cycling',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'envr-food-webs',
+      description: 'The producers, consumers and decomposers that make up an ecosystem\'s biotic components are linked by feeding relationships, which food webs and trophic dynamics trace.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

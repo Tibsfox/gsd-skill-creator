@@ -22,7 +22,7 @@ export const logicPuzzles: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'code-algorithms-efficiency',
+      targetId: 'code-searching-algorithms',
       description: 'Constraint propagation algorithms solve the same puzzles computationally -- Sudoku solving and logic puzzle solving are instances of constraint satisfaction problems',
     },
   ],

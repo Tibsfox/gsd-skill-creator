@@ -18,6 +18,11 @@ export const intellectualProperty: RosettaConcept = {
       targetId: 'bus-contract-basics',
       description: 'IP licenses are contracts governing how intellectual property can be used by others',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'diglit-copyright-attribution',
+      description: 'Copyright\'s automatic protection carries into digital literacy, where fair use and Creative Commons licenses decide how others\' online work may be reused and credited',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

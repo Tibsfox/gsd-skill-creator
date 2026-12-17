@@ -25,7 +25,7 @@ export const nutritionForFitness: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'nutr-meal-planning',
+      targetId: 'nutr-diet-patterns',
       description: 'Fitness nutrition applies general nutrition planning principles to athletic performance contexts',
     },
     {

@@ -15,7 +15,7 @@ export const heatTransferModes: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'cook-specific-heat-capacity',
       description: 'How quickly a substance heats depends on both transfer mode and its specific heat capacity',
     },

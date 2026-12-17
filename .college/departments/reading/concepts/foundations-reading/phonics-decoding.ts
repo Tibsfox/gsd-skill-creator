@@ -7,7 +7,7 @@ export const phonicsDecoding: RosettaConcept = {
   panels: new Map(),
   relationships: [
     { type: 'dependency', targetId: 'read-phonological-awareness', description: 'Phonics maps sounds (from phonological awareness) to their letter representations' },
-    { type: 'dependency', targetId: 'read-reading-fluency', description: 'Automatic decoding through phonics enables fluent reading' },
+    { type: 'cross-reference', targetId: 'read-reading-fluency', description: 'Automatic decoding through phonics enables fluent reading' },
   ],
   complexPlanePosition: { real: 0.85, imaginary: 0.15, magnitude: Math.sqrt(0.7225 + 0.0225), angle: Math.atan2(0.15, 0.85) },
 };

@@ -17,6 +17,11 @@ export const sourceAnalysis: RosettaConcept = {
       targetId: 'hist-primary-secondary-sources',
       description: 'Source analysis is applied primarily to primary sources to extract reliable evidence',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'hist-bias-in-history',
+      description: 'Asking about a source\'s speaker, audience and purpose is how bias is detected; bias in historical sources examines how those slants shape the record.',
+    },
   ],
   complexPlanePosition: {
     real: 0.75,

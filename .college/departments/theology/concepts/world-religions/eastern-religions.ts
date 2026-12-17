@@ -24,6 +24,11 @@ export const easternReligions: RosettaConcept = {
       targetId: 'theo-world-religions',
       description: 'Eastern religions are a major component of comparative world religions study',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'theo-afterlife-beliefs',
+      description: 'Karma across lives and liberation as the goal are developed there as samsara, moksha and nirvana, set beside Abrahamic resurrection and judgment',
+    },
   ],
   complexPlanePosition: {
     real: 0.45,

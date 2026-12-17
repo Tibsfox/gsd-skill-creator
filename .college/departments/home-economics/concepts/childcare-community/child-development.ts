@@ -23,6 +23,11 @@ export const childDevelopment: RosettaConcept = {
       targetId: 'domestic-childcare-basics',
       description: 'Understanding developmental milestones deepens the practical childcare skills taught in childcare-basics',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'psych-cognitive-development',
+      description: 'Piaget\'s sequence from sensorimotor to formal operational thought is treated in depth in psychology\'s cognitive development, which explains how children\'s thinking changes.',
+    },
   ],
   complexPlanePosition: {
     real: 0.45,

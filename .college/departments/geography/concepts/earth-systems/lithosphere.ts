@@ -16,6 +16,11 @@ export const lithosphere: RosettaConcept = {
       targetId: 'geo-earth-layers',
       description: 'Plate tectonics is driven by convection currents in the mantle (internal Earth layer)',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'geo-natural-disasters',
+      description: 'Earthquakes, tsunamis and volcanic eruptions arise at plate boundaries, so plate tectonics explains where these geologic hazards strike',
+    },
   ],
   complexPlanePosition: {
     real: 0.75,

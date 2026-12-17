@@ -21,6 +21,11 @@ export const compositionPrinciples: RosettaConcept = {
       targetId: 'math-golden-ratio',
       description: 'The golden ratio appears directly in classical compositional systems',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'data-visual-design',
+      description: 'The eye-guiding principles here, such as focal points, balance and the rule of thirds, carry over to visual design principles for presenting data.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

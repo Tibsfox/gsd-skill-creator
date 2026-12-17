@@ -17,6 +17,11 @@ export const descriptiveStats: RosettaConcept = {
       targetId: 'stat-distributions',
       description: 'Descriptive statistics are summaries of the underlying probability distribution of observed data',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'stat-hypothesis-testing',
+      description: 'Descriptive statistics summarize the data in hand; hypothesis testing takes the next step of inferring whether a pattern holds in the wider population.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

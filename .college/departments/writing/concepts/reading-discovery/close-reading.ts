@@ -17,7 +17,7 @@ export const closeReading: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'writ-textual-evidence',
       description: 'Close reading generates the evidence that textual analysis requires',
     },

@@ -17,6 +17,11 @@ export const computerArchitecture: RosettaConcept = {
       targetId: 'tech-binary-data',
       description: 'Computer architecture is the physical system that processes binary data at hardware level',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'diglit-operating-systems',
+      description: 'The operating system manages the CPU time, memory and devices of the Von Neumann machine, sharing them among programs through time-slicing and device drivers.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

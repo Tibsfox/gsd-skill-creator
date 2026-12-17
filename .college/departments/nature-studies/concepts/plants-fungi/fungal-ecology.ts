@@ -22,6 +22,11 @@ export const fungalEcology: RosettaConcept = {
       targetId: 'nature-ecology',
       description: 'Fungal ecology is central to understanding nutrient cycling in forest ecosystems',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'nature-tree-identification',
+      description: 'Mycorrhizal networks join fungal hyphae to tree roots, trading water and minerals for sugars, so knowing a forest\'s trees is part of understanding its fungi.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

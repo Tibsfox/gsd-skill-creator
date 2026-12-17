@@ -12,7 +12,7 @@ export const electricChargeForce: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'phys-ohms-law-circuits',
       description: 'Charge flow (current) in circuits is driven by the electric force from potential difference',
     },

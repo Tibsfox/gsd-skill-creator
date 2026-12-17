@@ -17,6 +17,11 @@ export const systemsThinking: RosettaConcept = {
       targetId: 'prob-decomposition',
       description: 'Systems thinking extends decomposition by also modeling how the pieces interact and create feedback loops',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-uncertainty-risk',
+      description: 'Interventions in systems produce unexpected second-order effects, so systems thinking pairs with risk management tools such as scenario planning and pre-mortems.',
+    },
   ],
   complexPlanePosition: {
     real: 0.35,

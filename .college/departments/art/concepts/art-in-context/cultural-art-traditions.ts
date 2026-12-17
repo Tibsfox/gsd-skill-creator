@@ -23,6 +23,11 @@ export const culturalArtTraditions: RosettaConcept = {
       targetId: 'art-art-movements',
       description: 'Western art movements were often influenced by and in dialogue with other cultural traditions',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'art-sculpture-basics',
+      description: 'West African traditions such as the cast Benin bronzes and Yoruba carving apply the casting and carving processes covered in sculpture basics.',
+    },
   ],
   complexPlanePosition: {
     real: 0.2,

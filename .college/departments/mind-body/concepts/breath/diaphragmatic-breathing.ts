@@ -49,12 +49,12 @@ export const diaphragmaticBreathing: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'mb-breath-box',
       description: 'Box breathing builds on diaphragmatic breathing as its foundation -- the belly breath must be established before adding holds',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'mb-breath-ujjayi',
       description: 'Ujjayi adds throat constriction to the diaphragmatic base',
     },

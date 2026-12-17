@@ -24,6 +24,11 @@ export const cosmology: RosettaConcept = {
       targetId: 'phys-modern-physics',
       description: 'Cosmology tests general relativity and quantum field theory at extreme scales',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'astro-dark-matter-energy',
+      description: 'In cosmology\'s standard ΛCDM model ordinary matter is only 5% of the universe; dark matter, seen in rotation curves and lensing, and dark energy make up the rest',
+    },
   ],
   complexPlanePosition: {
     real: 0.2,

@@ -34,6 +34,9 @@ import { sugarChemistry } from '../departments/culinary-arts/concepts/baking-sci
 import { caramelization } from '../departments/culinary-arts/concepts/food-science/caramelization.js';
 import { proteinDenaturation } from '../departments/culinary-arts/concepts/food-science/protein-denaturation.js';
 
+// Foundational math concept that math-ratios cross-references
+import { fractionsRatios } from '../departments/math/concepts/number-operations/fractions-ratios.js';
+
 // ─── Test Setup ──────────────────────────────────────────────────────────────
 
 let registry: ConceptRegistry;
@@ -62,6 +65,9 @@ beforeAll(() => {
   registry.register(sugarChemistry);
   registry.register(caramelization);
   registry.register(proteinDenaturation);
+
+  // Register the foundational math concept math-ratios links to
+  registry.register(fractionsRatios);
 
   resolver = new CrossReferenceResolver(registry);
 });

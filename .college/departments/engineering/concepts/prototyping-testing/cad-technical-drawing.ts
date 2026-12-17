@@ -17,6 +17,11 @@ export const cadTechnicalDrawing: RosettaConcept = {
       targetId: 'engr-rapid-prototyping',
       description: 'CAD models are the digital precursor to physical prototypes and the source file for 3D printing',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-tolerances-fits',
+      description: 'Tolerances on a technical drawing state the allowed dimensional variation; tolerances and fits explains how those limits decide how mating parts go together.',
+    },
   ],
   complexPlanePosition: {
     real: 0.75,

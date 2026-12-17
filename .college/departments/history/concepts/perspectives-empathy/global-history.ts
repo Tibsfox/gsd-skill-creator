@@ -17,6 +17,11 @@ export const globalHistory: RosettaConcept = {
       targetId: 'hist-comparative-history',
       description: 'Global history extends comparative method to cross-civilizational scales',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'hist-marginalized-voices',
+      description: 'Challenging Eurocentric narratives links global history to recovering marginalized voices; both widen whose experience counts in the historical record.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

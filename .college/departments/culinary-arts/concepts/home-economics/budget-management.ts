@@ -19,6 +19,11 @@ export const budgetManagement: RosettaConcept = {
       targetId: 'cook-pantry-management',
       description: 'Good pantry inventory prevents redundant purchases and reduces waste spending',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'cook-preservation-techniques',
+      description: 'Canning and freezing extend storage times so seasonal and bulk purchases last, keeping their lower cost per serving from being lost to spoilage',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

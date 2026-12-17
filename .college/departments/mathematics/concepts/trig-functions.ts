@@ -30,7 +30,7 @@ export const trigFunctions: RosettaConcept = {
       description: 'Periodic flavor development in fermentation, oven temperature cycling',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'math-euler-formula',
       description: 'Euler\'s formula unifies trig functions with complex exponentials',
     },

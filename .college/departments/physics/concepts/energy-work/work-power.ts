@@ -17,7 +17,7 @@ export const workPower: RosettaConcept = {
       description: 'Work is defined in terms of force from Newton\'s laws acting over a displacement',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'phys-kinetic-potential-energy',
       description: 'Work transfers energy between kinetic and potential forms',
     },

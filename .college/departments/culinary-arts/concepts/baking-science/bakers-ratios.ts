@@ -15,7 +15,7 @@ export const bakersRatios: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'cook-gluten-development',
       description: 'Flour ratio determines the gluten potential -- more flour means more protein available for gluten network',
     },

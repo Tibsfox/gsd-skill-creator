@@ -22,6 +22,11 @@ export const savingInvesting: RosettaConcept = {
       targetId: 'domestic-budgeting',
       description: 'Saving requires surplus income identified through budgeting — you must spend less than you earn',
     },
+    {
+      type: 'dependency',
+      targetId: 'stat-compound-interest',
+      description: 'Saving and investing builds on the compound interest formula and the time value of money, which compound interest develops in full.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

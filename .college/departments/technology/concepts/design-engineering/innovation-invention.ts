@@ -18,6 +18,11 @@ export const innovationInvention: RosettaConcept = {
       targetId: 'prob-lateral-thinking',
       description: 'TRIZ and other innovation methodologies apply structured lateral thinking to technical contradictions',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-design-thinking',
+      description: 'Design thinking complements TRIZ: its empathy for real user needs helps an invention become an adopted innovation, while TRIZ resolves the technical contradictions.',
+    },
   ],
   complexPlanePosition: {
     real: 0.45,

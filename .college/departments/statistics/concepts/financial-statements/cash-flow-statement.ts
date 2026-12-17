@@ -17,6 +17,11 @@ export const cashFlowStatement: RosettaConcept = {
       targetId: 'stat-income-statement',
       description: 'The indirect method cash flow statement reconciles net income to cash by adjusting for non-cash items',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'stat-balance-sheet',
+      description: 'The balance sheet gives the cash position at one point in time; the cash flow statement explains how that cash balance changed between two balance sheet dates.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

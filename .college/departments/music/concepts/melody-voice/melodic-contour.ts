@@ -24,6 +24,11 @@ export const melodicContour: RosettaConcept = {
       targetId: 'music-scales-intervals',
       description: 'Melodic contour analysis requires knowledge of scale degrees and interval sizes to identify steps vs. leaps',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'music-vocal-technique',
+      description: 'Stepwise motion is singable while leaps demand more control, so contour choices bear directly on vocal technique.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

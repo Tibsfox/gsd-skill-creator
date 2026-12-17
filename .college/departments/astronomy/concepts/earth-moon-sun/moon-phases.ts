@@ -23,6 +23,11 @@ export const moonPhases: RosettaConcept = {
       targetId: 'astro-earth-sky-geometry',
       description: 'Moon phases require understanding the geometry of the Earth-Moon-Sun system',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'astro-eclipses',
+      description: 'Eclipses happen only at particular phases: a solar eclipse at new moon, when the Moon passes between Earth and Sun, and a lunar eclipse at full moon',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

@@ -16,6 +16,11 @@ export const starsGalaxies: RosettaConcept = {
       targetId: 'geo-solar-system',
       description: 'The solar system is one planetary system around one star (the Sun) within the Milky Way galaxy',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'astro-stellar-physics',
+      description: 'Stellar physics explains in depth how fusion powers stars and how a star\'s mass decides whether it ends as a white dwarf, neutron star or black hole',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

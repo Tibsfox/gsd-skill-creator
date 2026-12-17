@@ -17,6 +17,11 @@ export const circularEconomy: RosettaConcept = {
       targetId: 'mfab-lca-lifecycle',
       description: 'Circular economy strategies are evaluated using LCA to verify they actually reduce environmental impact',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'envr-circular-economy',
+      description: 'The environmental view widens these material strategies to whole systems: industrial symbiosis, cradle-to-cradle design, policy tools and the degrowth debate.',
+    },
   ],
   complexPlanePosition: {
     real: 0.45,

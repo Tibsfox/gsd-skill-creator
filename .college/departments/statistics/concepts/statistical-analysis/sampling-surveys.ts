@@ -18,7 +18,7 @@ export const samplingSurveys: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'sci-sampling-bias',
+      targetId: 'data-sampling-bias',
       description: 'Sampling bias in statistics is the same concept as in experimental science — systematic skew in sample selection',
     },
   ],

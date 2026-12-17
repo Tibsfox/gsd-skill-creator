@@ -17,6 +17,11 @@ export const castingMolding: RosettaConcept = {
       targetId: 'mfab-metals-alloys',
       description: 'Most casting processes are designed specifically for metals, exploiting their liquid-to-solid transformation',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-polymers',
+      description: 'Injection molding is the main shaping route for thermoplastics, which soften on heating, fill the mold and set again as they cool.',
+    },
   ],
   complexPlanePosition: {
     real: 0.75,

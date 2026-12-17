@@ -12,9 +12,14 @@ export const measurementUnits: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'sci-data-tables-graphs',
       description: 'All data collected must be recorded with appropriate units for tables and graphs to be meaningful',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'sci-error-analysis',
+      description: 'Significant figures communicate a measurement\'s precision, and error analysis extends this to accuracy, sources of error and percent error',
     },
   ],
   complexPlanePosition: {

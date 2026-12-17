@@ -18,6 +18,11 @@ export const ceramicsComposites: RosettaConcept = {
       targetId: 'mfab-metals-alloys',
       description: 'Composites are designed to overcome the limitations of monolithic metals, ceramics, or polymers individually',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-polymers',
+      description: 'Carbon fiber reinforced polymer shows that many composites rest on a polymer matrix, so polymer behavior shapes their temperature limits and processing.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

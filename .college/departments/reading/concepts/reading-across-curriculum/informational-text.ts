@@ -7,6 +7,11 @@ export const informationalText: RosettaConcept = {
   panels: new Map(),
   relationships: [
     { type: 'dependency', targetId: 'read-text-structure', description: 'Informational texts follow recognizable structures that guide reading strategy' },
+    {
+      type: 'cross-reference',
+      targetId: 'sci-data-tables-graphs',
+      description: 'Graphs and tables in informational texts carry key content; reading them well draws on the science skill of interpreting data tables and graphs.',
+    },
   ],
   complexPlanePosition: { real: 0.75, imaginary: 0.25, magnitude: Math.sqrt(0.5625 + 0.0625), angle: Math.atan2(0.25, 0.75) },
 };

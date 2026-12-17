@@ -17,6 +17,11 @@ export const historicalLegacy: RosettaConcept = {
       targetId: 'hist-change-over-time',
       description: 'Legacy analysis tracks what persisted from the past into the present — the extreme slow-change case',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'geo-political-geography',
+      description: 'Borders are one channel through which past events shape the present; political geography studies how those boundaries were drawn and what they divide today.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

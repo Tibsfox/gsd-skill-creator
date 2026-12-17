@@ -16,6 +16,11 @@ export const corroboration: RosettaConcept = {
       targetId: 'hist-source-analysis',
       description: 'Corroboration requires analyzing each source individually before comparing across sources',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'read-digital-reading',
+      description: 'Checking an online claim against several independent sites is corroboration applied to digital sources, a core move in evaluating what you read online.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

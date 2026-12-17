@@ -25,6 +25,11 @@ export const harmony: RosettaConcept = {
       targetId: 'music-scales-intervals',
       description: 'Chords are built from intervals within scales',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mathematics-tonnetz-lattice',
+      description: 'Triads stacked from thirds and fifths can be laid out on the Tonnetz lattice, where each triad is a triangle and chord relationships become geometric.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

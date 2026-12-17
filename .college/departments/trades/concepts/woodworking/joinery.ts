@@ -24,6 +24,11 @@ export const joinery: RosettaConcept = {
       targetId: 'trade-woodworking-basics',
       description: 'Joinery techniques build on foundational woodworking skills including accurate measuring, marking, and cutting',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-mechanical-properties',
+      description: 'Joints exist to provide mechanical strength, and mechanical properties such as strength and stiffness describe how the joined pieces resist the loads on them',
+    },
   ],
   complexPlanePosition: {
     real: 0.75,

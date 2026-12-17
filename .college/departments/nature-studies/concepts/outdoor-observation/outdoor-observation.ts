@@ -18,11 +18,11 @@ export const outdoorObservation: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'envr-ecosystems',
+      targetId: 'envr-ecosystem-structure',
       description: 'Outdoor observation is the direct experience of ecosystem processes described in ecology',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'nature-nature-journaling',
       description: 'The nature journal is the documentation tool for outdoor observation',
     },

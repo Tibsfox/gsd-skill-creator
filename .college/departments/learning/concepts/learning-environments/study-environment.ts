@@ -27,6 +27,11 @@ export const studyEnvironment: RosettaConcept = {
       targetId: 'learn-memory-science',
       description: 'Environment design is applied memory science -- creating conditions for optimal encoding',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'learn-digital-learning-tools',
+      description: 'Digital tools cut both ways for the study environment: Pomodoro timer apps support focus intervals, while notification-driven distraction fragments attention.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

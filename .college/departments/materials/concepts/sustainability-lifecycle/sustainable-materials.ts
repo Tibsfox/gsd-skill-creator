@@ -17,6 +17,11 @@ export const sustainableMaterials: RosettaConcept = {
       targetId: 'mfab-lca-lifecycle',
       description: 'Claims of sustainability require LCA evidence — otherwise they may be greenwashing',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-circular-economy',
+      description: 'Recycled-content and bio-based materials are the supply side of the circular economy, which keeps materials in use through reuse, remanufacture and recycling.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

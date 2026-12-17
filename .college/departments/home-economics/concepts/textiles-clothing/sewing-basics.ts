@@ -24,6 +24,11 @@ export const sewingBasics: RosettaConcept = {
       targetId: 'domestic-clothing-care',
       description: 'Sewing skills enable repair and alteration of clothing, extending the garment life covered in clothing care',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'domestic-fabric-selection',
+      description: 'Choosing needle, thread and stitch depends on the fabric being sewn, so fabric selection informs both repairs and garment construction.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

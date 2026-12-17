@@ -16,6 +16,11 @@ export const trialError: RosettaConcept = {
       targetId: 'prob-problem-definition',
       description: 'Clear success criteria (from problem definition) are needed to know when a trial has succeeded or failed',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-algorithmic-thinking',
+      description: 'Trial and error searches by feedback, while an algorithm fixes the steps in advance; once a sequence of trials reliably works, it can be written down as an algorithm.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

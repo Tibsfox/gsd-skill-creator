@@ -17,6 +17,11 @@ export const rapidPrototyping: RosettaConcept = {
       targetId: 'engr-engineering-design-process',
       description: 'Prototyping is the Build phase of the engineering design process, preceding formal testing',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-additive-manufacturing',
+      description: 'Quick, cheap physical prototypes are commonly made by additive manufacturing, since 3D printing turns a CAD model directly into a part.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

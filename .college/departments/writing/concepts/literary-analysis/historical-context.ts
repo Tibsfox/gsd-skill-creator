@@ -21,6 +21,11 @@ export const historicalContext: RosettaConcept = {
       targetId: 'lang-language-culture-link',
       description: 'Language and literature are embedded in cultural context -- reading across cultures requires awareness of both',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'writ-interpretive-frameworks',
+      description: 'New Historicism is one critical lens among several; Interpretive Frameworks adds others, such as Marxist and postcolonial criticism, that also read texts through power and history.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

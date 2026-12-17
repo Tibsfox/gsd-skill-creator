@@ -19,9 +19,14 @@ export const stellarSpectroscopy: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'astro-stellar-physics',
       description: 'Spectroscopy is the observational foundation of stellar physics',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'astro-hr-diagram',
+      description: 'Spectral classes measured by spectroscopy form the temperature axis of the Hertzsprung-Russell diagram, which plots stars by temperature and luminosity',
     },
   ],
   complexPlanePosition: {

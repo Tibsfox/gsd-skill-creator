@@ -12,9 +12,14 @@ export const numberCardinality: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'math-operations-meaning',
       description: 'Number sense and cardinality are prerequisites for understanding what operations do to quantities',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'math-place-value',
+      description: 'Place value builds on cardinality, writing larger quantities by grouping them into ones, tens and hundreds so a digit\'s position sets its value',
     },
   ],
   complexPlanePosition: {

@@ -17,7 +17,7 @@ export const conservationOfEnergy: RosettaConcept = {
       description: 'Energy conservation governs the exchange between kinetic and potential energy',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'phys-thermodynamics',
       description: 'Thermodynamics extends energy conservation to include thermal energy and entropy',
     },

@@ -17,6 +17,11 @@ export const feedbackControl: RosettaConcept = {
       targetId: 'tech-inputs-processes-outputs',
       description: 'Feedback loops connect the output back to modify the input — extending the basic IPO model',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-sensor-actuator-systems',
+      description: 'The sensor and actuator in a feedback loop are real circuits: bridge sensors and thermocouples measure the output, and motor drivers carry out the correction.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

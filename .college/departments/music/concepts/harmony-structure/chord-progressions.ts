@@ -23,6 +23,11 @@ export const chordProgressions: RosettaConcept = {
       targetId: 'music-harmony',
       description: 'Chord progressions apply the harmonic principles of tonal function and voice leading in musical sequences',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mus-1.24-missed-target-harmony-secondary-dominant-chains',
+      description: 'Roman-numeral analysis of diatonic progressions extends to secondary-dominant chains, which tonicize chords other than I.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

@@ -22,6 +22,11 @@ export const constellationNavigation: RosettaConcept = {
       targetId: 'astro-earth-sky-geometry',
       description: 'Constellation navigation requires understanding how Earth\'s rotation causes the sky to appear to rotate',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'astro-telescope-basics',
+      description: 'Navigating from bright, easy patterns finds the fainter targets a telescope then reveals, and the dark-adaptation and red-light habits taught there serve both',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

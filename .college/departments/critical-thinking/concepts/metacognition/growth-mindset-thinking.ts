@@ -16,6 +16,11 @@ export const growthMindsetThinking: RosettaConcept = {
       targetId: 'crit-intellectual-humility',
       description: 'Growth mindset and intellectual humility reinforce each other — both require accepting fallibility',
     },
+    {
+      type: 'dependency',
+      targetId: 'learn-growth-mindset',
+      description: 'Applies Dweck\'s growth mindset, the belief that ability develops through effort and learning, specifically to reasoning skills',
+    },
   ],
   complexPlanePosition: {
     real: 0.2,

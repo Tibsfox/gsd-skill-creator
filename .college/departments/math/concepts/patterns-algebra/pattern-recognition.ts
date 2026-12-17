@@ -17,7 +17,7 @@ export const patternRecognition: RosettaConcept = {
       description: 'Numerical patterns require number sense to identify and describe relationships',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'math-variables-unknowns',
       description: 'Generalizing patterns uses variables to express rules that work for all cases',
     },

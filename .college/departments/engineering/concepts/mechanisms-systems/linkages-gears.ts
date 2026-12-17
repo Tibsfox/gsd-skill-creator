@@ -17,6 +17,11 @@ export const linkagesGears: RosettaConcept = {
       targetId: 'engr-simple-machines',
       description: 'Gears and linkages are mechanical advantage devices — complex applications of simple machine principles',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'phys-circular-motion',
+      description: 'Meshing gears share the same speed at their teeth, so the angular-speed ideas from circular motion explain why a smaller gear turns faster than a larger one.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

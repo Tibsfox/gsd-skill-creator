@@ -22,7 +22,7 @@ export const foodWebs: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'nutr-nutrients-functions',
+      targetId: 'nutr-macronutrients',
       description: 'Nutrients flow through food webs -- what animals eat determines what nutrients they obtain, connecting ecology to nutrition',
     },
   ],

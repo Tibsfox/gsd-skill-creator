@@ -15,7 +15,7 @@ export const phonemeInventory: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'lang-ipa-notation',
       description: 'IPA provides the notation system for describing phoneme inventories across all languages',
     },

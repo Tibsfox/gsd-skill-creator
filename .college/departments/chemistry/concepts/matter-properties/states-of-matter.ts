@@ -12,6 +12,11 @@ export const statesOfMatter: RosettaConcept = {
   panels: new Map(),
   relationships: [
     { type: 'dependency', targetId: 'chem-atomic-structure', description: 'The behavior of matter in different states is explained by atomic and molecular properties' },
+    {
+      type: 'cross-reference',
+      targetId: 'chemistry-clausius-clapeyron',
+      description: 'The Clausius-Clapeyron relation quantifies the liquid-gas boundary: saturation vapor pressure rises exponentially with temperature, about 7% per degree Celsius.',
+    },
   ],
   complexPlanePosition: { real: 0.9, imaginary: 0.1, magnitude: Math.sqrt(0.81 + 0.01), angle: Math.atan2(0.1, 0.9) },
 };

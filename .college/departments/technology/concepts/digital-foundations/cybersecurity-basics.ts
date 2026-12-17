@@ -17,6 +17,11 @@ export const cybersecurityBasics: RosettaConcept = {
       targetId: 'tech-networks-internet',
       description: 'Most cybersecurity threats are delivered or enabled through internet and network connections',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'cloud-keystone-auth',
+      description: 'Keystone, the OpenStack identity service, applies authentication and authorization in a real cloud: scoped tokens control which services and projects a user can reach.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

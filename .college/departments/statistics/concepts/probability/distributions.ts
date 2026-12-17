@@ -16,6 +16,11 @@ export const distributions: RosettaConcept = {
       targetId: 'stat-basic-probability',
       description: 'Distributions formalize basic probability into a complete mathematical description of a random variable',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'stat-sampling-surveys',
+      description: 'The Central Limit Theorem makes means of random samples approximately normal, which is why a representative sample can support inference about a whole population.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

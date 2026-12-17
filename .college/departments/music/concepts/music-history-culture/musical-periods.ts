@@ -25,6 +25,11 @@ export const musicalPeriods: RosettaConcept = {
       targetId: 'music-music-history',
       description: 'Musical period analysis deepens the music history overview with stylistic and compositional detail for each era',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'art-art-movements',
+      description: 'Baroque, Classical and Romantic music share eras with visual art movements, so comparing them shows one period\'s ideas expressed in sound and in image.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

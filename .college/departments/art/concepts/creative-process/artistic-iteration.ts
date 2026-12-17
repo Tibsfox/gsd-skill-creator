@@ -23,6 +23,11 @@ export const artisticIteration: RosettaConcept = {
       targetId: 'learn-metacognition',
       description: 'Artistic iteration applies metacognitive self-assessment to creative work',
     },
+    {
+      type: 'analogy',
+      targetId: 'writ-drafting-discovery',
+      description: 'Making studies, thumbnails and drafts before a finished work has the same structure as writing successive drafts to discover what a piece is about.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

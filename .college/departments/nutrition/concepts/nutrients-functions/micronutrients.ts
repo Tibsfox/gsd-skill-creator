@@ -22,7 +22,7 @@ export const micronutrients: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'nutr-digestion-body-systems',
+      targetId: 'nutr-digestive-process',
       description: 'Micronutrient absorption depends on the digestive system -- gut health and digestive enzyme function determine whether micronutrients reach circulation',
     },
   ],

@@ -19,6 +19,11 @@ export const propositionsTruthValues: RosettaConcept = {
       targetId: 'code-variables-data-types',
       description: 'Boolean variables in programming are propositions -- true/false values directly implement propositional logic',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'log-logical-connectives',
+      description: 'Logical connectives such as AND, OR, NOT and IF-THEN combine propositions into compound statements whose truth values follow from the parts.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

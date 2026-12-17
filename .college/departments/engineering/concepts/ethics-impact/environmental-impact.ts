@@ -17,6 +17,11 @@ export const environmentalImpact: RosettaConcept = {
       targetId: 'engr-engineering-ethics',
       description: 'Environmental responsibility is an extension of the engineer\'s ethical obligation to public welfare',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-lca-lifecycle',
+      description: 'Life cycle assessment, one tool within an EIA, is treated in depth in manufacturing as the accounting of a product\'s impacts from raw material to disposal.',
+    },
   ],
   complexPlanePosition: {
     real: 0.35,

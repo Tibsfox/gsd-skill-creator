@@ -23,6 +23,11 @@ export const appliedEthics: RosettaConcept = {
       targetId: 'philo-ethics',
       description: 'Applied ethics applies theoretical ethical frameworks to concrete situations',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-business-ethics',
+      description: 'Applied ethics brings frameworks to specific domains; bioethics is one, and business ethics is another where the same principles meet commercial decisions.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

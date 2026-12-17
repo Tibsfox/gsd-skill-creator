@@ -19,7 +19,7 @@ export const virtueEthics: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'philo-ethical-frameworks',
+      targetId: 'philo-ethics',
       description: 'Virtue ethics is one of the three major ethical frameworks alongside deontology and consequentialism',
     },
   ],

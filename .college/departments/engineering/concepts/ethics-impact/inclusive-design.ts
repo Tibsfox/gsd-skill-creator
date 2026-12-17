@@ -18,6 +18,11 @@ export const inclusiveDesign: RosettaConcept = {
       targetId: 'engr-engineering-ethics',
       description: 'Inclusive design is an ethical imperative — designing only for the average excludes significant populations',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'engr-technology-society',
+      description: 'Designing only for the average user is a case of engineering decisions embedding values and creating winners and losers, the theme of technology and society.',
+    },
   ],
   complexPlanePosition: {
     real: 0.3,

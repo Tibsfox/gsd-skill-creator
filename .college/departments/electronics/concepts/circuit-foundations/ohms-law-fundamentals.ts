@@ -14,7 +14,7 @@ export const ohmsLawFundamentals: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'elec-passive-component-behavior',
       description: "Passive component behavior extends Ohm's Law to capacitors (V=Q/C) and inductors (V=L*di/dt)",
     },

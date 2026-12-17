@@ -24,6 +24,11 @@ export const logicalFallacies: RosettaConcept = {
       targetId: 'philo-argument-structure',
       description: 'Fallacies are deviations from valid argument structure',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'philo-deductive-reasoning',
+      description: 'Affirming the consequent and denying the antecedent are invalid look-alikes of modus ponens and modus tollens, the valid forms studied in deductive reasoning.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

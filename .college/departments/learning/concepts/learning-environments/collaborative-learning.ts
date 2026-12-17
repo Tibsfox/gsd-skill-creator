@@ -24,6 +24,11 @@ export const collaborativeLearning: RosettaConcept = {
       targetId: 'learn-study-environment',
       description: 'Collaborative learning requires careful management of the study environment for productive group interaction',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'philo-socratic-method',
+      description: 'Socratic seminars are a collaborative format in their own right: peers question each other\'s claims and build on each other\'s ideas, exposing unexamined assumptions.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

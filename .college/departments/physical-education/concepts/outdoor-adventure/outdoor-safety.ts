@@ -22,6 +22,11 @@ export const outdoorSafety: RosettaConcept = {
       targetId: 'pe-injury-prevention',
       description: 'Outdoor safety extends injury prevention principles to wild environments',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'pe-hiking-navigation',
+      description: 'Navigation is the first of the 10 Essentials, so map, compass and route-finding skills from hiking and navigation are core to staying safe outdoors.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

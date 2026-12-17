@@ -23,7 +23,7 @@ export const earthSkyGeometry: RosettaConcept = {
       description: 'Newton\'s law of gravitation governs orbital mechanics underlying Earth\'s revolution',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'astro-moon-phases',
       description: 'Moon phases result from the geometry of the Earth-Moon-Sun system',
     },

@@ -23,7 +23,7 @@ export const circuitTiming: RosettaConcept = {
       description: 'Signal strength and propagation rules affect timing calculations in repeater chains',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'spatial-automated-farms',
       description: 'Clock circuits drive the timing of automated farm mechanisms like piston-powered tree farms',
     },

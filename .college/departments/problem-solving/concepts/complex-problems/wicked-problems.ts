@@ -17,6 +17,11 @@ export const wickedProblems: RosettaConcept = {
       targetId: 'prob-systems-thinking',
       description: 'Wicked problems are defined by systemic complexity — they cannot be solved without systems thinking',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-trial-error',
+      description: 'Wicked problems deny the trial-and-error loop: every attempted solution has lasting consequences, so the strategy that works for ordinary problems fails here.',
+    },
   ],
   complexPlanePosition: {
     real: 0.25,

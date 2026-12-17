@@ -21,7 +21,7 @@ export const transistorAmplifiers: RosettaConcept = {
       description: 'BJT and MOSFET operation follows from minority carrier transport in semiconductor junctions',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'elec-opamp-configurations',
       description: 'Op-amps are built from differential pairs and cascaded transistor stages',
     },

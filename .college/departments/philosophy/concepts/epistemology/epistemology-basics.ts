@@ -24,6 +24,11 @@ export const epistemologyBasics: RosettaConcept = {
       targetId: 'philo-philosophical-questioning',
       description: 'Both epistemology and philosophical questioning begin with asking how we know',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'philo-empiricism-rationalism',
+      description: 'The question of the sources of knowledge leads to the empiricism-rationalism debate: whether knowledge comes from sense experience or from reason.',
+    },
   ],
   complexPlanePosition: {
     real: 0.3,

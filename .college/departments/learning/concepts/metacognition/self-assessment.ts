@@ -24,6 +24,11 @@ export const selfAssessment: RosettaConcept = {
       targetId: 'learn-metacognition',
       description: 'Self-assessment is a core application of metacognitive skill to evaluate one\'s own knowledge state',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'crit-calibrated-confidence',
+      description: 'Calibrating confidence to actual knowledge is the study-side form of calibrated confidence, the critical-thinking habit of matching certainty to evidence.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

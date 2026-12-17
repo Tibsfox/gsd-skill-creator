@@ -17,6 +17,11 @@ export const businessFinance: RosettaConcept = {
       targetId: 'stat-ratio-analysis',
       description: 'Financial ratio analysis is the primary tool for assessing business financial health',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'stat-cash-flow-statement',
+      description: 'The cash flow statement shows the financing, investing and operating cash flows that result from a firm\'s capital-raising and working-capital decisions',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

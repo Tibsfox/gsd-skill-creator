@@ -19,6 +19,11 @@ export const moneyFunctions: RosettaConcept = {
       targetId: 'econ-supply-demand',
       description: 'Money markets work like any other market -- supply and demand for money determine the interest rate (price of money)',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'econ-banking-credit',
+      description: 'Banks build on money\'s store-of-value function by holding deposits, and through fractional-reserve lending they create new money as credit',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

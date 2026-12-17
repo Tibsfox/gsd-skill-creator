@@ -21,7 +21,7 @@ export const probabilityBasics: RosettaConcept = {
       description: 'Probability is a ratio -- the mathematical foundation is proportional reasoning',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'data-hypothesis-testing',
       description: 'Hypothesis testing is built on probability -- the p-value is a conditional probability',
     },

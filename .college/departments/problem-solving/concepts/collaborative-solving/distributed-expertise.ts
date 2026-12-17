@@ -17,6 +17,11 @@ export const distributedExpertise: RosettaConcept = {
       targetId: 'prob-group-problem-solving',
       description: 'Distributed expertise is the primary advantage of group over individual problem solving',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-decomposition',
+      description: 'Decomposing a complex problem into sub-problems lets each specialist take the part that matches their expertise and shows where results must be integrated.',
+    },
   ],
   complexPlanePosition: {
     real: 0.45,

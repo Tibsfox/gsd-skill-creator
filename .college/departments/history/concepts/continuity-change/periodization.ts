@@ -17,6 +17,11 @@ export const periodization: RosettaConcept = {
       targetId: 'hist-long-term-change',
       description: 'Periodization attempts to mark when long-term changes were significant enough to define a new era',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'music-music-history',
+      description: 'Music history\'s sequence of stylistic periods from Medieval onward is a periodization, a useful test of where era boundaries are drawn and whose perspective they reflect.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

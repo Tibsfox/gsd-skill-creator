@@ -24,6 +24,11 @@ export const intrinsicMotivation: RosettaConcept = {
       targetId: 'learn-growth-mindset',
       description: 'Intrinsic motivation and growth mindset reinforce each other: believing ability grows sustains motivation; motivation drives the practice that develops ability',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'learn-goal-setting',
+      description: 'Goal setting turns motivation into action; its mastery-focused learning goals, rather than score targets, fit the competence need that sustains intrinsic motivation.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

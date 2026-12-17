@@ -12,9 +12,14 @@ export const earthLayers: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'geo-lithosphere',
       description: 'The lithosphere (crust + upper mantle) is the layer relevant to plate motion',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'phys-magnetic-fields',
+      description: 'The liquid outer core generates Earth\'s magnetic field; physics explains how moving charges create such fields and how Earth\'s deflects the solar wind',
     },
   ],
   complexPlanePosition: {

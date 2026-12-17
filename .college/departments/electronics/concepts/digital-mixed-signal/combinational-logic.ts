@@ -21,7 +21,7 @@ export const combinationalLogic: RosettaConcept = {
       description: 'Minecraft redstone implements the same Boolean algebra as electronic CMOS logic gates',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'elec-sequential-logic-design',
       description: 'Combinational logic feeds the next-state logic in sequential circuits and state machines',
     },

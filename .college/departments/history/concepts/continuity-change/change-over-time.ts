@@ -17,6 +17,11 @@ export const changeOverTime: RosettaConcept = {
       targetId: 'hist-periodization',
       description: 'Change-over-time analysis requires a framework of periods to track change across',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'hist-historical-causation',
+      description: 'Asking whether a change was driven by internal dynamics or external forces is a causation question, linking change-over-time analysis to historical causation.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

@@ -16,6 +16,11 @@ export const populationSettlement: RosettaConcept = {
       targetId: 'geo-biomes',
       description: 'Physical geography constrains settlement — most dense populations occupy temperate, arable zones',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'geo-natural-disasters',
+      description: 'Settlement on coasts, floodplains and fault zones shapes vulnerability, which with poverty and governance decides whether a natural event becomes a catastrophe',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

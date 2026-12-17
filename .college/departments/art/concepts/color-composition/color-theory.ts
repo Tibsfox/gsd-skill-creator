@@ -17,7 +17,7 @@ export const colorTheory: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'art-color-mixing',
       description: 'Color mixing is the practical application of color theory',
     },

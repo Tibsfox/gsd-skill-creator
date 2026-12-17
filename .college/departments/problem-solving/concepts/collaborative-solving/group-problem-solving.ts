@@ -17,6 +17,11 @@ export const groupProblemSolving: RosettaConcept = {
       targetId: 'prob-brainstorming',
       description: 'Group brainstorming rules specifically address how to prevent conformity from suppressing creative ideas',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'psych-conformity-influence',
+      description: 'Conformity pressure, a main way groups fail, is explained by the Asch experiments and the normative and informational influence studied in social psychology.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

@@ -16,6 +16,11 @@ export const evaluationIteration: RosettaConcept = {
       targetId: 'prob-trial-error',
       description: 'Evaluation and iteration is the disciplined form of trial-and-error — structured feedback loops',
     },
+    {
+      type: 'dependency',
+      targetId: 'prob-problem-definition',
+      description: 'Evaluation tests a solution against the success criteria set during problem definition; without those criteria there is nothing to judge an iteration by.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

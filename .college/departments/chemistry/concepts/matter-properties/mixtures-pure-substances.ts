@@ -12,6 +12,11 @@ export const mixturesPureSubstances: RosettaConcept = {
   panels: new Map(),
   relationships: [
     { type: 'dependency', targetId: 'chem-atomic-structure', description: 'Understanding elements and compounds requires knowledge of atomic structure' },
+    {
+      type: 'cross-reference',
+      targetId: 'chem-physical-chemical-properties',
+      description: 'Mixtures are separated by physical changes that exploit differences in physical properties such as density or melting point, while splitting a compound takes a chemical change.',
+    },
   ],
   complexPlanePosition: { real: 0.75, imaginary: 0.25, magnitude: Math.sqrt(0.5625 + 0.0625), angle: Math.atan2(0.25, 0.75) },
 };

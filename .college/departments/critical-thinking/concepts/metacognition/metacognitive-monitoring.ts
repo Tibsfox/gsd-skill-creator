@@ -16,6 +16,11 @@ export const metacognitiveMonitoring: RosettaConcept = {
       targetId: 'crit-claims-facts-opinions',
       description: 'Monitoring requires distinguishing whether a current belief is a fact or an opinion',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'read-monitoring-comprehension',
+      description: 'Noticing when comprehension breaks down is applied to reading as monitoring comprehension, where readers respond with fix-up strategies such as rereading',
+    },
   ],
   complexPlanePosition: {
     real: 0.3,

@@ -12,7 +12,7 @@ export const landmarkDiscoveries: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'sci-paradigm-shifts',
       description: 'Landmark discoveries often precipitate paradigm shifts in scientific thinking',
     },

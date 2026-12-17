@@ -24,6 +24,11 @@ export const measuringPrecision: RosettaConcept = {
       targetId: 'trade-tool-safety',
       description: 'Precision measurement precedes cutting -- mistakes happen before the blade is on',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'sci-error-analysis',
+      description: 'Error analysis explains the accuracy and precision that measure twice, cut once protects, and names the instrument and human errors careful measuring guards against',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

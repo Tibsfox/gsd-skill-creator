@@ -16,6 +16,11 @@ export const climateZones: RosettaConcept = {
       targetId: 'geo-earth-moon-sun',
       description: 'Earth\'s axial tilt creates unequal solar heating that is the primary driver of climate zones',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'geo-biomes',
+      description: 'The temperature and precipitation patterns of each climate zone largely determine which biomes, such as rainforest, desert or tundra, occur there',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

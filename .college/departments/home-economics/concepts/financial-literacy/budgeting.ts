@@ -20,8 +20,13 @@ export const budgeting: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'econ-personal-finance',
+      targetId: 'econ-budgeting-saving',
       description: 'Economics department provides broader financial theory context for personal budgeting',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'domestic-saving-investing',
+      description: 'The 20% savings share of the 50/30/20 framework feeds saving and investing, where compound interest grows the surplus a budget creates.',
     },
   ],
   complexPlanePosition: {

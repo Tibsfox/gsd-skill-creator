@@ -22,6 +22,11 @@ export const sportStrategy: RosettaConcept = {
       targetId: 'pe-fundamental-movement',
       description: 'Sport strategy builds on fundamental movement skill proficiency',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'pe-individual-sports',
+      description: 'Tactical thinking about why before how is not limited to team games; individual sports apply the same strategic reasoning to solo or one-on-one competition.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

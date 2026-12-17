@@ -22,7 +22,7 @@ export const sequentialLogicDesign: RosettaConcept = {
       description: 'Next-state logic and output logic in FSMs are combinational circuits',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'elec-microcontroller-interfacing',
       description: 'MCU peripherals (UART, SPI, I2C) are sequential state machines implemented in hardware',
     },

@@ -17,6 +17,11 @@ export const longTermChange: RosettaConcept = {
       targetId: 'hist-historical-causation',
       description: 'Long-term trends represent cumulative causation rather than single pivotal causes',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'hist-turning-points',
+      description: 'Slow structural trends contrast with turning points; judging whether an event was decisive requires knowing the long-term trend it did or did not redirect.',
+    },
   ],
   complexPlanePosition: {
     real: 0.45,

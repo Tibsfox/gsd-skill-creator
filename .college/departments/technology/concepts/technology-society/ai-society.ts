@@ -17,6 +17,11 @@ export const aiSociety: RosettaConcept = {
       targetId: 'tech-digital-citizenship',
       description: 'Navigating AI-generated content critically is a key component of modern digital citizenship',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'tech-technology-ethics',
+      description: 'AI makes technology ethics questions concrete: who is harmed by algorithmic bias, and who is responsible when an automated system makes a harmful decision.',
+    },
   ],
   complexPlanePosition: {
     real: 0.35,

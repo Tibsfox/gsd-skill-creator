@@ -23,6 +23,11 @@ export const clothingCare: RosettaConcept = {
       targetId: 'domestic-home-management',
       description: 'Clothing care is home management applied to the wardrobe -- systems and routines',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'domestic-fabric-selection',
+      description: 'Care-label instructions follow from a garment\'s fiber and weave, which fabric selection covers, so knowing the fabric predicts how it should be washed and dried.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

@@ -23,6 +23,11 @@ export const balanceCoordination: RosettaConcept = {
       targetId: 'pe-fundamental-movement',
       description: 'Balance and coordination are prerequisites for refining fundamental movement skills',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'pe-locomotor-skills',
+      description: 'Dynamic balance keeps the body stable during locomotor skills like hopping, skipping and leaping, where the base of support keeps shifting.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

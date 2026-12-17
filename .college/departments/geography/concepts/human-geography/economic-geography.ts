@@ -16,6 +16,11 @@ export const economicGeography: RosettaConcept = {
       targetId: 'geo-culture-regions',
       description: 'Economic zones often correspond to cultural regions sharing trade languages and institutions',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'geo-population-settlement',
+      description: 'Resources and trade routes shape both where economic activity concentrates and where people settle, so the two spatial patterns help explain each other',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

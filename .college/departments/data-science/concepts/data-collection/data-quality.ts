@@ -22,7 +22,7 @@ export const dataQuality: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'nutr-evaluating-claims',
+      targetId: 'nutr-nutrition-research-literacy',
       description: 'Evaluating nutritional research requires the same data quality assessment skills as evaluating any dataset',
     },
   ],

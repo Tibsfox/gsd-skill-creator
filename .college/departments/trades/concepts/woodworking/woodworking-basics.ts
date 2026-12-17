@@ -25,6 +25,11 @@ export const woodworkingBasics: RosettaConcept = {
       targetId: 'trade-tool-safety',
       description: 'Woodworking requires mastery of tools and safety before working with material',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'trade-finishing',
+      description: 'Grain direction carries into finishing: surfaces are always sanded with the grain, and species such as pine and cherry need care to avoid blotchy stain',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

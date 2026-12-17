@@ -17,7 +17,7 @@ export const sourceCredibility: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'diglit-fact-checking',
       description: 'Credibility evaluation determines which sources to fact-check against',
     },

@@ -18,6 +18,11 @@ export const macronutrientRoles: RosettaConcept = {
       targetId: 'cook-micronutrient-bioavailability',
       description: 'Macronutrient composition affects micronutrient absorption -- dietary fat is required for fat-soluble vitamin uptake',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'pe-nutrition-for-fitness',
+      description: 'Applies these roles to training: carbohydrates fuel working muscles as glycogen before and during exercise, and protein supports recovery afterward',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

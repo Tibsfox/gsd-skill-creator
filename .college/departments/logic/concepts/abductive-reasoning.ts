@@ -58,7 +58,7 @@ export const abductiveReasoning: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'log-deductive-reasoning',
+      targetId: 'crit-deductive-reasoning',
       description: 'Abduction is the third mode beside deduction (truth-preserving) and induction (generalizing): it runs an inference backward from a conclusion to a candidate premise that would explain it',
     },
     {

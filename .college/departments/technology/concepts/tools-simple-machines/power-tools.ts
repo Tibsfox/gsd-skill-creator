@@ -17,6 +17,11 @@ export const powerTools: RosettaConcept = {
       targetId: 'tech-hand-tools',
       description: 'Power tools extend hand tool capabilities — understanding hand tool principles transfers to power tools',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'tech-energy-conversion',
+      description: 'Power tools are energy converters, turning electrical, pneumatic or hydraulic energy into motion; energy conversion explains the efficiency and heat losses of their motors.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

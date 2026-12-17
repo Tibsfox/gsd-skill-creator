@@ -17,7 +17,7 @@ export const controlledExperiments: RosettaConcept = {
       description: 'Understanding independent, dependent, and controlled variables is prerequisite to designing controlled experiments',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'sci-experimental-controls',
       description: 'Control groups provide the baseline against which experimental results are compared',
     },

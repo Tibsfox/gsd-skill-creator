@@ -24,6 +24,11 @@ export const growthMindset: RosettaConcept = {
       targetId: 'learn-metacognition',
       description: 'Growth mindset and metacognition both require self-awareness and honest assessment of current ability',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'learn-neuroplasticity',
+      description: 'Neuroplasticity gives the growth mindset its biological basis: practice and effort physically reshape neural connections, so ability can grow.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

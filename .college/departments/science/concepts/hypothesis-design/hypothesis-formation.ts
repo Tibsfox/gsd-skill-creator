@@ -17,7 +17,7 @@ export const hypothesisFormation: RosettaConcept = {
       description: 'Hypotheses are generated to answer specific scientific questions',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'sci-controlled-experiments',
       description: 'The hypothesis directly determines the experimental design used to test it',
     },

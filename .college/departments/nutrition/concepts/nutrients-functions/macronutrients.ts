@@ -16,7 +16,7 @@ export const macronutrients: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'nutr-digestion-body-systems',
+      targetId: 'nutr-digestive-process',
       description: 'Macronutrients are broken down by the digestive system -- understanding digestion explains how nutrients are absorbed and used',
     },
     {

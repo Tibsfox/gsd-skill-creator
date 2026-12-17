@@ -7,7 +7,7 @@ export const periodicTrends: RosettaConcept = {
   panels: new Map(),
   relationships: [
     { type: 'dependency', targetId: 'chem-periodic-table-organization', description: 'Trends are patterns within the periodic table structure' },
-    { type: 'dependency', targetId: 'chem-ionic-bonding', description: 'Electronegativity differences predict whether bonding will be ionic or covalent' },
+    { type: 'cross-reference', targetId: 'chem-ionic-bonding', description: 'Electronegativity differences predict whether bonding will be ionic or covalent' },
   ],
   complexPlanePosition: { real: 0.55, imaginary: 0.55, magnitude: Math.sqrt(0.3025 + 0.3025), angle: Math.atan2(0.55, 0.55) },
 };

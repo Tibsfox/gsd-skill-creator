@@ -22,6 +22,11 @@ export const weatherPatterns: RosettaConcept = {
       targetId: 'nature-outdoor-observation',
       description: 'Weather reading is a field observation skill applied systematically to atmospheric conditions',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'geo-weather-systems',
+      description: 'Local signs such as cloud types and falling pressure are the ground-level view of fronts and pressure systems, which explain why those signs predict change.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

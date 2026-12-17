@@ -24,6 +24,11 @@ export const birdIdentification: RosettaConcept = {
       targetId: 'nature-outdoor-observation',
       description: 'Bird identification requires the patient outdoor observation skills of the naturalist',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'nature-citizen-science',
+      description: 'Bird identification skills feed citizen science projects such as bird counts, where accurate species IDs become usable scientific data.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

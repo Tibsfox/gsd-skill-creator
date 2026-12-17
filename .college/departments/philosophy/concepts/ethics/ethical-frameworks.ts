@@ -24,6 +24,11 @@ export const ethicalFrameworks: RosettaConcept = {
       targetId: 'crit-ethical-reasoning',
       description: 'Ethical frameworks provide the theoretical basis for applied ethical reasoning',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'theo-religious-ethics',
+      description: 'The frameworks here, such as consequentialism, are secular; religious ethics is the companion study of how religious traditions answer what makes actions right or wrong.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

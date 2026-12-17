@@ -14,8 +14,13 @@ export const communicationInSolving: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'comm-structured-presentation',
+      targetId: 'comm-presentation-structure',
       description: 'Presenting a problem analysis or solution requires structured presentation skills',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-distributed-expertise',
+      description: 'Diagrams and models used to communicate a problem can serve as boundary objects, the shared representations that let specialists and non-experts integrate expertise.',
     },
   ],
   complexPlanePosition: {

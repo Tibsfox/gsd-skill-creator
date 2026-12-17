@@ -17,7 +17,7 @@ export const dataTablesGraphs: RosettaConcept = {
       description: 'Tables and graphs require correctly unitized data from precise measurement',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'sci-evidence-conclusions',
       description: 'Graphs are the primary tool for identifying patterns that support or refute hypotheses',
     },

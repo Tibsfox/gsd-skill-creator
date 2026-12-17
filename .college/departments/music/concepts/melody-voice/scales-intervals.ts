@@ -24,7 +24,7 @@ export const scalesIntervals: RosettaConcept = {
       description: 'Musical intervals are ratios of sound wave frequencies -- physics grounds music theory',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'music-harmony',
       description: 'Scales and intervals are the building blocks from which chords and harmony are constructed',
     },

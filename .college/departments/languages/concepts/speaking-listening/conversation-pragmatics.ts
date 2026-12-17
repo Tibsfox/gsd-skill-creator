@@ -21,7 +21,7 @@ export const conversationPragmatics: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'lang-language-culture',
+      targetId: 'lang-cultural-schemas',
       description: 'Pragmatic norms are culturally embedded -- politeness strategies differ systematically across language communities',
     },
   ],

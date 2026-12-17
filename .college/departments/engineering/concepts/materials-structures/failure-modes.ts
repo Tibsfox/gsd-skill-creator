@@ -18,6 +18,11 @@ export const failureModes: RosettaConcept = {
       targetId: 'engr-material-properties',
       description: 'Failure mode predictions require understanding material behavior at and beyond yield and fracture points',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-uncertainty-risk',
+      description: 'FMEA ranks how components can fail by their consequences, a form of risk management that weighs the likelihood and severity of each failure.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

@@ -17,6 +17,11 @@ export const organizationalStructure: RosettaConcept = {
       targetId: 'bus-corporations-llcs',
       description: 'Organizational structure decisions apply primarily within formally incorporated entities',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-startups-entrepreneurship',
+      description: 'Structure should match size and strategy, so a scaling startup must decide when its flat founding team needs functional or divisional units',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

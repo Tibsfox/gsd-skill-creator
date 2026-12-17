@@ -24,6 +24,11 @@ export const habitatTypes: RosettaConcept = {
       targetId: 'nature-ecology',
       description: 'Habitat types are the ecological contexts within which food webs and successions operate',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'geo-biomes',
+      description: 'Habitats such as temperate deciduous forest sit within biomes, which show how temperature, precipitation and seasonality set the broad vegetation patterns.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

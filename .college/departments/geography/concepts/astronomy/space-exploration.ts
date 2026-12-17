@@ -16,6 +16,11 @@ export const spaceExploration: RosettaConcept = {
       targetId: 'geo-solar-system',
       description: 'Space exploration missions are organized around targets within the solar system',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'astro-telescope-basics',
+      description: 'Telescopes are one of space exploration\'s main tools, and aperture, focal length and optical design set how much light an instrument like Hubble gathers and resolves',
+    },
   ],
   complexPlanePosition: {
     real: 0.45,

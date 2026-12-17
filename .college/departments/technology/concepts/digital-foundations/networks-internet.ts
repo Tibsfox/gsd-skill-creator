@@ -17,6 +17,11 @@ export const networksInternet: RosettaConcept = {
       targetId: 'tech-binary-data',
       description: 'All network communication is ultimately the transmission of binary data through physical or wireless channels',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'cloud-neutron-networking',
+      description: 'OpenStack Neutron applies IP networking inside a cloud: subnets defined in CIDR notation, routers between them, and NAT floating IPs for outside access.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

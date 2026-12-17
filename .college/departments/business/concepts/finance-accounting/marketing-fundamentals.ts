@@ -17,6 +17,11 @@ export const marketingFundamentals: RosettaConcept = {
       targetId: 'bus-supply-demand',
       description: 'Marketing seeks to shift demand curves by creating awareness and preference for the firm\'s offerings',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-market-structures',
+      description: 'Product differentiation through the 4 Ps is how firms compete under monopolistic competition, so market structure shapes how much pricing power marketing can build',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

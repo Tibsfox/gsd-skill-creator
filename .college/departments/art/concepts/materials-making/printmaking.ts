@@ -22,6 +22,11 @@ export const printmaking: RosettaConcept = {
       targetId: 'art-painting-media',
       description: 'Both use pigment application but printmaking creates multiples from a matrix',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'art-sculpture-basics',
+      description: 'Cutting a woodblock or linocut is subtractive carving, as in sculpture: material that should not print is removed, leaving the raised relief surface.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

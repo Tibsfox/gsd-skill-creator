@@ -22,7 +22,7 @@ export const globalizationTrade: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'envr-sustainability-solutions',
+      targetId: 'envr-circular-economy',
       description: 'Global trade creates environmental challenges -- supply chains generate carbon emissions that are invisible to end consumers',
     },
   ],

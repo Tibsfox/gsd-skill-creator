@@ -12,12 +12,12 @@ export const waveProperties: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'phys-sound',
       description: 'Sound waves are a concrete application of wave properties in a mechanical medium',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'phys-electromagnetic-spectrum',
       description: 'Light and all electromagnetic radiation are waves described by the same properties',
     },

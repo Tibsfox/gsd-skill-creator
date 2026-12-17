@@ -37,7 +37,7 @@ export const forwardFold: RosettaConcept = {
       description: 'Forward fold begins from Tadasana and returns to Tadasana -- the same neutral alignment principles apply',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'mb-yoga-sun-salutation',
       description: 'Forward fold appears as positions 3 and 10 in the Sun Salutation sequence',
     },

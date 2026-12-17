@@ -19,6 +19,11 @@ export const specificHeatCapacity: RosettaConcept = {
       targetId: 'cook-heat-transfer-modes',
       description: 'Specific heat determines how efficiently each heat transfer mode raises food temperature',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'cook-newtons-cooling',
+      description: 'Water\'s high specific heat is why soups cool slowly, and Newton\'s law of cooling models that curve, with mass and medium setting the cooling constant',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

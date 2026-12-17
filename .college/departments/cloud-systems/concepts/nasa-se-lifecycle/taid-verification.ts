@@ -20,7 +20,7 @@ export const taidVerification: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'cloud-se-phase-reviews',
       description: 'Verification methods are assigned to requirements before CDR review gate',
     },

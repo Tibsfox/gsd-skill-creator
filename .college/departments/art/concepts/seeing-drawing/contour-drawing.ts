@@ -10,12 +10,13 @@ export const contourDrawing: RosettaConcept = {
     'forces the eye to lead the hand, building the hand-eye coordination essential for ' +
     'accurate observation. Modified contour (occasional glances) balances accuracy with the ' +
     'perceptual depth gained from blind practice. Pure outline drawing, by contrast, ' +
-    'creates flat symbol drawings. Contour drawing engages the right hemisphere\'s ' +
-    'spatial processing, suppressing the left hemisphere\'s tendency to substitute learned symbols.',
+    'creates flat symbol drawings. Slow contour drawing keeps attention on the edges actually seen, ' +
+    'which interrupts the habit of substituting learned symbols. (The popular account that it shifts ' +
+    'drawing to the right hemisphere of the brain is not supported by neuroscience.)',
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'art-observational-drawing',
       description: 'Contour drawing is the primary technique used in observational drawing',
     },

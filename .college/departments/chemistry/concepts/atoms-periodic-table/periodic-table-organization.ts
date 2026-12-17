@@ -7,7 +7,7 @@ export const periodicTableOrganization: RosettaConcept = {
   panels: new Map(),
   relationships: [
     { type: 'dependency', targetId: 'chem-atomic-structure', description: 'The periodic table structure emerges from electron configuration patterns' },
-    { type: 'dependency', targetId: 'chem-periodic-trends', description: 'The table organizes the trends in atomic properties as a predictive tool' },
+    { type: 'cross-reference', targetId: 'chem-periodic-trends', description: 'The table organizes the trends in atomic properties as a predictive tool' },
   ],
   complexPlanePosition: { real: 0.7, imaginary: 0.35, magnitude: Math.sqrt(0.49 + 0.1225), angle: Math.atan2(0.35, 0.7) },
 };

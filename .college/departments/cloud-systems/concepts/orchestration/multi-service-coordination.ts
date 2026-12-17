@@ -21,7 +21,7 @@ export const multiServiceCoordination: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'cloud-heat-stack-templates',
       description: 'Heat automates multi-service coordination by expressing dependencies declaratively in HOT templates',
     },

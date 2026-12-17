@@ -17,6 +17,11 @@ export const materialPropertiesEngr: RosettaConcept = {
       targetId: 'engr-structural-loads',
       description: 'Material selection requires matching material strength properties to the calculated structural loads',
     },
+    {
+      type: 'dependency',
+      targetId: 'mfab-mechanical-properties',
+      description: 'Engineering material selection builds on the basic mechanical properties, such as stiffness, strength and ductility, defined in manufacturing.',
+    },
   ],
   complexPlanePosition: {
     real: 0.72,

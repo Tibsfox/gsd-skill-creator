@@ -16,6 +16,11 @@ export const macroeconomics: RosettaConcept = {
       targetId: 'bus-supply-demand',
       description: 'Macroeconomics aggregates individual supply and demand decisions into economy-wide models',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'econ-fiscal-monetary-policy',
+      description: 'Central bank interest-rate decisions and government taxing and spending are the monetary and fiscal policy tools that macroeconomics studies',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

@@ -24,6 +24,11 @@ export const celestialCoordinates: RosettaConcept = {
       targetId: 'astro-constellation-navigation',
       description: 'Celestial coordinates provide the formal grid system underlying informal constellation-based sky navigation',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'astro-telescope-basics',
+      description: 'A polar-aligned equatorial telescope mount turns on axes that match right ascension and declination, which is how it tracks the sky\'s rotation',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

@@ -17,6 +17,11 @@ export const unintendedConsequences: RosettaConcept = {
       targetId: 'hist-historical-causation',
       description: 'Unintended consequences are a category of causal outcome — effects that no actor specifically sought',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-uncertainty-risk',
+      description: 'Unintended consequences stem from complexity and incomplete information, the same uncertainty that risk management tries to anticipate before acting.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

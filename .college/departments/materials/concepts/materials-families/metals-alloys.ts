@@ -17,6 +17,11 @@ export const metalsAlloys: RosettaConcept = {
       targetId: 'mfab-microstructure',
       description: 'Alloying works by modifying microstructure — phase composition and grain structure determine alloy properties',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'chem-mixtures-pure-substances',
+      description: 'Alloys are mixtures of metals with other elements, so the chemistry of mixtures versus pure substances explains why alloy composition can vary and be tuned.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

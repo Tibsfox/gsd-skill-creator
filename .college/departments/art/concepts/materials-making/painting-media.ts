@@ -21,6 +21,11 @@ export const paintingMedia: RosettaConcept = {
       targetId: 'art-color-mixing',
       description: 'Painting requires color mixing knowledge specific to each medium',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'art-printmaking',
+      description: 'Printmaking inks share the pigment-in-binder logic of paint but are transferred from a carved or etched matrix, a contrast to direct brushwork that yields multiples.',
+    },
   ],
   complexPlanePosition: {
     real: 0.3,

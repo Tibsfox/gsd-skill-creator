@@ -17,6 +17,11 @@ export const heuristics: RosettaConcept = {
       targetId: 'prob-pattern-recognition',
       description: 'Heuristics are triggered by pattern recognition — matching a problem type to its known useful strategies',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-trial-error',
+      description: 'Heuristics such as working backwards or solving a simpler version steer trial and error toward promising candidates, so fewer blind attempts are needed.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

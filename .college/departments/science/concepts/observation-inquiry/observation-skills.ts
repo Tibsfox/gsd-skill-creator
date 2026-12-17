@@ -12,9 +12,14 @@ export const observationSkills: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'sci-scientific-questions',
       description: 'Careful observation generates the anomalies and curiosities that lead to scientific questions',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'sci-measurement-units',
+      description: 'Quantitative observations rely on measuring in standard SI units, which makes numbers recorded by different observers comparable',
     },
   ],
   complexPlanePosition: {

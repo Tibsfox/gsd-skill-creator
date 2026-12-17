@@ -16,6 +16,11 @@ export const analogicalThinking: RosettaConcept = {
       targetId: 'prob-pattern-recognition',
       description: 'Analogical thinking extends pattern recognition across domain boundaries',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'log-analogical-reasoning',
+      description: 'Logic supplies the tests for a sound analogy, many shared relevant features and few disanalogies, guarding creative analogies against misleading ones.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

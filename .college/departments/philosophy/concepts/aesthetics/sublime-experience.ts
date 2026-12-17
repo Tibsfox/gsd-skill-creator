@@ -22,6 +22,11 @@ export const sublimeExperience: RosettaConcept = {
       targetId: 'philo-art-and-beauty',
       description: 'The sublime is distinguished from beauty by the element of overwhelming power and terror',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'writ-imagery-sensory',
+      description: 'The sublime\'s vastness and overwhelming power can be evoked in writing through imagery and sensory detail, the literary route to the experience Burke described.',
+    },
   ],
   complexPlanePosition: {
     real: 0.2,

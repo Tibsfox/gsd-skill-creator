@@ -17,7 +17,7 @@ export const skillAsArtifact: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'agent-skill-privilege-boundary',
       description: 'The privilege boundary is a required field of the skill artifact manifest',
     },

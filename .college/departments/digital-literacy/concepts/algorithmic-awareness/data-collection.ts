@@ -16,7 +16,7 @@ export const dataCollection: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'diglit-recommendation-systems',
       description: 'Collected data feeds recommendation systems -- collection and use are inseparable',
     },

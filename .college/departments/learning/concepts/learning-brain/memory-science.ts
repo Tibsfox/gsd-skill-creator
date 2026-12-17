@@ -26,6 +26,11 @@ export const memoryScience: RosettaConcept = {
       targetId: 'learn-retrieval-practice',
       description: 'Retrieval practice works by reconsolidating memory at the neural level',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'learn-sleep-learning',
+      description: 'Sleep drives the storage stage: during deep sleep the hippocampus replays the day\'s experiences and transfers them to stable long-term memory.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

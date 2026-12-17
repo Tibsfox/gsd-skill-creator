@@ -16,6 +16,11 @@ export const mapTypesProjections: RosettaConcept = {
       targetId: 'geo-latitude-longitude',
       description: 'Map projections are mathematical transformations of the latitude-longitude coordinate system',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'geo-gis-spatial-analysis',
+      description: 'Because every projection distorts shape, area, distance or direction, the choice of projection matters when GIS layers are combined and measured',
+    },
   ],
   complexPlanePosition: {
     real: 0.85,

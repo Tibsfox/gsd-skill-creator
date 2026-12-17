@@ -19,6 +19,11 @@ export const micronutrientBioavailability: RosettaConcept = {
       targetId: 'cook-fermentation',
       description: 'Fermentation breaks down phytates in grains, improving mineral bioavailability',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'nutr-micronutrients',
+      description: 'Cooking-driven absorption changes act on the vitamins and minerals described in nutrition, such as fat-soluble A, D, E and K and heme versus non-heme iron',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

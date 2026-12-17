@@ -22,6 +22,11 @@ export const ritualPractice: RosettaConcept = {
       targetId: 'theo-world-religions',
       description: 'Ritual practices are embedded within and vary by religious tradition',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'theo-pilgrimage',
+      description: 'Pilgrimage, such as the hajj, is a ritual journey that fits Turner\'s pattern of separation, a liminal threshold, and return transformed',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

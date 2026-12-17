@@ -7,7 +7,8 @@ export const doubleEntry: RosettaConcept = {
   description:
     'Double-entry bookkeeping records every financial transaction as both a debit and a credit of equal value. ' +
     'This system, unchanged since Luca Pacioli codified it in 1494, ensures that the accounting equation ' +
-    '(Assets = Liabilities + Equity) always balances. Every error is detectable because the books must balance. ' +
+    '(Assets = Liabilities + Equity) always balances. The balance catches errors such as a one-sided entry or unequal amounts, ' +
+    'but not all errors: an omitted transaction, a posting to the wrong account, or two errors that cancel still balance. ' +
     'Understanding double entry is foundational for reading any financial statement.',
   panels: new Map(),
   relationships: [

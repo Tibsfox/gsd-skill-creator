@@ -22,7 +22,7 @@ export const correlation: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'nutr-evaluating-claims',
+      targetId: 'nutr-nutrition-research-literacy',
       description: 'Nutritional epidemiology is plagued by correlation-causation confusion -- the skill directly applies',
     },
   ],

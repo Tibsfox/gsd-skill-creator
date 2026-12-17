@@ -29,6 +29,11 @@ export const ratiosProportions: RosettaConcept = {
       targetId: 'cook-bakers-ratios',
       description: 'Baker\'s percentages express all ingredients as ratios to flour weight',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'math-fractions-ratios',
+      description: 'Fractions, decimals and ratios are taught there as linked representations of one relationship, grounding the a/b = c/d proportional reasoning used here',
+    },
   ],
   complexPlanePosition: {
     real,

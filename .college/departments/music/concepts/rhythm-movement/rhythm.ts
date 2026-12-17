@@ -23,7 +23,7 @@ export const rhythm: RosettaConcept = {
       description: 'Note values and time signatures are direct applications of fraction arithmetic',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'music-meter',
       description: 'Meter organizes rhythm into recurring grouped patterns with accents',
     },

@@ -16,6 +16,11 @@ export const cultureRegions: RosettaConcept = {
       targetId: 'geo-population-settlement',
       description: 'Cultural regions often align with settlement patterns — language and religion spread through migration',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'hist-global-history',
+      description: 'Cultural diffusion is a central theme of global history, which traces exchanges along networks such as the Silk Road and the Columbian Exchange',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

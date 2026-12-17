@@ -23,6 +23,11 @@ export const planetaryGeology: RosettaConcept = {
       targetId: 'astro-orbital-mechanics',
       description: 'Orbital dynamics (tidal forces, resonances) drive geological processes like volcanism on Io and ocean heating on Europa',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'astro-small-bodies',
+      description: 'Impacts by asteroids and comets make the craters whose counts date planetary surfaces, and these small bodies preserve clues to early solar system conditions',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

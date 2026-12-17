@@ -23,6 +23,11 @@ export const pipeFitting: RosettaConcept = {
       targetId: 'trade-plumbing-basics',
       description: 'Pipe fitting is the hands-on skill application of plumbing basics principles',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-joining-processes',
+      description: 'Soldered copper joints are one case of joining, and that concept compares filler-metal methods with welding, adhesives and fasteners by material and strength',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

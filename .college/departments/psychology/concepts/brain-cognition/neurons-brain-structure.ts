@@ -20,6 +20,11 @@ export const neuronsBrainStructure: RosettaConcept = {
       targetId: 'psych-memory-consolidation',
       description: 'Memory consolidation occurs in specific brain structures -- hippocampus and amygdala are key substrates for declarative and emotional memory',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'psych-mental-health-models',
+      description: 'Neurotransmitter systems such as serotonin and dopamine are part of the neurobiology that the biopsychosocial model counts among the biological factors in mental disorders.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

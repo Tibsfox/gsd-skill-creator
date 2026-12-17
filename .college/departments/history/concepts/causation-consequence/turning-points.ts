@@ -17,6 +17,11 @@ export const turningPoints: RosettaConcept = {
       targetId: 'hist-historical-causation',
       description: 'Turning points are defined by their causal weight — they are causes with disproportionate effects',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'hist-periodization',
+      description: 'Turning points often become the boundaries between named periods, so judging which events were decisive shapes how history is divided into eras.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

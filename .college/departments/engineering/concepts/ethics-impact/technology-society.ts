@@ -16,6 +16,11 @@ export const technologySociety: RosettaConcept = {
       targetId: 'engr-engineering-ethics',
       description: 'Anticipating technology\'s societal impact is an extension of the engineer\'s ethical obligations',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'tech-history-of-technology',
+      description: 'The industrial revolution, electrification and the internet are episodes in the history of technology, which supplies the case record for claims about societal impact.',
+    },
   ],
   complexPlanePosition: {
     real: 0.25,

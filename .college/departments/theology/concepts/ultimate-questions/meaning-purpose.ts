@@ -24,6 +24,11 @@ export const meaningPurpose: RosettaConcept = {
       targetId: 'theo-theodicy',
       description: 'Questions of meaning are intensified by suffering — theodicy is the theological attempt to reconcile meaning with evil',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'theo-afterlife-beliefs',
+      description: 'Aquinas places life\'s final telos, the beatific vision, after death, so beliefs about the afterlife complete many teleological accounts of meaning',
+    },
   ],
   complexPlanePosition: {
     real: 0.2,

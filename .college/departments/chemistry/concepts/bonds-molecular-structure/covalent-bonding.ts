@@ -7,7 +7,7 @@ export const covalentBonding: RosettaConcept = {
   panels: new Map(),
   relationships: [
     { type: 'dependency', targetId: 'chem-periodic-trends', description: 'Electronegativity determines whether covalent bonds are polar or nonpolar' },
-    { type: 'dependency', targetId: 'chem-molecular-geometry', description: 'Lewis structures are the input to VSEPR theory for predicting molecular geometry' },
+    { type: 'cross-reference', targetId: 'chem-molecular-geometry', description: 'Lewis structures are the input to VSEPR theory for predicting molecular geometry' },
   ],
   complexPlanePosition: { real: 0.6, imaginary: 0.5, magnitude: Math.sqrt(0.36 + 0.25), angle: Math.atan2(0.5, 0.6) },
 };

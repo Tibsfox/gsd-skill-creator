@@ -22,7 +22,7 @@ export const spatialReasoning3d: RosettaConcept = {
       description: 'Spatial reasoning requires internalizing the X/Y/Z coordinate framework',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'spatial-geometric-structures',
       description: 'Complex structures like domes and spirals require applying geometric reasoning to block space',
     },

@@ -22,6 +22,11 @@ export const artMovements: RosettaConcept = {
       targetId: 'hist-modern-history',
       description: 'Art movements respond to and reflect their historical moment',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'hist-historical-context',
+      description: 'Movements emerge from historical, social and cultural conditions, so reading a work within its historical context explains what a movement such as the Renaissance was responding to.',
+    },
   ],
   complexPlanePosition: {
     real: 0.3,

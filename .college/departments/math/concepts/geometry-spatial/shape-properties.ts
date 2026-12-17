@@ -12,9 +12,14 @@ export const shapeProperties: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'math-transformations',
       description: 'Understanding shape properties is prerequisite for reasoning about how shapes change under transformations',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'math-measurement-area',
+      description: 'Knowing a shape\'s sides and angles is what lets its area and perimeter be derived, such as counting unit squares to find a rectangle\'s area',
     },
   ],
   complexPlanePosition: {

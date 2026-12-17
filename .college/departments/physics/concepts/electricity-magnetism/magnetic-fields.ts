@@ -17,7 +17,7 @@ export const magneticFields: RosettaConcept = {
       description: 'Current-carrying wires create magnetic fields, directly linking circuits to magnetism',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'phys-electromagnetic-induction',
       description: 'Changing magnetic fields induce electric currents, unifying electricity and magnetism',
     },

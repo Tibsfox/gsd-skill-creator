@@ -22,6 +22,11 @@ export const animalTracking: RosettaConcept = {
       targetId: 'nature-outdoor-observation',
       description: 'Animal tracking is a specialized form of outdoor observation requiring developed attention',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'nature-community-monitoring',
+      description: 'Community monitoring programs use species presence as an indicator; tracking lets volunteers record elusive animals from their tracks and sign when sightings are rare.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

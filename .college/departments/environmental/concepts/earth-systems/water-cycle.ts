@@ -17,8 +17,13 @@ export const waterCycle: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'envr-climate-science',
+      targetId: 'envr-climate-impacts',
       description: 'Climate change alters the water cycle -- warmer temperatures intensify evaporation and change precipitation patterns globally',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'envr-deforestation-land-use',
+      description: 'Plants return water to the air through transpiration, so clearing forests cuts that flux and changes regional moisture and rainfall.',
     },
   ],
   complexPlanePosition: {

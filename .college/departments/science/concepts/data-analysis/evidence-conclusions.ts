@@ -17,7 +17,7 @@ export const evidenceConclusions: RosettaConcept = {
       description: 'Conclusions are drawn from patterns identified in graphs and tables of experimental data',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'sci-claims-evidence-reasoning',
       description: 'Scientific conclusions use the claims-evidence-reasoning framework for rigorous argument',
     },

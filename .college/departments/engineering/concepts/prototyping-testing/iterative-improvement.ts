@@ -17,6 +17,11 @@ export const iterativeImprovement: RosettaConcept = {
       targetId: 'engr-testing-validation',
       description: 'Iterative improvement is driven by testing results — each test cycle provides data for the next iteration',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'engr-rapid-prototyping',
+      description: 'Cheap, quick prototypes keep each test-modify-retest cycle short, which is what makes many design iterations affordable.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

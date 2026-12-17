@@ -28,7 +28,7 @@ export const constraintDecay: RosettaConcept = {
       description: 'Decay (within-task) and drift (across-task) are the two failure modes for non-functional constraints',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'agent-structured-spec-gate',
       description: 'The structured-spec gate is the upstream mitigation for constraint decay',
     },

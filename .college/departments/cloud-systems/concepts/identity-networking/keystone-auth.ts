@@ -18,12 +18,12 @@ export const keystoneAuth: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'cloud-neutron-networking',
       description: 'Neutron network operations require a valid scoped token from Keystone',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'cloud-nova-instances',
       description: 'Nova instance lifecycle operations authenticate against Keystone for every API call',
     },

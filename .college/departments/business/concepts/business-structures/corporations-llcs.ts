@@ -17,6 +17,11 @@ export const corporationsLlcs: RosettaConcept = {
       targetId: 'bus-sole-proprietorship',
       description: 'Corporations and LLCs were created to solve the unlimited liability problem of sole proprietorships',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-business-finance',
+      description: 'Issuing shares lets a corporation raise equity capital, the financing choice that business finance weighs against debt in the capital structure decision',
+    },
   ],
   complexPlanePosition: {
     real: 0.75,

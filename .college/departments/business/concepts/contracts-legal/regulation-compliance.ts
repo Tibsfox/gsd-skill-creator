@@ -17,6 +17,11 @@ export const regulationCompliance: RosettaConcept = {
       targetId: 'bus-contract-basics',
       description: 'Regulatory requirements often supplement or modify contract terms — particularly in consumer contracts',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'econ-market-failures',
+      description: 'Regulation exists to correct market failures such as externalities, so the economics of market failure explains why many of these rules exist',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

@@ -25,7 +25,7 @@ export const novaInstances: RosettaConcept = {
       description: 'Nova API calls authenticate via Keystone; Nova uses the catalog to find Neutron and Glance',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'cloud-cinder-block-storage',
       description: 'Persistent instance data lives on Cinder volumes attached to Nova instances',
     },

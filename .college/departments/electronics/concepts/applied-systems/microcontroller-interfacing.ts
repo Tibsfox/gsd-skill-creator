@@ -23,7 +23,7 @@ export const microcontrollerInterfacing: RosettaConcept = {
       description: 'MCU peripherals (UART state machine, SPI shift register, I2C protocol FSM) are sequential logic in hardware',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'elec-sensor-actuator-systems',
       description: 'Sensors connect to MCU via ADC and SPI/I2C; actuators connect via PWM and H-bridge',
     },

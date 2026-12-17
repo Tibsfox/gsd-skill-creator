@@ -25,6 +25,11 @@ export const projectPlanning: RosettaConcept = {
       targetId: 'trade-woodworking-basics',
       description: 'Project planning is applied to woodworking and other trades to coordinate materials and sequence',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'trade-measuring-precision',
+      description: 'A cut list is only as good as the measurements behind it, so measure-twice precision is what makes the materials takeoff accurate',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

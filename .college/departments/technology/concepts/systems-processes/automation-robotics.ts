@@ -18,6 +18,11 @@ export const automationRobotics: RosettaConcept = {
       targetId: 'tech-feedback-control',
       description: 'Robotic systems rely on feedback control loops to achieve precise positioning and motion control',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'tech-history-of-technology',
+      description: 'Like the steam engine and electricity before it, automation eliminates some work while creating demand for new skills, the pattern the history of technology traces.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

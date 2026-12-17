@@ -22,7 +22,7 @@ export const marketFailures: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'envr-human-impacts',
+      targetId: 'envr-pollution',
       description: 'Environmental degradation is the largest negative externality -- pollution, deforestation, and carbon emissions are market failures at scale',
     },
   ],

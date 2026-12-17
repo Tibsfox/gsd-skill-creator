@@ -23,6 +23,11 @@ export const cardiovascularFitness: RosettaConcept = {
       targetId: 'pe-fitness-training',
       description: 'Cardiovascular training is one of the primary applications of fitness training principles',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'pe-muscular-strength',
+      description: 'Cardiovascular fitness measures oxygen delivery to working muscles during sustained activity; muscular strength is the contrasting component, the force those muscles produce.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

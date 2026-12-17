@@ -18,9 +18,14 @@ export const philosophicalQuestioning: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'philo-socratic-method',
       description: 'The Socratic method operationalizes philosophical questioning as structured dialogue',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'philo-thought-experiments',
+      description: 'Open questions that need reasoning rather than empirical investigation are often pursued through thought experiments, hypothetical cases built to test intuitions.',
     },
   ],
   complexPlanePosition: {

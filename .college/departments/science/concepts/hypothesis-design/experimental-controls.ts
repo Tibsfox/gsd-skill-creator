@@ -17,7 +17,7 @@ export const experimentalControls: RosettaConcept = {
       description: 'Control groups are the mechanism by which controlled experiments isolate causal factors',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'sci-replication-reliability',
       description: 'Control groups must be replicated across trials to establish reliability',
     },

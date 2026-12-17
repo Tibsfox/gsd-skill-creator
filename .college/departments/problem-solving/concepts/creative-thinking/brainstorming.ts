@@ -17,6 +17,11 @@ export const brainstorming: RosettaConcept = {
       targetId: 'prob-problem-definition',
       description: 'Effective brainstorming is focused by a well-defined problem statement',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-evaluation-iteration',
+      description: 'Brainstorming defers judgment; the ideas it generates are tested afterwards in evaluation against the success criteria, keeping generation and evaluation separate.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

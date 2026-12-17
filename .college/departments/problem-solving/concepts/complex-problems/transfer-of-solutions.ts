@@ -17,6 +17,11 @@ export const transferOfSolutions: RosettaConcept = {
       targetId: 'prob-analogical-thinking',
       description: 'Far transfer and analogical thinking are the same cognitive process — applying deep structure across domains',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-systems-thinking',
+      description: 'Systems principles such as feedback loops and leverage points apply across climate, public health, economics and software, a clear case of principles that transfer far.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

@@ -17,6 +17,11 @@ export const startupsEntrepreneurship: RosettaConcept = {
       targetId: 'bus-corporations-llcs',
       description: 'Startups choose legal structures strategically — most growth startups incorporate as C-corps to enable VC investment',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-design-thinking',
+      description: 'Lean Startup\'s build-measure-learn loop with minimum viable products parallels design thinking\'s prototype and test phases with real users',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

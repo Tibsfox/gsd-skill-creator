@@ -22,6 +22,11 @@ export const cleaningOrganization: RosettaConcept = {
       targetId: 'domestic-home-management',
       description: 'Cleaning and organization are the core recurring tasks within the broader framework of home management',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'domestic-home-maintenance',
+      description: 'Cleaning and organization help maintain property value, a goal shared with home maintenance, the upkeep routine that zone-cleaning schedules sit alongside.',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

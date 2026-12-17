@@ -25,6 +25,11 @@ export const estimatingBidding: RosettaConcept = {
       targetId: 'trade-project-planning',
       description: 'Accurate estimating requires a complete project plan that identifies all scope items before pricing',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'trade-client-communication',
+      description: 'A bid rests on a defined scope, and client communication puts that scope, payment schedule and change-order process in writing to prevent disputes',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

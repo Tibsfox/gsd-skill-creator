@@ -16,6 +16,11 @@ export const operationsManagement: RosettaConcept = {
       targetId: 'bus-business-finance',
       description: 'Operations investments (equipment, systems) are capital budgeting decisions in business finance',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-strategic-management',
+      description: 'Operations connects strategy to execution: the plans set in strategic management cascade down to operational decisions and fail without reliable operations',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

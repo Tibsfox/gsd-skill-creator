@@ -16,6 +16,11 @@ export const hydrosphere: RosettaConcept = {
       targetId: 'geo-climate-zones',
       description: 'Ocean circulation patterns are a primary driver of regional climate zones',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'envr-water-cycle',
+      description: 'The environmental view of the water cycle adds transpiration, aquifer groundwater, freshwater scarcity and climate change\'s intensification of droughts and heavy rain',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

@@ -17,7 +17,7 @@ export const variablesUnknowns: RosettaConcept = {
       description: 'Variables emerge from the need to express pattern rules that work for any input',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'math-equations-expressions',
       description: 'Variables are the building blocks of equations and algebraic expressions',
     },

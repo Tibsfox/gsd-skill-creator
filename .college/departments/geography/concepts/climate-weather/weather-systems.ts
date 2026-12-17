@@ -16,6 +16,11 @@ export const weatherSystems: RosettaConcept = {
       targetId: 'geo-climate-zones',
       description: 'Climate zones define the typical weather envelope within which specific systems develop',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'geo-natural-disasters',
+      description: 'Hurricanes, tornadoes, droughts and floods from these weather systems are the atmospheric hazards whose impact depends on human vulnerability and land use',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

@@ -18,12 +18,12 @@ export const itemTransportSorting: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'spatial-automated-farms',
       description: 'Farm output collection requires hopper networks to transport items from drop locations to storage',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'spatial-resource-production-chains',
       description: 'Item sorting routes raw materials to processing stations in production chains',
     },

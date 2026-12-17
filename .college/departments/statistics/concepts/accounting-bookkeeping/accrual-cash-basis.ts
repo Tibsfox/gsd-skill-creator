@@ -17,6 +17,11 @@ export const accrualCashBasis: RosettaConcept = {
       targetId: 'stat-accounting-cycle',
       description: 'Adjusting entries in the accounting cycle implement the accrual method at period end',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'stat-double-entry',
+      description: 'Accrual timing is recorded through double-entry: revenue earned before payment arrives is a debit to accounts receivable and a credit to revenue.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

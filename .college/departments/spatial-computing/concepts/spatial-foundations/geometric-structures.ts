@@ -6,7 +6,7 @@ export const geometricStructures: RosettaConcept = {
   domain: 'spatial-computing',
   description:
     'Circles in block space use the discrete midpoint algorithm: for radius R, include block (x,z) if ' +
-    'x^2 + z^2 <= R^2. A radius-10 circle needs ~316 blocks in the perimeter. Spheres extend to 3D ' +
+    'x^2 + z^2 <= R^2. A filled radius-10 circle covers 317 blocks, 56 of them on its edge. Spheres extend to 3D ' +
     'using x^2 + y^2 + z^2 <= R^2. Pixel art scales characters from 2D grids: a 16x16 sprite at ' +
     '2x scale becomes 32x32 blocks. Voxel geometry means diagonal lines are staircased -- the ' +
     'steeper the angle, the more staircase-like the result. Symmetry tools: building one quadrant ' +
@@ -17,7 +17,7 @@ export const geometricStructures: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'math-geometry',
+      targetId: 'math-coordinate-geometry',
       description: 'Circle and sphere equations are direct applications of 2D/3D Euclidean geometry',
     },
     {

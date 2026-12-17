@@ -20,9 +20,14 @@ export const toolSafety: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'trade-woodworking-basics',
       description: 'Tool safety is the prerequisite for all woodworking and trades work',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'trade-power-tools',
+      description: 'Power tools apply the same reason-behind-the-rule safety to new hazards, such as preventing kickback and disconnecting power before changing blades or bits',
     },
   ],
   complexPlanePosition: {

@@ -16,6 +16,11 @@ export const historicalCausation: RosettaConcept = {
       targetId: 'hist-historical-context',
       description: 'Identifying causes requires understanding the context in which those causes operated',
     },
+    {
+      type: 'analogy',
+      targetId: 'engr-iterative-improvement',
+      description: 'Separating underlying causes from the triggering event mirrors engineering root cause analysis, which uses the 5 Whys and fishbone diagrams to look past symptoms.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

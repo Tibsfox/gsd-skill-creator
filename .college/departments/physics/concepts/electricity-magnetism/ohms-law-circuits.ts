@@ -17,7 +17,7 @@ export const ohmsLawCircuits: RosettaConcept = {
       description: 'Circuit current is the directed flow of electric charge driven by electric force',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'phys-magnetic-fields',
       description: 'Current-carrying wires create magnetic fields, linking circuits to electromagnetism',
     },

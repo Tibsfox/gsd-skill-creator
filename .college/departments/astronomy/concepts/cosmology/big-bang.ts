@@ -24,6 +24,11 @@ export const bigBang: RosettaConcept = {
       targetId: 'astro-cosmology',
       description: 'The Big Bang is the foundational event of modern cosmology, providing the framework for understanding the universe\'s history',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'astro-dark-matter-energy',
+      description: 'The expansion that began with the Big Bang is described today by the ΛCDM model, where dark matter and dark energy far outweigh the 5% that is ordinary matter',
+    },
   ],
   complexPlanePosition: {
     real: 0.3,

@@ -17,7 +17,7 @@ export const electromagneticSpectrum: RosettaConcept = {
       description: 'Electromagnetic waves share the fundamental wave properties of frequency, wavelength, and speed',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'phys-optics',
       description: 'Visible light optics is the specialized study of the electromagnetic spectrum we can see',
     },

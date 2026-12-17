@@ -17,6 +17,11 @@ export const thermalProperties: RosettaConcept = {
       targetId: 'mfab-mechanical-properties',
       description: 'Many materials lose mechanical properties (strength, stiffness) significantly at elevated temperatures',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'cook-specific-heat-capacity',
+      description: 'Heat capacity is a core thermal property; the cooking concept shows it at work in why water-rich foods heat slowly but hold heat while oil heats faster.',
+    },
   ],
   complexPlanePosition: {
     real: 0.75,

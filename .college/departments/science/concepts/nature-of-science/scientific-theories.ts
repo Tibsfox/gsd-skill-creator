@@ -13,9 +13,14 @@ export const scientificTheories: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'sci-paradigm-shifts',
       description: 'Theories are occasionally overturned or refined through paradigm shifts in scientific understanding',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'geo-lithosphere',
+      description: 'Plate tectonics, one of the thoroughly tested theories named here, unifies earthquakes, volcanoes and mountain building through moving lithospheric plates',
     },
   ],
   complexPlanePosition: {

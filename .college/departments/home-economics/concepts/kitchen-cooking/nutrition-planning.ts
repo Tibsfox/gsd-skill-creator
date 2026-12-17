@@ -19,7 +19,7 @@ export const nutritionPlanning: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'nutr-meal-planning',
+      targetId: 'nutr-diet-patterns',
       description: 'Nutrition department provides the biochemical basis for nutritional meal planning',
     },
     {

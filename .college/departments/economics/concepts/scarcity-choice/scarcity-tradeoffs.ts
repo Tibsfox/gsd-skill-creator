@@ -19,6 +19,11 @@ export const scarcityTradeoffs: RosettaConcept = {
       targetId: 'log-decision-making',
       description: 'Trade-off analysis is applied decision logic -- evaluating options under resource constraints',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'econ-opportunity-cost',
+      description: 'Opportunity cost names the value of the best alternative given up in each trade-off that scarcity forces',
+    },
   ],
   complexPlanePosition: {
     real: 0.8,

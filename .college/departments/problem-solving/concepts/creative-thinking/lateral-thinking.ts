@@ -17,6 +17,11 @@ export const lateralThinking: RosettaConcept = {
       targetId: 'prob-brainstorming',
       description: 'Lateral thinking techniques are advanced brainstorming methods for escaping conventional solution patterns',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-analogical-thinking',
+      description: 'Random entry forces a connection to an unrelated word or image, a looser relative of analogical thinking\'s structured mapping from a familiar domain.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

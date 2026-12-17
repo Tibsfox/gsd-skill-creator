@@ -21,6 +21,11 @@ export const imagerySensory: RosettaConcept = {
       targetId: 'psych-perception-construction',
       description: 'Imagery works because the brain processes vivid description similarly to actual sensory experience',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'sci-observation-skills',
+      description: 'Vivid imagery starts with observation: scientific observation\'s deliberate attention through all the senses supplies the concrete detail that imagery needs.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

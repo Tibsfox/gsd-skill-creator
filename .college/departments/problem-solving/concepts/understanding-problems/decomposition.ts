@@ -17,6 +17,11 @@ export const decomposition: RosettaConcept = {
       targetId: 'prob-problem-definition',
       description: 'Decomposition requires a clear problem definition to know what to break apart',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'code-decomposition',
+      description: 'Software applies the same strategy: an app decomposes into modules such as authentication and search, with boundaries chosen to be cohesive inside and loosely coupled.',
+    },
   ],
   complexPlanePosition: {
     real: 0.75,

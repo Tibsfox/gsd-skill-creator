@@ -16,6 +16,11 @@ export const humanResources: RosettaConcept = {
       targetId: 'bus-organizational-structure',
       description: 'HRM policies must align with organizational structure — different structures require different HR approaches',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-strategic-management',
+      description: 'HRM recruits and develops the people who carry out business strategy, so its plans follow from the goals set in strategic management',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

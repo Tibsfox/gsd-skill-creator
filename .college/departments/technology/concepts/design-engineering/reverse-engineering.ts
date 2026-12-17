@@ -17,6 +17,11 @@ export const reverseEngineering: RosettaConcept = {
       targetId: 'tech-product-design',
       description: 'Reverse engineering works backwards from the product to reconstruct the design decisions that produced it',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'engr-cad-technical-drawing',
+      description: 'Measurements taken while reverse engineering are captured as CAD models and technical drawings that document the reconstructed design and its tolerances.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

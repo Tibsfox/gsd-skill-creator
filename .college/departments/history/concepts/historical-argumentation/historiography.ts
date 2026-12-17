@@ -16,6 +16,11 @@ export const historiography: RosettaConcept = {
       targetId: 'hist-bias-in-history',
       description: 'Historiographical debates often center on how different historians\' biases shaped their interpretations',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'hist-historical-causation',
+      description: 'Many historiographical debates, such as over the causes of the Civil War, are disputes about causation that hinge on how immediate and underlying causes are weighed.',
+    },
   ],
   complexPlanePosition: {
     real: 0.35,

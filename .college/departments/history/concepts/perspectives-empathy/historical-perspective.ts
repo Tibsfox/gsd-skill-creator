@@ -16,6 +16,11 @@ export const historicalPerspective: RosettaConcept = {
       targetId: 'hist-historical-context',
       description: 'Perspective-taking requires full immersion in historical context to avoid anachronism',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'hist-bias-in-history',
+      description: 'Reconstructing what participants knew and believed goes hand in hand with spotting bias in their accounts, since every source reflects its author\'s perspective.',
+    },
   ],
   complexPlanePosition: {
     real: 0.55,

@@ -12,9 +12,14 @@ export const earthMoonSun: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'geo-climate-zones',
       description: 'Earth\'s axial tilt is the root cause of climate zone differences between equator and poles',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'astro-eclipses',
+      description: 'The astronomy treatment of eclipses details the alignments this system produces, including the umbra and penumbra that decide where a solar eclipse is total or partial',
     },
   ],
   complexPlanePosition: {

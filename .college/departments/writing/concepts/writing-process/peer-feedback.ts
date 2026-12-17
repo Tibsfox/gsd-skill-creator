@@ -20,6 +20,11 @@ export const peerFeedback: RosettaConcept = {
       targetId: 'code-peer-review',
       description: 'Workshop critique and code review follow identical principles: specific, effect-focused, non-prescriptive',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'writ-revision-strategies',
+      description: 'Workshop feedback is raw material for revision; revision strategies such as global-before-local passes turn readers\' observations into deliberate changes to the draft.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

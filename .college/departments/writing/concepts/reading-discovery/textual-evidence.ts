@@ -22,7 +22,7 @@ export const textualEvidence: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'log-deductive-reasoning',
+      targetId: 'crit-deductive-reasoning',
       description: 'Textual argument is deductive: interpretation is the conclusion, evidence is the premises',
     },
   ],

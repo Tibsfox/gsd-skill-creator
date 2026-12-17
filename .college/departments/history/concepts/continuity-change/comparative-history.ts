@@ -16,6 +16,11 @@ export const comparativeHistory: RosettaConcept = {
       targetId: 'hist-historical-causation',
       description: 'Comparative history isolates causal variables by holding context constant across different cases',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'hist-change-over-time',
+      description: 'Comparing one society across time periods rather than across regions turns comparison into change-over-time analysis: what changed, what stayed, and how fast.',
+    },
   ],
   complexPlanePosition: {
     real: 0.45,

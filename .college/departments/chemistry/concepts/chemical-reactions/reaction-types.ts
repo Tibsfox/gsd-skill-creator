@@ -7,7 +7,7 @@ export const reactionTypes: RosettaConcept = {
   panels: new Map(),
   relationships: [
     { type: 'dependency', targetId: 'chem-balancing-equations', description: 'Reaction types predict the form of the balanced equation' },
-    { type: 'dependency', targetId: 'chem-oxidation-reduction', description: 'Many reaction types involve oxidation-reduction as their driving mechanism' },
+    { type: 'cross-reference', targetId: 'chem-oxidation-reduction', description: 'Many reaction types involve oxidation-reduction as their driving mechanism' },
   ],
   complexPlanePosition: { real: 0.65, imaginary: 0.4, magnitude: Math.sqrt(0.4225 + 0.16), angle: Math.atan2(0.4, 0.65) },
 };

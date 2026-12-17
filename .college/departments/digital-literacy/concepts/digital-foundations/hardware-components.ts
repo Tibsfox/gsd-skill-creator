@@ -16,7 +16,7 @@ export const hardwareComponents: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'diglit-operating-systems',
       description: 'Operating systems manage hardware resources -- you need to know what hardware exists to understand what OS manages',
     },

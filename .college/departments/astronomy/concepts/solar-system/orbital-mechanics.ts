@@ -23,6 +23,11 @@ export const orbitalMechanics: RosettaConcept = {
       targetId: 'phys-newtons-laws',
       description: 'Kepler\'s laws follow from Newton\'s law of gravitation -- the mathematical connection is orbital mechanics',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'phys-circular-motion',
+      description: 'A circular orbit is uniform circular motion in which gravity supplies the centripetal force, the simplest case of Kepler\'s elliptical orbits',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

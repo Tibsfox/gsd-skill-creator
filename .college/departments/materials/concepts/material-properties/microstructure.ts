@@ -17,6 +17,11 @@ export const microstructure: RosettaConcept = {
       targetId: 'mfab-mechanical-properties',
       description: 'Understanding microstructure explains why the same material in different conditions has different properties',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'phys-thermodynamics',
+      description: 'Heat treatments such as annealing and quenching use heating and cooling rates, governed by heat transfer and thermodynamics, to set grain size and phases.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

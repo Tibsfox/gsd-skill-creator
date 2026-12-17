@@ -21,6 +21,11 @@ export const collaborativeTools: RosettaConcept = {
       targetId: 'code-peer-review',
       description: 'Document collaboration with comments and suggestions mirrors code review with pull requests',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'diglit-digital-footprint',
+      description: 'Version history records who changed what in a shared document, a concrete case of digital permanence: edits and comments persist and can be traced back.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

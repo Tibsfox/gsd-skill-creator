@@ -26,6 +26,11 @@ export const metacognitionConcept: RosettaConcept = {
       targetId: 'learn-retrieval-practice',
       description: 'Retrieval practice develops metacognitive accuracy by revealing actual vs. perceived knowledge',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'learn-learning-strategies-awareness',
+      description: 'Metacognitive knowledge includes knowing which study strategies actually work; Learning Strategies Awareness supplies that evidence for choosing and regulating strategies.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

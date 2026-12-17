@@ -22,6 +22,11 @@ export const artAndBeauty: RosettaConcept = {
       targetId: 'philo-aesthetics',
       description: 'Theories of beauty are the central question of philosophical aesthetics',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'philo-empiricism-rationalism',
+      description: 'Plato\'s Forms and Hume\'s empiricist account of taste reflect the rationalist and empiricist positions on whether beauty is grasped by reason or by experience.',
+    },
   ],
   complexPlanePosition: {
     real: 0.3,

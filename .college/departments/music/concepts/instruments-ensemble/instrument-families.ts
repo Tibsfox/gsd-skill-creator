@@ -24,6 +24,11 @@ export const instrumentFamilies: RosettaConcept = {
       targetId: 'music-acoustics',
       description: 'Instrument families are defined by their acoustic sound production mechanisms',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'music-ensemble-playing',
+      description: 'Ensembles are organized into sections by instrument family, so knowing how strings, winds and percussion make sound helps in balancing and blending in group playing.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

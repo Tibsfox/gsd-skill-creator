@@ -18,6 +18,11 @@ export const caramelization: RosettaConcept = {
       targetId: 'cook-maillard-reaction',
       description: 'Both produce browning but through different mechanisms -- caramelization is pure sugar pyrolysis without amino acids',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'cook-sugar-chemistry',
+      description: 'Caramel making depends on sugar chemistry: inversion splits sucrose into glucose and fructose, and preventing crystallization keeps caramel smooth',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

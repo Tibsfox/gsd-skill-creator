@@ -18,6 +18,11 @@ export const advancedMaterials: RosettaConcept = {
       targetId: 'mfab-microstructure',
       description: 'Advanced material properties arise from precisely engineered microstructures at atomic and nanoscale',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'tech-energy-conversion',
+      description: 'Piezoelectric and other smart materials act as energy converters, turning mechanical stress into electrical signals, so energy conversion and efficiency apply to them.',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

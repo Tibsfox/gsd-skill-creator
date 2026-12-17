@@ -17,6 +17,11 @@ export const ergonomics: RosettaConcept = {
       targetId: 'tech-product-design',
       description: 'Ergonomics is a core consideration in product design that must be evaluated alongside function and aesthetics',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'pe-injury-prevention',
+      description: 'Physical ergonomics and sports injury prevention guard against the same overuse causes: repetition, excessive force and poor posture or technique.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

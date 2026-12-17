@@ -18,6 +18,11 @@ export const marketStructures: RosettaConcept = {
       targetId: 'bus-supply-demand',
       description: 'Market structures modify the basic supply-demand model by introducing varying degrees of market power',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-regulation-compliance',
+      description: 'Antitrust regulation targets monopoly and oligopoly, the market structures in which a few firms hold enough market power to limit competition',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

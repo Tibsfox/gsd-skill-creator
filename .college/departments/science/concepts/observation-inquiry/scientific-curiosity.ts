@@ -16,6 +16,11 @@ export const scientificCuriosity: RosettaConcept = {
       targetId: 'crit-intellectual-humility',
       description: 'Scientific habits of mind parallel the intellectual humility cultivated in critical thinking',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'sci-scientific-questions',
+      description: 'Wonder at natural phenomena becomes productive science when vague curiosity is refined into precise, testable scientific questions',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

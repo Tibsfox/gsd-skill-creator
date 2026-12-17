@@ -20,6 +20,11 @@ export const conflictTypes: RosettaConcept = {
       targetId: 'psych-stress-response',
       description: 'Narrative conflict mirrors real psychological stress -- both reveal character under pressure',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'writ-character-development',
+      description: 'Conflict is how character is revealed and changed: the way a character meets external and internal conflict drives their development.',
+    },
   ],
   complexPlanePosition: {
     real: 0.65,

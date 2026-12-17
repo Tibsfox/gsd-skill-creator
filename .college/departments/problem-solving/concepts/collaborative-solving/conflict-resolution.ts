@@ -17,6 +17,11 @@ export const conflictResolution: RosettaConcept = {
       targetId: 'prob-group-problem-solving',
       description: 'Conflict is a normal part of group problem solving — conflict resolution enables productive continuation',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'comm-consensus-building',
+      description: 'Both separate positions from interests; once conflict is worked through that way, consensus building seeks a solution that no participant actively opposes.',
+    },
   ],
   complexPlanePosition: {
     real: 0.5,

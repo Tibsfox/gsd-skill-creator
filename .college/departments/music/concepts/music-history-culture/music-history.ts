@@ -25,6 +25,11 @@ export const musicHistory: RosettaConcept = {
       targetId: 'hist-modern-history',
       description: 'Musical periods reflect and respond to their historical and social contexts',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'music-world-music',
+      description: 'Music history as given traces the Western classical lineage from Medieval chant onward; world music extends the study beyond that single Western tradition.',
+    },
   ],
   complexPlanePosition: {
     real: 0.3,

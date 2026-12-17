@@ -15,7 +15,7 @@ export const morphology: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'lang-word-order-typology',
       description: 'Morphological type predicts word order patterns -- agglutinative languages tend to be SOV',
     },

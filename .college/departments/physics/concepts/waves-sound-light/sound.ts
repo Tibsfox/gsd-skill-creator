@@ -16,6 +16,11 @@ export const sound: RosettaConcept = {
       targetId: 'phys-wave-properties',
       description: 'Sound is a mechanical wave and exhibits all general wave properties',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'music-acoustics',
+      description: 'Pitch as frequency and loudness as amplitude are applied in instrument acoustics, which explains how strings, air columns and resonating bodies make musical sound.',
+    },
   ],
   complexPlanePosition: {
     real: 0.75,

@@ -17,6 +17,11 @@ export const algorithmicThinking: RosettaConcept = {
       targetId: 'prob-decomposition',
       description: 'Algorithms are constructed by decomposing a problem into ordered, deterministic steps',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-heuristics',
+      description: 'Algorithms guarantee a correct result while heuristics are rules of thumb without that guarantee; contrasting them shows when a reliable procedure is worth building.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

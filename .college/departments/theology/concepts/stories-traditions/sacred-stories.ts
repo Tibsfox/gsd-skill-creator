@@ -22,6 +22,11 @@ export const sacredStories: RosettaConcept = {
       targetId: 'theo-world-religions',
       description: 'Sacred stories are transmitted within and shape the identity of world religion traditions',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'theo-creation-narratives',
+      description: 'Creation narratives are a central kind of sacred story, explaining a community\'s origins and its relationship to the cosmos and the divine',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

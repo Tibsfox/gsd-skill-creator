@@ -21,7 +21,7 @@ export const fiscalMonetaryPolicy: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'econ-economic-systems',
+      targetId: 'econ-capitalism-market-economy',
       description: 'Fiscal and monetary policy debates reflect deeper disagreements about how economic systems work and the proper role of government',
     },
   ],

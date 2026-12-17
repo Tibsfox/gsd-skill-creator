@@ -24,7 +24,7 @@ export const cookingSkills: RosettaConcept = {
       description: 'Culinary-arts provides deep food science for the cooking techniques used in home cooking',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'domestic-nutrition-planning',
       description: 'Cooking skills must serve nutritional goals -- what to cook matters as much as how',
     },

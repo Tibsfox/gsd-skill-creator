@@ -17,6 +17,11 @@ export const supplyChainManufacturing: RosettaConcept = {
       targetId: 'mfab-quality-control',
       description: 'Supply chain management must ensure supplier quality matches in-house production standards',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-intellectual-property',
+      description: 'Make-or-buy decisions weigh IP: outsourcing can expose trade secrets and patented designs, so how IP is protected shapes what is kept in-house.',
+    },
   ],
   complexPlanePosition: {
     real: 0.45,

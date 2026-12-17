@@ -7,7 +7,7 @@ export const morphology: RosettaConcept = {
   panels: new Map(),
   relationships: [
     { type: 'dependency', targetId: 'read-word-learning-strategies', description: 'Morphological analysis is a core word-learning strategy' },
-    { type: 'dependency', targetId: 'read-academic-vocabulary', description: 'Academic vocabulary often derives from Latin and Greek roots accessible through morphological analysis' },
+    { type: 'cross-reference', targetId: 'read-academic-vocabulary', description: 'Academic vocabulary often derives from Latin and Greek roots accessible through morphological analysis' },
   ],
   complexPlanePosition: { real: 0.65, imaginary: 0.4, magnitude: Math.sqrt(0.4225 + 0.16), angle: Math.atan2(0.4, 0.65) },
 };

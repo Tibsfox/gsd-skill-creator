@@ -18,7 +18,7 @@ export const materialProperties: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'spatial-structural-principles',
       description: 'Material selection affects structural aesthetics and the visual weight of pillars and walls',
     },

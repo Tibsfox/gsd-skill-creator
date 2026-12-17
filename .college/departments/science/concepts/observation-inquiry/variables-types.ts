@@ -17,7 +17,7 @@ export const variablesTypes: RosettaConcept = {
       description: 'Variables are identified from the question: what changes, what is measured, what is held constant',
     },
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'sci-controlled-experiments',
       description: 'Controlling variables is the mechanism that makes an experiment fair and interpretable',
     },

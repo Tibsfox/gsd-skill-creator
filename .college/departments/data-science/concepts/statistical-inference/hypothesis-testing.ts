@@ -23,7 +23,7 @@ export const hypothesisTesting: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'log-deductive-reasoning',
+      targetId: 'crit-deductive-reasoning',
       description: 'Hypothesis testing applies the same deductive structure: if H₀ then X; we observe not-X; therefore reject H₀',
     },
     {

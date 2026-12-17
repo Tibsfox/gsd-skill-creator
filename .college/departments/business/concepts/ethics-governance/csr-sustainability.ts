@@ -17,6 +17,11 @@ export const csrSustainability: RosettaConcept = {
       targetId: 'bus-business-ethics',
       description: 'CSR is the operational expression of stakeholder ethics in business strategy',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-corporate-governance',
+      description: 'Governance is the G in the ESG metrics used to compare firms\' CSR performance, covering board oversight, executive pay and audit committees',
+    },
   ],
   complexPlanePosition: {
     real: 0.35,

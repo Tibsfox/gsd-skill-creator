@@ -23,6 +23,11 @@ export const treeIdentification: RosettaConcept = {
       targetId: 'sci-living-systems',
       description: 'Tree identification connects to plant biology and the science of living systems',
     },
+    {
+      type: 'dependency',
+      targetId: 'sci-observation-skills',
+      description: 'Tree identification is structured observation: noticing leaf arrangement, bark texture and twig details depends on basic scientific observation skills.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

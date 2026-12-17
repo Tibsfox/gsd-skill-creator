@@ -17,6 +17,11 @@ export const productDesign: RosettaConcept = {
       targetId: 'prob-design-thinking',
       description: 'Product design applies design thinking methodology — empathize with users before designing for them',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-dfm',
+      description: 'Design for Manufacturability supplies the rules behind the manufacturability side of product design, shaping parts so they can be made reliably and cheaply.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

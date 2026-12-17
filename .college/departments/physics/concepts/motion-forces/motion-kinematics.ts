@@ -12,7 +12,7 @@ export const motionKinematics: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'phys-newtons-laws',
       description: 'Newton\'s laws explain what causes the accelerations that kinematics describes',
     },

@@ -19,7 +19,7 @@ export const serverProjectPlanning: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'dependency',
+      type: 'cross-reference',
       targetId: 'spatial-role-specialization',
       description: 'Town planning requires assigning roles before construction begins to avoid conflicts',
     },

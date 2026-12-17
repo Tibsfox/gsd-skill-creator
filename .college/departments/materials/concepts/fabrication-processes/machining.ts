@@ -17,6 +17,11 @@ export const machining: RosettaConcept = {
       targetId: 'mfab-mechanical-properties',
       description: 'Machinability depends on material hardness, ductility, and thermal properties',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-tolerances-fits',
+      description: 'Machining is the usual route to tight tolerances and precise fits; the operation chosen sets the tolerance a part can realistically hold.',
+    },
   ],
   complexPlanePosition: {
     real: 0.7,

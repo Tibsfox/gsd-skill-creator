@@ -22,7 +22,7 @@ export const responsiblePractice: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'nutr-evaluating-claims',
+      targetId: 'nutr-nutrition-research-literacy',
       description: 'Nutritional science suffers from p-hacking and HARKing -- the same responsible practice principles apply',
     },
     {

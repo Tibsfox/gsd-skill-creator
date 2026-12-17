@@ -23,6 +23,11 @@ export const religiousEthics: RosettaConcept = {
       targetId: 'philo-ethics',
       description: 'Religious ethics and philosophical ethics address the same questions from different groundings',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'theo-moral-reasoning',
+      description: 'Theological moral reasoning supplies the methods behind these commitments, such as divine command theory and Aquinas\'s natural law, for discerning right action',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

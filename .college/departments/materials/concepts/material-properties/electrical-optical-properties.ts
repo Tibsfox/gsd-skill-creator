@@ -17,6 +17,11 @@ export const electricalOpticalProperties: RosettaConcept = {
       targetId: 'mfab-mechanical-properties',
       description: 'The same microstructural factors that control mechanical properties also determine electrical behavior',
     },
+    {
+      type: 'cross-reference',
+      targetId: 'elec-passive-component-behavior',
+      description: 'Dielectric constant sets how much charge a capacitor stores and magnetic properties shape inductors, linking material choice to passive component behavior in circuits.',
+    },
   ],
   complexPlanePosition: {
     real: 0.6,

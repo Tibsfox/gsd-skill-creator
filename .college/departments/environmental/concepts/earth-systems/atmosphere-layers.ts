@@ -22,7 +22,7 @@ export const atmosphereLayers: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'envr-climate-science',
+      targetId: 'envr-climate-change-evidence',
       description: 'The greenhouse effect is the mechanism of climate change -- atmospheric physics connects to observed climate trends',
     },
   ],

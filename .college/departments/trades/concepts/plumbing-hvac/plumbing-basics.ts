@@ -26,6 +26,11 @@ export const plumbingBasics: RosettaConcept = {
       targetId: 'trade-tool-safety',
       description: 'Plumbing repairs require the tool safety mindset applied to water and pipe work',
     },
+    {
+      type: 'analogy',
+      targetId: 'trade-electrical-basics',
+      description: 'Pressurized supply lines mirror an electrical circuit: water pressure plays the role of voltage, flow rate of current, and narrow pipe of resistance',
+    },
   ],
   complexPlanePosition: {
     real: 0.4,

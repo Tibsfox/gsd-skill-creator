@@ -20,7 +20,7 @@ export const ecology: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'envr-ecosystems',
+      targetId: 'envr-ecosystem-structure',
       description: 'Environmental science formalizes the ecology concepts naturalists observe in the field',
     },
     {
