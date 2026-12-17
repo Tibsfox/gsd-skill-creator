@@ -24,7 +24,7 @@ export const hausAdlerNoiseMeasure: RosettaConcept = {
     {
       type: "dependency",
       targetId: "elc-1.16-doppler-microwave-receiver",
-      description: "That receiver applies the Friis cascade where parametric-amplifier gain is high enough to make later stages negligible; noise measure extends the same cascade arithmetic to rank stages when gain is modest.",
+      description: "That receiver applies the Friis cascade where the maser's gain is high enough to keep later stages' contribution small; noise measure extends the same cascade arithmetic to rank stages when gain is modest.",
     },
     {
       type: "cross-reference",

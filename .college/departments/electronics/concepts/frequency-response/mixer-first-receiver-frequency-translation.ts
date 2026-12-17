@@ -24,7 +24,7 @@ export const mixerFirstReceiverFrequencyTranslation: RosettaConcept = {
     {
       type: "cross-reference",
       targetId: "elc-1.16-doppler-microwave-receiver",
-      description: "The superheterodyne there puts a low-noise parametric amplifier first and sets its noise bandwidth at the IF, while the mixer-first receiver omits the amplifier and obtains tunable selectivity by translating a baseband impedance to RF.",
+      description: "The Holmdel receiver there puts a low-noise maser first and sets its noise bandwidth at the 70 Mc IF, while the mixer-first receiver omits the amplifier and obtains tunable selectivity by translating a baseband impedance to RF.",
     },
     {
       type: "analogy",

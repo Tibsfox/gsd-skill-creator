@@ -54,16 +54,7 @@ export const nacaVcoBiasRegulation: RosettaConcept = {
       type: 'dependency',
       targetId: 'elc-1.11-deep-space-eclipse-dc-bias',
       description:
-        'ELC 1.0 builds forward from the ELC 1.11 supply-rail-rejection topology + ' +
-        'hold-up reservoir framing into the active-reference-anchor primitive. Both ' +
-        'degrees touch the supply-rail-discharge axis; ELC 1.11 carries it on a ' +
-        'multi-day mercury-cell stack, ELC 1.0 carries it on a 5-minute silver-zinc ' +
-        'stack. Both are first-order PSRR_VBAT-zeroing strategies; the difference is ' +
-        'that ELC 1.0 uses a built-in voltage reference (Zener) while ELC 1.11 uses a ' +
-        'separate primary-cell rail (V_CC). ELC 1.0 ships in chronological-narrative ' +
-        'time before Explorer 1 (NACA founding precedes Explorer 1 by 4 months) but ' +
-        'in build order after ELC 1.1 / 1.11 — the institution-founding capstone of ' +
-        'the tube-ge-era Domain-1 trilogy',
+        'ELC 1.0 builds forward from the ELC 1.11 supply-rail-rejection topology (a teaching model of bias regulation across the Pioneer 4 mercury-battery discharge) into the active-reference-anchor primitive. Both degrees touch the supply-rail-discharge axis; ELC 1.11 carries it across the roughly 82-hour transmitting life of the Pioneer 4 mercury batteries, ELC 1.0 carries it on a 5-minute silver-zinc stack. Both are first-order PSRR_VBAT-zeroing strategies; the difference is that ELC 1.0 uses a built-in voltage reference (Zener) while ELC 1.11 uses a separate primary-cell rail (V_CC). ELC 1.0 ships in chronological-narrative time before Explorer 1 (NACA founding precedes Explorer 1 by 4 months) but in build order after ELC 1.1 / 1.11 — the institution-founding capstone of the tube-ge-era Domain-1 trilogy',
     },
     {
       type: 'dependency',

@@ -76,11 +76,7 @@ export const fluxgateMagnetometerFrontendFrequencyResponse: RosettaConcept = {
       type: 'cross-reference',
       targetId: 'elc-1.16-doppler-microwave-receiver',
       description:
-        'Domain-3 sibling. ELC 1.16 frames frequency response at RF (parametric ' +
-        'amplifier + IF Doppler PLL). This degree (1.60) frames frequency response ' +
-        'at the opposite end of the spectrum (DC-to-Hz science instrumentation). ' +
-        'Both leverage parametric techniques but apply them to opposing bandwidth ' +
-        'regimes.',
+        'Domain-3 sibling. ELC 1.16 frames frequency response at RF (the Echo 1 Holmdel receiver: a 2390 Mc maser front end and an FM-feedback demodulator on a 70 Mc IF). This degree (1.60) frames frequency response at the opposite end of the spectrum (DC-to-Hz science instrumentation). Parametric techniques appear in both, but only as the standby up-converter receiver at Holmdel, against the parametric excitation that drives the fluxgate core here.',
     },
     {
       type: 'cross-reference',
