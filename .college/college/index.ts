@@ -41,8 +41,14 @@ export type {
   ReferencesState,
 } from './department-doctor.js';
 
+// Static source reader (concept and try-session files read as text)
+export { readConceptSource, readTrySessionSource } from './source-reader.js';
+export type { ConceptSourceFields, TrySessionSourceFields } from './source-reader.js';
+export { resolveWingDirectories } from './college-loader.js';
+
 // Types
 export type {
+  TrySessionListing,
   DepartmentSummary,
   WingContent,
   DeepReference,

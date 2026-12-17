@@ -261,11 +261,12 @@ export class DepartmentExplorer {
       }
     }
 
-    // If not found in any wing, return a placeholder
+    // Not in any wing: the concept sits in a directory no DEPARTMENT.md wing
+    // maps to (or past a wing's token budget). Say so rather than guess.
     return {
-      id: 'unknown',
-      name: 'Unknown Wing',
-      description: '',
+      id: 'unassigned',
+      name: 'Not in a wing',
+      description: "The concept's directory does not map to one of the department's wings.",
       concepts: [conceptId],
     };
   }

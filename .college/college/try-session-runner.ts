@@ -85,6 +85,7 @@ export class TrySessionRunner {
    *   1. `{basePath}/{departmentId}/try-sessions/{sessionId}.ts`  (dev sources)
    *   2. `{basePath}/{departmentId}/try-sessions/{sessionId}.js`  (compiled / dist)
    *   3. `{basePath}/{departmentId}/try-sessions/{sessionId}.json` (legacy JSON path)
+   *   4. the file whose session `id` equals `sessionId` (CollegeLoader.listTrySessions)
    *
    * TypeScript/JavaScript modules are loaded via dynamic `import()`; JSON files
    * are read with `readFileSync` and parsed. The TypeScript path wins when both
@@ -110,6 +111,16 @@ export class TrySessionRunner {
     // vitest/tsx); the .js branch handles post-build consumption from dist.
     const tsExists = existsSync(tsPath);
     const jsExists = existsSync(jsPath);
+
+    // A session's own id often differs from its file name (econ-first-market
+    // lives in first-market.json; math-solitons-first-steps in solitons.ts).
+    // When no file carries the requested name, resolve it as a session id.
+    if (!tsExists && !jsExists && !existsSync(jsonPath) && typeof loader.listTrySessions === 'function') {
+      const match = loader.listTrySessions(departmentId).find((s) => s.id === sessionId);
+      if (match && match.file !== sessionId) {
+        return TrySessionRunner.loadSession(loader, departmentId, match.file);
+      }
+    }
     if (tsExists || jsExists) {
       const modulePath = tsExists ? tsPath : jsPath;
       // `pathToFileURL` keeps dynamic `import()` working on both POSIX and Windows.
@@ -247,7 +258,8 @@ export class TrySessionRunner {
    * Get session prerequisites.
    */
   getPrerequisites(): string[] {
-    return this.definition.prerequisites;
+    // Legacy JSON sessions (the 'first-*' set) carry no prerequisites field.
+    return this.definition.prerequisites ?? [];
   }
 
   /**

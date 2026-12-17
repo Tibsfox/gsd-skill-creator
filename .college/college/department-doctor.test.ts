@@ -159,3 +159,73 @@ describe('gatherAuditInputs (fs adapter)', () => {
     expect(DEFAULT_THRESHOLDS.minConceptsPerWing).toBe(3);
   });
 });
+
+describe('departments with concepts outside wing directories', () => {
+  // Wing directories that do not match the DEPARTMENT.md wings leave the
+  // concepts unassigned; the department is then judged on its total.
+  const flat: DepartmentAuditInput = {
+    id: 'flat',
+    name: 'Flat',
+    wings: [
+      { id: 'w1', name: 'W1', conceptCount: 0 },
+      { id: 'w2', name: 'W2', conceptCount: 0 },
+    ],
+    conceptCount: 10,
+    trySessionCount: 1,
+    referencesState: 'populated',
+  };
+
+  it('does not call wings thin when the department holds enough concepts in total', () => {
+    const d = diagnoseDepartment(flat);
+    expect(d.conceptCount).toBe(10);
+    expect(d.unassignedConceptCount).toBe(10);
+    expect(d.conceptsPerWing).toBe(5);
+    expect(d.flags).toEqual([]);
+    expect(d.proposals).toEqual([]);
+    expect(d.score).toBe(1);
+  });
+
+  it('flags a thin department with one department-level proposal when the total falls short', () => {
+    const d = diagnoseDepartment({ ...flat, wings: [flat.wings[0], { id: 'w2', name: 'W2', conceptCount: 1 }], conceptCount: 2 });
+    expect(d.unassignedConceptCount).toBe(1);
+    expect(d.flags).toEqual(['thin department']);
+    const adds = d.proposals.filter((p) => p.kind === 'add-concepts');
+    expect(adds).toHaveLength(1);
+    expect(adds[0].wingId).toBeUndefined();
+    expect(adds[0].message).toBe('add 4 concept(s) across 2 wing(s) (has 2)');
+    // 2 of the 6 concepts two wings need
+    expect(d.score).toBeLessThan(1);
+  });
+
+  it('never counts fewer concepts than its wings hold', () => {
+    const d = diagnoseDepartment({ ...healthy, conceptCount: 1 });
+    expect(d.conceptCount).toBe(9);
+    expect(d.unassignedConceptCount).toBe(0);
+  });
+
+  it('reports the unassigned count in the formatted line', () => {
+    expect(formatDoctorReport(buildDoctorReport([flat]))).toContain('10 outside wings');
+  });
+
+  it('gatherAuditInputs passes the summary concept and try-session counts through', async () => {
+    const loader = {
+      listDepartments: () => ['flat'],
+      loadSummary: async (id: string) => ({
+        id,
+        name: 'Flat',
+        description: '',
+        wings: [{ id: 'w1', name: 'W1', description: '', conceptCount: 0 }],
+        entryPoint: '',
+        trySessions: [{ id: 's', name: 'S', estimatedDuration: '5 min' }],
+        trySessionCount: 4,
+        conceptCount: 7,
+        unassignedConceptCount: 7,
+        tokenCost: 0,
+      }),
+      getDepartmentPath: () => '/nonexistent/path/that/does/not/exist',
+    };
+    const [input] = await gatherAuditInputs(loader);
+    expect(input.conceptCount).toBe(7);
+    expect(input.trySessionCount).toBe(4);
+  });
+});

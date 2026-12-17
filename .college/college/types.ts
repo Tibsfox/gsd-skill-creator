@@ -21,7 +21,23 @@ export interface DepartmentSummary {
   wings: Array<{ id: string; name: string; description: string; conceptCount: number }>;
   entryPoint: string;
   trySessions: Array<{ id: string; name: string; estimatedDuration: string }>;
+  /** Every try-session in the department; trySessions may list fewer under the token budget. */
+  trySessionCount?: number;
+  /** Every concept file under concepts/, in wing subdirectories or not. */
+  conceptCount?: number;
+  /** Concepts outside the declared wings' subdirectories (flat or extra directories). */
+  unassignedConceptCount?: number;
   tokenCost: number;
+}
+
+/** One try-session as listed by CollegeLoader.listTrySessions(). */
+export interface TrySessionListing {
+  /** The session's own id (TrySessionDefinition.id). */
+  id: string;
+  name: string;
+  estimatedDuration: string;
+  /** File name without extension, as resolved by TrySessionRunner.loadSession(). */
+  file: string;
 }
 
 /** Returned by loadWing() -- full wing content under 12K tokens */
@@ -29,6 +45,8 @@ export interface WingContent {
   departmentId: string;
   wing: DepartmentWing;
   concepts: RosettaConcept[];
+  /** True when concepts were left out to stay within the active token budget. */
+  truncated?: boolean;
   tokenCost: number;
 }
 

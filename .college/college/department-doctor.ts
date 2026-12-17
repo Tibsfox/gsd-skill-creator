@@ -54,6 +54,12 @@ export interface DepartmentAuditInput {
   id: string;
   name: string;
   wings: WingCoverage[];
+  /**
+   * Every concept in the department. When it exceeds the sum over wings, the
+   * rest sit outside the declared wings' directories and coverage is judged
+   * on the department average instead of per wing.
+   */
+  conceptCount?: number;
   trySessionCount: number;
   referencesState: ReferencesState;
 }
@@ -75,6 +81,8 @@ export interface DepartmentDiagnosis {
   wingCount: number;
   conceptCount: number;
   conceptsPerWing: number;
+  /** Concepts outside the declared wings' directories. */
+  unassignedConceptCount: number;
   trySessionCount: number;
   referencesState: ReferencesState;
   /** 0..1 health, higher = healthier. */
@@ -111,11 +119,25 @@ export function diagnoseDepartment(
   thresholds: DoctorThresholds = DEFAULT_THRESHOLDS,
 ): DepartmentDiagnosis {
   const wingCount = input.wings.length;
-  const conceptCount = input.wings.reduce((acc, w) => acc + w.conceptCount, 0);
+  const assigned = input.wings.reduce((acc, w) => acc + w.conceptCount, 0);
+  const conceptCount = Math.max(assigned, input.conceptCount ?? assigned);
+  const unassignedConceptCount = conceptCount - assigned;
   const conceptsPerWing = wingCount > 0 ? round3(conceptCount / wingCount) : 0;
 
-  const thinWings = input.wings.filter((w) => w.conceptCount < thresholds.minConceptsPerWing);
-  const coverageScore = wingCount > 0 ? (wingCount - thinWings.length) / wingCount : 0;
+  // With every concept inside a wing directory, coverage is judged per wing.
+  // Otherwise the unassigned concepts cannot be credited to a wing, so the
+  // department average stands in and no single wing is called thin.
+  const perWing = unassignedConceptCount === 0;
+  const thinWings = perWing
+    ? input.wings.filter((w) => w.conceptCount < thresholds.minConceptsPerWing)
+    : [];
+  const needed = wingCount * thresholds.minConceptsPerWing;
+  const coverageScore =
+    wingCount === 0
+      ? 0
+      : perWing
+        ? (wingCount - thinWings.length) / wingCount
+        : Math.min(1, conceptCount / needed);
 
   const tryScore =
     thresholds.minTrySessions <= 0
@@ -142,6 +164,16 @@ export function diagnoseDepartment(
   }
   if (thinWings.length > 0) {
     flags.push(`${thinWings.length} thin wing(s)`);
+  }
+  if (!perWing && conceptCount < needed) {
+    const deficit = needed - conceptCount;
+    flags.push('thin department');
+    proposals.push({
+      departmentId: input.id,
+      kind: 'add-concepts',
+      message: `add ${deficit} concept(s) across ${wingCount} wing(s) (has ${conceptCount})`,
+      severity: Math.max(1, Math.ceil(deficit / Math.max(1, wingCount))),
+    });
   }
 
   if (input.trySessionCount < thresholds.minTrySessions) {
@@ -172,6 +204,7 @@ export function diagnoseDepartment(
     wingCount,
     conceptCount,
     conceptsPerWing,
+    unassignedConceptCount,
     trySessionCount: input.trySessionCount,
     referencesState: input.referencesState,
     score,
@@ -237,9 +270,10 @@ export function formatDoctorReport(report: DoctorReport): string {
   for (const d of departments) {
     const mark = d.healthy ? 'ok  ' : 'FLAG';
     const detail = d.healthy ? '' : ` — ${d.flags.join('; ')}`;
+    const unassigned = d.unassignedConceptCount > 0 ? `, ${d.unassignedConceptCount} outside wings` : '';
     lines.push(
       `  [${mark}] ${d.id} (score ${d.score}) — ${d.wingCount} wings, ` +
-        `${d.conceptCount} concepts (${d.conceptsPerWing}/wing), ` +
+        `${d.conceptCount} concepts (${d.conceptsPerWing}/wing${unassigned}), ` +
         `${d.trySessionCount} try-sessions, refs ${d.referencesState}${detail}`,
     );
   }
@@ -309,7 +343,8 @@ export async function gatherAuditInputs(loader: DoctorLoader): Promise<Departmen
         name: w.name,
         conceptCount: w.conceptCount,
       })),
-      trySessionCount: summary.trySessions.length,
+      conceptCount: summary.conceptCount,
+      trySessionCount: summary.trySessionCount ?? summary.trySessions.length,
       referencesState,
     });
   }

@@ -13,34 +13,20 @@
  * @module college/college-loader
  */
 
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync, type Dirent } from 'node:fs';
 import { join, basename } from 'node:path';
 import type {
   RosettaConcept,
   DepartmentWing,
   TokenBudgetConfig,
-  PanelId,
-  PanelExpression,
   ComplexPosition,
 } from '../rosetta-core/types.js';
 import { ConceptRegistry } from '../rosetta-core/concept-registry.js';
-import type { DepartmentSummary, WingContent, DeepReference } from './types.js';
+import type { DepartmentSummary, WingContent, DeepReference, TrySessionListing } from './types.js';
 import { countTokens, truncateToTokenBudget } from './token-counter.js';
+import { readConceptSource, readTrySessionSource } from './source-reader.js';
 
 // ─── Concept Source Extraction ───────────────────────────────────────────────
-
-/**
- * Extract a string-valued field from a concept object-literal fragment,
- * handling both single quoted strings and multiline `'a' + 'b'` concatenation.
- */
-function extractStringField(text: string, field: string): string | undefined {
-  const re = new RegExp(`${field}:\\s*((?:['"][^'"]*['"]\\s*\\+?\\s*\\n?\\s*)+)`);
-  const m = text.match(re);
-  if (!m) return undefined;
-  const parts = m[1].match(/['"]([^'"]*)['"]/g);
-  if (!parts) return undefined;
-  return parts.map((p) => p.slice(1, -1)).join('');
-}
 
 const FORBIDDEN_TOKEN =
   /\b(require|process|globalThis|global|eval|Function|import|module|exports|constructor|prototype|window|self|document|arguments|__proto__|await|async|new|delete|void|typeof|class|function|return|const|let|var|do|while|for|if|else|switch|throw|try|with)\b/;
@@ -124,42 +110,6 @@ function extractComplexPlanePosition(content: string): ComplexPosition | undefin
   return undefined;
 }
 
-/**
- * Extract panel expressions from a `panels: new Map([...])` literal. Bounded to
- * the region before `relationships` / `complexPlanePosition` so relationship
- * object literals are never mistaken for panel entries.
- */
-function extractPanels(content: string): Map<PanelId, PanelExpression> {
-  const panels = new Map<PanelId, PanelExpression>();
-  const panelsIdx = content.indexOf('panels:');
-  if (panelsIdx < 0) return panels;
-
-  let end = content.length;
-  for (const marker of ['relationships:', 'complexPlanePosition:', 'calibration:']) {
-    const i = content.indexOf(marker, panelsIdx);
-    if (i >= 0 && i < end) end = i;
-  }
-  const region = content.slice(panelsIdx, end);
-
-  const entryRe = /\[\s*['"]([^'"]+)['"]\s*,\s*\{([^{}]*)\}\s*\]/g;
-  let em: RegExpExecArray | null;
-  while ((em = entryRe.exec(region)) !== null) {
-    const key = em[1] as PanelId;
-    const body = em[2];
-    const expr: PanelExpression = { panelId: key };
-    const pid = extractStringField(body, 'panelId');
-    if (pid) expr.panelId = pid as PanelId;
-    const code = extractStringField(body, 'code');
-    if (code !== undefined) expr.code = code;
-    const explanation = extractStringField(body, 'explanation');
-    if (explanation !== undefined) expr.explanation = explanation;
-    const notes = extractStringField(body, 'pedagogicalNotes');
-    if (notes !== undefined) expr.pedagogicalNotes = notes;
-    panels.set(key, expr);
-  }
-  return panels;
-}
-
 // ─── Error Classes ───────────────────────────────────────────────────────────
 
 export class DepartmentNotFoundError extends Error {
@@ -174,6 +124,121 @@ export class WingNotFoundError extends Error {
     super(`Wing '${wingId}' not found in department '${deptId}'`);
     this.name = 'WingNotFoundError';
   }
+}
+
+// ─── Wing Lines & Concept Files ──────────────────────────────────────────────
+
+/** Separators between a wing's name and its description, earliest wins. */
+const WING_SEPARATORS = [' -- ', ' — ', ' – '];
+
+/** Slug used as a wing id: lowercase, non-alphanumerics collapsed to '-'. */
+function slugify(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
+/**
+ * Parse one `## Wings` list item: an optional `1.` number, the wing name,
+ * then a description after the earliest of ` -- `, ` — ` or ` – `.
+ */
+function parseWingLine(text: string): { id: string; name: string; description: string } {
+  const numbered = text.match(/^\d+\.\s*(.*)/);
+  const clean = (numbered ? numbered[1] : text).trim();
+  let cut = -1;
+  let sepLen = 0;
+  for (const sep of WING_SEPARATORS) {
+    const i = clean.indexOf(sep);
+    if (i >= 0 && (cut < 0 || i < cut)) {
+      cut = i;
+      sepLen = sep.length;
+    }
+  }
+  const name = (cut >= 0 ? clean.slice(0, cut) : clean).replace(/\*\*/g, '').trim();
+  const description = cut >= 0 ? clean.slice(cut + sepLen).trim() : '';
+  return { id: slugify(name), name, description };
+}
+
+/** True for a concept source file: `.ts`, not a test, barrel or department aggregate. */
+function isConceptFileName(name: string): boolean {
+  return (
+    name.endsWith('.ts') &&
+    !name.endsWith('.test.ts') &&
+    name !== 'index.ts' &&
+    !name.endsWith('-department.ts')
+  );
+}
+
+/** Concept source files under `root`, recursively, sorted. */
+function walkConceptDir(root: string): string[] {
+  const out: string[] = [];
+  if (!existsSync(root)) return out;
+  const stack: string[] = [root];
+  while (stack.length > 0) {
+    const dir = stack.pop()!;
+    let entries: Dirent[];
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      const p = join(dir, entry.name);
+      if (entry.isDirectory()) stack.push(p);
+      else if (entry.isFile() && isConceptFileName(entry.name)) out.push(p);
+    }
+  }
+  out.sort();
+  return out;
+}
+
+/**
+ * Map each wing to the `concepts/` subdirectories that hold its concepts.
+ *
+ * A directory named exactly as the wing id matches first. Otherwise a
+ * directory matches a wing when every token of the directory name appears in
+ * the wing id (`economic-organization` matches `economic-organization-markets`);
+ * a directory token of four or more letters also matches a wing token it
+ * begins (`patterns-algebra` matches `patterns-algebraic-thinking`).
+ * A directory that matches several wings goes to the one with the fewest
+ * extra tokens and stays unassigned on a tie. Directories matching no wing,
+ * and concepts sitting directly in `concepts/`, are unassigned.
+ */
+function tokenIn(token: string, wingTokens: Set<string>): boolean {
+  if (wingTokens.has(token)) return true;
+  if (token.length < 4) return false;
+  for (const w of wingTokens) if (w.startsWith(token)) return true;
+  return false;
+}
+
+export function resolveWingDirectories(
+  wingIds: string[],
+  conceptDirs: string[],
+): Map<string, string[]> {
+  const result = new Map<string, string[]>(wingIds.map((id) => [id, []]));
+  const wingTokens = new Map(wingIds.map((id) => [id, new Set(id.split('-').filter(Boolean))]));
+  for (const dir of [...conceptDirs].sort()) {
+    if (result.has(dir)) {
+      result.get(dir)!.push(dir);
+      continue;
+    }
+    const tokens = dir.split('-').filter(Boolean);
+    let best: string | undefined;
+    let bestExtra = Infinity;
+    let tie = false;
+    for (const id of wingIds) {
+      const wt = wingTokens.get(id)!;
+      if (!tokens.every((t) => tokenIn(t, wt))) continue;
+      const extra = wt.size - tokens.length;
+      if (extra < bestExtra) {
+        best = id;
+        bestExtra = extra;
+        tie = false;
+      } else if (extra === bestExtra) {
+        tie = true;
+      }
+    }
+    if (best && !tie) result.get(best)!.push(dir);
+  }
+  return result;
 }
 
 // ─── Department Markdown Parser ──────────────────────────────────────────────
@@ -222,29 +287,7 @@ function parseDepartmentMd(content: string): ParsedDepartment {
 
     // Parse wings
     if (section === 'wings' && trimmed.startsWith('- ')) {
-      const wingText = trimmed.slice(2);
-      const dashIndex = wingText.indexOf(' -- ');
-      if (dashIndex >= 0) {
-        const wingName = wingText.slice(0, dashIndex).trim();
-        const wingDesc = wingText.slice(dashIndex + 4).trim();
-        const wingId = wingName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-        wings.push({ id: wingId, name: wingName, description: wingDesc });
-      } else {
-        // Wing with number prefix (e.g., "1. Food Science -- ...")
-        const numbered = wingText.match(/^\d+\.\s*(.*)/);
-        const cleanText = numbered ? numbered[1] : wingText;
-        const dashIdx2 = cleanText.indexOf(' -- ');
-        if (dashIdx2 >= 0) {
-          const wingName = cleanText.slice(0, dashIdx2).trim();
-          const wingDesc = cleanText.slice(dashIdx2 + 4).trim();
-          const wingId = wingName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-          wings.push({ id: wingId, name: wingName, description: wingDesc });
-        } else {
-          const wingName = cleanText.trim();
-          const wingId = wingName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-          wings.push({ id: wingId, name: wingName, description: '' });
-        }
-      }
+      wings.push(parseWingLine(trimmed.slice(2)));
       continue;
     }
 
@@ -321,8 +364,12 @@ export class CollegeLoader {
   /**
    * Load summary tier (<3K tokens) for a department.
    *
-   * Reads DEPARTMENT.md, parses wings, counts concepts per wing,
-   * enforces summaryLimit token budget.
+   * Reads DEPARTMENT.md, parses wings, counts concepts per wing (through the
+   * wing's resolved `concepts/` subdirectories), counts every concept in the
+   * department, lists try-sessions, and enforces the summaryLimit token
+   * budget. When the budget is tight the description is shortened first and
+   * the try-session list is cut to what fits; `trySessionCount` always holds
+   * the full count.
    */
   async loadSummary(departmentId: string): Promise<DepartmentSummary> {
     const deptPath = join(this.basePath, departmentId);
@@ -335,56 +382,40 @@ export class CollegeLoader {
     const content = readFileSync(deptMdPath, 'utf-8');
     const parsed = parseDepartmentMd(content);
 
-    // Count concepts per wing by scanning concept directories
+    const wingDirs = this.resolveWings(deptPath, parsed.wings.map((w) => w.id));
     const wingsWithCounts = parsed.wings.map((w) => {
-      const wingConceptDir = join(deptPath, 'concepts', w.id);
-      let conceptCount = 0;
-      if (existsSync(wingConceptDir)) {
-        conceptCount = readdirSync(wingConceptDir).filter(
-          (f) => f.endsWith('.ts') && !f.endsWith('.test.ts'),
-        ).length;
-      }
+      const dirs = wingDirs.get(w.id) ?? [];
+      const conceptCount = dirs.reduce(
+        (acc, d) => acc + walkConceptDir(join(deptPath, 'concepts', d)).length,
+        0,
+      );
       return { ...w, conceptCount };
     });
+    const conceptCount = walkConceptDir(join(deptPath, 'concepts')).length;
+    const assigned = wingsWithCounts.reduce((acc, w) => acc + w.conceptCount, 0);
 
-    // Scan try-sessions directory
-    const trySessionsDir = join(deptPath, 'try-sessions');
-    const trySessions: Array<{ id: string; name: string; estimatedDuration: string }> = [];
-    if (existsSync(trySessionsDir)) {
-      for (const file of readdirSync(trySessionsDir)) {
-        if (file.endsWith('.json')) {
-          try {
-            const sessionData = JSON.parse(readFileSync(join(trySessionsDir, file), 'utf-8'));
-            trySessions.push({
-              id: sessionData.id || basename(file, '.json'),
-              name: sessionData.title || sessionData.name || basename(file, '.json'),
-              estimatedDuration: sessionData.estimatedMinutes
-                ? `${sessionData.estimatedMinutes} min`
-                : sessionData.estimatedDuration || 'unknown',
-            });
-          } catch {
-            // Skip unparseable sessions
-          }
-        }
-      }
-    }
+    const allSessions = this.listTrySessions(departmentId);
 
-    // Build the summary text for token counting
-    const summaryText = [
+    // Token budget: name and wings are fixed, the description yields first,
+    // then try-session lines are listed while they fit.
+    const limit = this.defaultBudget.summaryLimit;
+    const fixedText = [
       parsed.name,
-      parsed.description,
       ...wingsWithCounts.map((w) => `${w.name}: ${w.description} (${w.conceptCount} concepts)`),
-      ...trySessions.map((s) => `${s.name} (${s.estimatedDuration})`),
     ].join('\n');
-
     let description = parsed.description;
-    let totalTokenCost = countTokens(summaryText);
-
-    // Enforce summary limit
-    if (totalTokenCost > this.defaultBudget.summaryLimit) {
-      const result = truncateToTokenBudget(summaryText, this.defaultBudget.summaryLimit);
-      description = result.content;
-      totalTokenCost = result.tokenCost;
+    const fixedTokens = countTokens(fixedText);
+    if (countTokens(`${fixedText}\n${description}`) > limit) {
+      const room = Math.max(0, limit - fixedTokens - 1);
+      description = room > 0 ? truncateToTokenBudget(description, room).content : '';
+    }
+    let text = `${fixedText}\n${description}`;
+    const trySessions: DepartmentSummary['trySessions'] = [];
+    for (const s of allSessions) {
+      const line = `\n${s.name} (${s.estimatedDuration})`;
+      if (countTokens(text + line) > limit) break;
+      text += line;
+      trySessions.push({ id: s.id, name: s.name, estimatedDuration: s.estimatedDuration });
     }
 
     return {
@@ -394,15 +425,66 @@ export class CollegeLoader {
       wings: wingsWithCounts,
       entryPoint: parsed.entryPoint,
       trySessions,
-      tokenCost: totalTokenCost,
+      trySessionCount: allSessions.length,
+      conceptCount,
+      unassignedConceptCount: Math.max(0, conceptCount - assigned),
+      tokenCost: countTokens(text),
     };
+  }
+
+  /**
+   * List every try-session in a department's `try-sessions/` directory,
+   * sorted by file name. JSON sessions are parsed; TypeScript sessions are
+   * read as text (never executed). `file` is the name `loadSession` resolves.
+   */
+  listTrySessions(departmentId: string): TrySessionListing[] {
+    const dir = join(this.basePath, departmentId, 'try-sessions');
+    if (!existsSync(dir)) return [];
+    const out: TrySessionListing[] = [];
+    for (const file of readdirSync(dir).sort()) {
+      const full = join(dir, file);
+      if (file.endsWith('.json')) {
+        try {
+          const data = JSON.parse(readFileSync(full, 'utf-8'));
+          const stem = basename(file, '.json');
+          out.push({
+            id: data.id || stem,
+            name: data.title || data.name || stem,
+            estimatedDuration: data.estimatedMinutes
+              ? `${data.estimatedMinutes} min`
+              : data.estimatedDuration || 'unknown',
+            file: stem,
+          });
+        } catch {
+          // Skip unparseable sessions
+        }
+      } else if (file.endsWith('.ts') && !file.endsWith('.test.ts') && file !== 'index.ts') {
+        let source: string;
+        try {
+          source = readFileSync(full, 'utf-8');
+        } catch {
+          continue;
+        }
+        const stem = basename(file, '.ts');
+        for (const s of readTrySessionSource(source)) {
+          out.push({
+            id: s.id,
+            name: s.title || stem,
+            estimatedDuration: s.estimatedMinutes ? `${s.estimatedMinutes} min` : 'unknown',
+            file: stem,
+          });
+        }
+      }
+    }
+    return out;
   }
 
   /**
    * Load wing at active tier (<12K tokens).
    *
-   * Reads concept files from the wing's concept directory.
-   * Enforces activeLimit token budget.
+   * Reads concept files from the wing's resolved `concepts/` subdirectories.
+   * Concepts are listed in file order until the activeLimit budget is
+   * reached; `truncated` reports whether any were left out.
    */
   async loadWing(departmentId: string, wingId: string): Promise<WingContent> {
     const deptPath = join(this.basePath, departmentId);
@@ -420,29 +502,28 @@ export class CollegeLoader {
       throw new WingNotFoundError(departmentId, wingId);
     }
 
-    // Load concept files from the wing's directory
-    const wingConceptDir = join(deptPath, 'concepts', wingId);
+    const dirs = this.resolveWings(deptPath, parsed.wings.map((w) => w.id)).get(wingId) ?? [];
+    const files = dirs.flatMap((d) => walkConceptDir(join(deptPath, 'concepts', d)));
+
+    const limit = this.defaultBudget.activeLimit;
     const concepts: RosettaConcept[] = [];
-
-    if (existsSync(wingConceptDir)) {
-      const conceptFiles = readdirSync(wingConceptDir).filter(
-        (f) => f.endsWith('.ts') && !f.endsWith('.test.ts'),
-      );
-
-      for (const file of conceptFiles) {
-        try {
-          const filePath = join(wingConceptDir, file);
-          const fileContent = readFileSync(filePath, 'utf-8');
-
-          // Parse concept from the file content by evaluating the export
-          const concept = this.parseConceptFile(fileContent, file);
-          if (concept) {
-            concepts.push(concept);
-          }
-        } catch {
-          // Skip unparseable concept files
-        }
+    let tokenCost = countTokens(wingDef.description);
+    let truncated = false;
+    for (const filePath of files) {
+      let concept: RosettaConcept | null = null;
+      try {
+        concept = this.parseConceptFile(readFileSync(filePath, 'utf-8'), basename(filePath));
+      } catch {
+        // Skip unparseable concept files
       }
+      if (!concept) continue;
+      const cost = countTokens(`${concept.name}: ${concept.description}\n`);
+      if (tokenCost + cost > limit) {
+        truncated = true;
+        break;
+      }
+      concepts.push(concept);
+      tokenCost += cost;
     }
 
     const wing: DepartmentWing = {
@@ -452,18 +533,34 @@ export class CollegeLoader {
       concepts: concepts.map((c) => c.id),
     };
 
-    // Calculate token cost from concept descriptions
-    const conceptText = concepts
-      .map((c) => `${c.name}: ${c.description}`)
-      .join('\n');
-    const tokenCost = countTokens(conceptText + wingDef.description);
-
     return {
       departmentId,
       wing,
       concepts,
-      tokenCost: Math.min(tokenCost, this.defaultBudget.activeLimit),
+      truncated,
+      tokenCost,
     };
+  }
+
+  /**
+   * Load every concept in a department, wherever it sits under `concepts/`
+   * (wing subdirectories or the flat root). Unparseable files are skipped.
+   */
+  loadDepartmentConcepts(departmentId: string): RosettaConcept[] {
+    const deptPath = join(this.basePath, departmentId);
+    if (!existsSync(join(deptPath, 'DEPARTMENT.md'))) {
+      throw new DepartmentNotFoundError(departmentId);
+    }
+    const concepts: RosettaConcept[] = [];
+    for (const file of walkConceptDir(join(deptPath, 'concepts'))) {
+      try {
+        const concept = this.parseConceptFile(readFileSync(file, 'utf-8'), basename(file));
+        if (concept) concepts.push(concept);
+      } catch {
+        // Skip unreadable files
+      }
+    }
+    return concepts;
   }
 
   /**
@@ -540,69 +637,39 @@ export class CollegeLoader {
   // ─── Private Helpers ────────────────────────────────────────────────────────
 
   /**
-   * Parse a concept from a TypeScript file by extracting the object literal.
-   * This is a simple parser that extracts id, name, domain, description.
+   * Map wing ids to their `concepts/` subdirectories (see resolveWingDirectories).
+   */
+  private resolveWings(deptPath: string, wingIds: string[]): Map<string, string[]> {
+    const conceptsRoot = join(deptPath, 'concepts');
+    let dirs: string[] = [];
+    if (existsSync(conceptsRoot)) {
+      try {
+        dirs = readdirSync(conceptsRoot, { withFileTypes: true })
+          .filter((e) => e.isDirectory())
+          .map((e) => e.name);
+      } catch {
+        dirs = [];
+      }
+    }
+    return resolveWingDirectories(wingIds, dirs);
+  }
+
+  /**
+   * Parse a concept from a TypeScript file without executing it. Scalar
+   * fields, panels and relationships are read from the exported concept
+   * object literal by source-reader.ts; the Complex Plane position is
+   * evaluated by extractComplexPlanePosition within its arithmetic grammar.
    */
   private parseConceptFile(content: string, filename: string): RosettaConcept | null {
-    // Key the scalar fields on the exported RosettaConcept literal. Objects
-    // declared before it (for example a creditTradition({ id, name, ... })
-    // record) carry their own id/name/description, which must not be taken
-    // for the concept's. Files without such an export are parsed whole.
-    const exportAt = content.search(/export\s+const\s+\w+\s*:\s*RosettaConcept\s*=\s*\{/);
-    const body = exportAt >= 0 ? content.slice(exportAt) : content;
-
-    // Extract id
-    const idMatch = body.match(/id:\s*['"]([^'"]+)['"]/);
-    const nameMatch = body.match(/name:\s*['"]([^'"]+)['"]/);
-    const domainMatch = body.match(/domain:\s*['"]([^'"]+)['"]/);
-
-    // Extract description -- handle multiline string concatenation
-    let description = '';
-    const descMatch = body.match(/description:\s*['"]([^'"]*)['"]/);
-    if (descMatch) {
-      description = descMatch[1];
-    } else {
-      // Try multiline concatenation: description: 'part1' +\n    'part2'
-      const multiDescMatch = body.match(/description:\s*((?:['"][^'"]*['"]\s*\+?\s*\n?\s*)+)/);
-      if (multiDescMatch) {
-        const parts = multiDescMatch[1].match(/['"]([^'"]*)['"]/g);
-        if (parts) {
-          description = parts.map((p) => p.slice(1, -1)).join('');
-        }
-      }
-    }
-
-    // Extract relationships
-    const relationships: Array<{ type: 'dependency' | 'analogy' | 'cross-reference'; targetId: string; description: string }> = [];
-    const relMatch = body.match(/relationships:\s*\[([\s\S]*?)\]/);
-    if (relMatch) {
-      const relContent = relMatch[1];
-      const relEntries = relContent.match(/\{[\s\S]*?\}/g);
-      if (relEntries) {
-        for (const entry of relEntries) {
-          const typeM = entry.match(/type:\s*['"]([^'"]+)['"]/);
-          const targetM = entry.match(/targetId:\s*['"]([^'"]+)['"]/);
-          const descM = entry.match(/description:\s*['"]([^'"]+)['"]/);
-          if (typeM && targetM && descM) {
-            relationships.push({
-              type: typeM[1] as 'dependency' | 'analogy' | 'cross-reference',
-              targetId: targetM[1],
-              description: descM[1],
-            });
-          }
-        }
-      }
-    }
-
-    if (!idMatch) return null;
-
+    const fields = readConceptSource(content);
+    if (!fields) return null;
     return {
-      id: idMatch[1],
-      name: nameMatch ? nameMatch[1] : basename(filename, '.ts'),
-      domain: domainMatch ? domainMatch[1] : 'unknown',
-      description,
-      panels: extractPanels(content),
-      relationships,
+      id: fields.id,
+      name: fields.name ?? basename(filename, '.ts'),
+      domain: fields.domain ?? 'unknown',
+      description: fields.description ?? '',
+      panels: fields.panels,
+      relationships: fields.relationships,
       complexPlanePosition: extractComplexPlanePosition(content),
     };
   }
@@ -642,35 +709,6 @@ export class CollegeLoader {
    * directory, skipping tests, aggregators, and index barrels.
    */
   private walkConceptFiles(deptPath: string): string[] {
-    const conceptsRoot = join(deptPath, 'concepts');
-    const out: string[] = [];
-    if (!existsSync(conceptsRoot)) return out;
-
-    const stack: string[] = [conceptsRoot];
-    while (stack.length > 0) {
-      const dir = stack.pop()!;
-      let entries: ReturnType<typeof readdirSync>;
-      try {
-        entries = readdirSync(dir, { withFileTypes: true });
-      } catch {
-        continue;
-      }
-      for (const entry of entries) {
-        const p = join(dir, entry.name);
-        if (entry.isDirectory()) {
-          stack.push(p);
-        } else if (
-          entry.isFile() &&
-          entry.name.endsWith('.ts') &&
-          !entry.name.endsWith('.test.ts') &&
-          entry.name !== 'index.ts' &&
-          !entry.name.endsWith('-department.ts')
-        ) {
-          out.push(p);
-        }
-      }
-    }
-    out.sort();
-    return out;
+    return walkConceptDir(join(deptPath, 'concepts'));
   }
 }
