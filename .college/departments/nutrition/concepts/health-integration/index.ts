@@ -4,3 +4,4 @@
  */
 export { dietPatterns } from './diet-patterns.js';
 export { healthIntegration } from './health-integration.js';
+export { lifespanNutrition } from './lifespan-nutrition.js';

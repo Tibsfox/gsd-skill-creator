@@ -4,3 +4,4 @@
  */
 export { renewableEnergy } from './renewable-energy.js';
 export { circularEconomy } from './circular-economy.js';
+export { conservationStrategies } from './conservation-strategies.js';

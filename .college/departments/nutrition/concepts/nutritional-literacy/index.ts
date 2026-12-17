@@ -4,3 +4,4 @@
  */
 export { readingFoodLabels } from './reading-food-labels.js';
 export { nutritionResearchLiteracy } from './nutrition-research-literacy.js';
+export { foodMarketing } from './food-marketing.js';

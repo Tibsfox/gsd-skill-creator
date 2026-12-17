@@ -4,3 +4,4 @@
  */
 export { deforestationLandUse } from './deforestation-land-use.js';
 export { pollution } from './pollution.js';
+export { invasiveSpecies } from './invasive-species.js';
