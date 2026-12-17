@@ -7,7 +7,7 @@ summary: >
   18-month arXiv scans (234 more College concepts, two studies and 38 skill
   refinements), a dream session's follow-up on finding identity and a shared
   sweep census, a deep dive on self-improving agents (an attempt ledger,
-  a paired acceptance gate, an improve command, three dream phases, four new
+  a paired acceptance gate, an improve command, three dream phases, three new
   skills and a study), and a five-round review of the College that fixed its
   loader, cleared every broken reference and dependency cycle, wrote 137
   concepts and corrected the NASA-series electronics concepts against a
@@ -96,7 +96,8 @@ empty for every class but one.
   `dream judge --migrate` rewrites an older ledger to the new keys. On the
   recorded findings, identity loss on replay fell from 3.07% to 0.90%.
 - **Sweep census.** Provenance and index promotion share one census of the
-  memory sweep (`ENGINE_VERSION` 2026-12-13.2). On the 2026-12-13 record the
+  memory sweep (introduced at `ENGINE_VERSION` 2026-12-13.2; the engine is at 2026-12-16.1
+  in this release). On the 2026-12-13 record the
   provenance headline's precision rose from 19.1% to 52.7%; that threshold was
   chosen after seeing that record, so it needs checking on later ones.
 - **Reviewer timeout.** `critique` and `skill ship` take
@@ -123,9 +124,10 @@ nothing in it edits a skill, a hook or a memory by itself.
   test.
 - **Three dream phases**: verdict integrity, memory worth and improvement. The
   lucid phase keeps an idea archive, and withheld ideas stay out of it.
-- **Kill switches**: six `*_disabled` keys under
-  `gsd-skill-creator.feature_flags` (documented in `docs/feature-flags.md`).
-  Each behaviour is on while its key is missing or `false`.
+- **Kill switches**: seven `*_disabled` keys under
+  `gsd-skill-creator.feature_flags` (documented in `docs/feature-flags.md`),
+  one of them for the `improve` command. Each behaviour is on while its key
+  is missing or `false`.
 - **Skills**: three new audits (`research-record-claim-audit`,
   `skill-collection-seam-audit`, `skill-edit-generalization-check`) and eight
   refined skills, each through two independent reviews and the live ship gate.
@@ -191,11 +193,70 @@ those changes are not in this release's diff.
 
 ## Ship review
 
-To be completed after the review.
+The adversarial ship review ran as five independent read-only reviewers
+(`gsd-verifier` agents, one lens each) on `85534f0e0..452f6cc5f`:
+self-improvement and CLI correctness, dream correctness, College harness
+correctness and CI portability, security, privacy and skills, and docs
+accuracy, tests and content sampling. No workflow run was used. Three of the
+reviewers then read the fix commits in a second round.
+
+The first round raised 48 findings: 3 MAJOR, 31 MINOR and 14 INFO, no
+BLOCKER. Two were not real when checked: the Vanguard 1 beacon wiring matches
+the concept's own circuit deck (three series pairs of two parallel cells), and
+arXiv:2608.00223 was submitted on 31 July 2026, so "July-2026" is right. Three
+security MINORs followed existing conventions and needed no change. The
+second round raised 5 more MINORs and no MAJOR. Of 35 confirmed findings, 30
+were fixed in code before the first push:
+
+- **MAJOR: `dream judge --migrate` counted every migrated verdict twice.**
+  Migration re-keyed the ledger and left the verdict log under the old keys,
+  so verdict-integrity saw each verdict twice and could raise a false bulk
+  burst. A re-keyed entry now keeps its old keys in `formerKeys`, old-key log
+  lines are read under the new key, and a ledger migrated before the fix is
+  matched by judgment time, verdict, phase and rule, one to one.
+- **MAJOR: the DEPARTMENT.md concept-list check covered almost nothing.** It
+  read only bullet lines, so the table-style lists in adaptive-systems and
+  mathematics (219 rows) were never checked. It now reads table rows and
+  fails a Concepts section that yields no id. It found three wrong ids, now
+  fixed.
+- **MAJOR: the release notes still had placeholder sections.** This section,
+  Verification and Gate are filled.
+- **Dream.** The fingerprint folds in a digest of the verdict ledger, each
+  migrate keeps its own backup, migration lists verdict conflicts, a verdict
+  stored under a fallback key is found once the key collision is gone, and
+  one relation verdict goes to one finding per record.
+- **`improve` and `skill ship`.** A value flag no longer takes the next
+  flag as its value, `--json` errors are one JSON document, the ledger and
+  kill switches are read from the repository root, the skill name skips the
+  values of every value flag, a reviewer timeout above 2^31-1 ms is
+  rejected, a pass after a rejected attempt is recorded, and a mistyped
+  skill name no longer adds a warning.
+- **College.** Concept paths sort the same on every platform, CI runs
+  `npm run typecheck:college`, the built CLI names the Node.js version it
+  needs (22.18.0) when a College import fails to load, and the concept-count
+  floor rises to 1,800.
+- **Docs and content.** The seventh kill switch (`improve_cli_disabled`) is
+  seeded and documented, the dream guide's phase count and migrate notes are
+  corrected, the Doppler receiver concept separates its predicted and
+  measured system temperatures, and a test that could skip on a developer
+  machine now runs everywhere.
+
+The five open MINORs are listed under Still Open.
 
 ## Verification
 
-To be completed after the gate.
+- A scan of every added line in the range for personal details, machine
+  paths, credentials and the names of withheld memories ran before the first
+  push. It found only never-surface category labels that the published skills
+  already carry.
+- `npm run test:chokepoints` passes: the one new process call goes through
+  `ensureProcessAllowed`, and no new file needs the loader or egress checks.
+- `npx tsc --noEmit` and `npm run typecheck:college` are clean after the last
+  fix commit.
+- The test files touched by the fixes pass: the dream lane (52 files, 1,138
+  tests), the self-improvement and CLI files (28 files, 495 tests) and the
+  College files with the CI tool tests (52 files, 2,005 tests).
+- The full suite, the tools suite and CI are recorded under Gate.
 
 ## Decisions Made
 
@@ -272,6 +333,17 @@ To be completed after the gate.
   pages' predictions (ELC 1.9, 1.11, 1.46 and 1.47).
 - **Held skills**: four skills that name never-surface category labels are
   not published to Tibsfox/skills; their older versions are.
+- **Open review MINORs**:
+  - `.college/` is not in the npm package's `files`; the CLI reads the College
+    from the working directory or `GSD_SKILL_CREATOR_CONFIG_ROOT`.
+  - The College integrity test imports every concept in a 120-second setup
+    hook, the likeliest timeout on a slow CI runner.
+  - `skill ship` records a configuration error or a reviewer timeout as a
+    REJECTED attempt.
+  - In a ledger migrated before this release, old-key log lines that share a
+    millisecond and every field stay unmapped, so they still count twice.
+  - Eleven departments have no Concepts section in DEPARTMENT.md, so the
+    concept-list check has nothing to read there.
 
 ## Cross-References
 
