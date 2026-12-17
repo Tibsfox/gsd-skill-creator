@@ -4,7 +4,7 @@
 
 **Scope:** This document governs how to add a new College of Knowledge concept — the `.ts` concept file, its Rosetta panels, the per-concept try-session module, the department-level test, and the DEPARTMENT.md entry.
 
-**Audience:** Any contributor adding a new concept to any of the eight existing departments (mathematics, physics, chemistry, materials, environmental, data-science, adaptive-systems, logic) or creating a new department.
+**Audience:** Any contributor adding a new concept to any department under `.college/departments/` (45 as of 2026-12) or creating a new department. Phase 679 wrote these rules for eight departments (mathematics, physics, chemistry, materials, environmental, data-science, adaptive-systems, logic); §8 lists the checks that now hold for every department.
 
 ## 1. Hybrid Panel Placement
 
@@ -201,8 +201,23 @@ Items intentionally out of Phase 679 scope (see `0679-CONTEXT.md` §Deferred Ide
 
 - **Panel `code` field enrichment** — all 57 panels shipped in Phase 679 carry `explanation` only. A future milestone (post-v1.49.568) will add runnable code to each panel. Once a panel's `code` field exceeds ~5 lines, the hybrid rule (§1) triggers spillover to `.college/departments/<dept>/panels/<lang>/<concept>.ts`. Until then, `code` is omitted.
 - **JSON → TS migration of 6 existing try-sessions** (first-reaction, first-experiment, first-proof, first-venture, first-dataset, first-inquiry) — the Phase 679 runner extension supports both formats, so migration is optional. Can happen organically when those sessions are touched later.
-- **External-targetId audit** — some concepts reference IDs that don't yet resolve (e.g., `culinary-fractal-plating`). D-13 accepts these as dangling; a future cleanup phase can sweep `.college/` for external refs and either stub the missing concepts or trim the relationships.
+- **External-targetId audit** — some concepts reference IDs that don't yet resolve (e.g., `culinary-fractal-plating`). D-13 accepted these as dangling. Since 2026-12 they are listed in `.college/college/integrity-baseline.json` and the integrity test (§8) fails on any new one; the listed ones still need a concept, a corrected id, or removal.
 - **Wing assignment revisit for adaptive-systems** — if the new Concepts table's `Wing` column ever exposes a mismatch with the Panel A/B/C/D structure, a follow-up can reconcile.
+
+## 8. Integrity Checks (2026-12)
+
+These hold for every department and are checked by `.college/college/college-integrity.test.ts` (part of `npm test`):
+
+- **The loader reads concept files as text and never runs them.** `.college/college/source-reader.ts` reads `id`, `name`, `domain`, `description`, `panels` and `relationships` from the exported `RosettaConcept` object literal: string literals in any quote style, `+` concatenation, and template literals whose substitutions name a top-level string `const`. A substitution that calls a function (as the mind-body `creditTradition(...)` descriptions do) cannot be read statically; the loader keeps the literal text around it. Write the text inline when it should reach `college explore` and `college translate` whole.
+- **What the loader reads must equal what the module exports.** The test imports every concept module and compares it with the loader's reading, field by field.
+- **Ids are unique across the College and `domain` is the department directory name.**
+- **Relationship types stay inside `'dependency' | 'analogy' | 'cross-reference'` and panel keys inside `PanelId`.** Series-specific data goes in the optional `metadata` field, not in new top-level fields.
+- **Relationship targets resolve to a concept or to a skill, and try-session steps follow `TryStep` and explore concepts that exist.** A `targetId` may name a skill directory under `project-claude/skills/` or `skills/` (agent-systems concepts point at the skills that apply them). Known exceptions are listed in `.college/college/integrity-baseline.json`. The baseline is a ratchet: a new exception fails the test. A listed exception that has since been fixed only prints a warning, so fixing content never breaks a build; `UPDATE_COLLEGE_BASELINE=1 npx vitest run .college/college/college-integrity.test.ts` drops those lines. Never add a line to the baseline to make a test pass; fix the reference instead.
+- **Every department's entry point explores, and every try-session loads by file name and by its own `id`.**
+
+**Wings and directories.** `CollegeLoader` maps each `## Wings` entry to `concepts/` subdirectories: a directory named exactly as the wing id, or one whose name tokens all appear in the wing id (a token of four or more letters may match a longer wing token it begins, so `patterns-algebra` serves `patterns-algebraic-thinking`). Wing names end at the first ` -- `, ` — ` or ` – `. Concepts in the flat `concepts/` root or in a directory matching no wing are counted as `unassignedConceptCount` in the summary; `college doctor` then judges the department on its average concepts per wing.
+
+**Type check.** `.college/` is outside `tsconfig.json` (`rootDir: src`). Run `npm run typecheck:college` (`tsconfig.college.json`) after editing concept or College runtime files. As of 2026-12 it reports 40 known errors, all from the panel keys (`typescript`, `lean4`, `rust`) and relationship types (`sibling`, `related`, `predecessor`, ...) listed in the baseline, so it exits non-zero; any other error is new.
 
 ## Canonical References
 

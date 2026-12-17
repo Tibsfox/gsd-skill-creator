@@ -1,0 +1,321 @@
+/**
+ * College integrity -- the whole .college tree checked against its contracts.
+ *
+ * The loader reads concept and try-session files as text; these tests import
+ * the same modules and hold the text reading to what they really export. They
+ * also check the cross-cutting rules no per-department test covers: unique
+ * ids, domain = department, wing accounting, entry points, try-session
+ * resolution, and relationship / panel contracts.
+ *
+ * Known violations live in integrity-baseline.json. The baseline is a
+ * ratchet: a violation not listed fails. A listed one that has been fixed
+ * only warns; UPDATE_COLLEGE_BASELINE=1 drops it. Lines are never added.
+ */
+
+import { describe, it, expect, beforeAll } from 'vitest';
+import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { CollegeLoader } from './college-loader.js';
+import { DepartmentExplorer } from './explorer.js';
+import { TrySessionRunner } from './try-session-runner.js';
+import {
+  findConceptObject,
+  objectProps,
+  readConceptSource,
+  readStringExpr,
+  stringConstResolver,
+} from './source-reader.js';
+import { ConceptRegistry } from '../rosetta-core/concept-registry.js';
+import type { RosettaConcept } from '../rosetta-core/types.js';
+
+const ROOT = resolve(import.meta.dirname, '..', '..');
+const DEPTS = join(ROOT, '.college', 'departments');
+const BASELINE_PATH = join(import.meta.dirname, 'integrity-baseline.json');
+/** Skill sources in the repo; concepts may cross-reference a skill by its name. */
+const SKILL_DIRS = [join(ROOT, 'project-claude', 'skills'), join(ROOT, 'skills')];
+
+function skillNames(): Set<string> {
+  const names = new Set<string>();
+  for (const dir of SKILL_DIRS) {
+    if (!existsSync(dir)) continue;
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory() && existsSync(join(dir, e.name, 'SKILL.md'))) names.add(e.name);
+    }
+  }
+  return names;
+}
+
+/** PanelId union in rosetta-core/types.ts. */
+const PANEL_IDS = new Set(['python', 'cpp', 'java', 'lisp', 'pascal', 'fortran', 'perl', 'algol', 'unison', 'vhdl', 'natural']);
+/** ConceptRelationship['type'] union in rosetta-core/types.ts. */
+const RELATIONSHIP_TYPES = new Set(['dependency', 'analogy', 'cross-reference']);
+
+interface Baseline {
+  danglingRelationships: string[];
+  nonConformingTrySessions: string[];
+  unresolvedTrySessionConcepts: string[];
+  nonUnionRelationshipTypes: string[];
+  nonUnionPanelKeys: string[];
+}
+
+interface ConceptRecord {
+  dept: string;
+  file: string;
+  concept: RosettaConcept;
+}
+
+function conceptFiles(dir: string): string[] {
+  const out: string[] = [];
+  if (!existsSync(dir)) return out;
+  const stack = [dir];
+  while (stack.length > 0) {
+    const d = stack.pop()!;
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, e.name);
+      if (e.isDirectory()) stack.push(p);
+      else if (
+        e.name.endsWith('.ts') &&
+        !e.name.endsWith('.test.ts') &&
+        e.name !== 'index.ts' &&
+        !e.name.endsWith('-department.ts')
+      ) {
+        out.push(p);
+      }
+    }
+  }
+  return out.sort();
+}
+
+const isConcept = (v: unknown): v is RosettaConcept =>
+  typeof v === 'object' &&
+  v !== null &&
+  typeof (v as RosettaConcept).id === 'string' &&
+  (v as RosettaConcept).panels instanceof Map &&
+  Array.isArray((v as RosettaConcept).relationships);
+
+/**
+ * Ratchet: a violation missing from the baseline fails. A baseline line that
+ * no longer occurs only warns, so fixing content never breaks a build; run
+ * with UPDATE_COLLEGE_BASELINE=1 to drop such lines. Lines are never added.
+ */
+function expectMatchesBaseline(name: keyof Baseline, current: string[], baseline: Baseline): void {
+  const known = new Set(baseline[name]);
+  const now = new Set(current);
+  const added = [...now].filter((x) => !known.has(x)).sort();
+  const gone = [...known].filter((x) => !now.has(x)).sort();
+  expect(added, `new ${name} (fix the content; never add lines to integrity-baseline.json)`).toEqual([]);
+  if (gone.length === 0) return;
+  if (process.env.UPDATE_COLLEGE_BASELINE === '1') {
+    const onDisk = JSON.parse(readFileSync(BASELINE_PATH, 'utf-8')) as Baseline;
+    onDisk[name] = onDisk[name].filter((x) => now.has(x));
+    writeFileSync(BASELINE_PATH, JSON.stringify(onDisk, null, 2) + '\n');
+  } else {
+    console.warn(
+      `integrity-baseline.json: ${gone.length} ${name} line(s) resolved; ` +
+        'run UPDATE_COLLEGE_BASELINE=1 npx vitest run .college/college/college-integrity.test.ts to drop them',
+    );
+  }
+}
+
+const loader = new CollegeLoader(DEPTS);
+const departments = loader.listDepartments();
+const records: ConceptRecord[] = [];
+const filesWithoutConcept: string[] = [];
+let baseline: Baseline;
+
+beforeAll(async () => {
+  baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf-8')) as Baseline;
+  for (const dept of departments) {
+    for (const file of conceptFiles(join(DEPTS, dept, 'concepts'))) {
+      const mod = (await import(pathToFileURL(file).href)) as Record<string, unknown>;
+      const found = Object.values(mod).filter(isConcept);
+      if (found.length === 0) filesWithoutConcept.push(relative(ROOT, file));
+      for (const concept of found) records.push({ dept, file, concept });
+    }
+  }
+}, 120_000);
+
+describe('College concepts', () => {
+  it('every concept file exports a RosettaConcept', () => {
+    expect(filesWithoutConcept).toEqual([]);
+    expect(records.length).toBeGreaterThan(1000);
+  });
+
+  it('concept ids are unique across the College', () => {
+    const seen = new Map<string, string>();
+    const dups: string[] = [];
+    for (const r of records) {
+      const prev = seen.get(r.concept.id);
+      if (prev && prev !== r.file) dups.push(`${r.concept.id}: ${relative(ROOT, prev)} + ${relative(ROOT, r.file)}`);
+      seen.set(r.concept.id, r.file);
+    }
+    expect(dups).toEqual([]);
+  });
+
+  it("each concept's domain is its department", () => {
+    const wrong = records
+      .filter((r) => r.concept.domain !== r.dept)
+      .map((r) => `${r.concept.id}: domain '${r.concept.domain}' in ${r.dept}`);
+    expect(wrong).toEqual([]);
+  });
+
+  it('relationship types and panel keys stay inside their unions (baseline ratchet)', () => {
+    const relTypes: string[] = [];
+    const panelKeys: string[] = [];
+    for (const { concept } of records) {
+      for (const rel of concept.relationships) {
+        if (!RELATIONSHIP_TYPES.has(rel.type)) relTypes.push(`${concept.id}: ${rel.type} -> ${rel.targetId}`);
+      }
+      for (const key of concept.panels.keys()) {
+        if (!PANEL_IDS.has(key)) panelKeys.push(`${concept.id}: ${key}`);
+      }
+    }
+    expectMatchesBaseline('nonUnionRelationshipTypes', relTypes, baseline);
+    expectMatchesBaseline('nonUnionPanelKeys', panelKeys, baseline);
+  });
+
+  it('relationship targets resolve to a concept or a skill (baseline ratchet)', () => {
+    const ids = new Set(records.map((r) => r.concept.id));
+    const skills = skillNames();
+    expect(skills.size).toBeGreaterThan(0);
+    const dangling = new Set<string>();
+    for (const { concept } of records) {
+      for (const rel of concept.relationships) {
+        if (!ids.has(rel.targetId) && !skills.has(rel.targetId)) dangling.add(`${concept.id} -> ${rel.targetId}`);
+      }
+    }
+    expectMatchesBaseline('danglingRelationships', [...dangling], baseline);
+  });
+});
+
+describe('CollegeLoader reads concept files faithfully', () => {
+  it('reads every field the module exports', () => {
+    const byId = new Map<string, RosettaConcept>();
+    for (const dept of departments) {
+      for (const c of loader.loadDepartmentConcepts(dept)) byId.set(c.id, c);
+    }
+    const mismatches: string[] = [];
+    for (const { file, concept: truth } of records) {
+      const read = byId.get(truth.id);
+      const where = `${truth.id} (${relative(ROOT, file)})`;
+      if (!read) {
+        mismatches.push(`${where}: not read`);
+        continue;
+      }
+      if (read.name !== truth.name) mismatches.push(`${where}: name`);
+      if (read.domain !== truth.domain) mismatches.push(`${where}: domain`);
+      const source = readFileSync(file, 'utf-8');
+      const approximate = readConceptSource(source)?.approximateFields ?? [];
+      if (approximate.includes('description')) {
+        // The description interpolates runtime values a static read cannot
+        // produce. Mark each gap, then require the loader's text to be the
+        // literal parts and each part to appear, in order, in the real text.
+        const consts = stringConstResolver(source);
+        const at = objectProps(source, findConceptObject(source)).get('description')!;
+        const marked = readStringExpr(source, at, (e) => consts(e) ?? '\u0000')!.value;
+        let from = 0;
+        let inOrder = true;
+        for (const part of marked.split('\u0000').filter((p) => p.length > 0)) {
+          const i = truth.description.indexOf(part, from);
+          if (i < 0) inOrder = false;
+          else from = i + part.length;
+        }
+        if (!inOrder || read.description !== marked.split('\u0000').join('')) {
+          mismatches.push(`${where}: description literal parts`);
+        }
+      } else if (read.description !== truth.description) {
+        mismatches.push(`${where}: description`);
+      }
+      const truthPanels = [...truth.panels.entries()].map(([k, v]) => [k, v.explanation ?? null, v.code ?? null]);
+      const readPanels = [...read.panels.entries()].map(([k, v]) => [k, v.explanation ?? null, v.code ?? null]);
+      if (JSON.stringify(readPanels) !== JSON.stringify(truthPanels)) mismatches.push(`${where}: panels`);
+      const rel = (c: RosettaConcept) => JSON.stringify(c.relationships.map((r) => [r.type, r.targetId, r.description]));
+      if (rel(read) !== rel(truth)) mismatches.push(`${where}: relationships`);
+      if (!!read.complexPlanePosition !== !!truth.complexPlanePosition) mismatches.push(`${where}: complexPlanePosition`);
+    }
+    expect(mismatches).toEqual([]);
+  }, 60_000);
+
+  it('accounts for every concept file in the department summary', async () => {
+    const wrong: string[] = [];
+    for (const dept of departments) {
+      const files = conceptFiles(join(DEPTS, dept, 'concepts')).length;
+      const s = await loader.loadSummary(dept);
+      const assigned = s.wings.reduce((acc, w) => acc + w.conceptCount, 0);
+      if (s.conceptCount !== files) wrong.push(`${dept}: conceptCount ${s.conceptCount} != ${files} files`);
+      if (assigned + (s.unassignedConceptCount ?? 0) !== files) {
+        wrong.push(`${dept}: wings ${assigned} + unassigned ${s.unassignedConceptCount} != ${files} files`);
+      }
+      if ((s.trySessionCount ?? 0) < s.trySessions.length) wrong.push(`${dept}: trySessionCount below listed`);
+      if (s.tokenCost > 3000) wrong.push(`${dept}: summary tokenCost ${s.tokenCost}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+});
+
+describe('College navigation', () => {
+  it("every department's entry point is a concept that explores", async () => {
+    const registry = new ConceptRegistry();
+    loader.populateRegistry(registry);
+    const explorer = new DepartmentExplorer(loader, registry);
+    const failures: string[] = [];
+    for (const dept of departments) {
+      try {
+        const result = await explorer.explore(dept);
+        const s = await loader.loadSummary(dept);
+        if (result.concept.id !== s.entryPoint) failures.push(`${dept}: explored ${result.concept.id}, entry ${s.entryPoint}`);
+      } catch (err) {
+        failures.push(`${dept}: ${(err as Error).message}`);
+      }
+    }
+    expect(failures).toEqual([]);
+  }, 60_000);
+
+  it('every listed try-session loads by file name and by session id', async () => {
+    const failures: string[] = [];
+    for (const dept of departments) {
+      for (const s of loader.listTrySessions(dept)) {
+        for (const handle of new Set([s.file, s.id])) {
+          try {
+            const runner = await TrySessionRunner.loadSession(loader, dept, handle);
+            if (runner.getState().sessionId !== s.id) failures.push(`${dept}/${handle}: loaded ${runner.getState().sessionId}`);
+            // What `college try` reads on the first step.
+            if (!Array.isArray(runner.getPrerequisites())) failures.push(`${dept}/${handle}: prerequisites`);
+            if (typeof runner.getCurrentStep().instruction !== 'string') failures.push(`${dept}/${handle}: instruction`);
+          } catch (err) {
+            failures.push(`${dept}/${handle}: ${(err as Error).message.slice(0, 120)}`);
+          }
+        }
+      }
+    }
+    expect(failures).toEqual([]);
+  }, 60_000);
+
+  it('try-session steps follow TryStep and explore concepts that exist (baseline ratchet)', async () => {
+    const ids = new Set(records.map((r) => r.concept.id));
+    const nonConforming = new Set<string>();
+    const unresolved = new Set<string>();
+    for (const dept of departments) {
+      for (const s of loader.listTrySessions(dept)) {
+        const runner = await TrySessionRunner.loadSession(loader, dept, s.file);
+        const total = runner.getState().totalSteps;
+        for (let i = 0; i < total; i++) {
+          const step = runner.goToStep(i);
+          if (
+            typeof step.instruction !== 'string' ||
+            typeof step.expectedOutcome !== 'string' ||
+            !Array.isArray(step.conceptsExplored)
+          ) {
+            nonConforming.add(`${dept}/${s.file}`);
+          }
+          for (const id of step.conceptsExplored ?? []) {
+            if (!ids.has(id)) unresolved.add(`${dept}/${s.file}: ${id}`);
+          }
+        }
+      }
+    }
+    expectMatchesBaseline('nonConformingTrySessions', [...nonConforming], baseline);
+    expectMatchesBaseline('unresolvedTrySessionConcepts', [...unresolved], baseline);
+  }, 60_000);
+});
