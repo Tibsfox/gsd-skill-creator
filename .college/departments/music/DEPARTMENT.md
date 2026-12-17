@@ -12,6 +12,8 @@
 - Harmony & Structure -- Chords, progressions, tonality, key signatures, formal structure
 - Instruments & Ensemble -- Instrument families, physics of sound, ensemble skills, blending and balance
 - Music History & Culture -- Classical periods, jazz and blues roots, world music, music as social force
+- Notation & Analysis -- Scores and other notations read as analytic surfaces: contour lines, spectrograms, photographic plates, multi-rate scores
+- Computational Music -- Algorithms as musical primitives: feedback loops, reinforcement updates, granular synthesis, deceptive signals, tiled reconstruction
 
 ## Entry Point
 

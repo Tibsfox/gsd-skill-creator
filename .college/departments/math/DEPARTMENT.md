@@ -1,4 +1,4 @@
-# Mathematics
+# Foundational Mathematics
 
 **Domain:** math
 **Source:** MATH-101 Foundational Knowledge Pack

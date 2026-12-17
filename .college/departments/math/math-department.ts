@@ -93,7 +93,7 @@ const tokenBudget: TokenBudgetConfig = {
  */
 export const mathDepartment: CollegeDepartment = {
   id: 'math',
-  name: 'Mathematics',
+  name: 'Foundational Mathematics',
   wings: [
     numberOperationsWing,
     patternsAlgebraWing,
