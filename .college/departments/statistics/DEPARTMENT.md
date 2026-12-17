@@ -19,11 +19,12 @@ stat-double-entry
 
 ## Concepts
 
-### Accounting Principles & Bookkeeping (4 concepts)
+### Accounting Principles & Bookkeeping (5 concepts)
 - stat-accounting-cycle -- The Accounting Cycle
 - stat-accrual-cash-basis -- Accrual vs. Cash Basis Accounting
 - stat-chart-of-accounts -- Chart of Accounts
 - stat-double-entry -- Double-Entry Bookkeeping
+- stat-journal-ledgers -- Recording transactions in journals and organizing them in ledger accounts
 
 ### Financial Statements & Analysis (4 concepts)
 - stat-income-statement -- Revenue, expenses, and profit over a period of time
@@ -52,18 +53,22 @@ stat-double-entry
 
 ### Outline, not yet written
 
-The source pack outline also lists these. None of them exists yet, so do not link to these ids. Some topics are already covered above under another id; check before writing one.
+The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
 
-- stat-accounting-equation -- Assets = Liabilities + Equity: the fundamental equation that underlies all accounting
-- stat-double-entry-bookkeeping -- Every transaction has two sides: debit and credit in equal amounts (compare stat-double-entry)
-- stat-journal-ledgers -- Recording transactions in journals and organizing them in ledger accounts
-- stat-cash-vs-accrual -- Revenue and expense recognition: when cash changes hands versus when earned or incurred (compare stat-accrual-cash-basis)
-- stat-financial-ratios -- Liquidity, profitability, and leverage ratios for evaluating financial health
-- stat-probability-foundations -- Probability as a measure from 0 to 1; sample spaces and events (compare stat-basic-probability, stat-conditional-probability)
-- stat-experimental-theoretical -- Comparing results from actual trials with mathematically expected outcomes
-- stat-expected-value -- The long-run average outcome; the basis for rational decision-making under uncertainty (compare stat-expected-value-risk)
-- stat-descriptive-statistics -- Mean, median, mode, range, IQR, and standard deviation for summarizing data (compare stat-descriptive-stats)
-- stat-data-visualization -- Choosing and interpreting histograms, box plots, scatter plots, and other displays
-- stat-sampling-bias -- Survey design, random sampling, and sources of bias in data collection (compare stat-sampling-surveys)
-- stat-personal-budgeting -- Income, expenses, savings goals, and maintaining a balanced budget
-- stat-debt-credit -- Credit scores, interest rates, the true cost of debt, and avoiding predatory products (compare stat-credit-debt)
+- stat-experimental-theoretical -- Comparing results from actual trials with mathematically expected outcomes (partly taught in stat-basic-probability)
+
+### Outline topics taught under other ids
+
+The source pack outline also lists these topics. Each is already taught in the concept named after it, so link to that concept instead of writing a new one.
+
+- stat-accounting-equation -- Assets = Liabilities + Equity: the fundamental equation that underlies all accounting; taught in stat-balance-sheet
+- stat-double-entry-bookkeeping -- Every transaction has two sides: debit and credit in equal amounts; taught in stat-double-entry
+- stat-cash-vs-accrual -- Revenue and expense recognition: when cash changes hands versus when earned or incurred; taught in stat-accrual-cash-basis
+- stat-financial-ratios -- Liquidity, profitability, and leverage ratios for evaluating financial health; taught in stat-ratio-analysis
+- stat-probability-foundations -- Probability as a measure from 0 to 1; sample spaces and events; taught in stat-basic-probability
+- stat-expected-value -- The long-run average outcome; the basis for rational decision-making under uncertainty; taught in stat-expected-value-risk
+- stat-descriptive-statistics -- Mean, median, mode, range, IQR, and standard deviation for summarizing data; taught in stat-descriptive-stats
+- stat-data-visualization -- Choosing and interpreting histograms, box plots, scatter plots, and other displays; taught in data-chart-types
+- stat-sampling-bias -- Survey design, random sampling, and sources of bias in data collection; taught in stat-sampling-surveys
+- stat-personal-budgeting -- Income, expenses, savings goals, and maintaining a balanced budget; taught in stat-budgeting
+- stat-debt-credit -- Credit scores, interest rates, the true cost of debt, and avoiding predatory products; taught in stat-credit-debt

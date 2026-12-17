@@ -26,44 +26,49 @@ nutr-macronutrients
 - nutr-micronutrients -- Vitamins (fat-soluble A/D/E/K vs. water-soluble B/C) and minerals (macro vs. trace) -- small amounts, essential functions
 - nutr-water-hydration -- Water and Hydration
 
-### Digestion & Body Systems (3 concepts)
+### Digestion & Body Systems (4 concepts)
 - nutr-gut-microbiome -- 38 trillion bacteria in the colon, fiber fermentation, short-chain fatty acids, gut-brain axis
 - nutr-digestive-process -- The Digestive Process
 - nutr-metabolism-energy -- Metabolism and Energy Balance
+- nutr-nutrient-absorption -- How nutrients cross intestinal epithelia: passive diffusion, active transport, enterohepatic circulation
 
-### Food Sources & Systems (3 concepts)
+### Food Sources & Systems (4 concepts)
 - nutr-food-access -- Food deserts, food insecurity, economic determinants of diet, equity in food systems
 - nutr-food-sources-systems -- Food Systems and Sustainability
 - nutr-whole-foods-processing -- Whole Foods and Food Processing
+- nutr-food-processing -- Mechanical, thermal, chemical processing effects on nutrient content and food safety
 
-### Nutritional Literacy (3 concepts)
+### Nutritional Literacy (4 concepts)
 - nutr-food-marketing -- Health halos, front-of-package claims, supplement industry, how marketing shapes food choices
 - nutr-nutrition-research-literacy -- Nutrition Research Literacy
 - nutr-reading-food-labels -- Reading Food Labels
+- nutr-diet-culture -- Weight-centric vs. health-centric frameworks, intuitive eating, anti-diet perspectives, body weight science
 
-### Health Integration (3 concepts)
+### Health Integration (6 concepts)
 - nutr-lifespan-nutrition -- Nutrient needs from infancy through aging: growth, bone density, muscle mass, cognitive health
 - nutr-diet-patterns -- Dietary Patterns and Evidence
 - nutr-health-integration -- Integrating Nutrition with Health Behaviors
-
-### Outline, not yet written
-
-The source pack outline also lists these. None of them exists yet, so do not link to these ids. Some topics are already covered above under another id; check before writing one.
-
-- nutr-water-electrolytes -- Water as universal solvent, electrolyte balance (sodium, potassium, magnesium), hydration assessment
-- nutr-nutrient-interactions -- Vitamin C enhancing iron absorption, fat-soluble vitamin absorption with fat, calcium-vitamin D synergy
-- nutr-digestive-system -- Mouth through large intestine: mechanical and chemical digestion of each macronutrient (compare nutr-digestive-process)
-- nutr-nutrient-absorption -- How nutrients cross intestinal epithelia: passive diffusion, active transport, enterohepatic circulation
-- nutr-energy-metabolism -- ATP production pathways: glycolysis, Krebs cycle, oxidative phosphorylation -- how cells extract energy from food (compare nutr-metabolism-energy)
-- nutr-food-sources -- Whole foods vs. processed: nutrient density, fortification, bioavailability across food categories (compare nutr-food-sources-systems)
-- nutr-food-processing -- Mechanical, thermal, chemical processing effects on nutrient content and food safety (compare nutr-whole-foods-processing)
-- nutr-food-systems -- Farm to fork: agriculture, distribution, retail, waste -- environmental and nutritional implications
-- nutr-evaluating-claims -- Correlation vs. causation in nutrition studies, study design hierarchy, single-study limitations
-- nutr-diet-culture -- Weight-centric vs. health-centric frameworks, intuitive eating, anti-diet perspectives, body weight science
-- nutr-evidence-based-guidance -- Dietary guidelines, Mediterranean and DASH patterns, what the evidence actually supports
 - nutr-sports-nutrition -- Fueling for performance: carbohydrate loading, protein timing, hydration for exercise
 - nutr-chronic-disease -- Diet-disease relationships: cardiovascular disease, type 2 diabetes, metabolic syndrome
 - nutr-food-as-medicine -- Anti-inflammatory foods, phytonutrients, therapeutic diets -- evidence and limitations
+
+### Outline, not yet written
+
+The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
+
+- nutr-nutrient-interactions -- Vitamin C enhancing iron absorption, fat-soluble vitamin absorption with fat, calcium-vitamin D synergy (partly taught in nutr-micronutrients)
+
+### Outline topics taught under other ids
+
+The source pack outline also lists these topics. Each is already taught in the concept named after it, so link to that concept instead of writing a new one.
+
+- nutr-water-electrolytes -- Water as universal solvent, electrolyte balance (sodium, potassium, magnesium), hydration assessment; taught in nutr-water-hydration
+- nutr-digestive-system -- Mouth through large intestine: mechanical and chemical digestion of each macronutrient; taught in nutr-digestive-process
+- nutr-energy-metabolism -- ATP production pathways: glycolysis, Krebs cycle, oxidative phosphorylation -- how cells extract energy from food; taught in nutr-metabolism-energy
+- nutr-food-sources -- Whole foods vs. processed: nutrient density, fortification, bioavailability across food categories; taught in nutr-whole-foods-processing
+- nutr-food-systems -- Farm to fork: agriculture, distribution, retail, waste -- environmental and nutritional implications; taught in nutr-food-sources-systems
+- nutr-evaluating-claims -- Correlation vs. causation in nutrition studies, study design hierarchy, single-study limitations; taught in nutr-nutrition-research-literacy
+- nutr-evidence-based-guidance -- Dietary guidelines, Mediterranean and DASH patterns, what the evidence actually supports; taught in nutr-diet-patterns
 
 ## Calibration Models
 

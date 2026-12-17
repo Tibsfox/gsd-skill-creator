@@ -24,11 +24,14 @@ log-propositions-truth-values
 
 ## Concepts
 
-### Logical Thinking Foundations (4 concepts)
+### Logical Thinking Foundations (7 concepts)
 - log-inductive-reasoning -- Strength and cogency: evidence supports but does not guarantee conclusions
 - log-logical-connectives -- Logical Connectives
 - log-propositions-truth-values -- Propositions and Truth Values
 - log-validity-soundness -- Validity and Soundness
+- log-classification-principles -- Sorting objects by properties, Venn diagrams, set membership and subset relationships
+- log-if-then-relationships -- Conditional statements, antecedent and consequent, contrapositive equivalence
+- log-rule-following -- Understanding rules as logical constraints and reasoning about rule application
 
 ### Arguments & Reasoning (7 concepts)
 - log-argument-structure -- Premises, conclusions, inference rules -- anatomy of a logical argument
@@ -39,12 +42,14 @@ log-propositions-truth-values
 - logic-projectibility-inference-chain-audit -- Warranted links need not make a warranted chain: each step's target must be the next step's source, warrant must cross each join, and shared lineage counts once (arXiv:2607.26159)
 - log-causal-reasoning -- Causal Reasoning
 
-### Fallacies & Critical Thinking (3 concepts)
+### Fallacies & Critical Thinking (5 concepts)
 - log-informal-fallacies -- Ad hominem, straw man, false dichotomy, appeal to authority, slippery slope
 - log-critical-thinking-framework -- Critical Thinking Framework
 - log-epistemic-standards -- Epistemic Standards and Knowledge Claims
+- log-propaganda-techniques -- Emotional appeals, bandwagon, loaded language, cherry-picking evidence
+- log-argument-evaluation -- Distinguishing good from bad arguments using structured evaluation criteria
 
-### Formal Logic (9 concepts)
+### Formal Logic (10 concepts)
 - log-propositional-logic -- And, or, not, if-then operators and truth table analysis
 - log-predicate-logic -- Extending propositional logic with for-all and there-exists quantifiers
 - logic-many-valued-logic -- Beyond two-valued logic: Kleene/Lukasiewicz three-valued and Belnap FDE four-valued truth tables (June-2026 arXiv 2606.24927)
@@ -54,13 +59,18 @@ log-propositions-truth-values
 - logic-without-loss-generality-equivariant-extension -- A canoniser extends a function on canonical inputs to the whole domain; conditions on the canoniser make the extension the unique equivariant one (arXiv:2611.17106)
 - logic-positive-disquotational-truth-theory -- A truth predicate governed by the T-schema restricted to positive sentences, with the least fixed-point model as its intended meaning and the test of an axiomatisation (arXiv:2611.16597)
 - log-formal-proof-systems -- Formal Proof Systems
+- log-proof-techniques -- Direct proof, proof by contradiction, proof by induction
 
-### Applied Logic (5 concepts)
+### Applied Logic (9 concepts)
 - logic-local-completeness-abstract-interpretation -- An analysis is locally complete when, for one given precondition, its abstract result equals the abstraction of the concrete result, so it raises no false alarm (arXiv:2607.09128)
 - logic-nonstandard-models-hoare-logic -- Hoare-logic rules, like first-order arithmetic, admit nonstandard models, so they do not fix a unique operational semantics without added proof obligations (arXiv:2608.22998)
 - log-decision-making -- Logical Decision Making
 - log-logic-puzzles -- Logic Puzzles and Problem Solving
 - log-scientific-reasoning -- Scientific Reasoning and the Hypothetico-Deductive Method
+- log-logic-in-mathematics -- How formal logic underpins mathematical proof and theorem structure
+- log-logic-in-programming -- Boolean expressions, conditionals, loop invariants, formal verification
+- log-logic-in-law -- Burden of proof, presumption of innocence, legal reasoning structure
+- log-paradoxes -- Liar paradox, Russell's paradox -- boundaries of formal systems
 
 ### Modal and Temporal Logic (20 concepts)
 - logic-deontic-logic -- Deontic logic formalizes obligation, permission, and prohibition, and can be constructed to tolerate conflicting duties (moral dilemmas) without… (arXiv:2606.30297)
@@ -130,22 +140,17 @@ log-propositions-truth-values
 
 ### Outline, not yet written
 
-The source pack outline also lists these. None of them exists yet, so do not link to these ids. Some topics are already covered above under another id; check before writing one.
+The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
 
-- log-classification-principles -- Sorting objects by properties, Venn diagrams, set membership and subset relationships
-- log-if-then-relationships -- Conditional statements, antecedent and consequent, contrapositive equivalence
-- log-pattern-recognition -- Identifying logical patterns in sequences, grids, and argument structures
-- log-rule-following -- Understanding rules as logical constraints and reasoning about rule application
-- log-deductive-reasoning -- Validity and soundness: structure guarantees truth when premises are true
-- log-cognitive-biases -- Confirmation bias, availability heuristic, anchoring -- systematic reasoning errors
-- log-propaganda-techniques -- Emotional appeals, bandwagon, loaded language, cherry-picking evidence
-- log-argument-evaluation -- Distinguishing good from bad arguments using structured evaluation criteria
-- log-truth-tables -- Systematic evaluation of compound propositions using all truth-value combinations
-- log-proof-techniques -- Direct proof, proof by contradiction, proof by induction
-- log-logic-in-mathematics -- How formal logic underpins mathematical proof and theorem structure
-- log-logic-in-programming -- Boolean expressions, conditionals, loop invariants, formal verification
-- log-logic-in-law -- Burden of proof, presumption of innocence, legal reasoning structure
-- log-paradoxes -- Liar paradox, Russell's paradox -- boundaries of formal systems
+- log-truth-tables -- Systematic evaluation of compound propositions using all truth-value combinations (partly taught in log-propositions-truth-values)
+
+### Outline topics taught under other ids
+
+The source pack outline also lists these topics. Each is already taught in the concept named after it, so link to that concept instead of writing a new one.
+
+- log-pattern-recognition -- Identifying logical patterns in sequences, grids, and argument structures; taught in math-pattern-recognition
+- log-deductive-reasoning -- Validity and soundness: structure guarantees truth when premises are true; taught in log-validity-soundness
+- log-cognitive-biases -- Confirmation bias, availability heuristic, anchoring -- systematic reasoning errors; taught in psych-cognitive-biases
 
 ## Calibration Models
 

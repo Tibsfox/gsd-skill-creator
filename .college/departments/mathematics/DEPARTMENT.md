@@ -109,6 +109,8 @@
 | Essential Convergence Rate | Calculus | Python, C++, Lisp | math-z-transform-convergence-rate-asymptotics, math-kurdyka-lojasiewicz-convergence-analysis, adaptive-systems-optimization-algorithms-as-feedback-systems · arXiv 18-month scan 3 2025-2026 2512.23317 |
 | Biorthogonal Directed Graph Fourier | Algebra | Python, C++, Lisp | math-cayley-graph-fourier-embedding, math-polynomial-spectral-projectors, math-perron-frobenius-centrality · arXiv 18-month scan 3 2025-2026 2512.12226, 2512.21770 |
 | Sharp Propagation of Chaos | Calculus | Python, C++, Lisp | math-wasserstein-gradient-flow-langevin, math-entropic-curvature-displacement-convexity, math-optimal-transport · arXiv 18-month scan 3 2025-2026 2603.10988 |
+| Golden ratio | Algebra | none yet | math-ratios, art-composition-principles, math-fractal-geometry · 2026-12 review |
+| Derivatives | Calculus | none yet | math-functions, econ-marginal-thinking, math-exponential-decay · 2026-12 review |
 
 > **ID-prefix note (intentional):** most concept IDs use the `math-` prefix, but the Phase-744 additions (Coherent Functor, Ollivier-Ricci Curvature, Hourglass Persistence, Tonnetz Lattice) and Cramér-Wold Slicing carry `mathematics-` IDs. Cross-reference resolution treats both prefixes as dept-local — the split is expected, not a defect.
 

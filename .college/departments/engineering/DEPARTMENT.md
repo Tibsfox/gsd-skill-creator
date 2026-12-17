@@ -37,37 +37,42 @@ engr-engineering-design-process
 - engr-electrical-systems -- Electrical Systems
 - engr-linkages-gears -- Linkages & Gears
 
-### Prototyping & Testing (4 concepts)
+### Prototyping & Testing (5 concepts)
 - engr-rapid-prototyping -- Low-fidelity models, cardboard prototyping, 3D printing, and iterative making
 - engr-cad-technical-drawing -- CAD & Technical Drawing
 - engr-iterative-improvement -- Iterative Improvement
 - engr-testing-validation -- Testing & Validation
+- engr-data-from-experiments -- Collecting, recording, and analyzing physical test data
 
-### Engineering Ethics & Impact (4 concepts)
+### Engineering Ethics & Impact (5 concepts)
 - engr-environmental-impact -- Life cycle assessment, ecological footprint, and sustainable engineering
 - engr-inclusive-design -- Universal design, accessibility, and designing for diverse users
 - engr-engineering-ethics -- Engineering Ethics
 - engr-technology-society -- Technology & Society
+- engr-safety-risk -- Risk assessment, factor of safety, and the engineer's responsibility to prevent harm
 
 ### Outline, not yet written
 
-The source pack outline also lists these. None of them exists yet, so do not link to these ids. Some topics are already covered above under another id; check before writing one.
+The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
 
-- engr-design-cycle -- The iterative loop: define, research, ideate, prototype, test, and iterate
-- engr-problem-definition -- Translating a need into a clear engineering problem statement with constraints and criteria
-- engr-ideation-techniques -- Brainstorming, morphological charts, and TRIZ for generating design alternatives
-- engr-design-communication -- Engineering drawings, specifications, CAD concepts, and presenting design decisions
-- engr-stress-strain -- Internal forces in materials under load; elastic and plastic deformation
-- engr-material-selection -- Matching material properties (strength, density, conductivity) to design requirements
-- engr-structural-systems -- Beams, columns, arches, trusses, and how they carry loads to supports (compare engr-structural-forms, engr-structural-loads)
-- engr-structural-failure -- Buckling, fatigue, fracture, and learning from engineering failures
-- engr-gear-linkage-systems -- Gear ratios, gear trains, four-bar linkages, and cam-follower mechanisms
-- engr-control-systems -- Open and closed loop control, feedback, sensors, actuators, and PID concepts
-- engr-testing-methodology -- Defining test criteria, controlling variables, and systematic evaluation
-- engr-data-from-experiments -- Collecting, recording, and analyzing physical test data
-- engr-failure-analysis -- Why designs fail and how failure teaches better engineering (compare engr-failure-modes)
-- engr-codes-of-ethics -- Professional engineering ethics codes and the duty to public safety
-- engr-safety-risk -- Risk assessment, factor of safety, and the engineer's responsibility to prevent harm
+- engr-ideation-techniques -- Brainstorming, morphological charts, and TRIZ for generating design alternatives (partly taught in prob-brainstorming)
+- engr-material-selection -- Matching material properties (strength, density, conductivity) to design requirements (partly taught in engr-material-properties)
+
+### Outline topics taught under other ids
+
+The source pack outline also lists these topics. Each is already taught in the concept named after it, so link to that concept instead of writing a new one.
+
+- engr-design-cycle -- The iterative loop: define, research, ideate, prototype, test, and iterate; taught in engr-engineering-design-process
+- engr-problem-definition -- Translating a need into a clear engineering problem statement with constraints and criteria; taught in engr-requirements-specifications
+- engr-design-communication -- Engineering drawings, specifications, CAD concepts, and presenting design decisions; taught in engr-cad-technical-drawing
+- engr-stress-strain -- Internal forces in materials under load; elastic and plastic deformation; taught in engr-material-properties
+- engr-structural-systems -- Beams, columns, arches, trusses, and how they carry loads to supports; taught in engr-structural-forms
+- engr-structural-failure -- Buckling, fatigue, fracture, and learning from engineering failures; taught in engr-failure-modes
+- engr-gear-linkage-systems -- Gear ratios, gear trains, four-bar linkages, and cam-follower mechanisms; taught in engr-linkages-gears
+- engr-control-systems -- Open and closed loop control, feedback, sensors, actuators, and PID concepts; taught in tech-feedback-control
+- engr-testing-methodology -- Defining test criteria, controlling variables, and systematic evaluation; taught in engr-testing-validation
+- engr-failure-analysis -- Why designs fail and how failure teaches better engineering; taught in engr-failure-modes
+- engr-codes-of-ethics -- Professional engineering ethics codes and the duty to public safety; taught in engr-engineering-ethics
 
 ## Cross-references — Adaptive Systems
 

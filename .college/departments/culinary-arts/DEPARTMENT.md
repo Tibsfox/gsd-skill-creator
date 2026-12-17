@@ -21,13 +21,14 @@ cook-dry-heat-methods
 
 ## Concepts
 
-### Food Science (6 concepts)
+### Food Science (7 concepts)
 - cook-maillard-reaction -- Amino acid + reducing sugar browning (onset 140C/280F)
 - cook-emulsification -- Oil-in-water and water-in-oil stable mixtures
 - cook-protein-denaturation -- Heat/acid/mechanical unfolding of protein structure
 - cook-starch-gelatinization -- Starch granule swelling and thickening in heated moisture
 - cook-caramelization -- Sugar pyrolysis without amino acids (fructose 110C, sucrose 160C)
 - cook-fermentation -- Anaerobic metabolism by yeast/bacteria for leavening and flavor
+- cook-flavor-pairing -- Flavor Pairing and Balance
 
 ### Thermodynamics (4 concepts)
 - cook-heat-transfer-modes -- Conduction, convection, radiation in cookware and methods
@@ -40,10 +41,11 @@ cook-dry-heat-methods
 - cook-micronutrient-bioavailability -- Cooking effects on vitamin and mineral absorption
 - cook-preparation-nutrition -- How cooking methods affect nutrient retention and loss
 
-### Technique (3 concepts)
+### Technique (4 concepts)
 - cook-dry-heat-methods -- Sauteing, roasting, grilling, frying (above 140C for Maillard)
 - cook-wet-heat-methods -- Poaching, simmering, boiling, steaming (capped at 100C)
 - cook-combination-methods -- Braising, stewing, knife skills hierarchy
+- cook-plating-presentation -- Plating and Presentation
 
 ### Baking Science (4 concepts)
 - cook-bakers-ratios -- Flour=100% base for recipe scaling and troubleshooting

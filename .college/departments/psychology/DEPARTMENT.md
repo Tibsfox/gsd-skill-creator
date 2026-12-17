@@ -19,25 +19,31 @@ psych-attention-memory
 
 ## Concepts
 
-### Brain & Cognition (3 concepts)
+### Brain & Cognition (4 concepts)
 - psych-attention-memory -- Selective attention, working memory, long-term memory systems and forgetting
 - psych-memory-consolidation -- Memory and Memory Consolidation
 - psych-neurons-brain-structure -- Neurons and Brain Structure
+- psych-perception-construction -- How the brain constructs perception from incomplete sensory data
 
-### Emotion & Motivation (3 concepts)
+### Emotion & Motivation (5 concepts)
 - psych-basic-emotions -- Emotions and Emotional Processing
 - psych-motivation-needs -- Motivation and Human Needs
 - psych-stress-coping -- Stress and Coping
+- psych-theories-of-emotion -- James-Lange, Cannon-Bard, Schachter-Singer -- what triggers emotional experience
+- psych-emotional-regulation -- Reappraisal, suppression, acceptance -- strategies and their long-term effects
 
-### Development (3 concepts)
+### Development (5 concepts)
 - psych-developmental-stages -- Piaget's cognitive stages, Erikson's psychosocial stages across the lifespan
 - psych-attachment-theory -- Bowlby and Ainsworth: secure, avoidant, anxious, disorganized attachment styles
 - psych-cognitive-development -- Cognitive Development
+- psych-language-development -- Critical period, babbling, two-word stage, grammar acquisition, bilingualism
+- psych-adolescent-development -- Identity formation (Erikson), peer influence, risk-taking, neurological changes
 
-### Social Psychology (3 concepts)
+### Social Psychology (4 concepts)
 - psych-cognitive-biases -- Confirmation bias, availability, anchoring -- systematic errors in human reasoning
 - psych-conformity-influence -- Conformity and Social Influence
 - psych-social-cognition -- Social Cognition
+- psych-prejudice-stereotyping -- Implicit bias, in-group/out-group dynamics, stereotype threat, reduction strategies
 
 ### Behavior & Mental Health (3 concepts)
 - psych-learning-conditioning -- Learning and Conditioning
@@ -46,24 +52,23 @@ psych-attention-memory
 
 ### Outline, not yet written
 
-The source pack outline also lists these. None of them exists yet, so do not link to these ids. Some topics are already covered above under another id; check before writing one.
+The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
 
-- psych-perception-construction -- How the brain constructs perception from incomplete sensory data
-- psych-brain-structure -- Prefrontal cortex, limbic system, amygdala -- structure to function relationships (compare psych-neurons-brain-structure)
-- psych-theories-of-emotion -- James-Lange, Cannon-Bard, Schachter-Singer -- what triggers emotional experience
-- psych-emotional-regulation -- Reappraisal, suppression, acceptance -- strategies and their long-term effects
-- psych-motivation-models -- Maslow's hierarchy, self-determination theory, intrinsic vs. extrinsic motivation
-- psych-stress-response -- Fight-flight-freeze, cortisol, allostatic load -- chronic stress effects on the body
-- psych-language-development -- Critical period, babbling, two-word stage, grammar acquisition, bilingualism (compare psych-cognitive-development)
-- psych-adolescent-development -- Identity formation (Erikson), peer influence, risk-taking, neurological changes
-- psych-social-influence -- Milgram obedience, Asch conformity -- how situations shape behavior
-- psych-prejudice-stereotyping -- Implicit bias, in-group/out-group dynamics, stereotype threat, reduction strategies
-- psych-prosocial-behavior -- Bystander effect, diffusion of responsibility, what promotes helping behavior
-- psych-attribution-theory -- Fundamental attribution error, actor-observer bias, self-serving bias
-- psych-learning-theory -- Classical conditioning (Pavlov), operant conditioning (Skinner), observational learning (compare psych-learning-conditioning)
-- psych-behavior-reinforcement -- Positive/negative reinforcement and punishment, schedules of reinforcement
-- psych-psychological-disorders -- DSM categories, biopsychosocial model, prevalence, stigma reduction
-- psych-treatment-approaches -- CBT, exposure therapy, medication, the evidence base for psychological treatments
+- psych-prosocial-behavior -- Bystander effect, diffusion of responsibility, what promotes helping behavior (partly taught in psych-conformity-influence)
+- psych-treatment-approaches -- CBT, exposure therapy, medication, the evidence base for psychological treatments (partly taught in psych-mental-health-models)
+
+### Outline topics taught under other ids
+
+The source pack outline also lists these topics. Each is already taught in the concept named after it, so link to that concept instead of writing a new one.
+
+- psych-brain-structure -- Prefrontal cortex, limbic system, amygdala -- structure to function relationships; taught in psych-neurons-brain-structure
+- psych-motivation-models -- Maslow's hierarchy, self-determination theory, intrinsic vs. extrinsic motivation; taught in psych-motivation-needs
+- psych-stress-response -- Fight-flight-freeze, cortisol, allostatic load -- chronic stress effects on the body; taught in psych-stress-coping
+- psych-social-influence -- Milgram obedience, Asch conformity -- how situations shape behavior; taught in psych-conformity-influence
+- psych-attribution-theory -- Fundamental attribution error, actor-observer bias, self-serving bias; taught in psych-social-cognition
+- psych-learning-theory -- Classical conditioning (Pavlov), operant conditioning (Skinner), observational learning; taught in psych-learning-conditioning
+- psych-behavior-reinforcement -- Positive/negative reinforcement and punishment, schedules of reinforcement; taught in psych-learning-conditioning
+- psych-psychological-disorders -- DSM categories, biopsychosocial model, prevalence, stigma reduction; taught in psych-mental-health-models
 
 ## Calibration Models
 

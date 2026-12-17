@@ -31,11 +31,12 @@ lang-phoneme-inventory
 - lang-agreement-systems -- How verbs, nouns, and adjectives agree in gender, number, case
 - lang-syntactic-structures -- Phrase structure, embedded clauses, and how sentences nest
 
-### Vocabulary & Reading (4 concepts)
+### Vocabulary & Reading (5 concepts)
 - lang-collocations-chunks -- Collocations and Lexical Chunks
 - lang-lexical-acquisition -- Lexical Acquisition Strategies
 - lang-reading-comprehension -- Reading Comprehension in a Target Language
 - lang-register-style -- Register and Stylistic Variation
+- lang-cognates-word-families -- Recognizing related words across languages to accelerate vocabulary growth
 
 ### Speaking & Listening (4 concepts)
 - lang-conversation-pragmatics -- Conversation and Pragmatics
@@ -43,27 +44,31 @@ lang-phoneme-inventory
 - lang-listening-strategies -- Listening Comprehension Strategies
 - lang-pronunciation-practice -- Pronunciation Practice and Accent
 
-### Language & Culture (4 concepts)
+### Language & Culture (5 concepts)
 - lang-linguistic-relativity -- How language shapes thought: color terms, spatial reference, evidentiality
 - lang-bilingualism-multilingualism -- Bilingualism and Multilingualism
 - lang-cultural-schemas -- Cultural Schemas and World Knowledge
 - lang-language-change -- Language Change and Language Families
+- lang-language-diversity -- 7000 living languages, endangered languages, language rights and power dynamics
 
 ### Outline, not yet written
 
-The source pack outline also lists these. None of them exists yet, so do not link to these ids. Some topics are already covered above under another id; check before writing one.
+The source pack outline also lists these. Another concept touches each topic without teaching it fully. None of these ids exists yet, so do not link to them; write the concept under the outline id first.
 
-- lang-high-frequency-words -- The 1000-2000 most common words that unlock 85-95% of everyday text
-- lang-spaced-repetition -- The forgetting curve and optimal review intervals for vocabulary retention
-- lang-cognates-word-families -- Recognizing related words across languages to accelerate vocabulary growth
-- lang-reading-progression -- Moving from controlled readers to authentic texts through graded exposure
-- lang-listening-comprehension -- Parsing natural speech rate, connected speech phenomena, discourse markers
-- lang-conversation-strategies -- Turn-taking, clarification requests, topic management in real conversation (compare lang-conversation-pragmatics)
-- lang-intelligible-speech -- Pronunciation accuracy vs. fluency -- what actually matters for communication
-- lang-formality-register -- Formal vs. informal, written vs. spoken register differences across languages
-- lang-language-culture-link -- How vocabulary, grammar, and pragmatics encode cultural values
-- lang-multilingual-identity -- Code-switching as sophisticated behavior, heritage languages, identity and language choice
-- lang-language-diversity -- 7000 living languages, endangered languages, language rights and power dynamics
+- lang-language-culture-link -- How vocabulary, grammar, and pragmatics encode cultural values (partly taught in lang-cultural-schemas)
+- lang-multilingual-identity -- Code-switching as sophisticated behavior, heritage languages, identity and language choice (partly taught in lang-bilingualism-multilingualism)
+
+### Outline topics taught under other ids
+
+The source pack outline also lists these topics. Each is already taught in the concept named after it, so link to that concept instead of writing a new one.
+
+- lang-high-frequency-words -- The 1000-2000 most common words that unlock 85-95% of everyday text; taught in lang-lexical-acquisition
+- lang-spaced-repetition -- The forgetting curve and optimal review intervals for vocabulary retention; taught in lang-lexical-acquisition
+- lang-reading-progression -- Moving from controlled readers to authentic texts through graded exposure; taught in lang-reading-comprehension
+- lang-listening-comprehension -- Parsing natural speech rate, connected speech phenomena, discourse markers; taught in lang-listening-strategies
+- lang-conversation-strategies -- Turn-taking, clarification requests, topic management in real conversation; taught in lang-conversation-pragmatics
+- lang-intelligible-speech -- Pronunciation accuracy vs. fluency -- what actually matters for communication; taught in lang-pronunciation-practice
+- lang-formality-register -- Formal vs. informal, written vs. spoken register differences across languages; taught in lang-register-style
 
 ## Calibration Models
 
