@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mkdtemp, mkdir, rm, writeFile, readdir, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { firstPositional, skillCommand } from './skill.js';
+import { firstPositional, SKILL_NAME_VALUE_FLAGS, skillCommand } from './skill.js';
 
 // Stub the two dispatch-injected helpers. parseStringFlag follows src/cli.ts:
 // --name=value, or --name value when the next token does not start with '-'.
@@ -370,6 +370,13 @@ describe('firstPositional', () => {
 
   it('a value flag followed by another flag has no value, so the token after that flag can be the name', () => {
     expect(firstPositional(['--reviewer-timeout', '--mock', 'foo'], ['--reviewer-timeout'])).toBe('foo');
+  });
+
+  it('skips the values of every value flag the three commands take', () => {
+    // test-triggering and ship take --override-triggering <reason>; critique takes --max-iter <N>.
+    expect(firstPositional(['--override-triggering', 'why', 'foo'], SKILL_NAME_VALUE_FLAGS)).toBe('foo');
+    expect(firstPositional(['--max-iter', '3', 'foo'], SKILL_NAME_VALUE_FLAGS)).toBe('foo');
+    expect(firstPositional(['--skills-dir', 'a', '--reviewer-timeout', '9', 'foo'], SKILL_NAME_VALUE_FLAGS)).toBe('foo');
   });
 
   it('is undefined when only flags and their values are given', () => {

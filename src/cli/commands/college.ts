@@ -443,14 +443,37 @@ function ensureCollegeTsResolution(): boolean {
   return true;
 }
 
+/** Error codes of an import that failed to resolve or to load a .ts file. */
+const COLLEGE_LOAD_CODES: ReadonlySet<string> = new Set([
+  'ERR_MODULE_NOT_FOUND',
+  'ERR_UNKNOWN_FILE_EXTENSION',
+  'ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING',
+]);
+
+/** Whether a Node.js version string (v22.14.0 or 22.14.0) is below COLLEGE_MIN_NODE_VERSION. */
+function belowCollegeMinNode(nodeVersion: string): boolean {
+  const have = nodeVersion.replace(/^v/, '').split('.').map((n) => Number.parseInt(n, 10) || 0);
+  const need = COLLEGE_MIN_NODE_VERSION.split('.').map((n) => Number.parseInt(n, 10));
+  for (let i = 0; i < need.length; i++) {
+    const h = have[i] ?? 0;
+    if (h !== need[i]) return h < need[i]!;
+  }
+  return false;
+}
+
 /**
- * The error to report when a College module fails to load. Without the
- * resolve hook (`hooked` false) Node's own error names a file it could not
- * resolve, not the cause, so name the Node.js version the College needs and
- * keep Node's error as the cause and at the end of the message.
+ * The error to report when a College module fails to load. When the import
+ * failed to resolve or to load a .ts file, and either the resolve hook is
+ * missing (`hooked` false) or this Node.js predates built-in TypeScript
+ * loading, Node's own error names a file, not the cause: name the Node.js
+ * version the College needs and keep Node's error as the cause and at the end
+ * of the message. Any other error (a syntax error or a missing export in a
+ * College module) passes through unchanged.
  */
 export function collegeLoadError(err: unknown, hooked: boolean, nodeVersion: string = process.version): unknown {
-  if (hooked) return err;
+  const code = (err as { code?: unknown } | null)?.code;
+  if (typeof code !== 'string' || !COLLEGE_LOAD_CODES.has(code)) return err;
+  if (hooked && !belowCollegeMinNode(nodeVersion)) return err;
   const detail = err instanceof Error ? err.message : String(err);
   return new Error(
     `the College needs Node.js ${COLLEGE_MIN_NODE_VERSION} or later (module.registerHooks and built-in TypeScript loading), and this is Node.js ` +

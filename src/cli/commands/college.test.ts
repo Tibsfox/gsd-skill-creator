@@ -241,7 +241,9 @@ describe('collegeTsFallback', () => {
 
 describe('collegeLoadError', () => {
   it('names the Node.js version the College needs, and the running one, when the resolve hook is missing', () => {
-    const original = new Error("Cannot find module '/repo/.college/college/college-loader.js'");
+    const original = Object.assign(new Error("Cannot find module '/repo/.college/college/college-loader.js'"), {
+      code: 'ERR_MODULE_NOT_FOUND',
+    });
     const err = collegeLoadError(original, false, 'v22.14.0') as Error;
     expect(err).toBeInstanceOf(Error);
     expect(err.message).toContain('Node.js 22.18.0 or later');
@@ -253,6 +255,23 @@ describe('collegeLoadError', () => {
   it('passes the error through unchanged when the resolve hook is installed', () => {
     const original = new Error('SyntaxError in a College module');
     expect(collegeLoadError(original, true, 'v22.20.0')).toBe(original);
+  });
+
+  it('passes an error that is not a load failure through unchanged, even without the hook', () => {
+    // A syntax error or a missing export in a College module is a real bug, not a version problem.
+    const syntax = new SyntaxError('Unexpected token');
+    expect(collegeLoadError(syntax, false, 'v22.14.0')).toBe(syntax);
+    const other = Object.assign(new Error('boom'), { code: 'ERR_SOMETHING_ELSE' });
+    expect(collegeLoadError(other, false, 'v22.14.0')).toBe(other);
+  });
+
+  it('names the version when the hook is installed but Node.js cannot load .ts files (22.15 to 22.17)', () => {
+    const ext = Object.assign(new Error('Unknown file extension ".ts"'), { code: 'ERR_UNKNOWN_FILE_EXTENSION' });
+    const err = collegeLoadError(ext, true, 'v22.16.0') as Error;
+    expect(err.message).toContain('Node.js 22.18.0 or later');
+    expect(err.cause).toBe(ext);
+    expect(collegeLoadError(ext, true, 'v22.18.0')).toBe(ext);
+    expect(collegeLoadError(ext, true, 'v24.1.0')).toBe(ext);
   });
 });
 

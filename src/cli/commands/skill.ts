@@ -19,8 +19,17 @@ export function firstPositional(args: readonly string[], valueFlags: readonly st
   return args.find((a, i) => !valueAt.has(i) && !a.startsWith('-'));
 }
 
-/** Value flags of skill ship and skill test-triggering whose value is not the skill name. */
-export const SKILL_NAME_VALUE_FLAGS: readonly string[] = ['--skills-dir', '--reviewer-timeout'];
+/**
+ * Value flags of skill ship, test-triggering and critique whose value is not
+ * the skill name. A flag a command does not take never appears in its args,
+ * so one list serves all three.
+ */
+export const SKILL_NAME_VALUE_FLAGS: readonly string[] = [
+  '--skills-dir',
+  '--reviewer-timeout',
+  '--override-triggering',
+  '--max-iter',
+];
 
 export async function skillCommand(
   args: string[],
