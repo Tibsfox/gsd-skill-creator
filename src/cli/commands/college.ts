@@ -12,12 +12,14 @@
  * The `.college/` tree lives outside the `src/` rootDir, so its classes cannot
  * be statically imported. They are pulled in at runtime through computed
  * dynamic `import()` specifiers, preferring the `.ts` sources (dev / vitest /
- * tsx) and falling back to `.js` (post-build). Every later college verb
+ * tsx, or Node's type stripping with collegeTsFallback) and falling back to
+ * `.js`. Every later college verb
  * (doctor, scaffold, calibrate, xref, gen-trysession) attaches to this
  * dispatcher.
  */
 
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import * as nodeModule from 'node:module';
 import { join, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as p from '@clack/prompts';
@@ -40,7 +42,16 @@ interface DepartmentSummaryLike {
   wings: Array<{ id: string; name: string; description: string; conceptCount: number }>;
   entryPoint: string;
   trySessions: Array<{ id: string; name: string; estimatedDuration: string }>;
+  trySessionCount?: number;
+  conceptCount?: number;
   tokenCost: number;
+}
+
+interface TrySessionListingLike {
+  id: string;
+  name: string;
+  estimatedDuration: string;
+  file: string;
 }
 
 interface ConceptLike {
@@ -60,6 +71,8 @@ interface CollegeLoaderLike {
   loadWing(dept: string, wing: string): Promise<WingContentLike>;
   getDepartmentPath(id: string): string;
   populateRegistry(registry: ConceptRegistryLike): number;
+  loadDepartmentConcepts?(dept: string): ConceptLike[];
+  listTrySessions?(dept: string): TrySessionListingLike[];
 }
 
 interface DoctorReportLike {
@@ -362,7 +375,54 @@ function departmentsPath(): string {
   return join(collegeRoot(), '.college', 'departments');
 }
 
+/**
+ * `.college/` modules import one another with `.js` specifiers (the
+ * TypeScript convention) while only `.ts` files exist. tsx and vitest map
+ * those specifiers; Node's own type stripping does not, so the built CLI
+ * (`node dist/cli.js college …`) could not load the College at all. Given a
+ * specifier that failed to resolve, return the `.ts` specifier to retry
+ * with: only for a relative `.js` import made by a `.ts` file under
+ * `.college/`.
+ */
+export function collegeTsFallback(specifier: string, parentURL: string | undefined): string | undefined {
+  if (!parentURL || !parentURL.endsWith('.ts') || !parentURL.includes('/.college/')) return undefined;
+  if (!/^\.{1,2}\//.test(specifier) || !specifier.endsWith('.js')) return undefined;
+  return `${specifier.slice(0, -3)}.ts`;
+}
+
+type ResolveContext = { parentURL?: string };
+type ResolveHook = (
+  specifier: string,
+  context: ResolveContext,
+  nextResolve: (specifier: string, context: ResolveContext) => unknown,
+) => unknown;
+
+let collegeResolutionInstalled = false;
+
+/** Install the `.js` → `.ts` fallback once per process (Node >= 22.15). */
+function ensureCollegeTsResolution(): void {
+  if (collegeResolutionInstalled) return;
+  collegeResolutionInstalled = true;
+  const registerHooks = (
+    nodeModule as unknown as { registerHooks?: (hooks: { resolve: ResolveHook }) => unknown }
+  ).registerHooks;
+  if (typeof registerHooks !== 'function') return;
+  registerHooks({
+    resolve(specifier, context, nextResolve) {
+      try {
+        return nextResolve(specifier, context);
+      } catch (err) {
+        const code = (err as { code?: string }).code;
+        const retry = code === 'ERR_MODULE_NOT_FOUND' ? collegeTsFallback(specifier, context.parentURL) : undefined;
+        if (retry === undefined) throw err;
+        return nextResolve(retry, context);
+      }
+    },
+  });
+}
+
 function moduleUrl(...relSegments: string[]): string {
+  ensureCollegeTsResolution();
   const base = join(collegeRoot(), ...relSegments);
   const tsPath = `${base}.ts`;
   const jsPath = `${base}.js`;
@@ -442,8 +502,8 @@ async function handleList(): Promise<number> {
         id: s.id,
         name: s.name,
         wingCount: s.wings.length,
-        conceptCount: s.wings.reduce((acc, w) => acc + w.conceptCount, 0),
-        sessionCount: s.trySessions.length,
+        conceptCount: s.conceptCount ?? s.wings.reduce((acc, w) => acc + w.conceptCount, 0),
+        sessionCount: s.trySessionCount ?? s.trySessions.length,
       });
     }
     console.log(formatDepartmentList(rows));
@@ -465,22 +525,12 @@ async function handleExplore(pathArg: string | undefined): Promise<number> {
     const loader = new CollegeLoader(departmentsPath());
     const registry = new ConceptRegistry();
 
-    // Populate the registry from the target department's wings. loadWing
-    // parses concept files as text (only the Complex Plane position is
-    // evaluated, restricted to arithmetic over Math members and local
-    // consts), so this is a light
-    // inline populator sufficient for exploration until the dedicated
-    // loader->registry populator lands.
-    const deptId = pathArg.split('/').filter(Boolean)[0]!;
-    const summary = await loader.loadSummary(deptId);
-    for (const wing of summary.wings) {
-      try {
-        const wc = await loader.loadWing(deptId, wing.id);
-        for (const concept of wc.concepts) registry.register(concept);
-      } catch {
-        // Skip wings whose concepts fail to parse.
-      }
-    }
+    // Populate the registry with every College concept. The loader reads
+    // concept files as text (only the Complex Plane position is evaluated,
+    // restricted to arithmetic over Math members and local consts). Loading
+    // all departments, not only the target's wings, finds concepts kept
+    // outside wing directories and lets related paths name their department.
+    loader.populateRegistry(registry);
 
     const explorer = new DepartmentExplorer(loader, registry);
     const result = await explorer.explore(pathArg);
@@ -625,14 +675,16 @@ async function handleTry(
     const loader = new CollegeLoader(departmentsPath());
 
     if (!session) {
-      const summary = await loader.loadSummary(dept);
-      if (summary.trySessions.length === 0) {
+      const sessions: TrySessionListingLike[] = loader.listTrySessions
+        ? loader.listTrySessions(dept)
+        : (await loader.loadSummary(dept)).trySessions.map((s) => ({ ...s, file: s.id }));
+      if (sessions.length === 0) {
         p.log.info(`No try-sessions found in department '${dept}'.`);
         return 0;
       }
-      p.log.message(pc.bold(`Try-sessions in ${dept}:`));
-      for (const s of summary.trySessions) {
-        p.log.message(`  ${s.id} — ${s.name} (${s.estimatedDuration})`);
+      p.log.message(pc.bold(`Try-sessions in ${dept} (${sessions.length}):`));
+      for (const s of sessions) {
+        p.log.message(`  ${s.file} — ${s.name} (${s.estimatedDuration})`);
       }
       return 0;
     }
@@ -653,7 +705,7 @@ async function handleTry(
     }
     p.log.message(`  instruction: ${step.instruction}`);
     if (step.hint) p.log.message(`  hint: ${step.hint}`);
-    p.log.message(`  expected: ${step.expectedOutcome}`);
+    if (step.expectedOutcome) p.log.message(`  expected: ${step.expectedOutcome}`);
     return 0;
   } catch (err) {
     p.log.error(`Try-session failed: ${(err as Error).message}`);
@@ -887,7 +939,13 @@ async function handleGenTrysession(
       description?: string;
       relationships?: ReadonlyArray<{ type: string; targetId: string; description?: string }>;
     }> = [];
-    for (const w of targetWings) {
+    // Without --wing, draw on every concept in the department, including
+    // concepts kept outside wing directories.
+    const deptConcepts = !wing ? loader.loadDepartmentConcepts?.(dept) : undefined;
+    for (const c of deptConcepts ?? []) {
+      concepts.push({ id: c.id, name: c.name, description: c.description, relationships: c.relationships });
+    }
+    for (const w of deptConcepts ? [] : targetWings) {
       try {
         const wc = await loader.loadWing(dept, w.id);
         for (const c of wc.concepts) {

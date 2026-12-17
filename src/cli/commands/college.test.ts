@@ -3,6 +3,7 @@ import {
   parseCollegeArgs,
   formatDepartmentList,
   collegeCommand,
+  collegeTsFallback,
   type DepartmentRow,
 } from './college.js';
 
@@ -209,5 +210,27 @@ describe('collegeCommand routing', () => {
       if (prev === undefined) delete process.env.SC_COLLEGE_OBS;
       else process.env.SC_COLLEGE_OBS = prev;
     }
+  });
+});
+
+describe('collegeTsFallback', () => {
+  const parent = 'file:///repo/.college/college/index.ts';
+
+  it('maps a relative .js import from a .college .ts module to .ts', () => {
+    expect(collegeTsFallback('./college-loader.js', parent)).toBe('./college-loader.ts');
+    expect(collegeTsFallback('../rosetta-core/types.js', parent)).toBe('../rosetta-core/types.ts');
+  });
+
+  it('leaves bare, absolute and non-.js specifiers alone', () => {
+    expect(collegeTsFallback('node:fs', parent)).toBeUndefined();
+    expect(collegeTsFallback('vitest', parent)).toBeUndefined();
+    expect(collegeTsFallback('/abs/path.js', parent)).toBeUndefined();
+    expect(collegeTsFallback('./data.json', parent)).toBeUndefined();
+  });
+
+  it('applies only to .ts parents under .college/', () => {
+    expect(collegeTsFallback('./x.js', 'file:///repo/src/cli/commands/college.ts')).toBeUndefined();
+    expect(collegeTsFallback('./x.js', 'file:///repo/.college/college/built.js')).toBeUndefined();
+    expect(collegeTsFallback('./x.js', undefined)).toBeUndefined();
   });
 });
