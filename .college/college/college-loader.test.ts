@@ -5,12 +5,13 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix, win32 } from 'node:path';
 import { tmpdir } from 'node:os';
 import {
   CollegeLoader,
   DepartmentNotFoundError,
   WingNotFoundError,
+  sortConceptPaths,
 } from './college-loader.js';
 
 // ─── Test Setup ──────────────────────────────────────────────────────────────
@@ -223,5 +224,33 @@ describe('CollegeLoader', () => {
 
     // Clean up
     rmSync(bigDeptDir, { recursive: true, force: true });
+  });
+});
+
+describe('sortConceptPaths', () => {
+  // The order is that of each path under the root written with '/', compared
+  // by code unit, whatever the platform's separator.
+  const underRoot = ['powerB.ts', 'power2/b.ts', 'Wing/c.ts', 'power/sub/d.ts', 'power/a.ts'];
+  const expected = ['Wing/c.ts', 'power/a.ts', 'power/sub/d.ts', 'power2/b.ts', 'powerB.ts'];
+
+  for (const [name, api, root] of [
+    ['posix', posix, '/repo/.college/departments/dept/concepts'],
+    ['win32', win32, 'C:\\repo\\.college\\departments\\dept\\concepts'],
+  ] as const) {
+    it(`orders ${name} paths by their '/' path under the root`, () => {
+      const full = underRoot.map((r) => api.join(root, ...r.split('/')));
+      const sorted = sortConceptPaths(full, root, api);
+      expect(sorted.map((p) => api.relative(root, p).split(api.sep).join('/'))).toEqual(expected);
+    });
+  }
+
+  it('differs from a plain sort of the joined Windows paths, which the fixture exercises', () => {
+    // '\' sorts after digits and capitals and '/' before them, so a plain
+    // sort puts power2 and powerB ahead of power/ on Windows only.
+    const root = 'C:\\d\\concepts';
+    const full = underRoot.map((r) => win32.join(root, ...r.split('/')));
+    const plain = [...full].sort().map((p) => win32.relative(root, p).split(win32.sep).join('/'));
+    expect(plain).not.toEqual(expected);
+    expect(sortConceptPaths(full, root, win32).map((p) => win32.relative(root, p).split(win32.sep).join('/'))).toEqual(expected);
   });
 });

@@ -27,8 +27,9 @@ export const dopplerMicrowaveReceiver: RosettaConcept = {
     'receiver needs B >= 2 * f_doppler_max unless an oscillator follows the carrier. The flight ' +
     'exemplar is the Bell Labs Holmdel 2390-Mc receiver for Echo 1 (first balloon relay within ' +
     'two hours of launch on 1960-08-12): a traveling-wave maser front end (8 K effective input ' +
-    'noise temperature, over 33 dB gain, 1.8 K) on a horn-reflector with an aperture of about ' +
-    '20 x 20 ft, a measured system temperature of 21 +/- 1 K (Table II budget: sky 2.3 + horn ' +
+    'noise temperature, entered as 7.0 K in the budget below; over 33 dB gain; 1.8 K operating ' +
+    'bath temperature) on a horn-reflector with an aperture of about 20 x 20 ft, a system ' +
+    'temperature of 18.9 K predicted, 21 +/- 1 K measured (Table II budget: sky 2.3 + horn ' +
     '2.0 + waveguide 7.0 + maser 7.0 + converter 0.6 K), a standby parametric up-converter ' +
     'receiver at 283-297 K, and a 70-mc IF into an FM demodulator with negative feedback ' +
     '(1.2-mc limiter IF, threshold near C/N = 13 dB) whose VCO followed +/-90 kc of Doppler. ' +
@@ -74,11 +75,11 @@ export const dopplerMicrowaveReceiver: RosettaConcept = {
     domainName: 'Frequency response',
     era: 'tube-ge',
     eraYears: '1957-1962',
-    flightHardware: 'Bell Labs Holmdel 2390-Mc receiving station for the Echo 1 west-east leg: horn-reflector with ~20 x 20 ft aperture (43.3 dB gain) + 2390-Mc traveling-wave maser (two provided; 8 K effective input noise temperature, over 33 dB gain, 13 Mc bandwidth, 1.8 K, 13 kmc pump) + measured system temperature 21 +/- 1 K (Table II: sky 2.3, horn 2.0, waveguide 7.0, maser 7.0, converter 0.6 K) + standby negative-resistance parametric up-converter receiver (283-297 K system) + 70-mc IF + FM demodulator with negative feedback (1.2-mc limiter IF, threshold near C/N = 13 dB) whose VCO followed +/-90 kc of Doppler, tuned by a single control with a VCO frequency counter; phase lock removed Doppler only in a substituted SSB receiver',
+    flightHardware: 'Bell Labs Holmdel 2390-Mc receiving station for the Echo 1 west-east leg: horn-reflector with ~20 x 20 ft aperture (43.3 dB gain) + 2390-Mc traveling-wave maser (two provided; 8 K effective input noise temperature, entered as 7.0 K in Table II; over 33 dB gain, 13 Mc bandwidth, 1.8 K operating bath temperature, 13 kmc pump) + system temperature 18.9 K predicted, 21 +/- 1 K measured (Table II: sky 2.3, horn 2.0, waveguide 7.0, maser 7.0, converter 0.6 K) + standby negative-resistance parametric up-converter receiver (283-297 K system) + 70-mc IF + FM demodulator with negative feedback (1.2-mc limiter IF, threshold near C/N = 13 dB) whose VCO followed +/-90 kc of Doppler, tuned by a single control with a VCO frequency counter; phase lock removed Doppler only in a substituted SSB receiver',
     keyEquation: 'T_e_total = T_1 + T_2/G_1 + T_3/(G_1*G_2) + ... ; T_sys = T_sky + T_horn + T_waveguide + T_maser + T_converter/G_maser (Holmdel Table II: 18.9 K predicted, 21 K measured) ; SNR_det = P_signal / (k_B * T_sys * B) ; B >= 2 * f_doppler_max for a fixed-tuned receiver',
     benchReplication: {
       modernLNA: 'ZX73-2500+ (Mini-Circuits) low-noise limiting amplifier, NF 3.8 dB room-temperature, 2.0-2.5 GHz coverage',
-      eraOriginal: 'Flight front end: Bell Labs 2390-Mc traveling-wave maser (8 K effective input noise temperature, 1.8 K); standby: parametric up-converter receiver at 283-297 K system temperature',
+      eraOriginal: 'Flight front end: Bell Labs 2390-Mc traveling-wave maser (8 K effective input noise temperature, 1.8 K operating bath temperature); standby: parametric up-converter receiver at 283-297 K system temperature',
       mixer: 'AD8345 (Analog Devices) quadrature demodulator at IF',
       synthesizer: 'HMC833 (Analog Devices) fractional-N synthesizer with programmable Doppler-rate ramp',
       ifStrip: 'OPA847 (Texas Instruments) wideband op-amp + Coilcraft toroidal inductors + AVX NPO 0805 capacitors -- four cascaded synchronously-tuned tanks at 67 MHz',

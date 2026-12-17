@@ -14,7 +14,7 @@
  */
 
 import { readFileSync, readdirSync, existsSync, statSync, type Dirent } from 'node:fs';
-import { join, basename } from 'node:path';
+import { join, basename, relative, sep, type PlatformPath } from 'node:path';
 import type {
   RosettaConcept,
   DepartmentWing,
@@ -183,7 +183,28 @@ export interface WingMap {
   files?: Record<string, string>;
 }
 
-/** Concept source files under `root`, recursively, sorted. */
+/** The path functions sortConceptPaths uses; a test passes `path.win32`. */
+type PathApi = Pick<PlatformPath, 'relative' | 'sep'>;
+
+/**
+ * Sort concept file paths by their path under `root` written with '/'.
+ * The order decides a wing's last member and which concepts a budgeted wing
+ * load leaves out, so it must be the same on every platform. Sorting the
+ * joined paths compares the separator itself, and digits and capitals sort
+ * after '/' but before '\': `power/a.ts` sorts before `power2/b.ts` on
+ * Linux and after it on Windows.
+ */
+export function sortConceptPaths(
+  paths: readonly string[],
+  root: string,
+  pathApi: PathApi = { relative, sep },
+): string[] {
+  const keyed = paths.map((p) => ({ p, key: pathApi.relative(root, p).split(pathApi.sep).join('/') }));
+  keyed.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  return keyed.map((k) => k.p);
+}
+
+/** Concept source files under `root`, recursively, in sortConceptPaths order. */
 function walkConceptDir(root: string): string[] {
   const out: string[] = [];
   if (!existsSync(root)) return out;
@@ -202,8 +223,7 @@ function walkConceptDir(root: string): string[] {
       else if (entry.isFile() && isConceptFileName(entry.name)) out.push(p);
     }
   }
-  out.sort();
-  return out;
+  return sortConceptPaths(out, root);
 }
 
 /**
@@ -766,7 +786,7 @@ export class CollegeLoader {
     for (const [f, wing] of declared) {
       if (existsSync(f)) out.get(wing)!.push(f);
     }
-    for (const files of out.values()) files.sort();
+    for (const [wing, files] of out) out.set(wing, sortConceptPaths(files, root));
     return out;
   }
 

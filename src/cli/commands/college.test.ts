@@ -1,9 +1,13 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   parseCollegeArgs,
   formatDepartmentList,
   collegeCommand,
   collegeTsFallback,
+  collegeLoadError,
   type DepartmentRow,
 } from './college.js';
 
@@ -232,5 +236,60 @@ describe('collegeTsFallback', () => {
     expect(collegeTsFallback('./x.js', 'file:///repo/src/cli/commands/college.ts')).toBeUndefined();
     expect(collegeTsFallback('./x.js', 'file:///repo/.college/college/built.js')).toBeUndefined();
     expect(collegeTsFallback('./x.js', undefined)).toBeUndefined();
+  });
+});
+
+describe('collegeLoadError', () => {
+  it('names the Node.js version the College needs, and the running one, when the resolve hook is missing', () => {
+    const original = new Error("Cannot find module '/repo/.college/college/college-loader.js'");
+    const err = collegeLoadError(original, false, 'v22.14.0') as Error;
+    expect(err).toBeInstanceOf(Error);
+    expect(err.message).toContain('Node.js 22.18.0 or later');
+    expect(err.message).toContain('v22.14.0');
+    expect(err.message).toContain(original.message);
+    expect(err.cause).toBe(original);
+  });
+
+  it('passes the error through unchanged when the resolve hook is installed', () => {
+    const original = new Error('SyntaxError in a College module');
+    expect(collegeLoadError(original, true, 'v22.20.0')).toBe(original);
+  });
+});
+
+describe('college on a Node.js without module.registerHooks', () => {
+  const prevRoot = process.env.GSD_SKILL_CREATOR_CONFIG_ROOT;
+  let root: string | undefined;
+
+  afterEach(() => {
+    vi.doUnmock('node:module');
+    vi.doUnmock('@clack/prompts');
+    vi.resetModules();
+    if (prevRoot === undefined) delete process.env.GSD_SKILL_CREATOR_CONFIG_ROOT;
+    else process.env.GSD_SKILL_CREATOR_CONFIG_ROOT = prevRoot;
+    if (root) rmSync(root, { recursive: true, force: true });
+    root = undefined;
+  });
+
+  it('prints an error naming the minimum Node.js version when a College module cannot load', async () => {
+    vi.resetModules();
+    vi.doMock('node:module', async (importOriginal) => {
+      const actual = await importOriginal<Record<string, unknown>>();
+      // Node.js before 22.15 has no registerHooks export.
+      return { ...actual, registerHooks: undefined };
+    });
+    const errors: string[] = [];
+    vi.doMock('@clack/prompts', async (importOriginal) => {
+      const actual = await importOriginal<typeof import('@clack/prompts')>();
+      return { ...actual, log: { ...actual.log, error: (msg: string) => void errors.push(msg) } };
+    });
+    // A root with no .college/ tree: the College import fails as it does in
+    // the built CLI when nothing maps its .js specifiers to .ts.
+    root = mkdtempSync(join(tmpdir(), 'college-no-hooks-'));
+    process.env.GSD_SKILL_CREATOR_CONFIG_ROOT = root;
+    const { collegeCommand: run } = await import('./college.js');
+    const code = await run(['list']);
+    expect(code).toBe(1);
+    expect(errors.join('\n')).toContain('Node.js 22.18.0 or later');
+    expect(errors.join('\n')).toContain(process.version);
   });
 });

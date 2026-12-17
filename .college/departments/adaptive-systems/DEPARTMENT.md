@@ -41,8 +41,8 @@ A system passes this benchmark if: (a) it maintains an internal representation o
 | Context Equilibrium | Panel D — Biological Roots (Drift extension) | — (Phase 690; panels follow-up) | ai-computation-response-semantic-drift, ai-computation-grounding-faithfulness |
 | Agent Stability Index | Panel A — Behavioural Roots (Drift extension) | — (Phase 690; panels follow-up) | ai-computation-alignment-drift, adaptive-systems-context-equilibrium |
 | Lyapunov Gradient Stability | Control-Theoretic (Panel B) | Python, C++, Lisp | adaptive-systems-lorenz-predictability-limit, math-exponential-decay · June-2026 arXiv 2606.17013 |
-| Functional Identifiability | Control-Theoretic (Panel B) | Python, C++, Lisp | adapt-feedback-parameter-update, adaptive-systems-lyapunov-gradient-stability |
-| Single-λ Principle | Control-Theoretic (Panel B) | — | ai-computation-isotropic-embedding, adaptive-systems-bounded-learning |
+| Functional Identifiability | Control-Theoretic (Panel B) | Python, C++, Lisp | adaptive-systems-lyapunov-gradient-stability |
+| Single-λ Principle | Control-Theoretic (Panel B) | — | ai-computation-isotropic-embedding, ai-computation-bounded-learning-theorem |
 | Two-Gate Guardrail | Control-Theoretic (Panel B) | — | ai-computation-capability-evolution, adaptive-systems-agent-stability-index |
 | BLE-LoRa Mesh | Physical-Systems (Panel C) | TypeScript | adaptive-systems-two-gate-guardrail, adaptive-systems-agent-stability-index |
 | Stochastic Behavioral Predictive Control | Control-Theoretic (Panel B) | Python, C++, Lisp | adaptive-systems-functional-identifiability, data-science-epistemic-aleatoric-uncertainty, adaptive-systems-lorenz-predictability-limit · July-2026 arXiv 2607.15949 |

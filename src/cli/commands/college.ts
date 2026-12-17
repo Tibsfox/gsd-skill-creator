@@ -402,16 +402,31 @@ type ResolveHook = (
   nextResolve: (specifier: string, context: ResolveContext) => unknown,
 ) => unknown;
 
-let collegeResolutionInstalled = false;
+/**
+ * The first Node.js release the built CLI can load the College on: 22.15 added
+ * module.registerHooks (which installs collegeTsFallback) and 22.18 turned on
+ * built-in TypeScript loading by default.
+ */
+export const COLLEGE_MIN_NODE_VERSION = '22.18.0';
 
-/** Install the `.js` → `.ts` fallback once per process (Node >= 22.15). */
-function ensureCollegeTsResolution(): void {
-  if (collegeResolutionInstalled) return;
-  collegeResolutionInstalled = true;
+/** Whether the fallback is installed; undefined until the first College import. */
+let collegeResolutionHooked: boolean | undefined;
+
+/**
+ * Install the `.js` → `.ts` fallback once per process and say whether it is
+ * installed. Without module.registerHooks it is not, and the built CLI cannot
+ * resolve the College; tsx and vitest resolve it themselves, so the missing
+ * hook is reported only when a College import then fails (collegeLoadError).
+ */
+function ensureCollegeTsResolution(): boolean {
+  if (collegeResolutionHooked !== undefined) return collegeResolutionHooked;
   const registerHooks = (
     nodeModule as unknown as { registerHooks?: (hooks: { resolve: ResolveHook }) => unknown }
   ).registerHooks;
-  if (typeof registerHooks !== 'function') return;
+  if (typeof registerHooks !== 'function') {
+    collegeResolutionHooked = false;
+    return false;
+  }
   registerHooks({
     resolve(specifier, context, nextResolve) {
       try {
@@ -424,30 +439,54 @@ function ensureCollegeTsResolution(): void {
       }
     },
   });
+  collegeResolutionHooked = true;
+  return true;
+}
+
+/**
+ * The error to report when a College module fails to load. Without the
+ * resolve hook (`hooked` false) Node's own error names a file it could not
+ * resolve, not the cause, so name the Node.js version the College needs and
+ * keep Node's error as the cause and at the end of the message.
+ */
+export function collegeLoadError(err: unknown, hooked: boolean, nodeVersion: string = process.version): unknown {
+  if (hooked) return err;
+  const detail = err instanceof Error ? err.message : String(err);
+  return new Error(
+    `the College needs Node.js ${COLLEGE_MIN_NODE_VERSION} or later (module.registerHooks and built-in TypeScript loading), and this is Node.js ` +
+      `${nodeVersion}; upgrade Node.js and run the command again (${detail})`,
+    { cause: err },
+  );
 }
 
 function moduleUrl(...relSegments: string[]): string {
-  ensureCollegeTsResolution();
   const base = join(collegeRoot(), ...relSegments);
   const tsPath = `${base}.ts`;
   const jsPath = `${base}.js`;
   return pathToFileURL(existsSync(tsPath) ? tsPath : jsPath).href;
 }
 
+/** Import a College module, installing the fallback first (see collegeLoadError). */
+async function importCollege<T = Record<string, unknown>>(...relSegments: string[]): Promise<T> {
+  const hooked = ensureCollegeTsResolution();
+  const url = moduleUrl(...relSegments);
+  try {
+    return (await import(url)) as T;
+  } catch (err) {
+    throw collegeLoadError(err, hooked);
+  }
+}
+
 async function loadCollegeBarrel(): Promise<CollegeBarrel> {
-  return (await import(moduleUrl('.college', 'college', 'index'))) as unknown as CollegeBarrel;
+  return importCollege<CollegeBarrel>('.college', 'college', 'index');
 }
 
 async function loadRosettaCore(): Promise<RosettaCoreBarrel> {
-  return (await import(
-    moduleUrl('.college', 'rosetta-core', 'concept-registry')
-  )) as unknown as RosettaCoreBarrel;
+  return importCollege<RosettaCoreBarrel>('.college', 'rosetta-core', 'concept-registry');
 }
 
 async function loadXRefEdges(): Promise<XRefEdgesBarrel> {
-  return (await import(
-    moduleUrl('.college', 'cross-references', 'dependency-graph-xrefs')
-  )) as unknown as XRefEdgesBarrel;
+  return importCollege<XRefEdgesBarrel>('.college', 'cross-references', 'dependency-graph-xrefs');
 }
 
 /** The nine language panels with a dedicated class. */
@@ -473,23 +512,20 @@ const PANEL_MODULES: ReadonlyArray<readonly [string, string]> = [
  */
 async function loadTranslateStack(): Promise<TranslateStackBarrel> {
   const [reg, eng, rtr, rnd] = await Promise.all([
-    import(moduleUrl('.college', 'rosetta-core', 'concept-registry')),
-    import(moduleUrl('.college', 'rosetta-core', 'engine')),
-    import(moduleUrl('.college', 'rosetta-core', 'panel-router')),
-    import(moduleUrl('.college', 'rosetta-core', 'expression-renderer')),
+    importCollege('.college', 'rosetta-core', 'concept-registry'),
+    importCollege('.college', 'rosetta-core', 'engine'),
+    importCollege('.college', 'rosetta-core', 'panel-router'),
+    importCollege('.college', 'rosetta-core', 'expression-renderer'),
   ]);
   const panels: PanelInstanceLike[] = [];
   for (const [mod, cls] of PANEL_MODULES) {
-    const m = (await import(moduleUrl('.college', 'panels', mod))) as Record<
-      string,
-      new () => PanelInstanceLike
-    >;
+    const m = await importCollege<Record<string, new () => PanelInstanceLike>>('.college', 'panels', mod);
     panels.push(new m[cls]!());
   }
-  const authored = (await import(moduleUrl('.college', 'panels', 'authored-panel'))) as {
+  const authored = await importCollege<{
     AuthoredPanel: new (id: string) => PanelInstanceLike;
     AUTHORED_PANEL_IDS: readonly string[];
-  };
+  }>('.college', 'panels', 'authored-panel');
   for (const id of authored.AUTHORED_PANEL_IDS) panels.push(new authored.AuthoredPanel(id));
   return {
     ConceptRegistry: reg.ConceptRegistry,

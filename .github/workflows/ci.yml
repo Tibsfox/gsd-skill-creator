@@ -42,6 +42,10 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm run build
+      # .college/ lies outside the root tsconfig (rootDir src/), so the build
+      # does not type-check it; tsconfig.college.json does. Pinned by
+      # .college/college/college-integrity.test.ts.
+      - run: npm run typecheck:college
 
   test-node24:
     name: Test (ubuntu-latest, Node 24)
