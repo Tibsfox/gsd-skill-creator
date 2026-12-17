@@ -47,7 +47,7 @@ function skillNames(): Set<string> {
 }
 
 /** PanelId union in rosetta-core/types.ts. */
-const PANEL_IDS = new Set(['python', 'cpp', 'java', 'lisp', 'pascal', 'fortran', 'perl', 'algol', 'unison', 'vhdl', 'natural']);
+const PANEL_IDS = new Set(['python', 'cpp', 'java', 'lisp', 'pascal', 'fortran', 'perl', 'algol', 'unison', 'typescript', 'rust', 'lean4', 'vhdl', 'natural']);
 /** ConceptRelationship['type'] union in rosetta-core/types.ts. */
 const RELATIONSHIP_TYPES = new Set(['dependency', 'analogy', 'cross-reference']);
 
@@ -57,6 +57,7 @@ interface Baseline {
   unresolvedTrySessionConcepts: string[];
   nonUnionRelationshipTypes: string[];
   nonUnionPanelKeys: string[];
+  unassignedConcepts: string[];
 }
 
 interface ConceptRecord {
@@ -99,12 +100,17 @@ const isConcept = (v: unknown): v is RosettaConcept =>
  * no longer occurs only warns, so fixing content never breaks a build; run
  * with UPDATE_COLLEGE_BASELINE=1 to drop such lines. Lines are never added.
  */
-function expectMatchesBaseline(name: keyof Baseline, current: string[], baseline: Baseline): void {
+function expectMatchesBaseline(
+  name: keyof Baseline,
+  current: string[],
+  baseline: Baseline,
+  fix = 'fix the content',
+): void {
   const known = new Set(baseline[name]);
   const now = new Set(current);
   const added = [...now].filter((x) => !known.has(x)).sort();
   const gone = [...known].filter((x) => !now.has(x)).sort();
-  expect(added, `new ${name} (fix the content; never add lines to integrity-baseline.json)`).toEqual([]);
+  expect(added, `new ${name} (${fix}; never add lines to integrity-baseline.json)`).toEqual([]);
   if (gone.length === 0) return;
   if (process.env.UPDATE_COLLEGE_BASELINE === '1') {
     const onDisk = JSON.parse(readFileSync(BASELINE_PATH, 'utf-8')) as Baseline;
@@ -158,6 +164,27 @@ describe('College concepts', () => {
       .filter((r) => r.concept.domain !== r.dept)
       .map((r) => `${r.concept.id}: domain '${r.concept.domain}' in ${r.dept}`);
     expect(wrong).toEqual([]);
+  });
+
+  it('every concept has a well-formed complex-plane position', () => {
+    // The panel router biases on the angle; a concept without a position gets
+    // no bias. magnitude and angle must agree with real and imaginary
+    // (CONCEPT-AUTHORING.md §5, D-09).
+    const bad: string[] = [];
+    for (const { concept } of records) {
+      const p = concept.complexPlanePosition;
+      if (!p) {
+        bad.push(`${concept.id}: no complexPlanePosition`);
+      } else if (![p.real, p.imaginary, p.magnitude, p.angle].every(Number.isFinite)) {
+        bad.push(`${concept.id}: non-numeric field`);
+      } else if (
+        Math.abs(p.magnitude - Math.hypot(p.real, p.imaginary)) > 1e-5 ||
+        Math.abs(p.angle - Math.atan2(p.imaginary, p.real)) > 1e-5
+      ) {
+        bad.push(`${concept.id}: magnitude/angle disagree with real/imaginary`);
+      }
+    }
+    expect(bad).toEqual([]);
   });
 
   it('relationship types and panel keys stay inside their unions (baseline ratchet)', () => {
@@ -265,12 +292,89 @@ describe('College navigation', () => {
         const result = await explorer.explore(dept);
         const s = await loader.loadSummary(dept);
         if (result.concept.id !== s.entryPoint) failures.push(`${dept}: explored ${result.concept.id}, entry ${s.entryPoint}`);
+        // The wing reported for the entry point is the wing that holds it.
+        const holder = [...loader.listWingMembers(dept)].find(([, ids]) => ids.includes(s.entryPoint))?.[0] ?? 'unassigned';
+        if (result.wing.id !== holder) failures.push(`${dept}: entry point in wing ${holder}, explored to ${result.wing.id}`);
+        // Exploring that wing by name starts at the entry point too.
+        if (holder !== 'unassigned') {
+          const byWing = await explorer.explore(`${dept}/${holder}`);
+          if (byWing.concept.id !== s.entryPoint) failures.push(`${dept}/${holder}: starts at ${byWing.concept.id}, entry ${s.entryPoint}`);
+          if (!byWing.wing.concepts.includes(s.entryPoint)) failures.push(`${dept}/${holder}: reported wing omits the entry point`);
+        }
       } catch (err) {
         failures.push(`${dept}: ${(err as Error).message}`);
       }
     }
     expect(failures).toEqual([]);
   }, 60_000);
+
+  it('wing membership is complete and every wing explores to itself past its token budget', async () => {
+    const registry = new ConceptRegistry();
+    loader.populateRegistry(registry);
+    const explorer = new DepartmentExplorer(loader, registry);
+    const failures: string[] = [];
+    for (const dept of departments) {
+      const s = await loader.loadSummary(dept);
+      const members = loader.listWingMembers(dept);
+      const all = [...members.values()].flat();
+      // loadSummary always sets both counts; they are optional only in the type.
+      const assigned = (s.conceptCount ?? 0) - (s.unassignedConceptCount ?? 0);
+      if (all.length !== assigned) failures.push(`${dept}: ${all.length} wing members, summary assigns ${assigned}`);
+      if (new Set(all).size !== all.length) failures.push(`${dept}: a concept sits in two wings`);
+      for (const [wing, ids] of members) {
+        // The last member is the one a budgeted wing load leaves out first.
+        const last = ids[ids.length - 1];
+        if (!last) continue;
+        try {
+          const r = await explorer.explore(`${dept}/${wing}/${last}`);
+          if (r.wing.id !== wing) failures.push(`${dept}/${wing}/${last}: explored to wing ${r.wing.id}`);
+          if (!r.wing.concepts.includes(last)) failures.push(`${dept}/${wing}/${last}: missing from the wing it explored to`);
+        } catch (err) {
+          failures.push(`${dept}/${wing}/${last}: ${(err as Error).message.slice(0, 120)}`);
+        }
+      }
+    }
+    expect(failures).toEqual([]);
+  }, 60_000);
+
+  it('every concept sits in a wing (baseline ratchet)', () => {
+    const unassigned: string[] = [];
+    for (const dept of departments) {
+      const inWing = new Set([...loader.listWingMembers(dept).values()].flat());
+      for (const r of records) {
+        if (r.dept === dept && !inWing.has(r.concept.id)) unassigned.push(`${dept}: ${r.concept.id}`);
+      }
+    }
+    expectMatchesBaseline(
+      'unassignedConcepts',
+      unassigned,
+      baseline,
+      "put the concept in a wing directory or add its file to the department's wing-map.json",
+    );
+  });
+
+  it('wing-map.json entries name a real wing and a real directory or file', () => {
+    const failures: string[] = [];
+    for (const dept of departments) {
+      const mapPath = join(DEPTS, dept, 'wing-map.json');
+      if (!existsSync(mapPath)) continue;
+      const map = JSON.parse(readFileSync(mapPath, 'utf-8')) as {
+        directories?: Record<string, string>;
+        files?: Record<string, string>;
+      };
+      const wings = new Set(loader.listWingMembers(dept).keys());
+      const concepts = join(DEPTS, dept, 'concepts');
+      for (const [dir, wing] of Object.entries(map.directories ?? {})) {
+        if (!wings.has(wing)) failures.push(`${dept}: directory ${dir} -> unknown wing ${wing}`);
+        if (!existsSync(join(concepts, dir))) failures.push(`${dept}: no directory concepts/${dir}`);
+      }
+      for (const [file, wing] of Object.entries(map.files ?? {})) {
+        if (!wings.has(wing)) failures.push(`${dept}: file ${file} -> unknown wing ${wing}`);
+        if (!existsSync(join(concepts, `${file}.ts`))) failures.push(`${dept}: no file concepts/${file}.ts`);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
 
   it('every listed try-session loads by file name and by session id', async () => {
     const failures: string[] = [];
