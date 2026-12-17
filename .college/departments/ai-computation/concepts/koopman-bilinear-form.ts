@@ -70,7 +70,7 @@ export const koopmanBilinearForm: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'mathematics-complex-numbers',
+      targetId: 'math-complex-numbers',
       description: 'Spectral-radius computations use complex-number arithmetic; the Complex Analysis wing\'s complex-numbers concept is a prerequisite',
     },
   ],

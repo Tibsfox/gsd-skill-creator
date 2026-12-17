@@ -19,7 +19,7 @@ const steps: TryStep[] = [
       'This is Mountain Pose (Tadasana in Sanskrit). Take one full breath here.',
     expectedOutcome: 'You are standing balanced with weight evenly distributed across both feet.',
     hint: 'If you feel wobbly, bring your feet slightly closer together. Stability first.',
-    conceptsExplored: ['mb-yoga-tadasana', 'mb-breath-diaphragmatic'],
+    conceptsExplored: ['mb-yoga-mountain-tadasana', 'mb-breath-diaphragmatic'],
   },
   {
     instruction:
@@ -32,7 +32,7 @@ const steps: TryStep[] = [
     hint:
       'Bend your knees generously. This is about the fold at the hips, not straight legs. ' +
       'There is zero benefit to forcing straight legs.',
-    conceptsExplored: ['mb-yoga-forward-fold', 'mb-yoga-breath-movement'],
+    conceptsExplored: ['mb-yoga-forward-fold', 'mb-yoga-breath-movement-linking'],
   },
   {
     instruction:
@@ -44,7 +44,7 @@ const steps: TryStep[] = [
     hint:
       'Think about lengthening your spine rather than lifting high. Hands on thighs ' +
       'is perfectly fine.',
-    conceptsExplored: ['mb-yoga-forward-fold', 'mb-yoga-breath-movement'],
+    conceptsExplored: ['mb-yoga-forward-fold', 'mb-yoga-breath-movement-linking'],
   },
   {
     instruction:
@@ -52,7 +52,7 @@ const steps: TryStep[] = [
       'Same Forward Fold as before. Notice if it feels any different the second time.',
     expectedOutcome: 'You returned to Forward Fold with an exhale.',
     hint: 'No need to go deeper. Just return to where you were.',
-    conceptsExplored: ['mb-yoga-forward-fold', 'mb-yoga-breath-movement'],
+    conceptsExplored: ['mb-yoga-forward-fold', 'mb-yoga-breath-movement-linking'],
   },
   {
     instruction:
@@ -63,7 +63,7 @@ const steps: TryStep[] = [
     hint:
       'Roll up slowly. If you get dizzy, pause halfway with a slight knee bend. ' +
       'This is completely normal.',
-    conceptsExplored: ['mb-yoga-tadasana', 'mb-yoga-breath-movement'],
+    conceptsExplored: ['mb-yoga-mountain-tadasana', 'mb-yoga-breath-movement-linking'],
   },
 ];
 

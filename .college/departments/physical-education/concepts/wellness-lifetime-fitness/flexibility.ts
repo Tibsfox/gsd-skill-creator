@@ -20,7 +20,7 @@ export const flexibility: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'mb-sun-salutation',
+      targetId: 'mb-yoga-sun-salutation',
       description: 'Sun salutation sequences systematically develop flexibility through the full body',
     },
     {

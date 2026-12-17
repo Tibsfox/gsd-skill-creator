@@ -36,7 +36,7 @@ export const aerosolIndirectErfSession: TrySessionDefinition = {
       expectedOutcome:
         'You show that doubling N at fixed L shrinks r_e by a factor of 2^(1/3) ≈ 1.26; τ therefore grows by the same factor. More CCN at fixed water = more numerous, smaller droplets = higher optical depth = brighter cloud. This is the cleanest cloud-albedo perturbation you can write down.',
       hint: 'The Twomey calculation needs only mass conservation (L fixed) and the geometric cross-section of spheres. No radiative-transfer sophistication required to see the sign.',
-      conceptsExplored: ['environmental-aerosol-indirect-erf', 'math-ratios-proportions'],
+      conceptsExplored: ['environmental-aerosol-indirect-erf', 'math-ratios'],
     },
     {
       instruction:

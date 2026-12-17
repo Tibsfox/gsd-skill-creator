@@ -190,7 +190,7 @@ describe('Mind-Body Try Sessions', () => {
 
     it('taiChiCommencement covers yin-yang principle', () => {
       const concepts = taiChiCommencement.steps.flatMap((s) => s.conceptsExplored);
-      expect(concepts).toContain('mb-tc-yin-yang');
+      expect(concepts).toContain('mb-tc-yin-yang-movement');
     });
 
     it('threeMinuteReset covers nervous system regulation', () => {

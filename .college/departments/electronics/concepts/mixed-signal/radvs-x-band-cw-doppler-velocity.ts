@@ -58,7 +58,7 @@ export const radvsXBandCwDopplerVelocity: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-1.29-dicke-radiometer-k-band',
+      targetId: 'elc-1.29-dicke-radiometer-k-band',
       description:
         'ELC 1.46 builds directly on the X-band silicon mixer + audio IF chain primitive that ' +
         'ELC 1.29 (Mariner 2 K-band Dicke radiometer) introduced in 1962. The carryover is the ' +

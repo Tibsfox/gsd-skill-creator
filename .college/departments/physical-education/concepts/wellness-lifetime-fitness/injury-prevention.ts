@@ -25,7 +25,7 @@ export const injuryPrevention: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-sun-salutation',
+      targetId: 'mb-yoga-sun-salutation',
       description: 'Yoga sequences support flexibility and injury prevention in physical training',
     },
   ],

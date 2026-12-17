@@ -61,7 +61,7 @@ export const hourglassPersistence: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mathematics-fractal-geometry',
+      targetId: 'math-fractal-geometry',
       description: 'Hourglass Persistence on self-similar filtered complexes reproduces the classical fractal-persistence scaling laws; the fractal geometry wing supplies the continuous analogue',
     },
     {

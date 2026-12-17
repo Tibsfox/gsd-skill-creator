@@ -37,7 +37,7 @@ export const dataAssimilation4dvarSession: TrySessionDefinition = {
       expectedOutcome:
         'You explain that minimizing J trades off fitting the background against fitting the observations, weighted by their respective precision (inverse covariance) matrices. B^(-1) propagates background trust across the grid via its correlation structure; R^(-1) sets each observation\'s individual weight. The analysis x^a is the Bayesian maximum-a-posteriori estimate under Gaussian error assumptions.',
       hint: 'The key insight: observations can influence state variables they do not directly measure, because B carries the correlation structure. Surface pressure obs can update the temperature field 500 mb aloft through B\'s cross-covariances.',
-      conceptsExplored: ['data-science-data-assimilation-4dvar', 'math-ratios-proportions'],
+      conceptsExplored: ['data-science-data-assimilation-4dvar', 'math-ratios'],
     },
     {
       instruction:
@@ -61,7 +61,7 @@ export const dataAssimilation4dvarSession: TrySessionDefinition = {
       expectedOutcome:
         'You reason: static B captures the slowly-varying climatological error structure (well-sampled, low noise); flow-dependent B_e captures today\'s atmosphere (high signal, high noise). The hybrid trades off both error sources; α is tuned (~0.25 to 0.5) per-center. Pure EnKF underestimates long-range correlations; pure 4D-Var misses regime-dependent structure.',
       hint: 'The hybrid pattern generalizes: any time you have a well-sampled slow prior and a noisy fast prior, the optimal combination is a weighted sum with weights set by their relative precision.',
-      conceptsExplored: ['data-science-data-assimilation-4dvar', 'math-ratios-proportions'],
+      conceptsExplored: ['data-science-data-assimilation-4dvar', 'math-ratios'],
     },
     {
       instruction:

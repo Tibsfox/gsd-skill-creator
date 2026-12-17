@@ -59,7 +59,7 @@ export const stretchingProtocols: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-tai-chi-principles',
+      targetId: 'mb-tc-tai-chi-principles',
       description:
         'Tai chi movements incorporate gentle dynamic stretching through their continuous, flowing range of motion',
     },

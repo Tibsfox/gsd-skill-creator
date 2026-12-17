@@ -58,7 +58,7 @@ export const coherentFunctor: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'mathematics-complex-numbers',
+      targetId: 'math-complex-numbers',
       description: 'Coherent functors between complex-analytic categories carry the rotational symmetries that the Complex Analysis wing uses for concept-plane rotations',
     },
     {
@@ -68,7 +68,7 @@ export const coherentFunctor: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'mathematics-euler-formula',
+      targetId: 'math-euler-formula',
       description: 'Coherent-functor presentations on the unit circle reduce to Euler-rotation composition rules; the Rosetta Core Complex Plane mapping depends on this reduction',
     },
     {

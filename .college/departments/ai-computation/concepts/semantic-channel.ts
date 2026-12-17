@@ -65,7 +65,7 @@ export const semanticChannel: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'mathematics-logarithmic-scales',
+      targetId: 'math-logarithmic-scales',
       description: 'Shannon entropy estimates on each leg of the bundle use log-scale mathematics; the Algebra wing\'s logarithmic-scales concept is a prerequisite',
     },
   ],

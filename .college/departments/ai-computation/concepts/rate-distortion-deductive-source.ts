@@ -66,7 +66,7 @@ export const rateDistortionDeductiveSource: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'mathematics-logarithmic-scales',
+      targetId: 'math-logarithmic-scales',
       description: 'Rate-distortion analysis uses log-scale information measures; the Algebra wing\'s logarithmic-scales concept is a prerequisite',
     },
   ],

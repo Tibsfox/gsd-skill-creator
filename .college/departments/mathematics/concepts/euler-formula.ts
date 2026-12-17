@@ -36,7 +36,7 @@ export const eulerFormula: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'culinary-emulsification',
+      targetId: 'cook-emulsification',
       description: 'Concept rotation on the Complex Plane -- like emulsifying oil and water into a stable mixture',
     },
     {

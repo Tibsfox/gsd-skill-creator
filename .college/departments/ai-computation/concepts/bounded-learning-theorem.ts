@@ -72,7 +72,7 @@ export const boundedLearningTheorem: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'mathematics-exponential-decay',
+      targetId: 'math-exponential-decay',
       description: 'Convergence inside the Peng recovery envelope is characterised by exponential-decay rates; the Calculus wing\'s exponential-decay concept is a prerequisite',
     },
   ],

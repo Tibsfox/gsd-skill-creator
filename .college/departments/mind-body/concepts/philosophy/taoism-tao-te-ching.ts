@@ -42,7 +42,7 @@ export const taoismTaoTeChing: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'mb-tai-chi-principles',
+      targetId: 'mb-tc-tai-chi-principles',
       description:
         'Tai chi is a direct physical expression of Taoist principles -- wu wei manifests as relaxed, flowing movement',
     },

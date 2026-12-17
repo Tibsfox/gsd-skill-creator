@@ -58,17 +58,17 @@ export const tonnetzLattice: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'mathematics-euler-formula',
+      targetId: 'math-euler-formula',
       description: 'The Tonnetz lifts via Euler\'s formula: pitches map to complex exponentials on S¹, and the cyclic automorphism is multiplication by a primitive twelfth root of unity',
     },
     {
       type: 'cross-reference',
-      targetId: 'mathematics-complex-numbers',
+      targetId: 'math-complex-numbers',
       description: 'The torus S¹ × S¹ is the natural home for paired complex-plane coordinates; the Tonnetz lattice is the discrete subgroup that tessellates it',
     },
     {
       type: 'dependency',
-      targetId: 'mathematics-trig-functions',
+      targetId: 'math-trig-functions',
       description: 'Interval computations on the Tonnetz use trigonometric identities; the Geometry wing\'s trig-functions concept is a prerequisite',
     },
   ],

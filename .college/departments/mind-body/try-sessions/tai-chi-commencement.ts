@@ -20,7 +20,7 @@ const steps: TryStep[] = [
     hint:
       'Think of standing the way you would if you were waiting for a friend -- relaxed, ' +
       'balanced, not rigid. That is the starting position.',
-    conceptsExplored: ['mb-tc-principles', 'mb-tc-zhan-zhuang'],
+    conceptsExplored: ['mb-tc-tai-chi-principles', 'mb-tc-zhan-zhuang'],
   },
   {
     instruction:
@@ -32,7 +32,7 @@ const steps: TryStep[] = [
     hint:
       'There is no correct speed. Match the arms to your breath, not the other way around. ' +
       'If your breath is short, the arms move faster. If your breath is long, they move slower.',
-    conceptsExplored: ['mb-tc-principles', 'mb-tc-yin-yang', 'mb-breath-diaphragmatic'],
+    conceptsExplored: ['mb-tc-tai-chi-principles', 'mb-tc-yin-yang-movement', 'mb-breath-diaphragmatic'],
   },
   {
     instruction:
@@ -44,7 +44,7 @@ const steps: TryStep[] = [
     hint:
       'The knee bend is gentle -- an inch or two at most. You should feel grounded, ' +
       'not like you are doing a squat.',
-    conceptsExplored: ['mb-tc-principles', 'mb-tc-yin-yang', 'mb-breath-diaphragmatic'],
+    conceptsExplored: ['mb-tc-tai-chi-principles', 'mb-tc-yin-yang-movement', 'mb-breath-diaphragmatic'],
   },
   {
     instruction:
@@ -56,7 +56,7 @@ const steps: TryStep[] = [
     hint:
       'If one repetition felt rushed, slow down the next one. Tai chi is sometimes called ' +
       '"meditation in motion" -- the slowness is the point.',
-    conceptsExplored: ['mb-tc-principles', 'mb-tc-beijing-24', 'mb-tc-yin-yang'],
+    conceptsExplored: ['mb-tc-tai-chi-principles', 'mb-tc-beijing-24-form', 'mb-tc-yin-yang-movement'],
   },
   {
     instruction:
@@ -70,7 +70,7 @@ const steps: TryStep[] = [
       'If this single movement felt interesting or calming, tai chi may be your discipline. ' +
       'Every tai chi form is just this principle -- rising and falling -- expressed in ' +
       'increasingly beautiful patterns.',
-    conceptsExplored: ['mb-tc-principles', 'mb-tc-yin-yang', 'mb-tc-beijing-24'],
+    conceptsExplored: ['mb-tc-tai-chi-principles', 'mb-tc-yin-yang-movement', 'mb-tc-beijing-24-form'],
   },
 ];
 

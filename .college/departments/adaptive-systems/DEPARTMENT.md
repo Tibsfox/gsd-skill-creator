@@ -1,7 +1,7 @@
 # Adaptive Systems Department
 
 **Domain:** adaptive-systems  
-**Status:** Proposed (pending implementation review)  
+**Status:** Active  
 **Source:** Living Sensoria Refinement — Thread C College Bootstrap (TC-college-bootstrap proposal, v1.49.561)  
 **Purpose:** Theoretical foundations of systems that update their own parameters in response to feedback from an environment. Four panels cover the behavioural, control-theoretic, physical-systems, and biological roots of adaptive-systems theory, giving the Living Sensoria stack (M1–M8) and the broader gsd-skill-creator adaptive learning layer a stable, citable home within the College.
 

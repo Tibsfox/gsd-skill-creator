@@ -34,7 +34,7 @@ export const reynoldsSimilaritySession: TrySessionDefinition = {
       expectedOutcome:
         'Trickle Re ~ 300 (laminar). Torrent Re ~ 10,000 (fully turbulent). The threshold you saw with your eyes matches the classical Reynolds threshold within an order of magnitude.',
       hint: 'Plug in: Re_trickle = 1000 * 0.1 * 0.003 / 0.001 = 300. Re_torrent = 1000 * 1 * 0.01 / 0.001 = 10,000.',
-      conceptsExplored: ['physics-reynolds-similarity', 'math-ratios-proportions'],
+      conceptsExplored: ['physics-reynolds-similarity', 'math-ratios'],
     },
     {
       instruction:
@@ -74,7 +74,7 @@ export const reynoldsSimilaritySession: TrySessionDefinition = {
       expectedOutcome:
         'Your function matches your qualitative observations. You have walked from phenomenon to formula to classifier in twenty minutes.',
       hint: 'def regime(rho, u, L, mu): Re = rho*u*L/mu; return "laminar" if Re < 2300 else "transitional" if Re < 2900 else "turbulent".',
-      conceptsExplored: ['physics-reynolds-similarity', 'math-ratios-proportions'],
+      conceptsExplored: ['physics-reynolds-similarity', 'math-ratios'],
     },
   ],
 };

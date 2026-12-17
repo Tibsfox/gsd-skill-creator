@@ -58,7 +58,7 @@ export const ollivierRicciCurvature: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'mathematics-fractal-geometry',
+      targetId: 'math-fractal-geometry',
       description: 'Ollivier-Ricci curvature on fractal lattices recovers the analytic Ricci curvature in the limit; fractal geometry wing supplies the continuous analogue',
     },
     {
@@ -68,7 +68,7 @@ export const ollivierRicciCurvature: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'mathematics-exponential-decay',
+      targetId: 'math-exponential-decay',
       description: 'Heat-kernel smoothing for Ricci-curvature flows depends on exponential decay of the random-walk transition probabilities',
     },
     {
