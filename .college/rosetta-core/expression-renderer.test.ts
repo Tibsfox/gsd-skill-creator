@@ -356,3 +356,26 @@ describe('ExpressionRenderer', () => {
     });
   });
 });
+
+describe('ExpressionRenderer with panels that format the explanation themselves', () => {
+  class CommentingPanel extends MockPanel {
+    formatExpression(expression: PanelExpression): string {
+      const lines = (expression.explanation ?? '').split('\n').map((l) => `# ${l}`);
+      return ['# -- Explanation --', ...lines, expression.code ?? ''].join('\n');
+    }
+  }
+
+  const count = (text: string, part: string) => text.split(part).length - 1;
+
+  it.each(['active', 'deep'] as RenderDepth[])('includes the explanation once at %s depth', (depth) => {
+    const renderer = new ExpressionRenderer();
+    const result = renderer.render(makeConcept(), 'python', new CommentingPanel(), depth);
+    expect(count(result.content, 'Demonstrates math module usage for square root.')).toBe(1);
+  });
+
+  it('still appends the explanation when the panel leaves it out', () => {
+    const renderer = new ExpressionRenderer();
+    const result = renderer.render(makeConcept(), 'python', new MockPanel(), 'active');
+    expect(count(result.content, 'Demonstrates math module usage for square root.')).toBe(1);
+  });
+});

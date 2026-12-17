@@ -155,8 +155,8 @@ export class RosettaConceptFallback {
         ...this.contextBase,
         currentDomain: concept.domain,
       });
-      const expr = translation.primary;
-      const renderedText = expr.explanation ?? expr.code ?? concept.description;
+      // RenderedExpression carries the panel's formatted text in `content`.
+      const renderedText = translation.primary.content || concept.description;
       return {
         conceptId: concept.id,
         rendered: renderedText,

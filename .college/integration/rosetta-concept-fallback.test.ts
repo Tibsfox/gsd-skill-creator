@@ -16,6 +16,7 @@ import {
   type ConceptSuggestion,
 } from './rosetta-concept-fallback.js';
 import type { RosettaConcept } from '../rosetta-core/types.js';
+import type { TranslationContext } from '../rosetta-core/panel-router.js';
 
 // ─── Mock helpers ───────────────────────────────────────────────────────────
 
@@ -49,11 +50,12 @@ function makeRegistry(concepts: RosettaConcept[]) {
 
 function makeEngine() {
   return {
-    translate: vi.fn(async (conceptId: string) => ({
+    translate: vi.fn(async (conceptId: string, _context?: Partial<TranslationContext>) => ({
       id: `translation-${conceptId}`,
       primary: {
         panelId: 'natural' as const,
-        explanation: `Rendered explanation for ${conceptId}`,
+        content: `Rendered explanation for ${conceptId}`,
+        tokenCost: 8,
       },
       concept: {
         id: conceptId,
@@ -188,9 +190,9 @@ describe('RosettaConceptFallback', () => {
 
     expect(engine.translate).toHaveBeenCalledTimes(1);
     const [, ctx] = engine.translate.mock.calls[0];
-    expect(ctx.currentDomain).toBe('physics');
-    expect(ctx.userExpertise).toBe('expert');
-    expect(ctx.taskType).toBe('explore');
+    expect(ctx?.currentDomain).toBe('physics');
+    expect(ctx?.userExpertise).toBe('expert');
+    expect(ctx?.taskType).toBe('explore');
   });
 
   it('returns null when every render throws (fail-soft contract)', async () => {

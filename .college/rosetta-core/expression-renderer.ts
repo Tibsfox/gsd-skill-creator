@@ -18,6 +18,11 @@ import type {
 } from './types.js';
 import type { PanelInterface } from '../panels/panel-interface.js';
 
+/** First non-empty line of a text, trimmed (panels re-prefix each line). */
+function firstLine(text: string): string {
+  return text.split('\n').map((l) => l.trim()).find((l) => l.length > 0) ?? '';
+}
+
 // ─── Exported Types ───────────────────────────────────────────────────────────
 
 /**
@@ -178,8 +183,8 @@ export class ExpressionRenderer {
     const formatted = panel.formatExpression(expression);
     parts.push(formatted);
 
-    // Explanation
-    if (expression.explanation) {
+    // Explanation, unless the panel's own formatting already carries it
+    if (expression.explanation && !formatted.includes(firstLine(expression.explanation))) {
       parts.push(expression.explanation);
     }
 
@@ -229,8 +234,8 @@ export class ExpressionRenderer {
     const formatted = panel.formatExpression(expression);
     parts.push(formatted);
 
-    // Full explanation
-    if (expression.explanation) {
+    // Full explanation, unless the panel's own formatting already carries it
+    if (expression.explanation && !formatted.includes(firstLine(expression.explanation))) {
       parts.push(expression.explanation);
     }
 
