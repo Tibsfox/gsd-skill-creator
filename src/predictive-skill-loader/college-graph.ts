@@ -61,6 +61,11 @@ function parseConceptFile(absPath: string): ConceptRecord | null {
   } catch {
     return null;
   }
+  // Read the exported RosettaConcept literal when there is one. Objects built
+  // earlier in the module (for example a creditTradition({ id, ... }) record)
+  // carry their own id, which must not be taken for the concept's.
+  const exportAt = text.search(/export\s+const\s+\w+\s*:\s*RosettaConcept\s*=\s*\{/);
+  if (exportAt > 0) text = text.slice(exportAt);
   const idMatch = ID_RE.exec(text);
   if (!idMatch) return null;
   const domainMatch = DOMAIN_RE.exec(text);
@@ -134,7 +139,20 @@ export function loadCollegeGraph(opts: CollegeGraphLoadOptions = {}): CollegeGra
   } else {
     const collegeRoot = opts.collegeRoot ?? defaultCollegeRoot();
     const deptRoot = path.join(collegeRoot, 'departments');
-    const files = walkConceptFiles(deptRoot);
+    // Concepts live under each department's concepts/ directory; try-sessions,
+    // calibration and chipset files elsewhere in the tree also carry `id:`
+    // fields and must not become graph nodes.
+    let deptDirs: string[] = [];
+    try {
+      deptDirs = fs
+        .readdirSync(deptRoot, { withFileTypes: true })
+        .filter((e) => e.isDirectory())
+        .map((e) => e.name)
+        .sort();
+    } catch {
+      deptDirs = [];
+    }
+    const files = deptDirs.flatMap((d) => walkConceptFiles(path.join(deptRoot, d, 'concepts')));
     for (const f of files) {
       const rec = parseConceptFile(f);
       if (!rec || !rec.id) continue;
