@@ -22,29 +22,49 @@ bus-supply-demand
 ### Economic Organization & Markets (4 concepts)
 - bus-supply-demand -- How supply and demand interact to set prices and quantities in markets
 - bus-market-structures -- Competitive markets, monopoly, oligopoly, and how structure affects outcomes
-- bus-market-failures -- Externalities, public goods, information asymmetry, and when markets fail
-- bus-government-role -- Regulation, taxation, subsidies, and public policy as responses to market failures
+- bus-global-trade -- Global Trade & Comparative Advantage
+- bus-macroeconomics -- Macroeconomics
 
 ### Business Structures & Entrepreneurship (4 concepts)
+- bus-corporations-llcs -- Corporations & LLCs
+- bus-organizational-structure -- Organizational Structure
+- bus-sole-proprietorship -- Sole Proprietorships & Partnerships
+- bus-startups-entrepreneurship -- Startups & Entrepreneurship
+
+### Finance & Accounting Fundamentals (4 concepts)
+- bus-business-finance -- Business Finance
+- bus-human-resources -- Human Resources Management
+- bus-marketing-fundamentals -- Marketing Fundamentals
+- bus-operations-management -- Operations Management
+
+### Contracts, Rights & Legal Systems (4 concepts)
+- bus-intellectual-property -- Patents, copyrights, trademarks, and trade secrets as competitive assets
+- bus-contract-basics -- Contract Basics
+- bus-employment-law -- Employment Law
+- bus-regulation-compliance -- Regulation & Compliance
+
+### Ethics, Governance & Social Responsibility (4 concepts)
+- bus-corporate-governance -- Board structure, accountability mechanisms, and preventing conflicts of interest
+- bus-business-ethics -- Ethical frameworks applied to common business dilemmas
+- bus-csr-sustainability -- Corporate Social Responsibility & Sustainability
+- bus-strategic-management -- Strategic Management
+
+### Outline, not yet written
+
+The source pack outline also lists these. None of them exists yet, so do not link to these ids. Some topics are already covered above under another id; check before writing one.
+
+- bus-market-failures -- Externalities, public goods, information asymmetry, and when markets fail
+- bus-government-role -- Regulation, taxation, subsidies, and public policy as responses to market failures
 - bus-business-structures -- Sole proprietorships, partnerships, corporations, cooperatives: advantages and trade-offs
 - bus-entrepreneurial-process -- Identifying opportunities, validating ideas, building a minimum viable product
 - bus-business-planning -- Market analysis, value proposition, revenue model, and financial projections
 - bus-startup-growth -- Funding sources, scaling challenges, pivoting, and the startup lifecycle
-
-### Finance & Accounting Fundamentals (4 concepts)
 - bus-debt-vs-equity -- Borrowing versus selling ownership stakes: risks, costs, and control implications
 - bus-cost-benefit-analysis -- Systematically evaluating the costs and benefits of business decisions
 - bus-break-even-analysis -- Finding the output level where total revenue equals total costs
 - bus-investment-appraisal -- Net present value, return on investment, and payback period methods
-
-### Contracts, Rights & Legal Systems (4 concepts)
 - bus-contract-formation -- Offer, acceptance, consideration, and the elements of an enforceable contract
 - bus-property-rights -- Physical and intellectual property rights and why they matter for markets
 - bus-consumer-protection -- Laws and regulations protecting buyers from fraud, unsafe products, and deception
-- bus-intellectual-property -- Patents, copyrights, trademarks, and trade secrets as competitive assets
-
-### Ethics, Governance & Social Responsibility (4 concepts)
 - bus-stakeholder-theory -- Balancing the interests of shareholders, employees, customers, and communities
-- bus-corporate-governance -- Board structure, accountability mechanisms, and preventing conflicts of interest
-- bus-business-ethics -- Ethical frameworks applied to common business dilemmas
 - bus-corporate-social-responsibility -- Environmental, social, and governance (ESG) criteria and sustainable business

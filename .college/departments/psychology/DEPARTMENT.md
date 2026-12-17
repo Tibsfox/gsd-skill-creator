@@ -19,32 +19,48 @@ psych-attention-memory
 
 ## Concepts
 
-### Brain & Cognition (4 concepts)
-- psych-perception-construction -- How the brain constructs perception from incomplete sensory data
+### Brain & Cognition (3 concepts)
 - psych-attention-memory -- Selective attention, working memory, long-term memory systems and forgetting
-- psych-cognitive-biases -- Confirmation bias, availability, anchoring -- systematic errors in human reasoning
-- psych-brain-structure -- Prefrontal cortex, limbic system, amygdala -- structure to function relationships
+- psych-memory-consolidation -- Memory and Memory Consolidation
+- psych-neurons-brain-structure -- Neurons and Brain Structure
 
-### Emotion & Motivation (4 concepts)
+### Emotion & Motivation (3 concepts)
+- psych-basic-emotions -- Emotions and Emotional Processing
+- psych-motivation-needs -- Motivation and Human Needs
+- psych-stress-coping -- Stress and Coping
+
+### Development (3 concepts)
+- psych-developmental-stages -- Piaget's cognitive stages, Erikson's psychosocial stages across the lifespan
+- psych-attachment-theory -- Bowlby and Ainsworth: secure, avoidant, anxious, disorganized attachment styles
+- psych-cognitive-development -- Cognitive Development
+
+### Social Psychology (3 concepts)
+- psych-cognitive-biases -- Confirmation bias, availability, anchoring -- systematic errors in human reasoning
+- psych-conformity-influence -- Conformity and Social Influence
+- psych-social-cognition -- Social Cognition
+
+### Behavior & Mental Health (3 concepts)
+- psych-learning-conditioning -- Learning and Conditioning
+- psych-mental-health-models -- Mental Health and Psychological Models
+- psych-skill-acquisition -- Skill Acquisition and Expertise
+
+### Outline, not yet written
+
+The source pack outline also lists these. None of them exists yet, so do not link to these ids. Some topics are already covered above under another id; check before writing one.
+
+- psych-perception-construction -- How the brain constructs perception from incomplete sensory data
+- psych-brain-structure -- Prefrontal cortex, limbic system, amygdala -- structure to function relationships (compare psych-neurons-brain-structure)
 - psych-theories-of-emotion -- James-Lange, Cannon-Bard, Schachter-Singer -- what triggers emotional experience
 - psych-emotional-regulation -- Reappraisal, suppression, acceptance -- strategies and their long-term effects
 - psych-motivation-models -- Maslow's hierarchy, self-determination theory, intrinsic vs. extrinsic motivation
 - psych-stress-response -- Fight-flight-freeze, cortisol, allostatic load -- chronic stress effects on the body
-
-### Development (4 concepts)
-- psych-developmental-stages -- Piaget's cognitive stages, Erikson's psychosocial stages across the lifespan
-- psych-attachment-theory -- Bowlby and Ainsworth: secure, avoidant, anxious, disorganized attachment styles
-- psych-language-development -- Critical period, babbling, two-word stage, grammar acquisition, bilingualism
+- psych-language-development -- Critical period, babbling, two-word stage, grammar acquisition, bilingualism (compare psych-cognitive-development)
 - psych-adolescent-development -- Identity formation (Erikson), peer influence, risk-taking, neurological changes
-
-### Social Psychology (4 concepts)
 - psych-social-influence -- Milgram obedience, Asch conformity -- how situations shape behavior
 - psych-prejudice-stereotyping -- Implicit bias, in-group/out-group dynamics, stereotype threat, reduction strategies
 - psych-prosocial-behavior -- Bystander effect, diffusion of responsibility, what promotes helping behavior
 - psych-attribution-theory -- Fundamental attribution error, actor-observer bias, self-serving bias
-
-### Behavior & Mental Health (4 concepts)
-- psych-learning-theory -- Classical conditioning (Pavlov), operant conditioning (Skinner), observational learning
+- psych-learning-theory -- Classical conditioning (Pavlov), operant conditioning (Skinner), observational learning (compare psych-learning-conditioning)
 - psych-behavior-reinforcement -- Positive/negative reinforcement and punishment, schedules of reinforcement
 - psych-psychological-disorders -- DSM categories, biopsychosocial model, prevalence, stigma reduction
 - psych-treatment-approaches -- CBT, exposure therapy, medication, the evidence base for psychological treatments
