@@ -48,7 +48,7 @@ export const isotropicEmbedding: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'ai-computation-heuristics-free-ssl',
+      targetId: 'data-science-heuristics-free-ssl',
       description: 'The isotropic-Gaussian target is LeJEPA\'s load-bearing design decision; heuristics-free self-supervised learning depends on stating this target explicitly',
     },
     {

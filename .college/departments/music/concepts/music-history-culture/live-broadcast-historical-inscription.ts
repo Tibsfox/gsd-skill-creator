@@ -57,7 +57,7 @@ export const liveBroadcastHistoricalInscription: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'music-history',
+      targetId: 'music-music-history',
       description:
         'Live-broadcast historical-inscription primitive sits within the broader music-history ' +
         'pedagogy on archive, period, and stylistic-tradition formation; the Boddy 2004 ' +
@@ -140,5 +140,12 @@ export const liveBroadcastHistoricalInscription: RosettaConcept = {
       'Hall, R. C. (1977). Lunar Impact: A History of Project Ranger. NASA SP-4210.',
       'USFWS (1999). Final Rule to Remove the American Peregrine Falcon From the Federal List of Endangered and Threatened Wildlife. 64 Federal Register 46541-46558 (25 August 1999).',
     ],
+  },
+  // Position: history and culture family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.3,
+    imaginary: 0.6,
+    magnitude: Math.sqrt(0.3 ** 2 + 0.6 ** 2),
+    angle: Math.atan2(0.6, 0.3),
   },
 };

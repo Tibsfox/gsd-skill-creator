@@ -23,7 +23,7 @@ export const closeReading: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'lang-listening-comprehension',
+      targetId: 'lang-listening-strategies',
       description: 'Close listening in language learning is the audio equivalent of close reading -- the same attentive noticing',
     },
   ],

@@ -10,7 +10,18 @@ export const problemDefinition: RosettaConcept = {
     'Techniques include the "5 Whys" (repeatedly asking why to find root causes) and problem reframing. ' +
     'A well-defined problem is half-solved: vague problem statements generate vague solutions.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'prob-decomposition',
+      description: 'Once a problem is defined it can be decomposed into smaller sub-problems',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'prob-wicked-problems',
+      description: 'Wicked problems resist a single agreed definition, which is part of what makes them wicked',
+    },
+  ],
   complexPlanePosition: {
     real: 0.85,
     imaginary: 0.15,

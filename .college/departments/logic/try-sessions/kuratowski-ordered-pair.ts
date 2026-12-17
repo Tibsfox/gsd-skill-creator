@@ -27,7 +27,7 @@ export const kuratowskiOrderedPairSession: TrySessionDefinition = {
       expectedOutcome:
         "You should find (a,a)={{a}} — a singleton of a singleton — because {a,a}={a}, showing the encoding stays well-defined but visibly collapses when the coordinates coincide.",
       hint: "Extensionality says a set is fixed by its members, so listing a twice adds nothing new.",
-      conceptsExplored: ["logic-kuratowski-ordered-pair", "log-logic-in-mathematics"],
+      conceptsExplored: ["logic-kuratowski-ordered-pair"],
     },
     {
       instruction:
@@ -59,7 +59,7 @@ export const kuratowskiOrderedPairSession: TrySessionDefinition = {
       expectedOutcome:
         "You should see {a} and {a,b} are subsets of A union B hence members of P(A union B), so the pair is a subset of P(A union B) hence a member of P(P(A union B)) — the product needs no new axiom beyond Power Set.",
       hint: "Chase the membership up two power-set levels: element, then subset of A union B, then member of P(A union B).",
-      conceptsExplored: ["logic-kuratowski-ordered-pair", "log-logic-in-mathematics"],
+      conceptsExplored: ["logic-kuratowski-ordered-pair"],
     },
     {
       instruction:

@@ -11,7 +11,18 @@ export const supplyDemand: RosettaConcept = {
     'Market equilibrium: where supply equals demand, determining price and quantity. ' +
     'Shifts in curves (not movements along them) occur when non-price factors change: income, preferences, input costs, technology.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'econ-supply-demand',
+      description: 'The economics department treats the same model in more depth, including curve shifts and elasticity',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-market-structures',
+      description: 'Market structures describe how the number of sellers shapes the supply side of the model',
+    },
+  ],
   complexPlanePosition: {
     real: 0.85,
     imaginary: 0.15,

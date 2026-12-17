@@ -22,7 +22,7 @@ export const musicalPeriods: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'music-history',
+      targetId: 'music-music-history',
       description: 'Musical period analysis deepens the music history overview with stylistic and compositional detail for each era',
     },
   ],

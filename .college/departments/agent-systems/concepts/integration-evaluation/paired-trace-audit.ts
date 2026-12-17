@@ -24,7 +24,7 @@ export const pairedTraceAudit: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'rosetta-execution-grounded-selection',
+      targetId: 'agent-execution-grounded-selection',
       description: 'Paired-trace audit is execution-grounded selection (Rosetta #9) applied to skills rather than to code outputs',
     },
   ],

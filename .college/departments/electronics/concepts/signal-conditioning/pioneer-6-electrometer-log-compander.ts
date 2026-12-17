@@ -117,7 +117,7 @@ export const pioneer6ElectrometerLogCompander: RosettaConcept = {
         'finite-resolution channel without losing the variations of interest?"',
     },
     {
-      type: 'sibling',
+      type: 'cross-reference',
       targetId: 'elc-1.32-faith-7-instrumentation-amp-chain',
       description:
         'In-domain pedagogical predecessor for matched-pair-cancellation pattern. Faith 7\'s ' +

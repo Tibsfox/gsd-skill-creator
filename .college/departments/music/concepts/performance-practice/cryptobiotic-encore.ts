@@ -79,4 +79,11 @@ export const cryptobioticEncore: RosettaConcept = {
       'Christofilos, N. C. (1959). The Argus experiment. Journal of Geophysical Research 64(8), 869-875',
     ],
   },
+  // Position: performance-practice family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.6,
+    imaginary: 0.55,
+    magnitude: Math.sqrt(0.6 ** 2 + 0.55 ** 2),
+    angle: Math.atan2(0.55, 0.6),
+  },
 };

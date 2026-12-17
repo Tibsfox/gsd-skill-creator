@@ -11,7 +11,18 @@ export const contractBasics: RosettaConcept = {
     'Breach occurs when a party fails to perform; remedies include damages, specific performance, and rescission. ' +
     'Understanding contract basics is foundational for every business activity.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'bus-employment-law',
+      description: 'An employment agreement is a contract; employment law adds statutory terms the parties cannot waive',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-intellectual-property',
+      description: 'Intellectual property is licensed and assigned by contract',
+    },
+  ],
   complexPlanePosition: {
     real: 0.8,
     imaginary: 0.25,

@@ -127,4 +127,11 @@ export const groundPinAbortFailure: RosettaConcept = {
       mus: 'MUS 1.17 — Single-voice-failure analogue',
     },
   },
+  // Position: follows the ELC reliability siblings: real = degree fraction, imaginary 0.13 (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.17,
+    imaginary: 0.13,
+    magnitude: Math.sqrt(0.17 ** 2 + 0.13 ** 2),
+    angle: Math.atan2(0.13, 0.17),
+  },
 };

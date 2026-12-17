@@ -12,7 +12,18 @@ export const inputsProcessesOutputs: RosettaConcept = {
     'The IPO (Input-Process-Output) model is the foundational framework for analyzing any technological system, ' +
     'from a hand saw to a manufacturing plant to a computer program.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'tech-feedback-control',
+      description: 'Feedback routes part of the output back to the input to control the process',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'tech-energy-conversion',
+      description: 'Energy conversion is one of the processes a system can apply to its inputs',
+    },
+  ],
   complexPlanePosition: {
     real: 0.85,
     imaginary: 0.15,

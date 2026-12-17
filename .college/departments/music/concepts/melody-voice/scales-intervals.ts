@@ -20,7 +20,7 @@ export const scalesIntervals: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'phys-waves-sound',
+      targetId: 'phys-sound',
       description: 'Musical intervals are ratios of sound wave frequencies -- physics grounds music theory',
     },
     {

@@ -82,7 +82,7 @@ export const sarAdcMultiOrbitCalibrationDrift: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-sar-adc-bus-brownout',
+      targetId: 'elc-1.31-sar-adc-bus-brownout',
       description:
         'In-domain predecessor: ELC 1.31 (Ranger 5 Block II 9-bit SAR with V_REF ' +
         'passive-divider brownout-corruption) anchors on the *acute mid-mission ' +
@@ -100,7 +100,7 @@ export const sarAdcMultiOrbitCalibrationDrift: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-tape-storage-telemetry',
+      targetId: 'elc-1.4-tape-storage-telemetry',
       description:
         'In-domain predecessor: ELC 1.4 (Explorer 3 endless-loop magnetic-tape ' +
         'recorder) framed the storage-medium primitive of Domain 8.  This degree ' +
@@ -113,7 +113,7 @@ export const sarAdcMultiOrbitCalibrationDrift: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-bolometer-ppm-telemetry',
+      targetId: 'elc-1.13-bolometer-ppm-telemetry',
       description:
         'In-domain predecessor: ELC 1.13 (Explorer 7 bolometer thermistor-bridge + ' +
         'cross-coupled astable multivibrator) encoded analog input as inter-pulse ' +

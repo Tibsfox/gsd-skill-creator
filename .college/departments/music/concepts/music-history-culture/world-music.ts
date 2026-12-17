@@ -22,7 +22,7 @@ export const worldMusic: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'music-history',
+      targetId: 'music-music-history',
       description: 'World music traditions have their own histories, theory systems, and contexts that parallel and interact with Western music history',
     },
     {

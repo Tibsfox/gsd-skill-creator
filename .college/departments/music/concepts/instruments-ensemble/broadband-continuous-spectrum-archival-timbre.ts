@@ -113,4 +113,11 @@ export const broadbandContinuousSpectrumArchivalTimbre: RosettaConcept = {
       'Parker, E. N. (1958) Dynamics of the interplanetary gas and magnetic fields, Astrophysical Journal 128:664',
     ],
   },
+  // Position: timbre and acoustics family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.4,
+    imaginary: 0.7,
+    magnitude: Math.sqrt(0.4 ** 2 + 0.7 ** 2),
+    angle: Math.atan2(0.7, 0.4),
+  },
 };

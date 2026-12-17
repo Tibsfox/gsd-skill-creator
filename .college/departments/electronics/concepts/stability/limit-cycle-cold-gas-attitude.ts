@@ -38,7 +38,7 @@ export const limitCycleColdGasAttitude: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'related',
+      type: 'cross-reference',
       targetId: 'elc-1.28-feedback-stability-guidance',
       description:
         'ELC 1.28 (Mariner 1 missing-overbar) is an earlier Domain-5 entry covering continuous-time phase ' +
@@ -50,7 +50,7 @@ export const limitCycleColdGasAttitude: RosettaConcept = {
         'pre-flight.',
     },
     {
-      type: 'related',
+      type: 'cross-reference',
       targetId: 'elc-1.56-cutoff-logic-soft-landing',
       description:
         'ELC 1.56 (Surveyor 3 bounce-landing) is an earlier Domain-5 entry covering switched-actuator ' +
@@ -123,5 +123,12 @@ export const limitCycleColdGasAttitude: RosettaConcept = {
     limitCycleFrequency: '~3 Hz (latency-coupled, demodulator-pole locked)',
     propellantDepletionTime: '~6-12 hours from injection to empty tank',
     recoveryFlight: 'Ranger 3 (1962-01-26) and onward — deadband widened, valve-driver hysteresis matched to mechanical settling, propellant budget closes with margin',
+  },
+  // Position: real = degree fraction, as most ELC siblings use; imaginary 0.75 places stability between the signal-conditioning (0.71) and data-conversion (0.8) siblings (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.22,
+    imaginary: 0.75,
+    magnitude: Math.sqrt(0.22 ** 2 + 0.75 ** 2),
+    angle: Math.atan2(0.75, 0.22),
   },
 } as RosettaConcept;

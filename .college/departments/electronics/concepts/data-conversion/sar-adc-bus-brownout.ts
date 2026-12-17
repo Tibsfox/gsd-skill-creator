@@ -84,7 +84,7 @@ export const sarAdcBusBrownout: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-tape-storage-telemetry',
+      targetId: 'elc-1.4-tape-storage-telemetry',
       description:
         'In-domain predecessor: ELC 1.4 (Explorer 3 endless-loop magnetic-tape recorder) ' +
         'encoded continuous orbital data at one rate and replayed at K_pb = 7.5x on uplink ' +
@@ -94,7 +94,7 @@ export const sarAdcBusBrownout: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-bolometer-ppm-telemetry',
+      targetId: 'elc-1.13-bolometer-ppm-telemetry',
       description:
         'In-domain predecessor: ELC 1.13 (Explorer 7 bolometer thermistor-bridge + ' +
         'cross-coupled astable multivibrator) encoded analog input as inter-pulse ' +

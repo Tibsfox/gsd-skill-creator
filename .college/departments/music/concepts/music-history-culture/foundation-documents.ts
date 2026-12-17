@@ -34,7 +34,7 @@ export const foundationDocuments: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'music-history',
+      targetId: 'music-music-history',
       description: 'Foundation-document primitive sits within the broader music-history pedagogy on archive, period, and stylistic-tradition formation',
     },
     {
@@ -77,5 +77,12 @@ export const foundationDocuments: RosettaConcept = {
       'Schmitt, C. L. & Tatum, M. L. (2008). The Malheur National Forest: Location of the World\'s Largest Living Organism. USDA PNW-GTR-781.',
       'Smith, M. L., Bruhn, J. N. & Anderson, J. B. (1992). The fungus Armillaria bulbosa is among the largest and oldest living organisms. Nature 356: 428-431.',
     ],
+  },
+  // Position: history and culture family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.3,
+    imaginary: 0.6,
+    magnitude: Math.sqrt(0.3 ** 2 + 0.6 ** 2),
+    angle: Math.atan2(0.6, 0.3),
   },
 };

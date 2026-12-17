@@ -72,7 +72,7 @@ export const alkalineFuelCellPolarisationCurve: RosettaConcept = {
         'consequence is bus collapse',
     },
     {
-      type: 'predecessor',
+      type: 'dependency',
       targetId: 'elc-1.37-squarewave-inverter-vacuum-tube',
       description:
         'The prior Domain-6 entry treated the saturating-core-flux-balance ' +
@@ -86,7 +86,7 @@ export const alkalineFuelCellPolarisationCurve: RosettaConcept = {
         'regulated bus, completing the canonical 1960s flight-power primitives',
     },
     {
-      type: 'predecessor',
+      type: 'dependency',
       targetId: 'elc-1.31-sar-adc-vref-brownout',
       description:
         'The cross-domain predecessor at ELC 1.31 (Ranger 5 SAR-ADC + V_REF ' +

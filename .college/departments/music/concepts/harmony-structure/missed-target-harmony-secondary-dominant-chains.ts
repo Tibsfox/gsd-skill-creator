@@ -92,4 +92,11 @@ export const missedTargetHarmonySecondaryDominantChains: RosettaConcept = {
       'de Barros, P. (1993). Jackson Street After Hours: The Roots of Jazz in Seattle (Sasquatch Books) — Central District jazz/R&B history and the late-1960s Soul-revival circuit',
     ],
   },
+  // Position: harmony family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.45,
+    imaginary: 0.65,
+    magnitude: Math.sqrt(0.45 ** 2 + 0.65 ** 2),
+    angle: Math.atan2(0.65, 0.45),
+  },
 };

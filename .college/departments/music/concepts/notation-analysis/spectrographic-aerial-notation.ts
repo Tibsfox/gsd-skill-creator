@@ -88,4 +88,11 @@ export const spectrographicAerialNotation: RosettaConcept = {
       'Bierregaard, R. O., Poole, A. F., Martell, M. S., Pyle, P., & Patten, M. A. (2016). Osprey (Pandion haliaetus). In Birds of North America No. 683. Cornell Lab of Ornithology',
     ],
   },
+  // Position: notation family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.25,
+    imaginary: 0.7,
+    magnitude: Math.sqrt(0.25 ** 2 + 0.7 ** 2),
+    angle: Math.atan2(0.7, 0.25),
+  },
 };

@@ -97,4 +97,11 @@ export const modalVocabulary: RosettaConcept = {
       'Baptista, L. F., & Petrinovich, L. (1986). Song development in the white-crowned sparrow: social factors and sex differences. Animal Behaviour 34(5): 1359–1371.',
     ],
   },
+  // Position: melody and pitch family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.45,
+    imaginary: 0.65,
+    magnitude: Math.sqrt(0.45 ** 2 + 0.65 ** 2),
+    angle: Math.atan2(0.65, 0.45),
+  },
 };

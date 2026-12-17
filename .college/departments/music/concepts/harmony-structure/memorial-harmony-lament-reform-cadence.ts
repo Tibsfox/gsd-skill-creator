@@ -135,4 +135,11 @@ export const memorialHarmonyLamentReformCadence: RosettaConcept = {
       'K Records / Calvin Johnson, founder (1982–). Olympia, WA. Institutional context anchor for the lo-fi indie-folk aesthetic Mirah\'s catalog inhabits',
     ],
   },
+  // Position: harmony family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.45,
+    imaginary: 0.65,
+    magnitude: Math.sqrt(0.45 ** 2 + 0.65 ** 2),
+    angle: Math.atan2(0.65, 0.45),
+  },
 };

@@ -129,4 +129,11 @@ export const evenSubdivisionPulseAbbreviatedBloomCycle: RosettaConcept = {
       'Wade, Encyclopedia Astronautica entry for Pioneer 0 / Thor-Able I — turbopump-bearing failure mode',
     ],
   },
+  // Position: rhythm family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.55,
+    imaginary: 0.45,
+    magnitude: Math.sqrt(0.55 ** 2 + 0.45 ** 2),
+    angle: Math.atan2(0.45, 0.55),
+  },
 };

@@ -86,4 +86,11 @@ export const symbioticPairCounterpoint: RosettaConcept = {
       'Van Allen, J. A. & Frank, L. A. (1959) Radiation around the Earth to a radial distance of 107,400 km. Nature 183: 430-434 — the Pioneer 3 outer-Van-Allen-belt discovery',
     ],
   },
+  // Position: counterpoint family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.45,
+    imaginary: 0.7,
+    magnitude: Math.sqrt(0.45 ** 2 + 0.7 ** 2),
+    angle: Math.atan2(0.7, 0.45),
+  },
 };

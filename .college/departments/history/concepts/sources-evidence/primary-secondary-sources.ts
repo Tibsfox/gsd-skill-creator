@@ -11,7 +11,23 @@ export const primarySecondarySources: RosettaConcept = {
     'The distinction matters because every intermediary introduces interpretation; historians always prefer ' +
     'going back to primary evidence while recognizing that "primary" is a relational, not absolute, category.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'hist-source-analysis',
+      description: 'Source analysis is the method applied once a source is classed as primary or secondary',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'hist-corroboration',
+      description: 'Corroboration checks a primary source against other sources from the same period',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'read-primary-sources',
+      description: 'The reading department practises close reading of primary sources',
+    },
+  ],
   complexPlanePosition: {
     real: 0.85,
     imaginary: 0.15,

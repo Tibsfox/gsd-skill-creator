@@ -43,7 +43,7 @@ export const deonticLogicSession: TrySessionDefinition = {
       expectedOutcome:
         "You understand that D (seriality) is exactly the 'no vacuous obligation' constraint that identifies SDL with the normal modal system KD and blocks empty-ideal-slice pathologies.",
       hint: "On a dead-end world the ideal slice is empty, so O(phi) is vacuously true for every phi, even O(false).",
-      conceptsExplored: ["logic-deontic-logic", "log-logic-in-law"],
+      conceptsExplored: ["logic-deontic-logic"],
     },
     {
       instruction:
@@ -67,7 +67,7 @@ export const deonticLogicSession: TrySessionDefinition = {
       expectedOutcome:
         "You can connect deontic logic back to logic-in-law through contrary-to-duty obligations and see how a verified proof could certify that a real norm-base stays consistent under conflict.",
       hint: "The primary duty and the reparational duty must be independently satisfiable; SDL wrongly ties them together.",
-      conceptsExplored: ["logic-deontic-logic", "log-logic-in-law", "logic-ai-verified-proof"],
+      conceptsExplored: ["logic-deontic-logic", "logic-defeasible-deontic-compilation", "logic-ai-verified-proof"],
     },
   ],
 };

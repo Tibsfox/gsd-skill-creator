@@ -11,7 +11,23 @@ export const businessEthics: RosettaConcept = {
     'Ethical failures — fraud, environmental damage, labor exploitation — have both moral and reputational costs. ' +
     'Ethical organizations build long-term trust; short-term ethical shortcuts typically destroy more value than they create.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'bus-corporate-governance',
+      description: 'Corporate governance is the board-level machinery for acting on the ethical framework a firm adopts',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'bus-csr-sustainability',
+      description: 'Corporate social responsibility applies stakeholder theory to environmental and social impact',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'philo-applied-ethics',
+      description: 'Business ethics is applied ethics in a commercial setting',
+    },
+  ],
   complexPlanePosition: {
     real: 0.45,
     imaginary: 0.75,

@@ -77,4 +77,11 @@ export const dualMediumVocalTimbre: RosettaConcept = {
       'Senior, M. (2011) Mixing Secrets for the Small Studio (Focal Press), ch. 9 vocal recording with close-mic/room-mic blending',
     ],
   },
+  // Position: timbre and acoustics family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.4,
+    imaginary: 0.7,
+    magnitude: Math.sqrt(0.4 ** 2 + 0.7 ** 2),
+    angle: Math.atan2(0.7, 0.4),
+  },
 };

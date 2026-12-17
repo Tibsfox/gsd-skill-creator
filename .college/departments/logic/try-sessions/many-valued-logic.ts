@@ -32,7 +32,7 @@ export const manyValuedLogicSession: TrySessionDefinition = {
       expectedOutcome:
         'You produce a 3x3 conjunction table where T&T=T, T&U=U, T&F=F, U&U=U, U&F=F, F&anything=F, and a negation table that fixes U as its own negation. You see that & is lattice meet (min) and, by the dual, disjunction is lattice join (max) over F < U < T.',
       hint: 'Strong Kleene reads U as "value not yet known": T&U is U because the result depends on the unknown, but F&U is F because a false conjunct already forces the whole conjunction false regardless of the unknown.',
-      conceptsExplored: ['logic-many-valued-logic', 'log-truth-tables'],
+      conceptsExplored: ['logic-many-valued-logic', 'log-logical-connectives'],
     },
     {
       instruction:
@@ -40,7 +40,7 @@ export const manyValuedLogicSession: TrySessionDefinition = {
       expectedOutcome:
         'You derive that Kleene A->B = ~A|B gives U->U = U|U = U, whereas Lukasiewicz defines U->U = T (an implication from a value to itself is designated). You conclude the two three-valued logics share negation, conjunction and disjunction but diverge on implication -- Lukasiewicz keeps A->A a tautology, Kleene does not.',
       hint: 'Lukasiewicz built his implication to preserve reflexivity of entailment; the divergence is exactly the U->U cell. Everything else in the two implication tables agrees.',
-      conceptsExplored: ['logic-many-valued-logic', 'log-truth-tables'],
+      conceptsExplored: ['logic-many-valued-logic', 'log-logical-connectives'],
     },
     {
       instruction:
@@ -64,7 +64,7 @@ export const manyValuedLogicSession: TrySessionDefinition = {
       expectedOutcome:
         'You compute p|~p at p=U as U|U = U, which is NOT designated in K3 ({T} only), so excluded middle fails to be a K3 tautology. Likewise ~(p & ~p) at p=U is ~(U) = U, also undesignated -- non-contradiction fails too. You conclude that abandoning bivalence costs you the classical tautologies at the indeterminate value.',
       hint: 'This is the point of a three-valued gap logic: neither p|~p nor its negation is forced. In LP, by contrast, U is designated, so both come out designated -- LP keeps the laws but tolerates contradiction instead.',
-      conceptsExplored: ['logic-many-valued-logic', 'log-truth-tables'],
+      conceptsExplored: ['logic-many-valued-logic', 'log-logical-connectives'],
     },
     {
       instruction:
@@ -80,7 +80,7 @@ export const manyValuedLogicSession: TrySessionDefinition = {
       expectedOutcome:
         'You enumerate the rows where p = T and p->q = T (Lukasiewicz), find they force q = T in every such row, and conclude modus ponens is L3-valid. You summarise the whole session: many-valued logic recomputes the connectives over an enlarged value set and lets a chosen designated subset decide validity, generalising the two-row truth table to 3, 4, or n rows. You note the concept sits at theta=5*2*pi/23, radius 0.82 -- abstract, formal, moderately complex.',
       hint: 'A validity check is always the same procedure regardless of value count: hold the premises at designated values, sweep the free variables, and confirm the conclusion never drops out of the designated set. Only the size of the sweep grows.',
-      conceptsExplored: ['logic-many-valued-logic', 'log-truth-tables', 'log-propositional-logic'],
+      conceptsExplored: ['logic-many-valued-logic', 'log-logical-connectives', 'log-propositional-logic'],
     },
   ],
 };

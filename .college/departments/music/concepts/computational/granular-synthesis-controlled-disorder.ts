@@ -74,4 +74,11 @@ export const granularSynthesisControlledDisorder: RosettaConcept = {
       'U.S. Fish and Wildlife Service (1999). Endangered and Threatened Wildlife and Plants; Final Rule To Remove the American Peregrine Falcon From the Federal List of Endangered and Threatened Wildlife. 64 FR 46541, August 25, 1999.',
     ],
   },
+  // Position: computational family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.2,
+    imaginary: 0.8,
+    magnitude: Math.sqrt(0.2 ** 2 + 0.8 ** 2),
+    angle: Math.atan2(0.8, 0.2),
+  },
 };

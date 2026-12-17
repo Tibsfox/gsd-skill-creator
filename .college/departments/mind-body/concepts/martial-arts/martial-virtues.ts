@@ -42,7 +42,7 @@ export const martialVirtues: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-philosophy-zen',
+      targetId: 'mb-phil-zen',
       description: 'Zen Buddhist ethics and martial virtue codes share emphasis on mindful conduct and self-mastery',
     },
     {

@@ -175,4 +175,11 @@ export const sustainedPitchAsIdentity: RosettaConcept = {
       'Walcott, C. (multi-year program) — comparative bioacoustics of long-trachea sustained-tone birds (Common Loon, Sandhill Crane, Trumpeter Swan); pedagogical bridge from MUS 1.64 Common Loon yodel (single-take identity-broadcast) to MUS 1.65 Sandhill Crane bugle (sustained-pitch identity-broadcast)',
     ],
   },
+  // Position: rhythm family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.55,
+    imaginary: 0.45,
+    magnitude: Math.sqrt(0.55 ** 2 + 0.45 ** 2),
+    angle: Math.atan2(0.45, 0.55),
+  },
 };

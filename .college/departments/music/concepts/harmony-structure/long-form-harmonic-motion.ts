@@ -73,4 +73,11 @@ export const longFormHarmonicMotion: RosettaConcept = {
       'NASA TM-X-67567 (1962), Mercury-Atlas 6 Mission Report — Glenn three-orbit Friendship 7 flight',
     ],
   },
+  // Position: harmony family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.45,
+    imaginary: 0.65,
+    magnitude: Math.sqrt(0.45 ** 2 + 0.65 ** 2),
+    angle: Math.atan2(0.65, 0.45),
+  },
 };

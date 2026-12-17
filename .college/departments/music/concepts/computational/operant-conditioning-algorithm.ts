@@ -91,4 +91,11 @@ export const operantConditioningAlgorithm: RosettaConcept = {
       'Abbott, I. A., & Hollenberg, G. J. (1976). Marine Algae of California. Stanford UP.',
     ],
   },
+  // Position: computational family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.2,
+    imaginary: 0.8,
+    magnitude: Math.sqrt(0.2 ** 2 + 0.8 ** 2),
+    angle: Math.atan2(0.8, 0.2),
+  },
 };

@@ -62,8 +62,8 @@ export const singleLambdaPrinciple: RosettaConcept = {
       description: 'Bounded-learning caps in gsd-skill-creator are the target of the Single-λ audit; the audit asks which cap clusters can collapse to one parameter',
     },
     {
-      type: 'dependency',
-      targetId: 'ai-computation-heuristics-free-ssl',
+      type: 'cross-reference',
+      targetId: 'data-science-heuristics-free-ssl',
       description: 'Heuristics-free self-supervised learning is the existence proof that the single-λ collapse works in a real ML system',
     },
   ],

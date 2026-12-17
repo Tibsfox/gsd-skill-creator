@@ -25,7 +25,7 @@ export const foodPreservation: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'nutr-meal-planning',
+      targetId: 'cook-meal-planning',
       description: 'Preserved foods (frozen, canned, fermented) are key components of meal planning for seasonal and budget cooking',
     },
   ],

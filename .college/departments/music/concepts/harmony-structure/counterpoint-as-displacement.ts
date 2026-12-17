@@ -87,4 +87,11 @@ export const counterpointAsDisplacement: RosettaConcept = {
       'NASA TM-X-71068 (1964) Ranger VI Mission Failure Investigation Report',
     ],
   },
+  // Position: counterpoint family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.45,
+    imaginary: 0.7,
+    magnitude: Math.sqrt(0.45 ** 2 + 0.7 ** 2),
+    angle: Math.atan2(0.7, 0.45),
+  },
 };

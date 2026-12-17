@@ -12,7 +12,18 @@ export const binaryData: RosettaConcept = {
     'Understanding binary representation demystifies why files have sizes, why images degrade when compressed, ' +
     'and why color depth matters for visual quality.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'tech-computer-architecture',
+      description: 'Processors store and operate on data as binary words',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'diglit-information-representation',
+      description: 'Digital literacy covers the same idea of representing text, images and sound as numbers',
+    },
+  ],
   complexPlanePosition: {
     real: 0.85,
     imaginary: 0.15,

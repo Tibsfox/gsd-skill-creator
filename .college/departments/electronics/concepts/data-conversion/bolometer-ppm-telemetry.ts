@@ -58,7 +58,7 @@ export const bolometerPpmTelemetry: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-dc-bias-cosmic-ray-detection',
+      targetId: 'elc-1.1-dc-bias-cosmic-ray-detection',
       description:
         'Bridge bias-current sizing is the same Domain-1 load-line analysis applied to a ' +
         'resistive transducer instead of a Geiger-Müller tube — the structural lesson is ' +

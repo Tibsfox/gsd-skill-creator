@@ -46,7 +46,7 @@ export const contourNotationLineFluxRing: RosettaConcept = {
     },
     {
       type: 'analogy',
-      targetId: 'spectrographic-aerial-notation',
+      targetId: 'mus-1.15-spectrographic-aerial-notation',
       description:
         'MUS 1.15 (2D analytic surface) and MUS 1.1 (1D analytic contour) form ' +
         'the dimensional pair of foundational notation primitives in domain 8. ' +
@@ -104,5 +104,12 @@ export const contourNotationLineFluxRing: RosettaConcept = {
       'Toch, E. (1948/1977). The Shaping Forces in Music. Dover',
       'Van Allen, J. A., & Frank, L. A. (1959). Radiation around the Earth to a radial distance of 107,400 km. Nature 183(4659): 430-434',
     ],
+  },
+  // Position: notation family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.25,
+    imaginary: 0.7,
+    magnitude: Math.sqrt(0.25 ** 2 + 0.7 ** 2),
+    angle: Math.atan2(0.7, 0.25),
   },
 };

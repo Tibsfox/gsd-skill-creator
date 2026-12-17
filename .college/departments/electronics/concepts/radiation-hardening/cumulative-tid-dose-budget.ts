@@ -69,7 +69,7 @@ export const cumulativeTidDoseBudget: RosettaConcept = {
         'fall below threshold defines T_mission, the mission-life budget for sustained-dwell missions',
     },
     {
-      type: 'related',
+      type: 'cross-reference',
       targetId: 'elc-1.10-radiation-hardening-germanium',
       description:
         'Sibling Domain 12 entry. ELC 1.10 framed Domain 12 as transit-TID + SEU under brief particle-flux ' +
@@ -79,7 +79,7 @@ export const cumulativeTidDoseBudget: RosettaConcept = {
         'integration window — from 38 hours to 70 days continuous',
     },
     {
-      type: 'related',
+      type: 'cross-reference',
       targetId: 'elc-1.33-paschen-corona-vacuum-transition',
       description:
         'Sibling Domain 12 entry. ELC 1.33 framed Domain 12 as environmental-electrical-discharge hardening ' +

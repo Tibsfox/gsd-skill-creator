@@ -97,4 +97,11 @@ export const mosaicAssemblyComputation: RosettaConcept = {
       'Hansen, R. C. (1974). Lunar Orbiter Photographic Atlas of the Moon. NASA SP-206.',
     ],
   },
+  // Position: computational family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.2,
+    imaginary: 0.8,
+    magnitude: Math.sqrt(0.2 ** 2 + 0.8 ** 2),
+    angle: Math.atan2(0.8, 0.2),
+  },
 };

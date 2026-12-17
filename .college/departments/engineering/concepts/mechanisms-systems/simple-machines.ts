@@ -11,7 +11,18 @@ export const simpleMachines: RosettaConcept = {
     'Efficiency (actual vs. ideal mechanical advantage) accounts for friction losses. ' +
     'Understanding simple machines builds intuition for all mechanical systems.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'engr-linkages-gears',
+      description: 'Linkages and gears combine simple machines into mechanisms with a chosen mechanical advantage',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'tech-hand-tools',
+      description: 'Many hand tools are simple machines: a claw hammer is a lever and a screwdriver is a wheel and axle',
+    },
+  ],
   complexPlanePosition: {
     real: 0.85,
     imaginary: 0.15,

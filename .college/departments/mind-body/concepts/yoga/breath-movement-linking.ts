@@ -39,7 +39,7 @@ export const breathMovementLinking: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-taichi-continuous-flow',
+      targetId: 'mb-tc-tai-chi-principles',
       description: 'Tai chi coordinates breath with slow, continuous movement using the same breath-movement linking principle',
     },
     {

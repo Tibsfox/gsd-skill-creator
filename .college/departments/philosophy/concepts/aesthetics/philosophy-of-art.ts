@@ -20,7 +20,7 @@ export const philosophyOfArt: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'mb-zen-philosophy',
+      targetId: 'mb-phil-zen',
       description: 'Zen aesthetics (wabi-sabi, impermanence) offers a non-Western philosophy of beauty',
     },
     {

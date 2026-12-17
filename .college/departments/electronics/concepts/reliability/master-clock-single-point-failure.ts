@@ -118,4 +118,11 @@ export const masterClockSinglePointFailure: RosettaConcept = {
       mus: 'MUS 1.26 — Dependence-form analogue',
     },
   },
+  // Position: follows the ELC reliability siblings: real = degree fraction, imaginary 0.13 (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.26,
+    imaginary: 0.13,
+    magnitude: Math.sqrt(0.26 ** 2 + 0.13 ** 2),
+    angle: Math.atan2(0.13, 0.26),
+  },
 };

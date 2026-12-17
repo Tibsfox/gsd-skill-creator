@@ -51,7 +51,7 @@ export const nacaVcoBiasRegulation: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'predecessor',
+      type: 'dependency',
       targetId: 'elc-1.11-deep-space-eclipse-dc-bias',
       description:
         'ELC 1.0 builds forward from the ELC 1.11 supply-rail-rejection topology + ' +

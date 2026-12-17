@@ -102,4 +102,11 @@ export const pulseTimeEntrainment: RosettaConcept = {
       'ABMA / JPL Joint Memorandum — post-flight evaluation of Juno I RS-47 launch attempt 1958-08-24',
     ],
   },
+  // Position: rhythm family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.55,
+    imaginary: 0.45,
+    magnitude: Math.sqrt(0.55 ** 2 + 0.45 ** 2),
+    angle: Math.atan2(0.45, 0.55),
+  },
 };

@@ -104,4 +104,11 @@ export const questionResolvingHarmonyBluesRockIvSubstitution: RosettaConcept = {
       'Leighton, R. B. et al. (1965). Mariner IV photography of Mars: initial results. Science 149(3684): 627-630 — closure of the speculative-Mars-cartography hypothesis on the basis of the Mariner 4 vidicon-camera image set',
     ],
   },
+  // Position: harmony family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.45,
+    imaginary: 0.65,
+    magnitude: Math.sqrt(0.45 ** 2 + 0.65 ** 2),
+    angle: Math.atan2(0.65, 0.45),
+  },
 };

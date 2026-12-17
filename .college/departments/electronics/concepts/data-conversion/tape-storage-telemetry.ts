@@ -64,7 +64,7 @@ export const tapeStorageTelemetry: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-bolometer-ppm-telemetry',
+      targetId: 'elc-1.13-bolometer-ppm-telemetry',
       description:
         'In-domain predecessor: ELC 1.13 encoded analog input as inter-pulse ' +
         'interval (time-domain encoding within a single channel). This degree ' +
@@ -73,7 +73,7 @@ export const tapeStorageTelemetry: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-dc-bias-cosmic-ray-detection',
+      targetId: 'elc-1.1-dc-bias-cosmic-ray-detection',
       description:
         'Era-sibling: ELC 1.1 (Explorer 1 Geiger-Müller cosmic-ray detector) is ' +
         'the source of the divided Geiger-pulse stream that this degree records. ' +

@@ -74,7 +74,7 @@ export const greFrameBufferPllClockRecovery: RosettaConcept = {
         'Phaselock Techniques 2e ch. 4; Razavi Analog CMOS 2e §15)',
     },
     {
-      type: 'sibling',
+      type: 'cross-reference',
       targetId: 'elc-1.53-early-ic-digital-logic-sequencer',
       description:
         'Domain 9 first entry (ELC 1.53, Gemini 12 IBM SLT DTL + ferrite-core, si-discrete ' +
@@ -85,7 +85,7 @@ export const greFrameBufferPllClockRecovery: RosettaConcept = {
         'making the t_lock_PLL term dominant',
     },
     {
-      type: 'sibling',
+      type: 'cross-reference',
       targetId: 'elc-1.24-discrete-germanium-ring-counter-cc-and-s',
       description:
         'Domain 9 second entry (ELC 1.24, Ranger 3 Block II discrete-germanium 2N1308 ' +

@@ -74,7 +74,7 @@ export const agcLoopBandwidthObliqueAngleImaging: RosettaConcept = {
         'the margin and the loop oscillates.',
     },
     {
-      type: 'specialisation',
+      type: 'dependency',
       targetId: 'elc-1.49-bimat-flying-spot-scanner',
       description:
         'The ELC 1.49 chain-composition primitive frames the entire Bimat ' +

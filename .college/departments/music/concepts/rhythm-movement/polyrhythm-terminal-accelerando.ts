@@ -84,4 +84,11 @@ export const polyrhythmTerminalAccelerando: RosettaConcept = {
       'Bob Porter, liner notes to Ivan "Boogaloo Joe" Jones, Boogaloo Joe (Prestige PR-7530, 1967)',
     ],
   },
+  // Position: rhythm family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.55,
+    imaginary: 0.45,
+    magnitude: Math.sqrt(0.55 ** 2 + 0.45 ** 2),
+    angle: Math.atan2(0.45, 0.55),
+  },
 };

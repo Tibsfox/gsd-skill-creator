@@ -11,7 +11,18 @@ export const structuralLoads: RosettaConcept = {
     'Free body diagrams isolate structures and show all applied and reaction forces for analysis. ' +
     'Understanding loads is prerequisite for any structural design.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'engr-structural-forms',
+      description: 'Structural forms such as beams, trusses and arches are chosen to carry particular loads',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'engr-material-properties',
+      description: 'Whether a member survives its load depends on the strength and stiffness of its material',
+    },
+  ],
   complexPlanePosition: {
     real: 0.8,
     imaginary: 0.25,

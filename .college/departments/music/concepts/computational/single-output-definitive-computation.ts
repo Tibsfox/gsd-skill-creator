@@ -108,4 +108,11 @@ export const singleOutputDefinitiveComputation: RosettaConcept = {
       'Goodge, W. R. (1959). Locomotion and other behavior of the dipper. Auk 76:5-25 — stream-acoustic noise floor characterisation.',
     ],
   },
+  // Position: computational family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.2,
+    imaginary: 0.8,
+    magnitude: Math.sqrt(0.2 ** 2 + 0.8 ** 2),
+    angle: Math.atan2(0.8, 0.2),
+  },
 };

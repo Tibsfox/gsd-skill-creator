@@ -19,7 +19,7 @@ export const intervalAlgebraTemporalRetrievalSession: TrySessionDefinition = {
       expectedOutcome:
         "You identify Bob's tenure as 'during' Project Alpha (strictly contained) and can state the inverse relation 'contains'.",
       hint: "Compare the endpoint orderings: do both of one interval's endpoints fall strictly inside the other's?",
-      conceptsExplored: ["Interval Event Units", "Allen's Interval Algebra", "during/contains relation"],
+      conceptsExplored: ["logic-interval-algebra-temporal-retrieval"],
     },
     {
       instruction:
@@ -27,7 +27,7 @@ export const intervalAlgebraTemporalRetrievalSession: TrySessionDefinition = {
       expectedOutcome:
         "A table of 13 relations where only 'equals' is self-inverse and the other twelve form six inverse pairs.",
       hint: "Six relations plus their six inverses plus symmetric 'equals' gives thirteen.",
-      conceptsExplored: ["thirteen basic relations", "relation inverses", "temporal structure vs timestamps"],
+      conceptsExplored: ["logic-interval-algebra-temporal-retrieval"],
     },
     {
       instruction:
@@ -35,7 +35,7 @@ export const intervalAlgebraTemporalRetrievalSession: TrySessionDefinition = {
       expectedOutcome:
         "Two N-by-N boolean matrices whose true cells match your hand analysis of the sample events.",
       hint: "`before = hi[:,None] < lo[None,:]`; 'during' needs both endpoints of A strictly inside B.",
-      conceptsExplored: ["vectorized relation computation", "relation matrix", "broadcasting"],
+      conceptsExplored: ["logic-interval-algebra-temporal-retrieval"],
     },
     {
       instruction:
@@ -43,7 +43,7 @@ export const intervalAlgebraTemporalRetrievalSession: TrySessionDefinition = {
       expectedOutcome:
         "The lower bound tightens from unknown to 2021, and re-running propagation changes nothing.",
       hint: "Take the max of all lower-bound constraints and the min of all upper-bound constraints, then iterate until no bound moves.",
-      conceptsExplored: ["Sub-graph Time Tightening", "constraint propagation", "fixpoint"],
+      conceptsExplored: ["logic-interval-algebra-temporal-retrieval"],
     },
     {
       instruction:
@@ -51,7 +51,7 @@ export const intervalAlgebraTemporalRetrievalSession: TrySessionDefinition = {
       expectedOutcome:
         "A small hierarchy where each theme's interval contains its children's intervals, forming a navigable event subgraph.",
       hint: "A parent theme's [lo, hi] should be the min lo and max hi of its child events.",
-      conceptsExplored: ["hierarchical Thematic Forest", "containment hierarchy", "event subgraph"],
+      conceptsExplored: ["logic-interval-algebra-temporal-retrieval"],
     },
     {
       instruction:
@@ -59,7 +59,7 @@ export const intervalAlgebraTemporalRetrievalSession: TrySessionDefinition = {
       expectedOutcome:
         "Traversal returns Bob by matching the temporal relation, even though the query names no date.",
       hint: "Filter candidate leadership events by whether their interval overlaps or is contained by the Project Alpha interval.",
-      conceptsExplored: ["interval-algebra-guided traversal", "implicit temporal semantics", "compositional temporal QA"],
+      conceptsExplored: ["logic-interval-algebra-temporal-retrieval"],
     },
     {
       instruction:
@@ -67,7 +67,7 @@ export const intervalAlgebraTemporalRetrievalSession: TrySessionDefinition = {
       expectedOutcome:
         "You articulate that single-timestamp tagging discards duration and overlap, so 'during'/'overlaps' questions fail, motivating interval representation.",
       hint: "Pick a question about two things being true at the same time — one year cannot express an ongoing span.",
-      conceptsExplored: ["duration vs timestamp", "failure modes of static RAG", "agent temporal memory"],
+      conceptsExplored: ["logic-interval-algebra-temporal-retrieval"],
     },
   ],
 };

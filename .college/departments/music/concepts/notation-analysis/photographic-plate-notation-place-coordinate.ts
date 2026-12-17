@@ -124,4 +124,11 @@ export const photographicPlateNotationPlaceCoordinate: RosettaConcept = {
       'IUCN Red List. (2021). Corvus corax assessment',
     ],
   },
+  // Position: notation family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.25,
+    imaginary: 0.7,
+    magnitude: Math.sqrt(0.25 ** 2 + 0.7 ** 2),
+    angle: Math.atan2(0.7, 0.25),
+  },
 };

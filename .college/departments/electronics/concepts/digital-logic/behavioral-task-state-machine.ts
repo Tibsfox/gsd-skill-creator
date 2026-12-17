@@ -61,7 +61,7 @@ export const behavioralTaskStateMachine: RosettaConcept = {
         'pending Wave-3+ MUS build.)',
     },
     {
-      type: 'contrast',
+      type: 'cross-reference',
       targetId: 'elc-1.53-early-ic-digital-logic-sequencer',
       description:
         'The prior Domain 9 ELC entry pinned the propagation-delay-budget inequality (t_clock >= ' +

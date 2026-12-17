@@ -3,36 +3,43 @@
   "title": "Observe Your Own Mind",
   "description": "Apply psychological concepts to your own thoughts, emotions, and behavior through structured self-observation.",
   "estimatedMinutes": 20,
+  "prerequisites": [],
   "steps": [
     {
-      "step": 1,
-      "title": "Catch a cognitive bias in action",
-      "instruction": "Over the next 24 hours, try to catch yourself using an availability heuristic or confirmation bias.",
-      "prompt": "Describe a moment when you made a judgment based on what was most easily available to your memory. Was it accurate? What information were you missing?"
+      "instruction": "Catch a cognitive bias in action. Over the next 24 hours, try to catch yourself using an availability heuristic or confirmation bias. Describe a moment when you made a judgment based on what was most easily available to your memory. Was it accurate? What information were you missing?",
+      "expectedOutcome": "One judgment you made from what came to mind most easily, whether it was accurate, and what information was missing.",
+      "conceptsExplored": [
+        "psych-cognitive-biases"
+      ]
     },
     {
-      "step": 2,
-      "title": "Map an emotion",
-      "instruction": "Pick an emotion you felt today. Use the valence-arousal model: Where is it on the pleasant/unpleasant axis? High or low arousal?",
-      "prompt": "Name the emotion as specifically as you can. What triggered it? What action tendency did it create (approach, avoid, freeze, connect)?"
+      "instruction": "Map an emotion. Pick an emotion you felt today. Use the valence-arousal model: Where is it on the pleasant/unpleasant axis? High or low arousal? Name the emotion as specifically as you can. What triggered it? What action tendency did it create (approach, avoid, freeze, connect)?",
+      "expectedOutcome": "A named emotion placed on the valence and arousal axes, with its trigger and its action tendency.",
+      "conceptsExplored": [
+        "psych-basic-emotions"
+      ]
     },
     {
-      "step": 3,
-      "title": "Identify your motivation type",
-      "instruction": "Think of something you are currently working on or toward. Is your motivation primarily intrinsic or extrinsic?",
-      "prompt": "Describe the goal. What drives you to pursue it? How would removing external rewards affect your motivation?"
+      "instruction": "Identify your motivation type. Think of something you are currently working on or toward. Is your motivation primarily intrinsic or extrinsic? Describe the goal. What drives you to pursue it? How would removing external rewards affect your motivation?",
+      "expectedOutcome": "A current goal with its motivation classed as intrinsic or extrinsic, and how removing rewards would change it.",
+      "conceptsExplored": [
+        "psych-motivation-needs"
+      ]
     },
     {
-      "step": 4,
-      "title": "Trace an attribution",
-      "instruction": "Think of something that went wrong recently. Did you attribute it to yourself (internal) or to circumstances (external)?",
-      "prompt": "Write the attribution you made. Is there a self-serving bias here? What would a more balanced attribution look like?"
+      "instruction": "Trace an attribution. Think of something that went wrong recently. Did you attribute it to yourself (internal) or to circumstances (external)? Write the attribution you made. Is there a self-serving bias here? What would a more balanced attribution look like?",
+      "expectedOutcome": "An attribution you made for a recent setback, a check for self-serving bias, and a more balanced version.",
+      "conceptsExplored": [
+        "psych-social-cognition",
+        "psych-cognitive-biases"
+      ]
     },
     {
-      "step": 5,
-      "title": "Identify a skill on your acquisition curve",
-      "instruction": "Pick a skill you are currently learning. Which stage are you in: cognitive (understanding), associative (reducing errors), or autonomous (automatic)?",
-      "prompt": "Describe where you are in skill acquisition. What would move you to the next stage?"
+      "instruction": "Identify a skill on your acquisition curve. Pick a skill you are currently learning. Which stage are you in: cognitive (understanding), associative (reducing errors), or autonomous (automatic)? Describe where you are in skill acquisition. What would move you to the next stage?",
+      "expectedOutcome": "A skill placed in the cognitive, associative or autonomous stage, and what would move it to the next stage.",
+      "conceptsExplored": [
+        "psych-skill-acquisition"
+      ]
     }
   ]
 }

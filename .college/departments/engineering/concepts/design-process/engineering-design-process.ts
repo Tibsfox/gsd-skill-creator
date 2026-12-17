@@ -11,7 +11,23 @@ export const engineeringDesignProcess: RosettaConcept = {
     'Unlike scientific method (which discovers truth), engineering design creates solutions to human needs. ' +
     'Constraints (budget, time, materials, regulations) define the design space; optimization finds the best solution within it.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'engr-requirements-specifications',
+      description: 'Defining the problem produces the requirements the design is later tested against',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'engr-rapid-prototyping',
+      description: 'Rapid prototyping is how the build-prototype phase is done quickly and cheaply',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'engr-testing-validation',
+      description: 'Testing and validation is the test-and-evaluate phase of the cycle',
+    },
+  ],
   complexPlanePosition: {
     real: 0.85,
     imaginary: 0.15,

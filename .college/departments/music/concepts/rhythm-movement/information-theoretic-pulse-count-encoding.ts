@@ -194,4 +194,11 @@ export const informationTheoreticPulseCountEncoding: RosettaConcept = {
       'KEXP archive, Cheryl Waters Morning Show sessions with Lemolo (2014, 2017)',
     ],
   },
+  // Position: rhythm as information family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.3,
+    imaginary: 0.7,
+    magnitude: Math.sqrt(0.3 ** 2 + 0.7 ** 2),
+    angle: Math.atan2(0.7, 0.3),
+  },
 };

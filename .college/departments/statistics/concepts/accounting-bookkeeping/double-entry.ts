@@ -10,7 +10,18 @@ export const doubleEntry: RosettaConcept = {
     '(Assets = Liabilities + Equity) always balances. Every error is detectable because the books must balance. ' +
     'Understanding double entry is foundational for reading any financial statement.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'stat-chart-of-accounts',
+      description: 'Each debit and credit is posted to an account in the chart of accounts',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'stat-balance-sheet',
+      description: 'The balance sheet reports the accounting equation that double entry keeps in balance',
+    },
+  ],
   complexPlanePosition: {
     real: 0.9,
     imaginary: 0.1,

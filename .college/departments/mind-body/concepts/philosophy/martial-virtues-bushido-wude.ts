@@ -46,7 +46,7 @@ export const martialVirtuesBushidoWude: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'mb-martial-arts-philosophy',
+      targetId: 'mb-ma-history-philosophy',
       description:
         'Martial virtues are the ethical foundation of martial arts practice -- technique and character develop together',
     },

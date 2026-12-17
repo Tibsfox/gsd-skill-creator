@@ -56,7 +56,7 @@ export const feedbackStabilityGuidance: RosettaConcept = {
         'unresolved expressive arc in the music sense). Both are failure modes of timing.',
     },
     {
-      type: 'related',
+      type: 'cross-reference',
       targetId: 'elc-1.62-enc-cr-rc-shaping',
       description:
         'ELC 1.62 (Surveyor 5 ENC + CR-RC shaping) is the sibling Si-discrete-era reference degree. Both ELC ' +
@@ -90,5 +90,12 @@ export const feedbackStabilityGuidance: RosettaConcept = {
     flightDate: '1962-07-22',
     failureTimeMs: 293000,
     recoveryFlight: 'Mariner 2 (1962-08-27, T+36 days) — overbar restored, loop nominal, Venus encounter December 1962',
+  },
+  // Position: real = degree fraction, as most ELC siblings use; imaginary 0.75 places stability between the signal-conditioning (0.71) and data-conversion (0.8) siblings (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.28,
+    imaginary: 0.75,
+    magnitude: Math.sqrt(0.28 ** 2 + 0.75 ** 2),
+    angle: Math.atan2(0.75, 0.28),
   },
 } as RosettaConcept;

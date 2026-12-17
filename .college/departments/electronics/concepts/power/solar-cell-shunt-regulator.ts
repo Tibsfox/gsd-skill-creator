@@ -60,7 +60,7 @@ export const solarCellShuntRegulator: RosettaConcept = {
         'cell-stack ESR sets the bus-voltage drop in Regime B (battery-buffered)',
     },
     {
-      type: 'predecessor',
+      type: 'dependency',
       targetId: 'elc-1.20-pyro-firing-battery-power',
       description:
         'The prior Domain-6 entry treated the pulse-load primitive (single multi-amp ' +

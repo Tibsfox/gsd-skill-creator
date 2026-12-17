@@ -58,4 +58,11 @@ export const albumAsThesis: RosettaConcept = {
       'Conner & Crawford, "Vocalizations of the Pileated Woodpecker", Wilson Bulletin 86(3) (1974): 297-300',
     ],
   },
+  // Position: form family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.35,
+    imaginary: 0.7,
+    magnitude: Math.sqrt(0.35 ** 2 + 0.7 ** 2),
+    angle: Math.atan2(0.7, 0.35),
+  },
 };

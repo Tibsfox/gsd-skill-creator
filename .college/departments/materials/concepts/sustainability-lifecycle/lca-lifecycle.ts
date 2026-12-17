@@ -11,7 +11,18 @@ export const lcaLifecycle: RosettaConcept = {
     'LCA reveals where in the lifecycle the greatest impacts occur, enabling targeted improvements. ' +
     'It is increasingly required for environmental product declarations and sustainable procurement decisions.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'mfab-circular-economy',
+      description: 'Circular-economy design targets the end-of-life stage that a life cycle assessment measures',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'engr-environmental-impact',
+      description: 'Life cycle assessment is the quantitative method behind an environmental-impact assessment',
+    },
+  ],
   complexPlanePosition: {
     real: 0.55,
     imaginary: 0.65,

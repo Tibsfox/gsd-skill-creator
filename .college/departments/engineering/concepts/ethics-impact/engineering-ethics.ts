@@ -12,7 +12,18 @@ export const engineeringEthics: RosettaConcept = {
     'the Therac-25 radiation overdoses resulted from software shortcuts. ' +
     'Engineering ethics is not optional — failure to adhere to it costs lives.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'engr-failure-modes',
+      description: 'Landmark engineering failures are studied through failure-mode analysis',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'philo-applied-ethics',
+      description: 'Engineering ethics is applied ethics for a profession responsible for public safety',
+    },
+  ],
   complexPlanePosition: {
     real: 0.4,
     imaginary: 0.8,

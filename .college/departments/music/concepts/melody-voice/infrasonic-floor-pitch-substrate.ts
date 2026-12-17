@@ -89,4 +89,11 @@ export const infrasonicFloorPitchSubstrate: RosettaConcept = {
       'Cernan, E., & Davis, D. (1999). The Last Man on the Moon. St. Martin\'s Press.',
     ],
   },
+  // Position: melody and pitch family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.45,
+    imaginary: 0.65,
+    magnitude: Math.sqrt(0.45 ** 2 + 0.65 ** 2),
+    angle: Math.atan2(0.65, 0.45),
+  },
 };

@@ -11,7 +11,18 @@ export const handTools: RosettaConcept = {
     'Safe and effective hand tool use requires understanding force vectors, leverage, cutting geometry, ' +
     'and wood/material grain direction. Hand tool competence is foundational for all fabrication work.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'tech-power-tools',
+      description: 'Power tools add a motor to the same cutting, fastening and finishing tasks',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'tech-workshop-safety',
+      description: 'Safe use of hand tools is a first lesson in workshop safety',
+    },
+  ],
   complexPlanePosition: {
     real: 0.9,
     imaginary: 0.1,

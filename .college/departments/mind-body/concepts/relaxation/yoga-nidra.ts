@@ -58,7 +58,7 @@ export const yogaNidra: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-yoga-savasana',
+      targetId: 'mb-yoga-corpse-savasana',
       description:
         'Yoga nidra is traditionally performed in Savasana (corpse pose) -- the yoga posture of complete rest',
     },

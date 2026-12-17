@@ -73,7 +73,7 @@ export const fluxgateMagnetometerFrontendFrequencyResponse: RosettaConcept = {
         'implementation is an AD630-class switched balanced modulator.',
     },
     {
-      type: 'sibling',
+      type: 'cross-reference',
       targetId: 'elc-1.16-echo-1-paramp-if-doppler-pll',
       description:
         'Domain-3 sibling. ELC 1.16 frames frequency response at RF (parametric ' +
@@ -83,7 +83,7 @@ export const fluxgateMagnetometerFrontendFrequencyResponse: RosettaConcept = {
         'regimes.',
     },
     {
-      type: 'sibling',
+      type: 'cross-reference',
       targetId: 'elc-1.58-pll-bandwidth-radio-occultation',
       description:
         'Domain-3 sibling. ELC 1.58 frames frequency response as PLL bandwidth ' +

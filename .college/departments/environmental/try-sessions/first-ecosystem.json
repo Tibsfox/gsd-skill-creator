@@ -3,42 +3,55 @@
   "title": "Map an Ecosystem Near You",
   "description": "Observe and analyze the ecological system in a place you can access.",
   "estimatedMinutes": 30,
+  "prerequisites": [],
   "steps": [
     {
-      "step": 1,
-      "title": "Choose a local ecosystem",
-      "instruction": "Pick a local ecosystem you can visit or observe: a park, backyard, urban street, pond, forest edge, beach.",
-      "prompt": "Describe the ecosystem. What biome is it in? What are the dominant abiotic conditions (soil type, moisture, light, temperature range)?"
+      "instruction": "Choose a local ecosystem. Pick a local ecosystem you can visit or observe: a park, backyard, urban street, pond, forest edge, beach. Describe the ecosystem. What biome is it in? What are the dominant abiotic conditions (soil type, moisture, light, temperature range)?",
+      "expectedOutcome": "A description of the ecosystem, its biome and its main abiotic conditions.",
+      "conceptsExplored": [
+        "envr-ecosystem-structure"
+      ]
     },
     {
-      "step": 2,
-      "title": "List the producers",
-      "instruction": "Identify at least 3 plant species (or algae, if aquatic). These are your primary producers -- the base of the food web.",
-      "prompt": "What plants do you see? Try to identify them by name. Estimate their relative abundance."
+      "instruction": "List the producers. Identify at least 3 plant species (or algae, if aquatic). These are your primary producers -- the base of the food web. What plants do you see? Try to identify them by name. Estimate their relative abundance.",
+      "expectedOutcome": "At least three producers named, with a rough estimate of how abundant each is.",
+      "conceptsExplored": [
+        "envr-ecosystem-structure",
+        "envr-food-webs"
+      ]
     },
     {
-      "step": 3,
-      "title": "Trace a food chain",
-      "instruction": "Find evidence of at least one herbivore and one predator. Trace a food chain from producer to top consumer.",
-      "prompt": "Write your food chain: Producer → Herbivore → Predator. What trophic levels are present?"
+      "instruction": "Trace a food chain. Find evidence of at least one herbivore and one predator. Trace a food chain from producer to top consumer. Write your food chain: Producer → Herbivore → Predator. What trophic levels are present?",
+      "expectedOutcome": "A written food chain from producer to top consumer, with the trophic levels labelled.",
+      "conceptsExplored": [
+        "envr-food-webs"
+      ]
     },
     {
-      "step": 4,
-      "title": "Spot a human impact",
-      "instruction": "Look for signs of human impact: pollution, invasive species, habitat fragmentation, noise, altered water flow.",
-      "prompt": "Describe one human impact you observe. How is it affecting the ecosystem?"
+      "instruction": "Spot a human impact. Look for signs of human impact: pollution, invasive species, habitat fragmentation, noise, altered water flow. Describe one human impact you observe. How is it affecting the ecosystem?",
+      "expectedOutcome": "One observed human impact and the effect it has on the ecosystem.",
+      "conceptsExplored": [
+        "envr-pollution",
+        "envr-deforestation-land-use",
+        "envr-biodiversity-loss"
+      ]
     },
     {
-      "step": 5,
-      "title": "Identify an ecosystem service",
-      "instruction": "What does this ecosystem do for the surrounding area? Air purification? Flood control? Carbon storage? Recreation?",
-      "prompt": "Name at least two ecosystem services provided by this location. Would anyone notice if they were lost?"
+      "instruction": "Identify an ecosystem service. What does this ecosystem do for the surrounding area? Air purification? Flood control? Carbon storage? Recreation? Name at least two ecosystem services provided by this location. Would anyone notice if they were lost?",
+      "expectedOutcome": "At least two ecosystem services the site provides, and who would notice their loss.",
+      "conceptsExplored": [
+        "envr-ecosystem-structure",
+        "envr-water-cycle",
+        "envr-carbon-cycle"
+      ]
     },
     {
-      "step": 6,
-      "title": "Suggest one improvement",
-      "instruction": "If you could make one change to improve the health of this ecosystem, what would it be?",
-      "prompt": "Describe your proposed change and explain the ecological reasoning behind it."
+      "instruction": "Suggest one improvement. If you could make one change to improve the health of this ecosystem, what would it be? Describe your proposed change and explain the ecological reasoning behind it.",
+      "expectedOutcome": "One proposed change with the ecological reasoning that supports it.",
+      "conceptsExplored": [
+        "envr-biodiversity-loss",
+        "envr-circular-economy"
+      ]
     }
   ]
 }

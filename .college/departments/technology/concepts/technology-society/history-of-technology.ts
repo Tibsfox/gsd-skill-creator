@@ -11,7 +11,18 @@ export const historyOfTechnology: RosettaConcept = {
     'Each transition created new capabilities and eliminated old ones, reshaping work, power, and social structure. ' +
     'Technology history shows that each generation\'s "unprecedented disruption" has historical precedents worth studying.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'engr-technology-society',
+      description: 'Engineering studies the same two-way influence between technology and society',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'tech-innovation-invention',
+      description: 'Each major transition began with an invention and its spread',
+    },
+  ],
   complexPlanePosition: {
     real: 0.65,
     imaginary: 0.5,

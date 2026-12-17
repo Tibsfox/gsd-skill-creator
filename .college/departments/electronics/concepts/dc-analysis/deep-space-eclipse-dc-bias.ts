@@ -43,7 +43,7 @@ export const deepSpaceEclipseDcBias: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'predecessor',
+      type: 'dependency',
       targetId: 'elc-1.1-dc-bias-cosmic-ray-detection',
       description:
         'ELC 1.11 builds forward from the ELC 1.1 low-altitude plateau-bias framing into ' +

@@ -23,7 +23,7 @@ export const colorTheory: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'phys-waves-sound',
+      targetId: 'phys-wave-properties',
       description: 'Color is the perception of electromagnetic wavelengths, analogous to sound frequency',
     },
   ],

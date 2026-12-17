@@ -104,7 +104,7 @@ export const institutionBuildingHistoricalArchive: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'music-history',
+      targetId: 'music-music-history',
       description:
         'Institution-building historical-archive primitive sits within the broader music-' +
         'history pedagogy on archive, period, and stylistic-tradition formation; Tagg 2013 ' +
@@ -202,5 +202,12 @@ export const institutionBuildingHistoricalArchive: RosettaConcept = {
       'Hacker, B. C. & Grimwood, J. M. (1977). On the Shoulders of Titans: A History of Project Gemini. NASA SP-4203.',
       'NASA (1966). Gemini Mid Program Conference. NASA SP-129.',
     ],
+  },
+  // Position: history and culture family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.3,
+    imaginary: 0.6,
+    magnitude: Math.sqrt(0.3 ** 2 + 0.6 ** 2),
+    angle: Math.atan2(0.6, 0.3),
   },
 };

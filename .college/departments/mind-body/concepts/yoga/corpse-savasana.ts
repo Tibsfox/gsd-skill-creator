@@ -32,7 +32,7 @@ export const corpseSavasana: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'mb-relaxation-pmr',
+      targetId: 'mb-relax-pmr',
       description: 'Savasana and Progressive Muscle Relaxation both produce deep physical relaxation through conscious release of tension',
     },
     {

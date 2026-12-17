@@ -11,7 +11,18 @@ export const budgeting: RosettaConcept = {
     'per category. The discipline of budgeting — comparing planned to actual spending — is the ' +
     'foundation of personal financial control.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'econ-budgeting-saving',
+      description: 'The economics department covers budgeting and saving as personal finance',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'domestic-budgeting',
+      description: 'Home economics applies budgeting to running a household',
+    },
+  ],
   complexPlanePosition: {
     real: 0.85,
     imaginary: 0.2,

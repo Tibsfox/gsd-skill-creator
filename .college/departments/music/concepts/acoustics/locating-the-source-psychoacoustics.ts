@@ -86,4 +86,11 @@ export const locatingTheSourcePsychoacoustics: RosettaConcept = {
       'Plomp, R., & Levelt, W. J. M. (1965). Tonal consonance and critical bandwidth. JASA 38(4), 548-560.',
     ],
   },
+  // Position: timbre and acoustics family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.4,
+    imaginary: 0.7,
+    magnitude: Math.sqrt(0.4 ** 2 + 0.7 ** 2),
+    angle: Math.atan2(0.7, 0.4),
+  },
 };

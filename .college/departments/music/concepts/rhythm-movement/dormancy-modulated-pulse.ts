@@ -124,4 +124,11 @@ export const dormancyModulatedPulse: RosettaConcept = {
       'Coltrane, J., Om [LP, recorded 1965-10-01], Impulse! AS-9140 (1968)',
     ],
   },
+  // Position: rhythm family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.55,
+    imaginary: 0.45,
+    magnitude: Math.sqrt(0.55 ** 2 + 0.45 ** 2),
+    angle: Math.atan2(0.45, 0.55),
+  },
 };

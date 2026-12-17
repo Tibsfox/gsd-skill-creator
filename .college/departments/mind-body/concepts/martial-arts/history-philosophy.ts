@@ -48,7 +48,7 @@ export const historyPhilosophy: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'mb-philosophy-zen',
+      targetId: 'mb-phil-zen',
       description: 'Chan/Zen Buddhism and martial arts share deep historical roots at the Shaolin Monastery',
     },
   ],

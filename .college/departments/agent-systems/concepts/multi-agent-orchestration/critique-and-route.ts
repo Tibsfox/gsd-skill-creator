@@ -24,7 +24,7 @@ export const critiqueAndRoute: RosettaConcept = {
     },
     {
       type: 'cross-reference',
-      targetId: 'rosetta-execution-grounded-selection',
+      targetId: 'agent-execution-grounded-selection',
       description: 'The critique signal is the draft output itself — execution-grounded selection at the controller level',
     },
     {

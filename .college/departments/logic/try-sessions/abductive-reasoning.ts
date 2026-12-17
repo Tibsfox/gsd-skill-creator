@@ -34,7 +34,7 @@ export const abductiveReasoningSession: TrySessionDefinition = {
       expectedOutcome:
         'You separate the observation (O = "the lawn is wet") from the candidate explanations, and you generate a candidate set such as H1 = "it rained overnight," H2 = "the sprinkler ran," H3 = "a pipe burst." You notice that abduction runs the inference backward: from a conclusion (O) toward a premise (some H) that would entail or make it probable.',
       hint: 'Deduction asks what O forces to be true; abduction asks what would explain O being true. The arrow points the opposite way -- from effect to a conjectured cause.',
-      conceptsExplored: ['logic-abductive-reasoning', 'log-deductive-reasoning'],
+      conceptsExplored: ['logic-abductive-reasoning', 'log-validity-soundness'],
     },
     {
       instruction:
@@ -50,7 +50,7 @@ export const abductiveReasoningSession: TrySessionDefinition = {
       expectedOutcome:
         'You recognise that abduction is formally invalid as deduction (affirming the consequent) yet defensible as ampliative inference: it does not claim H is proven, only that H is the best available explanation and therefore the most reasonable to provisionally accept. You note the conclusion is defeasible -- a better explanation or new evidence can overturn it.',
       hint: 'Abduction never claims truth-preservation. It claims the hypothesis is warranted as a working conjecture -- open to defeat -- which is exactly why Peirce called it the mode that only "suggests that something may be."',
-      conceptsExplored: ['logic-abductive-reasoning', 'log-deductive-reasoning'],
+      conceptsExplored: ['logic-abductive-reasoning', 'log-validity-soundness'],
     },
     {
       instruction:

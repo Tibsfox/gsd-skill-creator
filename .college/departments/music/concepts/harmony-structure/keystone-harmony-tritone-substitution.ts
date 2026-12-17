@@ -81,4 +81,11 @@ export const keystoneHarmonyTritoneSubstitution: RosettaConcept = {
       'Wielicki, B. A. et al. 1996. Clouds and the Earth\'s Radiant Energy System (CERES). Bulletin of the American Meteorological Society 77(5): 853–868',
     ],
   },
+  // Position: harmony family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.45,
+    imaginary: 0.65,
+    magnitude: Math.sqrt(0.45 ** 2 + 0.65 ** 2),
+    angle: Math.atan2(0.65, 0.45),
+  },
 };

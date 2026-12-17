@@ -44,7 +44,7 @@ export const stuckActuatorSignInversion: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'related',
+      type: 'cross-reference',
       targetId: 'elc-1.56-cutoff-logic-soft-landing',
       description:
         'ELC 1.56 (Surveyor 3 cutoff-margin) is the immediate predecessor Domain-5 entry. Both ELC 1.56 and ELC 1.45 ' +
@@ -55,7 +55,7 @@ export const stuckActuatorSignInversion: RosettaConcept = {
         'partners.',
     },
     {
-      type: 'related',
+      type: 'cross-reference',
       targetId: 'elc-1.28-feedback-stability-guidance',
       description:
         'ELC 1.28 (Mariner 1 missing-overbar) is a Domain-5 sibling. ELC 1.28 covers continuous-time phase margin; ' +
@@ -64,7 +64,7 @@ export const stuckActuatorSignInversion: RosettaConcept = {
         'ELC 1.45 at the topology-of-feedback level.',
     },
     {
-      type: 'related',
+      type: 'cross-reference',
       targetId: 'elc-1.22-limit-cycle-cold-gas-attitude',
       description:
         'ELC 1.22 (Ranger 2 cold-gas attitude limit-cycle) is a Domain-5 sibling at the bang-bang-control layer. ' +
@@ -73,7 +73,7 @@ export const stuckActuatorSignInversion: RosettaConcept = {
         'under single-channel stuck-on failure. Same architecture, different failure axis.',
     },
     {
-      type: 'related',
+      type: 'cross-reference',
       targetId: 'elc-1.9-brake-controller-stability',
       description:
         'ELC 1.9 (Pioneer 2 brake-motor) is the earliest Domain-5 entry; pins threshold-vs-rise-time scalar margin. ' +
@@ -170,5 +170,12 @@ export const stuckActuatorSignInversion: RosettaConcept = {
     peakRunawayRate: '~296°/s yaw (joined Gemini 8 + Agena 8 stack); ~360°/s after undocking',
     timeToRunawaySaturation: '~13 seconds from disturbance to gyro-rail saturation',
     recoveryFlight: 'Gemini 9 onward (1966) — per-thruster fault-detect bus + automated cabin alarm + RCS-arm with proximity guard; OAMS architecture preserved',
+  },
+  // Position: real = degree fraction, as most ELC siblings use; imaginary 0.75 places stability between the signal-conditioning (0.71) and data-conversion (0.8) siblings (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.45,
+    imaginary: 0.75,
+    magnitude: Math.sqrt(0.45 ** 2 + 0.75 ** 2),
+    angle: Math.atan2(0.75, 0.45),
   },
 } as RosettaConcept;

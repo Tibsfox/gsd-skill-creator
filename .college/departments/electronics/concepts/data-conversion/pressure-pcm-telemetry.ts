@@ -49,7 +49,7 @@ export const pressurePcmTelemetry: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'elec-bolometer-ppm-telemetry',
+      targetId: 'elc-1.13-bolometer-ppm-telemetry',
       description:
         'In-domain predecessor: Domain-8 ELC degree at 1.13 encoded analog input ' +
         'as inter-pulse interval (single-channel PPM time-domain encoding); 1.19 ' +
@@ -60,7 +60,7 @@ export const pressurePcmTelemetry: RosettaConcept = {
     },
     {
       type: 'dependency',
-      targetId: 'elec-tape-storage-telemetry',
+      targetId: 'elc-1.4-tape-storage-telemetry',
       description:
         'In-domain predecessor: Domain-8 ELC degree at 1.4 decoupled write-time ' +
         'from read-time via storage-then-replay; 1.19 decouples a redundant-vote ' +

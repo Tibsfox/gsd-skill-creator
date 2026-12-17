@@ -182,4 +182,11 @@ export const allUpFirstTake: RosettaConcept = {
       'Bilstein, R. E. (1980/1996) Stages to Saturn: A Technological History of the Apollo/Saturn Launch Vehicles. NASA SP-4206 — Mueller all-up gambit + AS-501 Apollo 4 first-flight outcome',
     ],
   },
+  // Position: production family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.6,
+    imaginary: 0.5,
+    magnitude: Math.sqrt(0.6 ** 2 + 0.5 ** 2),
+    angle: Math.atan2(0.5, 0.6),
+  },
 };

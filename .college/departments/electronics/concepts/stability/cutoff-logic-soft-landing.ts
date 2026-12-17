@@ -35,7 +35,7 @@ export const cutoffLogicSoftLanding: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'related',
+      type: 'cross-reference',
       targetId: 'elc-1.28-feedback-stability-guidance',
       description:
         'ELC 1.28 (Mariner 1 missing-overbar) is the predecessor Domain-5 entry. Both ELC 1.28 and ELC 1.56 pin ' +
@@ -102,5 +102,12 @@ export const cutoffLogicSoftLanding: RosettaConcept = {
     bounceAltitudeMetres: [10, 11, 3],
     residualDeltaV: '+1.5 m/s upward at first surface contact; bounce-launch velocity from cutoff-margin deficit',
     recoveryFlight: 'Surveyor 4-7 (1967-1968) — V_TH lowered to 0.30 V + coast phase reduces v_descent to 0.8 m/s, M_cutoff ≥ 0 over full reflectivity envelope',
+  },
+  // Position: real = degree fraction, as most ELC siblings use; imaginary 0.75 places stability between the signal-conditioning (0.71) and data-conversion (0.8) siblings (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.56,
+    imaginary: 0.75,
+    magnitude: Math.sqrt(0.56 ** 2 + 0.75 ** 2),
+    angle: Math.atan2(0.75, 0.56),
   },
 } as RosettaConcept;

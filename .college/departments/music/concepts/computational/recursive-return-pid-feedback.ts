@@ -39,7 +39,7 @@ export const recursiveReturnPidFeedback: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'music-form',
+      targetId: 'music-song-form',
       description:
         'Recursive return is one of the canonical formal devices in popular-song form (verse → chorus → ' +
         'verse → chorus); the PID-feedback formalization explains why the chorus return reads as cadential ' +
@@ -81,5 +81,12 @@ export const recursiveReturnPidFeedback: RosettaConcept = {
       'Smith, J. O. III. (2010). Physical Audio Signal Processing. W3K Publishing.',
       'Hall, R. C. (1977). Lunar Impact: A History of Project Ranger. NASA SP-4210, ch. 5–8.',
     ],
+  },
+  // Position: computational family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.2,
+    imaginary: 0.8,
+    magnitude: Math.sqrt(0.2 ** 2 + 0.8 ** 2),
+    angle: Math.atan2(0.8, 0.2),
   },
 };

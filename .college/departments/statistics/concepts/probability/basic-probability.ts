@@ -11,7 +11,18 @@ export const basicProbability: RosettaConcept = {
     'Key rules: complement rule P(not A) = 1 − P(A), addition rule for mutually exclusive events, ' +
     'multiplication rule for independent events. These are the building blocks of all statistical reasoning.',
   panels: new Map(),
-  relationships: [],
+  relationships: [
+    {
+      type: 'cross-reference',
+      targetId: 'stat-conditional-probability',
+      description: 'Conditional probability extends the basic rules to events that depend on each other',
+    },
+    {
+      type: 'cross-reference',
+      targetId: 'stat-expected-value-risk',
+      description: 'Expected value weights each outcome by its probability',
+    },
+  ],
   complexPlanePosition: {
     real: 0.8,
     imaginary: 0.25,

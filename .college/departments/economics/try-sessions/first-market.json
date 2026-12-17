@@ -3,42 +3,52 @@
   "title": "Map a Market You Know",
   "description": "Apply supply and demand thinking to a market from your everyday life.",
   "estimatedMinutes": 20,
+  "prerequisites": [],
   "steps": [
     {
-      "step": 1,
-      "title": "Choose a market",
-      "instruction": "Pick a market you interact with regularly: coffee shops in your city, ride-sharing, apartments in a neighborhood, concert tickets.",
-      "prompt": "What market are you analyzing? Who are the buyers? Who are the sellers?"
+      "instruction": "Choose a market. Pick a market you interact with regularly: coffee shops in your city, ride-sharing, apartments in a neighborhood, concert tickets. What market are you analyzing? Who are the buyers? Who are the sellers?",
+      "expectedOutcome": "A named market with its buyers and sellers listed.",
+      "conceptsExplored": [
+        "econ-capitalism-market-economy",
+        "econ-market-structures"
+      ]
     },
     {
-      "step": 2,
-      "title": "Identify demand factors",
-      "instruction": "What makes buyers want more or less of this good/service? List at least 3 demand factors.",
-      "prompt": "How would each factor shift demand? (e.g., 'If income rises, demand for restaurant meals increases')"
+      "instruction": "Identify demand factors. What makes buyers want more or less of this good/service? List at least 3 demand factors. How would each factor shift demand? (e.g., 'If income rises, demand for restaurant meals increases')",
+      "expectedOutcome": "At least three demand factors, each with the direction it shifts the demand curve.",
+      "conceptsExplored": [
+        "econ-supply-demand"
+      ]
     },
     {
-      "step": 3,
-      "title": "Identify supply factors",
-      "instruction": "What makes sellers willing to produce more or less? Think about costs, technology, number of sellers.",
-      "prompt": "List 3 supply factors. How would each shift supply?"
+      "instruction": "Identify supply factors. What makes sellers willing to produce more or less? Think about costs, technology, number of sellers. List 3 supply factors. How would each shift supply?",
+      "expectedOutcome": "At least three supply factors, each with the direction it shifts the supply curve.",
+      "conceptsExplored": [
+        "econ-supply-demand"
+      ]
     },
     {
-      "step": 4,
-      "title": "Find a recent price change",
-      "instruction": "Has the price in your chosen market changed recently? Try to explain it using supply and demand.",
-      "prompt": "Did supply shift, demand shift, or both? Draw a quick sketch of the curves and the shift if you can."
+      "instruction": "Find a recent price change. Has the price in your chosen market changed recently? Try to explain it using supply and demand. Did supply shift, demand shift, or both? Draw a quick sketch of the curves and the shift if you can.",
+      "expectedOutcome": "A recent price change explained as a supply shift, a demand shift or both, ideally with a sketch of the curves.",
+      "conceptsExplored": [
+        "econ-supply-demand",
+        "econ-marginal-thinking"
+      ]
     },
     {
-      "step": 5,
-      "title": "Spot the opportunity cost",
-      "instruction": "What is the opportunity cost of buying in this market? What are you giving up?",
-      "prompt": "Write the opportunity cost for a typical buyer in this market."
+      "instruction": "Spot the opportunity cost. What is the opportunity cost of buying in this market? What are you giving up? Write the opportunity cost for a typical buyer in this market.",
+      "expectedOutcome": "The opportunity cost of a typical purchase, stated as what the buyer gives up.",
+      "conceptsExplored": [
+        "econ-opportunity-cost",
+        "econ-scarcity-tradeoffs"
+      ]
     },
     {
-      "step": 6,
-      "title": "Identify a market failure (if any)",
-      "instruction": "Does your market have externalities? Public goods problems? Information asymmetry?",
-      "prompt": "Describe any market failure you see. Does anything prevent the market from being efficient?"
+      "instruction": "Identify a market failure (if any). Does your market have externalities? Public goods problems? Information asymmetry? Describe any market failure you see. Does anything prevent the market from being efficient?",
+      "expectedOutcome": "Any externality, public-goods problem or information asymmetry in the market, or a reasoned statement that there is none.",
+      "conceptsExplored": [
+        "econ-market-failures"
+      ]
     }
   ]
 }

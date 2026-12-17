@@ -22,7 +22,7 @@ export const acoustics: RosettaConcept = {
   relationships: [
     {
       type: 'cross-reference',
-      targetId: 'phys-waves-sound',
+      targetId: 'phys-sound',
       description: 'Musical acoustics is the direct application of wave physics to sound-producing systems',
     },
     {

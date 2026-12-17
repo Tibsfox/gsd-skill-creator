@@ -139,4 +139,11 @@ export const dielTrackingLongPeriodRhythm: RosettaConcept = {
       'Smith, A., She [LP], Epic / Citadel Music Group CMG-2013 (2013)',
     ],
   },
+  // Position: rhythm family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.55,
+    imaginary: 0.45,
+    magnitude: Math.sqrt(0.55 ** 2 + 0.45 ** 2),
+    angle: Math.atan2(0.45, 0.55),
+  },
 };

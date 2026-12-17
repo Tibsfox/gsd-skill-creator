@@ -161,4 +161,11 @@ export const landingAndRootingForm: RosettaConcept = {
       'Tymoczko, D. (2011), A Geometry of Music: Harmony and Counterpoint in the Extended Common Practice (Oxford UP)',
     ],
   },
+  // Position: form family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.35,
+    imaginary: 0.7,
+    magnitude: Math.sqrt(0.35 ** 2 + 0.7 ** 2),
+    angle: Math.atan2(0.7, 0.35),
+  },
 };

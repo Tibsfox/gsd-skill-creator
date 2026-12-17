@@ -204,8 +204,9 @@ describe('Philosophy wing concepts', () => {
       const crossModule = targets.some(t =>
         t.startsWith('mb-med-') ||
         t.startsWith('mb-relax-') ||
-        t.startsWith('mb-martial-') ||
-        t.startsWith('mb-tai-') ||
+        t.startsWith('mb-ma-') ||
+        t.startsWith('mb-tc-') ||
+        t.startsWith('mb-pilates-') ||
         t.startsWith('mb-yoga-') ||
         t.startsWith('mb-breath-'),
       );

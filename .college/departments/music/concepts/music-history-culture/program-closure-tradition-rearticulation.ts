@@ -39,7 +39,7 @@ export const programClosureTraditionRearticulation: RosettaConcept = {
   relationships: [
     {
       type: 'dependency',
-      targetId: 'music-history',
+      targetId: 'music-music-history',
       description:
         'Closure-rearticulation primitive sits within the broader music-history pedagogy on archive, ' +
         'period, and stylistic-tradition formation; the Filene 2000 framework on the public-memory archive ' +
@@ -105,5 +105,12 @@ export const programClosureTraditionRearticulation: RosettaConcept = {
       'Tomback, D. F. (1980). How nutcrackers find their seed stores. Auk 97: 189-195.',
       'Marler, P. & Slabbekoorn, H. (2004). Nature\'s Music: The Science of Birdsong. Elsevier Academic Press.',
     ],
+  },
+  // Position: history and culture family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.3,
+    imaginary: 0.6,
+    magnitude: Math.sqrt(0.3 ** 2 + 0.6 ** 2),
+    angle: Math.atan2(0.6, 0.3),
   },
 };

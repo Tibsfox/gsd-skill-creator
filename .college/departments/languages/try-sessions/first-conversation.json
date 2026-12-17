@@ -3,42 +3,51 @@
   "title": "Your First Real Conversation",
   "description": "Have a simple but real conversation in your target language using survival phrases.",
   "estimatedMinutes": 20,
+  "prerequisites": [],
   "steps": [
     {
-      "step": 1,
-      "title": "Choose a target language",
-      "instruction": "Pick a language you want to explore. We will focus on a 5-minute survival conversation script.",
-      "prompt": "What language are you exploring today? (Or pick one: Spanish, French, Japanese, Mandarin, Arabic)"
+      "instruction": "Choose a target language. Pick a language you want to explore. We will focus on a 5-minute survival conversation script. What language are you exploring today? (Or pick one: Spanish, French, Japanese, Mandarin, Arabic)",
+      "expectedOutcome": "A chosen target language.",
+      "conceptsExplored": []
     },
     {
-      "step": 2,
-      "title": "Learn the greeting exchange",
-      "instruction": "A minimal conversation has: greeting, name exchange, how-are-you, and farewell. Learn these 8 phrases in your chosen language.",
-      "prompt": "Practice the greeting exchange out loud: Hello / My name is ___ / Nice to meet you / How are you? / I am well, thank you / And you? / I am also well / Goodbye"
+      "instruction": "Learn the greeting exchange. A minimal conversation has: greeting, name exchange, how-are-you, and farewell. Learn these 8 phrases in your chosen language. Practice the greeting exchange out loud: Hello / My name is ___ / Nice to meet you / How are you? / I am well, thank you / And you? / I am also well / Goodbye",
+      "expectedOutcome": "The eight-phrase greeting exchange spoken aloud in the target language.",
+      "conceptsExplored": [
+        "lang-conversation-pragmatics",
+        "lang-collocations-chunks"
+      ]
     },
     {
-      "step": 3,
-      "title": "Notice the phonemes",
-      "instruction": "Find one sound in these phrases that does not exist in your native language. Listen to a native speaker recording.",
-      "prompt": "What is the unfamiliar sound? Describe where in your mouth you think it is produced."
+      "instruction": "Notice the phonemes. Find one sound in these phrases that does not exist in your native language. Listen to a native speaker recording. What is the unfamiliar sound? Describe where in your mouth you think it is produced.",
+      "expectedOutcome": "One sound from the phrases that your native language lacks, with a guess at where it is produced.",
+      "conceptsExplored": [
+        "lang-phoneme-inventory",
+        "lang-ear-training"
+      ]
     },
     {
-      "step": 4,
-      "title": "Record yourself",
-      "instruction": "Record yourself saying the 8-phrase exchange. Listen back.",
-      "prompt": "What surprised you when you heard yourself? What sounds natural? What sounds foreign?"
+      "instruction": "Record yourself. Record yourself saying the 8-phrase exchange. Listen back. What surprised you when you heard yourself? What sounds natural? What sounds foreign?",
+      "expectedOutcome": "A recording of the exchange and notes on what sounded natural and what sounded foreign.",
+      "conceptsExplored": [
+        "lang-pronunciation-practice",
+        "lang-fluency-accuracy"
+      ]
     },
     {
-      "step": 5,
-      "title": "Add one question",
-      "instruction": "Learn to ask and answer: 'Where are you from?' in your target language.",
-      "prompt": "Write the phrase, its IPA transcription if you can find it, and your answer: 'I am from ___'"
+      "instruction": "Add one question. Learn to ask and answer: 'Where are you from?' in your target language. Write the phrase, its IPA transcription if you can find it, and your answer: 'I am from ___'",
+      "expectedOutcome": "The question \"Where are you from?\", its IPA transcription if available, and your answer.",
+      "conceptsExplored": [
+        "lang-ipa-notation",
+        "lang-lexical-acquisition"
+      ]
     },
     {
-      "step": 6,
-      "title": "Reflect on the experience",
-      "instruction": "A full conversation has happened -- even if short.",
-      "prompt": "What was harder than expected? What was easier? What is one thing you want to learn next?"
+      "instruction": "Reflect on the experience. A full conversation has happened -- even if short. What was harder than expected? What was easier? What is one thing you want to learn next?",
+      "expectedOutcome": "A short reflection: what was harder or easier than expected and what to learn next.",
+      "conceptsExplored": [
+        "lang-fluency-accuracy"
+      ]
     }
   ]
 }

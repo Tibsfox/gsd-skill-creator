@@ -112,4 +112,11 @@ export const rendezvousProductionAesthetic: RosettaConcept = {
       'Singer, S. W. et al. (1991) Discovery and observations of two tree nests of the Marbled Murrelet. Condor 93(2):330-339',
     ],
   },
+  // Position: production family default for the MUS 1.x series (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.6,
+    imaginary: 0.5,
+    magnitude: Math.sqrt(0.6 ** 2 + 0.5 ** 2),
+    angle: Math.atan2(0.5, 0.6),
+  },
 };

@@ -60,7 +60,7 @@ export const discreteGermaniumRingCounterCcAndS: RosettaConcept = {
         'enforces (Mano & Ciletti 5e ch. 6; Wakerly 4e §3.6)',
     },
     {
-      type: 'sibling',
+      type: 'cross-reference',
       targetId: 'elc-1.53-early-ic-digital-logic-sequencer',
       description:
         'Domain 9 first entry (ELC 1.53, Gemini 12 IBM SLT DTL + ferrite-core, si-discrete ' +

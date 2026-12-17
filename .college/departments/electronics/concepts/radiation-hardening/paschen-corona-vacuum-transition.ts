@@ -64,7 +64,7 @@ export const paschenCoronaVacuumTransition: RosettaConcept = {
         'the protection fuse',
     },
     {
-      type: 'related',
+      type: 'cross-reference',
       targetId: 'elc-1.10-radiation-hardening-germanium',
       description:
         'Sibling Domain 12 entry. ELC 1.10 framed Domain 12 as cumulative TID + transient SEU under ' +

@@ -40,7 +40,7 @@ export const brakeControllerStability: RosettaConcept = {
   panels: new Map(),
   relationships: [
     {
-      type: 'related',
+      type: 'cross-reference',
       targetId: 'elc-1.22-limit-cycle-cold-gas-attitude',
       description:
         'An earlier Domain-5 entry covers continuous limit-cycle bang-bang for cold-gas attitude control ' +
@@ -54,7 +54,7 @@ export const brakeControllerStability: RosettaConcept = {
         'pre-flight.',
     },
     {
-      type: 'related',
+      type: 'cross-reference',
       targetId: 'elc-1.28-feedback-stability-guidance',
       description:
         'An earlier Domain-5 entry covers continuous-time phase-margin failure ' +
@@ -161,5 +161,12 @@ export const brakeControllerStability: RosettaConcept = {
       'Pioneer 3 (1958-12-06) and onward — despin chain redesigned with tighter threshold tolerances ' +
       'and faster brake-motor torque actuation; subsequent Thor-Able combinations reached cislunar ' +
       'space within design margin',
+  },
+  // Position: real = degree fraction, as most ELC siblings use; imaginary 0.75 places stability between the signal-conditioning (0.71) and data-conversion (0.8) siblings (2026-12 college review).
+  complexPlanePosition: {
+    real: 0.09,
+    imaginary: 0.75,
+    magnitude: Math.sqrt(0.09 ** 2 + 0.75 ** 2),
+    angle: Math.atan2(0.75, 0.09),
   },
 } as RosettaConcept;
